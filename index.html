@@ -100,13 +100,60 @@ tr.me td{background:rgba(255,210,63,.14);font-weight:600}td.pk{font-family:'Barl
 .ctl{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.ctl .lbl{margin-top:8px}
 #mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #mod[hidden]{display:none}
-.pgoal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;margin:12px 0 6px;border:5px solid #f2f4f7;border-bottom:none;border-radius:8px 8px 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px);box-shadow:0 5px 0 -1px rgba(61,220,132,.5)}
-.pgoal button{height:58px;border-radius:10px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.25);color:var(--ink);font-size:26px;padding:0;min-height:0;box-shadow:none}
-.pgoal button small{font-size:13px;color:var(--mu)}
-.pgoal button.sel{background:var(--ac);border:1px solid var(--ac);color:#000}
-.pgoal button.cov{background:rgba(125,211,252,.28);border-style:solid;border-color:#7dd3fc}
-.pgoal button.tg{outline:3px solid var(--ac);outline-offset:-3px}.pgoal button.cov.tg{outline-color:var(--bad)}
+
+.varo{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;background:linear-gradient(rgba(10,20,40,.35),rgba(10,20,40,.55)),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);animation:vin .3s}
+@keyframes vin{from{opacity:0}}
+.varh{position:absolute;top:6px;right:8px;display:flex;align-items:center;gap:6px;font:800 11px/1 'Barlow Condensed';letter-spacing:.16em;color:#fff;background:#1f3cff;padding:5px 8px;border-radius:4px;box-shadow:0 0 18px rgba(31,60,255,.7)}
+.varh i{width:12px;height:9px;border:2px solid #fff;border-radius:2px;position:relative}.varh i::after{content:'';position:absolute;left:2px;right:2px;bottom:-5px;height:2px;background:#fff}
+.vart{font:800 15px/1 'Barlow Condensed';letter-spacing:.2em;text-transform:uppercase;color:#cfe0ff;text-shadow:0 2px 8px #000}
+.vart .rpl{color:#fff;background:#ff3b30;padding:4px 8px;border-radius:3px;letter-spacing:.18em;animation:pul .8s infinite}
+.vars{font:900 italic 38px/0.95 'Barlow Condensed';text-transform:uppercase;text-align:center;padding:6px 14px;transform:rotate(-4deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1);max-width:92%}
+.vars.ok,.vars.no{transform:rotate(-4deg) scale(1)}
+.vars.ok{color:#0b0d10;background:#d4ff3a;box-shadow:0 0 30px rgba(212,255,58,.6)}
+.vars.no{color:#fff;background:#ff3b30;box-shadow:0 0 30px rgba(255,59,48,.6)}
+.varsc{font-size:12px;color:#fff;text-shadow:0 1px 4px #000;margin-top:4px}
+.stad.var svg{filter:saturate(.35) hue-rotate(185deg) brightness(.85)}
+.stad.slow .pl,.stad.slow #bl{transition-duration:1.3s}
+
+
+.stad{position:relative;margin:8px -12px 0;overflow:hidden;background:#05070b}
+.stad svg{display:block;width:100%;height:auto}
+.stad .pl,.stad #bl,.stad #meMk{transition:transform .55s cubic-bezier(.4,.1,.3,1)}
+.stad #bl{transition-duration:.45s}
+.stad #meMk path{animation:mk 1s ease-in-out infinite}@keyframes mk{50%{transform:translateY(-2px)}}
+.stad .adt{animation:adt 26s linear infinite}@keyframes adt{to{transform:translateX(-50%)}}
+.stad .fls{opacity:0;animation:fls 4s infinite}@keyframes fls{0%,92%,100%{opacity:0}94%{opacity:1}}
+.stad .fl1{opacity:.18;mix-blend-mode:screen}.stad.night .fl1{opacity:.9}
+.stad.night rect[fill="url(#gS)"]{fill:#020306}
+.stad:not(.night) svg>rect:first-of-type{fill:#1d2a3a}
+.stad .mast rect[fill="#fffbe0"]{filter:drop-shadow(0 0 4px #fffbe0)}
+.board.jump .stad .crowd g{animation:jump .35s ease-in-out 3}
+.lvb{position:absolute;top:6px;left:8px;display:flex;align-items:center;gap:5px;font:800 10px/1 'Barlow Condensed';letter-spacing:.14em;color:#fff;background:rgba(0,0,0,.55);padding:4px 7px;border-radius:4px}
+.lvb i{width:6px;height:6px;border-radius:50%;background:#ff3b30;animation:pul 1.2s infinite}
+.wxo{position:absolute;inset:0;pointer-events:none}
+.stad.rain .wxo{background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(200,220,255,.18) 9px 10px);background-size:40px 40px;animation:rn .35s linear infinite}@keyframes rn{to{background-position:-12px 40px}}
+.stad.snow .wxo{background:radial-gradient(1.4px 1.4px at 20% 30%,#fff 50%,transparent 51%) 0 0/60px 60px,radial-gradient(1.2px 1.2px at 70% 60%,#fffd 50%,transparent 51%) 0 0/80px 80px;animation:sn 3s linear infinite}@keyframes sn{to{background-position:10px 60px,-10px 80px}}
+.lst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.lst div{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px;background:rgba(255,255,255,.05);border-radius:6px;padding:5px 7px}
+.lst b{font:800 17px/1 'Barlow Condensed';color:var(--ink)}.lst b:last-child{color:var(--mu)}
+.lst span{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);text-align:center;line-height:1.1}
+
+.pscene{position:relative;margin:12px -6px 8px;border-radius:14px;overflow:hidden;aspect-ratio:300/190;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pscene>svg{position:absolute;inset:0;width:100%;height:100%}
+.pgoal{position:absolute;left:14.7%;top:28.4%;width:70.7%;height:51.6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;z-index:3}
+.pgoal button{height:auto;min-height:0;border-radius:6px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.28);color:#fff;font-size:20px;padding:0;box-shadow:none;transition:background .15s,transform .1s}
+.pgoal button:active{transform:scale(.95)}
+.pgoal button small{font-size:12px;color:#ffd23f;font-weight:800}
+.pgoal button.sel{background:rgba(212,255,58,.55);border:2px solid #d4ff3a;box-shadow:0 0 14px rgba(212,255,58,.6) inset}
+.pscene.rev .pgoal button{border-color:transparent;background:transparent}
+.pscene.rev .pgoal button.cov{background:rgba(125,211,252,.22);border:1px solid rgba(125,211,252,.6)}
+.pscene.rev .pgoal button.tg{box-shadow:0 0 0 2px #d4ff3a inset}.pscene.rev .pgoal button.cov.tg{box-shadow:0 0 0 2px #ff5d5d inset}
 .pgoal button:disabled{opacity:1}
+.pk{position:absolute;left:41%;width:18%;bottom:19.5%;z-index:2;transform-origin:50% 90%;transition:transform .5s cubic-bezier(.2,.8,.3,1) .05s}
+.pk svg{display:block;width:100%}
+.pscene.go .pk{transform:translate(var(--kx),var(--ky)) rotate(var(--kr))}
+.pball{position:absolute;left:50%;top:94%;width:6.5%;aspect-ratio:1;margin:-3.25% 0 0 -3.25%;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#fff 0 35%,#d9d9d9 60%,#7a7a7a);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 4px 8px rgba(0,0,0,.5);transition:left .45s cubic-bezier(.3,.7,.4,1),top .45s cubic-bezier(.3,.7,.4,1),transform .45s}
+.pscene.go .pball{left:var(--bx);top:var(--by);transform:scale(.55)}
 .pdots{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px;color:var(--mu);margin:8px 0}
 .pdots div{display:flex;gap:5px}.pd{width:13px;height:13px;border-radius:50%;display:inline-block;background:var(--pn2)}
 .pd.in{background:var(--ok)}.pd.out{background:var(--bad)}.pd.now{background:var(--ac);animation:pul 1s infinite}
@@ -412,22 +459,67 @@ const isKO=c=>c.kind==='ko'||c.round>=8;
 function stillIn(c){if(!c.all.includes(S.ci))return false;if(c.win>=0)return c.win===S.ci;return c.kind==='sw'&&c.round<8?true:c.alive.includes(S.ci)}
 function status(c){if(!c.all.includes(S.ci))return null;if(c.win===S.ci)return 'Sieger!';if(!stillIn(c))return c.out||'Aus';return 'Nächste Runde: '+c.rn[c.round]}
 
+
+function varOk(){return M&&!M.quick&&!M.varOn&&!M.pause&&!M.done&&M.min<88&&M.min!==45&&!(M.moms&&M.moms[0]===M.min)&&M.penMin!==M.min&&!!document.querySelector('.stad')&&Math.random()<(window.VART||.13)}
+function varRun(kind,side,out,cb){const st=document.querySelector('.stad');if(!st||M.quick)return cb(out);
+  M.pause=true;M.varOn=true;clearTimeout(M.to);const k=M.spd===45?.7:1,att=side===0?1:-1,why=kind==='goal'?pick(['Abseits','Handspiel','Foul im Vorfeld','Abseits – knapp!']):pick(['Der Kontakt war zu gering.','Erst Ball, dann Mann.','Der Stürmer ist eingefädelt.']);
+  const o=document.createElement('div');o.className='varo';o.innerHTML=`<div class="varh"><i></i>VAR · ${kind==='goal'?'TOR-CHECK':'ELFMETER-CHECK'}</div><div class="vart">Überprüfung läuft …</div><div class="vars"></div><div class="varsc"></div>`;st.appendChild(o);st.classList.add('var');
+  log(kind==='goal'?'Moment … der VAR schaut sich das Tor noch einmal an.':'Der VAR überprüft die Elfmeterentscheidung …','g');
+  setTimeout(()=>{if(!M)return;o.querySelector('.vart').innerHTML='<b class="rpl">▶ REPLAY</b>';st.classList.add('slow');ball(50+att*18,R(30,70));setTimeout(()=>M&&ball(50+att*(kind==='goal'?44:36),R(42,58)),700*k)},1100*k);
+  setTimeout(()=>{if(!M)return;st.classList.remove('slow');o.querySelector('.vart').textContent='Entscheidung';const sv=o.querySelector('.vars');
+    sv.className='vars '+(out?'no':'ok');sv.innerHTML=kind==='goal'?(out?'TOR ZURÜCK&shy;GENOMMEN':'TOR ZÄHLT!'):(out?'KEIN ELFMETER':'ELFMETER!');o.querySelector('.varsc').textContent=out?why:(kind==='goal'?'Alles korrekt – die Entscheidung steht.':'Der Schiri bleibt dabei.')},2700*k);
+  setTimeout(()=>{o.remove();st.classList.remove('var');if(!M)return;M.varOn=false;
+    if(kind==='goal')log(out?`VAR-Entscheidung: Tor zurückgenommen – ${why}`:'VAR-Entscheidung: Das Tor zählt!',out?'g op':'g');else log(out?`VAR-Entscheidung: Kein Elfmeter! ${why}`:'VAR-Entscheidung: Elfmeter bleibt!','g');cb(out)},4400*k)}
+function varResume(){if(!M)return;M.pause=false;updMatch();if(!M.done&&$('#mod').hidden){clearTimeout(M.to);M.to=setTimeout(tick,300)}}
+function varGoal(side,pre){const out=Math.random()<.35;varRun('goal',side,out,o=>{if(o){M.g[side]=Math.max(0,M.g[side]-1);M.sc.length=pre[0];M.og.length=pre[1];M.as.length=pre[2];const sc=$('#sc');if(sc)sc.classList.add('flash')}varResume()})}
 let PG=null;
+function spdGet(){try{const v=+localStorage.getItem('km-spd');return v===45||v===140?v:140}catch(e){return 140}}
+function penK(tw,oR){const p=ME(),A=p.at,men=S.pk.men||0,sh=Math.round(A.sch*.8+p.str*.2),sv=Math.round(A.tem*.5+A.def*.3+A.phy*.2);
+  return tw?cl(Math.round(9*(.36+(sv-oR)*.006+men*.01)),2,6):cl(Math.round(9*(.28+(oR-sh)*.006-men*.01)),1,5)}
+function livePen(){const p=ME(),tw=p.pos==='TW',oR=M.nat?M.opp:S.teams[M.oi].r,k=penK(tw,oR),risk=cl(.22-(p.at.sch-60)*.007,.03,.25),opn=M.nat?pick(M.onames):pickSc(M.oi);
+  PG={live:true,tw,k,risk,sel:[],opn,res:null,cb:()=>{M.pause=false;updMatch();if(!M.done)M.to=setTimeout(tick,M.quick?0:500)}};
+  log(tw?`Elfmeter für ${M.nat?M.oname:S.teams[M.oi].n}! ${opn} legt sich den Ball zurecht.`:`Elfmeter! Foul im Strafraum – ${p.n} schnappt sich den Ball.`,'g');ball(M.u===0?(tw?10:90):(tw?90:10),50);
+  if(M.quick){const ch=tw?PG.k/9:(9-PG.k)/9*.95;PG.sel=[];penApply(Math.random()<ch,false);PG=null;return}
+  M.pause=true;updMatch();
+  if(Math.random()<(window.VART?1:.3)&&document.querySelector('.stad'))return varRun('pen',tw?1-M.u:M.u,Math.random()<.25,o=>{if(o){PG=null;varResume()}else penShow()});
+  penShow()}
+function penApply(win,over){const p=ME(),u=M.u,tw=PG.tw;
+  if(!tw){shotStat(u,win);if(win){M.g[u]++;M.sc.push(p.id);M.mn=(M.mn||0)-.7;log(`TOR! ${p.n} verwandelt den Elfmeter sicher.`,'g');flashSc()}else{M.mn=(M.mn||0)+.4;log(over?`${p.n} jagt den Elfmeter über das Tor!`:`Gehalten! Der Keeper pariert den Elfmeter von ${p.n}.`)}}
+  else{shotStat(1-u,!over);if(win){if(!over){M.sv=(M.sv||0)+1;M.mn=(M.mn||0)-.7;log(`ELFMETER GEHALTEN! ${p.n} pariert gegen ${PG.opn}!`,'g')}else log(`${PG.opn} schießt den Elfmeter drüber!`,'g')}
+    else{M.g[1-u]++;M.og.push(PG.opn);M.mn=(M.mn||0)+.15;log(`${PG.opn} verwandelt den Elfmeter.`,'g op');flashSc()}}
+  updMatch()}
 function penGame(rh,ra,oR,cb){const p=ME(),A=p.at,tw=p.pos==='TW',men=S.pk.men||0,pre=[];let x=0,y=0;
   for(let t=0;t<300;t++){pre.length=0;x=0;y=0;for(let i=0;i<4;i++){const a=Math.random()<.78,b=Math.random()<.78;x+=a;y+=b;pre.push([a,b])}if(x===y)break}
   if(x!==y){pre.length=0;for(let i=0;i<4;i++)pre.push([true,true]);x=y=4}
-  const sh=Math.round(A.sch*.8+p.str*.2),sv=Math.round(A.tem*.5+A.def*.3+A.phy*.2);
-  const k=tw?cl(Math.round(9*(.36+(sv-oR)*.006+men*.01)),2,6):cl(Math.round(9*(.28+(oR-sh)*.006-men*.01)),1,5);
+  const k=penK(tw,oR);
   PG={tw,k,risk:cl(.22-(A.sch-60)*.007,.03,.25),sel:[],pre,x,y,rh,ra,cb,res:null,opn:M.nat?pick(M.onames):pickSc(M.oi)};
   M.pause=true;penShow()}
 function penDots(){const u=M.u,ours=PG.pre.map(r=>r[u]),opp=PG.pre.map(r=>r[1-u]),d=a=>a.map(v=>`<i class="pd ${v?'in':'out'}"></i>`).join('');
   const on=M.nat?nown()[1]:me().n,onn=M.nat?M.oname:S.teams[M.oi].n;
   return `<div class="pdots"><span>${esc(on)}</span><div>${d(ours)}${PG.tw?'<i class="pd in"></i>':'<i class="pd now"></i>'}</div><span>${esc(onn)}</span><div>${d(opp)}${PG.tw?'<i class="pd now"></i>':'<i class="pd out"></i>'}</div></div>`}
-function penGrid(rev){const R=PG.res;return `<div class="pgoal">${Array.from({length:9},(_,i)=>{let c='';
-  if(rev){if(R.cov.includes(i))c+=' cov';if(R.t===i)c+=' tg'}else if(PG.sel.includes(i))c+=' sel';
-  const ic=rev&&R.t===i?(R.over?'↑':'⚽'):rev&&R.cov.includes(i)?'🧤':!rev&&PG.sel.includes(i)?(PG.tw?'🧤':'⚽'):(!PG.tw&&i!==1&&i<3?'<small>!</small>':'');
-  return `<button data-a="pf" data-v="${i}" class="${c}" ${rev?'disabled':''}>${ic}</button>`}).join('')}</div>`}
+function penGrid(rev){const R=PG.res,me=ME(),[hc,ac]=kitCols(),ours=M.u===0?hc:ac,theirs=M.u===0?ac:hc,kc=PG.tw?'#9be15d':'#ff9f1c',kit=PG.tw?ours:theirs;
+  let crowd='';for(let r=0;r<5;r++){const y=4+r*6,rr=2+r*.25,n=Math.round(300/(rr*2.6));for(let i=0;i<n;i++){const x=i*(300/n)+Math.random()*2,q=Math.random(),c=q<.45?theirs:q<.6?'#f2f2f2':`hsl(220 8% ${15+Math.random()*25}%)`;crowd+=`<circle cx="${x.toFixed(1)}" cy="${(y+Math.random()*2).toFixed(1)}" r="${rr.toFixed(1)}" fill="${c}" opacity="${(.55+r*.05).toFixed(2)}"/>`}}
+  let net='';for(let x=48;x<=252;x+=9)net+=`<line x1="${x}" y1="54" x2="${x+(150-x)*.06}" y2="152"/>`;for(let y=60;y<=152;y+=8)net+=`<line x1="44" y1="${y}" x2="256" y2="${y}"/>`;
+  let gs='';for(let i=0;i<8;i++)gs+=`<polygon points="${150+(i-4)*40*.55},40 ${150+(i-3)*40*.55},40 ${150+(i-3)*40*1.6},190 ${150+(i-4)*40*1.6},190" fill="${i%2?'#2f8a4b':'#287a41'}"/>`;
+  const cells=Array.from({length:9},(_,i)=>{let c='';if(rev){if(R.cov.includes(i))c+=' cov';if(R.t===i)c+=' tg'}else if(PG.sel.includes(i))c+=' sel';
+    const ic=rev?(R.cov.includes(i)?'🧤':''):PG.sel.includes(i)?(PG.tw?'🧤':'🎯'):(!PG.tw&&(i===0||i===2)?'<small>!</small>':'');
+    return `<button data-a="pf" data-v="${i}" class="${c}" ${rev?'disabled':''}>${ic}</button>`}).join('');
+  let st='';if(rev){const cx=i=>14.7+70.7*((i%3)+.5)/3,cy=i=>28.4+51.6*(Math.floor(i/3)+.5)/3;const bx=R.over?cx(R.t)+(R.t%3-1)*6:cx(R.t),by=R.over?18:cy(R.t);
+    const kv=R.cov.length?R.cov:[4],ax=kv.reduce((a,i)=>a+i%3,0)/kv.length-1,ay=kv.reduce((a,i)=>a+Math.floor(i/3),0)/kv.length-1;
+    st=`--bx:${bx.toFixed(1)}%;--by:${by.toFixed(1)}%;--kx:${(ax*95).toFixed(0)}%;--ky:${(ay*22-4).toFixed(0)}%;--kr:${(ax*62).toFixed(0)}deg`}
+  return `<div class="pscene${rev?' rev':''}" style="${st}"><svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="40" fill="#0a0d12"/>${crowd}<rect y="30" width="300" height="10" fill="#06080b"/><text x="150" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="8" letter-spacing="2" fill="#d4ff3a">KICK MANAGER · ELFMETER · KICK MANAGER</text>${gs}
+   <rect x="0" y="40" width="300" height="150" fill="url(#pvg)" /><defs><radialGradient id="pvg" cx=".5" cy=".2" r=".9"><stop offset=".4" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.5)"/></radialGradient></defs>
+   <polygon points="56,46 244,46 256,152 44,152" fill="rgba(0,0,0,.28)"/><g stroke="rgba(255,255,255,.28)" stroke-width=".7">${net}</g>
+   <path d="M10 152 H290 M62 152 L40 178 H260 L238 152" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4"/><ellipse cx="150" cy="181" rx="3" ry="1.4" fill="#fff"/>
+   <path d="M44 153 V54 H256 V153" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M44 153 V54 H256 V153" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2" transform="translate(1.8 1.5)"/></svg>
+   <div class="pk"><svg viewBox="0 0 60 64"><ellipse cx="30" cy="62" rx="16" ry="2.4" fill="rgba(0,0,0,.35)"/><rect x="21" y="40" width="7" height="21" rx="3" fill="#111"/><rect x="32" y="40" width="7" height="21" rx="3" fill="#111"/><rect x="18" y="16" width="24" height="27" rx="7" fill="${kc}" stroke="rgba(0,0,0,.35)"/><rect x="4" y="12" width="15" height="6" rx="3" fill="${kc}" transform="rotate(-35 11 15)"/><rect x="41" y="12" width="15" height="6" rx="3" fill="${kc}" transform="rotate(35 49 15)"/><circle cx="6" cy="6" r="4" fill="#f5f5f5"/><circle cx="54" cy="6" r="4" fill="#f5f5f5"/><circle cx="30" cy="9" r="7" fill="#e9b98f"/><text x="30" y="34" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" fill="rgba(0,0,0,.55)">1</text></svg></div>
+   <div class="pgoal">${cells}</div><div class="pball"></div></div>`}
+function penAnim(){setTimeout(()=>{const e=document.querySelector('#mod .pscene.rev');if(e)e.classList.add('go')},380)}
 function penShow(){const p=ME(),need=PG.tw?PG.k:1,s=PG.tw?`${PG.x+1}:${PG.y}`:`${PG.x}:${PG.y}`;
+  if(PG.live){const intro=PG.tw?`${esc(PG.opn)} tritt an. Ahn die Ecke!`:`Der Schiri zeigt auf den Punkt – du trittst an.`,
+    info=PG.tw?`Du deckst <b>${PG.k} von 9</b> Feldern ab. Wähle ${PG.k} Felder.`:`Der Keeper deckt <b>${PG.k} von 9</b> Feldern ab – Torchance ca. ${Math.round((9-PG.k)/9*100)} %. Obere Ecken (!) gehen zu ${Math.round(PG.risk*100)} % drüber.`;
+    modal(`<span class="badge">Elfmeter · ${M.min}'</span><h2 style="margin-top:8px">${PG.tw?'Halt den Elfer!':'Elfmeter!'}</h2><p>${intro}</p><p class="lbl">${info}</p>${penGrid(false)}
+     <button class="big" data-a="pgo" ${PG.sel.length===need?'':'disabled'}>${PG.tw?'Bereit!':'Schießen!'} ${PG.sel.length}/${need}</button>`,[]);const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();return}
   const intro=PG.tw?`Dein Team trifft zum ${s}. Jetzt läuft ${esc(PG.opn)} an – hältst du, ist das Spiel gewonnen!`:`${esc(PG.opn)} scheitert! Jetzt liegt alles an dir: Triffst du, ist das Spiel gewonnen.`;
   const info=PG.tw?`Du deckst <b>${PG.k} von 9</b> Feldern ab (Reflexe & Stellungsspiel). Wähle ${PG.k} Felder – schießt er in eins davon, hältst du.`:`Der Keeper deckt <b>${PG.k} von 9</b> Feldern ab – Torchance ca. ${Math.round((9-PG.k)/9*100)} %. Obere Ecken (!) sind unhaltbarer, gehen aber zu ${Math.round(PG.risk*100)} % drüber.`;
   modal(`<span class="badge">Elfmeterschießen · ${s}</span><h2 style="margin-top:8px">${PG.tw?'Halt ihn!':'Der entscheidende Elfer'}</h2>${penDots()}<p>${intro}</p><p class="lbl">${info}</p>${penGrid(false)}
@@ -436,7 +528,11 @@ function penShow(){const p=ME(),need=PG.tw?PG.k:1,s=PG.tw?`${PG.x+1}:${PG.y}`:`$
 function penGo(){const tw=PG.tw,W=[1.3,.8,1.3,1,.6,1,1.4,.8,1.4];let t,cov,over=false,win;
   if(tw){let r=Math.random()*W.reduce((a,b)=>a+b,0);t=0;for(;t<8;t++){r-=W[t];if(r<=0)break}cov=[...PG.sel];over=t<3&&Math.random()<.08;win=over||cov.includes(t)}
   else{t=PG.sel[0];const f=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5);cov=f.slice(0,PG.k);over=(t===0||t===2)&&Math.random()<PG.risk;win=!over&&!cov.includes(t)}
-  PG.res={t,cov,over,win};const p=ME(),u=M.u,r5=tw?[true,!win]:[win,false],seq=[...PG.pre,u===0?r5:[r5[1],r5[0]]];
+  PG.res={t,cov,over,win};if(PG.live){const p=ME();PG.win=win;penApply(win,over);
+    const h=win?(PG.tw?(over?'DRÜBER!':'GEHALTEN!'):'TOR!'):(PG.tw?'TOR …':over?'DRÜBER …':'GEHALTEN …');
+    modal(`<span class="badge">Elfmeter · ${M.min}' · ${M.g[0]}:${M.g[1]}</span><h2 class="${win?'up':'dn'}" style="margin-top:8px">${h}</h2>${penGrid(true)}<p class="lbl">${PG.tw?'🧤 = deine Felder':'🧤 = Felder des Keepers'} · ⚽ = Schuss</p><button class="big" data-a="pend">Weiter</button>`,[]);
+    const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();penAnim();if(win)setTimeout(()=>goalPop(PG&&PG.tw?(over?'DRÜBER!':'GEHALTEN!'):'TOR!'),700);return}
+  const p=ME(),u=M.u,r5=tw?[true,!win]:[win,false],seq=[...PG.pre,u===0?r5:[r5[1],r5[0]]];
   let hx=seq.reduce((a,r)=>a+r[0],0),ax=seq.reduce((a,r)=>a+r[1],0);const ph=.75+(PG.rh-PG.ra)*.003,pa=.75+(PG.ra-PG.rh)*.003;
   while(hx===ax){const a=Math.random()<ph,b=Math.random()<pa;hx+=a;ax+=b;seq.push([a,b])}
   M.pen={hw:hx>ax,s:`${hx}:${ax}`,seq};const uw=M.pen.hw===(u===0);if(tw&&win&&!over)M.sv=(M.sv||0)+1;
@@ -446,9 +542,9 @@ function penGo(){const tw=PG.tw,W=[1.3,.8,1.3,1,.6,1,1.4,.8,1.4];let t,cov,over=
     :(tw?`${esc(PG.opn)} verwandelt. ${uw?'Im Sudden Death hat dein Team es trotzdem geschafft!':'Im Sudden Death zieht ihr den Kürzeren.'}`:`${over?'Zu hoch angesetzt.':'Der Keeper ahnt die Ecke.'} ${uw?'Zum Glück rettet dein Team dich im Sudden Death!':'Im Sudden Death ist Schluss.'}`);
   PG.win=win;
   modal(`<span class="badge">Endstand i.E. ${M.pen.s}</span><h2 class="${win?'up':'dn'}" style="margin-top:8px">${h}</h2>${penGrid(true)}<p>${tx}</p><p class="lbl">${PG.tw?'🧤 = deine Felder':'🧤 = Felder des Keepers'} · ⚽ = Schuss</p><button class="big" data-a="pend">Weiter</button>`,[]);
-  const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();if(win)goalPop(tw?'GEHALTEN!':'TOR!')}
+  const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();penAnim();if(win)setTimeout(()=>goalPop(tw?'GEHALTEN!':'TOR!'),700)}
 function penEnd(){$('#mod').hidden=true;const g=PG,p=ME();PG=null;
-  if(g.win){news(`${p.n} ${g.tw?'hält':'verwandelt'} den entscheidenden Elfmeter!`);celebrate({kick:'ELFMETERSCHIESSEN',t:g.tw?'Der Elfmeterkiller!':'Eiskalt vom Punkt!',s:`${p.n} entscheidet das Spiel · ${M.pen.s}`})}
+  if(g.win&&!g.live){news(`${p.n} ${g.tw?'hält':'verwandelt'} den entscheidenden Elfmeter!`);celebrate({kick:'ELFMETERSCHIESSEN',t:g.tw?'Der Elfmeterkiller!':'Eiskalt vom Punkt!',s:`${p.n} entscheidet das Spiel · ${M.pen.s}`})}
   M.pause=false;g.cb()}
 function pens(rh,ra){let x=0,y=0;const seq=[],ph=.75+(rh-ra)*.003,pa=.75+(ra-rh)*.003;
   for(let i=0;i<5;i++){const a=Math.random()<ph,b=Math.random()<pa;x+=a;y+=b;seq.push([a,b]);if(x>y+(4-i)||y>x+(4-i))break}
@@ -605,26 +701,25 @@ function startMatch(quick){
   S.xi=S.xi.filter(id=>P(id)&&!P(id).inj);
   if(S.auto)autoXI();else if(S.xi.length<11){const b=S.xi.length;autoXI();if(b)toast('Startelf automatisch aufgefüllt')}
   const x=nextM(),u=x.h===S.ci?0:1,oi=u?x.h:x.a;
-  M={c:x.c,ko:!!(x.c&&isKO(x.c)),rname:x.c?x.c.rn[x.c.round]:'',h:x.h,a:x.a,u,oi,derby:me().riv===oi,min:0,g:[0,0],mo:1,spd:quick?0:140,quick:!!quick,pause:false,done:false,sc:[],og:[],as:[],pen:null};
+  M={c:x.c,ko:!!(x.c&&isKO(x.c)),rname:x.c?x.c.rn[x.c.round]:'',h:x.h,a:x.a,u,oi,derby:me().riv===oi,min:0,g:[0,0],mo:1,spd:quick?0:spdGet(),quick:!!quick,pause:false,done:false,sc:[],og:[],as:[],pen:null};
   M.wx=wxPick();const cx=ctxLine(oi);S.view='match';render();log('Wetter: '+M.wx.n+'.');if(cx)log(cx,'g');if(M.derby)log('DERBY! Das Stadion bebt.','g');if(M.c&&M.c.id!=='cup')log(pick(IFLAV),'g');if(S.mode==='car')carMatchInit();intro(()=>{M.to=setTimeout(tick,quick?0:250)});
 }
 function matchView(){const H=S.teams[M.h],A=S.teams[M.a];
   return `<main class="mt"><div class="board"><div class="ml">${M.c?esc(M.c.n)+' · '+M.rname:LG(me().lg)+' · '+(S.md+1)+'. Spieltag'}${M.derby?' · <span class="badge">DERBY</span>':''}</div><div class="sb"><div>${crest(H,44)}<b>${esc(TN(M.h))}</b></div><div id="sc">0:0</div><div>${crest(A,44)}<b>${esc(TN(M.a))}</b></div></div>
-  <div id="mn">0'</div>${CROWD}<div class="pitch"><svg viewBox="0 0 400 84" preserveAspectRatio="none">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*50}" width="50" height="84" fill="${i%2?'#2f8a4f':'#2a7d47'}"/>`).join('')}<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"><rect x="4" y="4" width="392" height="76"/><line x1="200" y1="4" x2="200" y2="80"/><circle cx="200" cy="42" r="16"/><rect x="4" y="20" width="38" height="44"/><rect x="358" y="20" width="38" height="44"/></g></svg><div id="ball"></div></div>
-  <div class="prs"><i id="prs"></i></div><div class="tb"><i id="tbar"></i></div></div>
+  <div id="mn">0'</div>${stadium()}<div class="prs"><i id="prs"></i></div>${liveStats()}<div class="tb"><i id="tbar"></i></div></div>
   <div class="ctl"><div><div class="lbl">Taktik live</div><div class="seg" id="tacs">${['Def','Normal','Off'].map((l,i)=>`<button data-a="mtac" data-v="${i}">${l}</button>`).join('')}</div></div>
   <div><div class="lbl">Tempo</div><div class="seg" id="spds">${[['140','1×'],['45','2×'],['0','»']].map(([v,l])=>`<button data-a="spd" data-v="${v}">${l}</button>`).join('')}</div></div></div>
   <ul id="tk"></ul></main>`}
-function updMatch(){if(!M)return;{const pe=$('#prs');if(pe){const v=M.pr||0;pe.style.left=(v>=0?50:50+v/2)+'%';pe.style.width=Math.abs(v)/2+'%'}}$('#sc').textContent=`${M.g[0]}:${M.g[1]}`;$('#mn').textContent=M.done?(M.pen?'Elfmeterschießen '+M.pen.s:'Abpfiff'):M.min===45&&M.pause?'Halbzeit':M.min+"'";$('#tbar').style.width=M.min/90*100+'%';
+function updMatch(){if(!M)return;if(M.lt!==M.min){M.lt=M.min;liveTick()}{const pe=$('#prs');if(pe){const v=M.pr||0;pe.style.left=(v>=0?50:50+v/2)+'%';pe.style.width=Math.abs(v)/2+'%'}}$('#sc').textContent=`${M.g[0]}:${M.g[1]}`;$('#mn').textContent=M.done?(M.pen?'Elfmeterschießen '+M.pen.s:'Abpfiff'):M.min===45&&M.pause?'Halbzeit':M.min+"'";$('#tbar').style.width=M.min/90*100+'%';
   document.querySelectorAll('#tacs button').forEach((b,i)=>b.classList.toggle('on',i===S.tac));document.querySelectorAll('#spds button').forEach(b=>b.classList.toggle('on',+b.dataset.v===M.spd))}
-function ball(x,y){const b=$('#ball');if(b){b.style.left=x+'%';b.style.top=y+'%'}}
+function ball(x,y){if(!M)return;M.bx=x;M.by=y;M.bev=M.min;pitchUpd()}
 function log(t,cls='',min){const li=document.createElement('li');li.className=cls;li.innerHTML=`<em>${min!=null?min:M.min+"'"}</em><span>${esc(t)}</span>`;$('#tk').prepend(li)}
 function scorer(side){if(side===M.u){const s=slots().filter(x=>x.pos>0),w=s.map(x=>[0,.6,2,5][x.pos]);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<s.length;i++){r-=w[i];if(r<=0)return s[i].p}return s[0].p}return{n:pickSc(M.oi)}}
 function assist(sc){if(Math.random()>.8)return null;const s=slots().filter(x=>x.p.id!==sc.id),w=s.map(x=>[.2,1.5,4,2][x.pos]);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<s.length;i++){r-=w[i];if(r<=0)return s[i].p}return null}
 function step(){if(M.nat)return natStep();M.min++;M.pr=(M.pr||0)*.92;const m=AD(M.mo),o=S.teams[M.oi];
   const lu=lam(m.a,o.def,M.u===0)*(M.u===0?(.95+S.fans/1000)*(1+(U('stad')-1)*.004):1),lo=lam(o.att,m.d,M.u===1);
-  [[lu*mf(M.u),M.u],[lo*mf(1-M.u),1-M.u]].forEach(([l,side])=>{if(M.done||Math.random()>=l*3/90)return;M.pr=cl((M.pr||0)+(side===0?18:-18),-100,100);const p=scorer(side),tn=S.teams[side===0?M.h:M.a].n,goal=Math.random()<.33,att=side===0?1:-1;
-    if(goal){M.g[side]++;let ast='';if(side===M.u){M.sc.push(p.id);const as=assist(p);if(as){M.as.push(as.id);ast=` (Vorlage ${as.n})`}if(S.mode!=='car')goalPop('TOR! '+p.n);else if(p.isMe)goalPop('TOR! '+p.n);else if(as&&as.isMe)goalPop('Vorlage '+as.n+'!')}else M.og.push(p.n);log(pick(GOALS).replace('{p}',p.n).replace('{t}',tn)+ast,'g'+(side===M.u?'':' op'));ball(50+att*45,50);flashSc()}
+  [[lu*mf(M.u),M.u],[lo*mf(1-M.u),1-M.u]].forEach(([l,side])=>{if(M.done||Math.random()>=l*3/90)return;const pre=[M.sc.length,M.og.length,M.as.length];M.pr=cl((M.pr||0)+(side===0?18:-18),-100,100);const p=scorer(side),tn=S.teams[side===0?M.h:M.a].n,goal=Math.random()<.33,att=side===0?1:-1;shotStat(side,goal);
+    if(goal){M.g[side]++;let ast='';if(side===M.u){M.sc.push(p.id);const as=assist(p);if(as){M.as.push(as.id);ast=` (Vorlage ${as.n})`}if(S.mode!=='car')goalPop('TOR! '+p.n);else if(p.isMe)goalPop('TOR! '+p.n);else if(as&&as.isMe)goalPop('Vorlage '+as.n+'!')}else M.og.push(p.n);log(pick(GOALS).replace('{p}',p.n).replace('{t}',tn)+ast,'g'+(side===M.u?'':' op'));ball(50+att*45,50);flashSc();if(varOk())varGoal(side,pre)}
     else{const kp=side!==M.u&&Math.random()<.55?(slots().find(x=>x.pos===0)||{}).p:null;if(kp){M.sv=(M.sv||0)+1;log(Math.random()<.6?`Parade! ${kp.n} hält gegen ${p.n}.`:pick(MISS).replace('{p}',p.n).replace('{t}',tn))}else{const dq=side!==M.u&&Math.random()<.5?(pick(slots().filter(x=>x.pos===1))||{}).p:null;if(dq){(M.tk||(M.tk={}))[dq.id]=(M.tk[dq.id]||0)+1;log(`Starke Grätsche von ${dq.n} – Chance vereitelt!`)}else log(pick(MISS).replace('{p}',p.n).replace('{t}',tn))}ball(50+att*R(30,42),R(25,75))}});
   drama();if(Math.random()<.2){const d=slots().filter(x=>x.pos===1);if(d.length){const q=pick(d).p;(M.tk||(M.tk={}))[q.id]=(M.tk[q.id]||0)+1}}if(M.car)carStep();
   if(Math.random()<(M.derby?.03:.015)){log(pick(M.derby&&Math.random()<.5?DFLAV:FLAV));ball(R(30,70),R(25,75))}
@@ -772,10 +867,12 @@ function newCareer(ci,T,ct){S={v:4,nv:2,mode:'car',ci,season:1,md:0,nid:1,trust:
 function carMatchInit(){const p=ME();M.car=true;M.mn=0;M.mlog=[];M.on=S.xi.includes(p.id)&&!p.inj;M.moms=[];M.subMin=0;
   if(M.on)M.moms=[...new Set(Array.from({length:p.pos==='STU'||p.pos==='MIT'?2+(Math.random()<.35?1:0):1+(Math.random()<.5?1:0)},()=>R(8,86)))].filter(x=>x!==45).sort((a,b)=>a-b);
   else if(!p.inj&&Math.random()<.35+S.ct/200)M.subMin=R(55,78);
+  M.penMin=0;if(M.on&&Math.random()<.16){let t=R(12,86);for(let k=0;k<20&&(t===45||M.moms.includes(t));k++)t=R(12,86);if(t!==45&&!M.moms.includes(t))M.penMin=t}
   log(M.on?`${p.n} steht in der Startelf.`:p.inj?`${p.n} fehlt verletzt.`:`${p.n} sitzt auf der Bank.`)}
 function carStep(){const p=ME();
   if(!M.on&&M.subMin===M.min&&!p.inj){const xs=S.xi.map(P).filter(x=>x&&!x.isMe),out=xs.filter(x=>x.pos===p.pos).sort((a,b)=>eff(a)-eff(b))[0]||xs.filter(x=>x.pos!=='TW').sort((a,b)=>eff(a)-eff(b))[0];
     if(out){S.xi[S.xi.indexOf(out.id)]=p.id;M.on=true;log(`Einwechslung: ${p.n} kommt für ${out.n}!`,'g');const m=R(M.min+3,88);if(Math.random()<.85)M.moms=[m]}}
+  if(M.on&&!p.inj&&M.penMin&&M.penMin===M.min){M.penMin=0;return livePen()}
   if(M.on&&!p.inj&&M.moms.length&&M.moms[0]===M.min){M.moms.shift();moment()}}
 function momOpts(){const p=ME(),oR=M.nat?M.opp:S.teams[M.oi].r,A=p.at,ds=((M.nat?M.our:me().r)-oR)*.005,mb=S.pk.men*.015,ch=(a,b)=>cl(b+(a-60)*.009+ds+mb,.06,.85);
   const atk=p.pos==='STU'?Math.random()<.9:p.pos==='MIT'?Math.random()<.6:p.pos==='ABW'?Math.random()<.25:false;
@@ -789,7 +886,7 @@ function moment(){const m=momOpts(),p=ME();
   M.pause=true;updMatch();
   modal(`<span class="badge">Spielmoment ${M.min}'</span><h2 style="margin-top:8px">${esc(m.t)}</h2><p class="lbl">Wähle deine Aktion. Die Chance hängt von deinen Attributen ab.</p>`,
     m.o.map(x=>[`${x[0]}${x[1]>=0?` · ${aname(p,x[1])} ${p.at[x[2]]}`:''} · ${x[3]==='foul'?'sicher':Math.round(x[4]*100)+' %'}`,()=>doMom(x,false)]))}
-function doMom(x,q){const p=ME(),ok=Math.random()<x[4],u=M.u,att=u===0?1:-1;let txt='',cls='';
+function doMom(x,q){const p=ME(),ok=Math.random()<x[4],u=M.u,att=u===0?1:-1;let txt='',cls='';if(x[3]==='goal')shotStat(u,ok);
   if(x[3]==='goal'){if(ok){M.g[u]++;M.sc.push(p.id);M.mn-=.7;txt=`TOR! ${p.n} – ${x[0]} sitzt!`;cls='g';goalPop('TOR! '+p.n);ball(50+att*45,50);flashSc()}else{M.mn+=.25;txt=`${p.n}: ${x[0]} – vergeben.`}}
   else if(x[3]==='assist'){const mates=M.nat?M.mates:slots().filter(y=>y.p.id!==p.id&&y.pos>=2).map(y=>y.p),t2=pick(mates);if(ok&&t2&&Math.random()<.8){M.g[u]++;M.sc.push(t2.id);M.as.push(p.id);M.mn-=.6;txt=`TOR! ${t2.n} verwandelt – Vorlage ${p.n}!`;cls='g';goalPop('Vorlage '+p.n+'!');ball(50+att*45,50);flashSc()}else{M.mn+=.15;txt=`${x[0]} von ${p.n} – leider nichts draus.`}}
   else if(x[3]==='save'){if(ok){M.mn-=.5;if(p.pos==='TW')M.sv=(M.sv||0)+1;txt=`Stark! ${p.n} entschärft die Situation.`}else if(Math.random()<.7){M.g[1-u]++;M.og.push(M.nat?pick(M.onames):pickSc(M.oi));M.mn+=.45;txt=`Gegentor – ${p.n} kommt einen Schritt zu spät.`;cls='g op';flashSc()}else{M.mn+=.2;txt=`${p.n} verliert das Duell, aber der Ball geht vorbei.`}}
@@ -941,26 +1038,26 @@ function natNext(){if(!S||S.mode!=='car'||!S.ncal)return null;
   const f=S.ncal.find(f=>!f.done&&f.md<=S.md&&S.nwin[f.md]);return f?{...f,lvl:S.nwin[f.md],src:'cal',ref:f}:null}
 function natStart(quick){const fx=natNext();if(!fx)return;const p=ME(),u21=fx.lvl==='U21',our=nown()[2]-(u21?14:0),opp=fx.o[2]-(u21?14:0),start=!p.inj&&p.str>=our-6;
   M={nat:true,car:true,fx,lvl:fx.lvl,ko:!!fx.ko,u:fx.h?0:1,our,opp,oflag:fx.o[0],oname:fx.o[1],title:`${u21?'U21 · ':''}${fx.comp}${fx.stage?' · '+fx.stage:''}`,
-    min:0,g:[0,0],mo:1,spd:quick?0:140,quick:!!quick,pause:false,done:false,sc:[],og:[],as:[],pen:null,mn:0,mlog:[],on:start,moms:[],subMin:0,
+    min:0,g:[0,0],mo:1,spd:quick?0:spdGet(),quick:!!quick,pause:false,done:false,sc:[],og:[],as:[],pen:null,mn:0,mlog:[],on:start,moms:[],subMin:0,
     mates:S.nmates.map((n,i)=>({id:-(i+1),n})),onames:Array.from({length:5},inm),wx:wxPick()};
   if(M.on)M.moms=[...new Set(Array.from({length:2+(Math.random()<.4?1:0)},()=>R(8,86)))].filter(x=>x!==45).sort((a,b)=>a-b);else if(!p.inj&&Math.random()<.65)M.subMin=R(55,75);
+  M.penMin=0;if(M.on&&Math.random()<.16){let t=R(12,86);for(let k=0;k<20&&(t===45||M.moms.includes(t));k++)t=R(12,86);if(t!==45&&!M.moms.includes(t))M.penMin=t}
   S.view='match';render();log(`Die Hymne von ${nown()[1]} – Gänsehaut!`,'g');log(M.on?`${p.n} steht in der Startelf.`:`${p.n} sitzt auf der Bank.`);intro(()=>{M.to=setTimeout(tick,quick?0:250)})}
 function natView(){const n=nown(),us=[n[0],n[1]+(M.lvl==='U21'?' U21':'')],th=[M.oflag,M.oname+(M.lvl==='U21'?' U21':'')],H=M.u===0?us:th,A=M.u===0?th:us;
   return `<main class="mt"><div class="board nb"><div class="ml">${esc(M.title)}</div><div class="sb"><div><span class="flg">${H[0]}</span><b>${esc(H[1])}</b></div><div id="sc">0:0</div><div><span class="flg">${A[0]}</span><b>${esc(A[1])}</b></div></div>
-  <div id="mn">0'</div>${CROWD}<div class="pitch"><svg viewBox="0 0 400 84" preserveAspectRatio="none">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*50}" width="50" height="84" fill="${i%2?'#2f8a4f':'#2a7d47'}"/>`).join('')}<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"><rect x="4" y="4" width="392" height="76"/><line x1="200" y1="4" x2="200" y2="80"/><circle cx="200" cy="42" r="16"/><rect x="4" y="20" width="38" height="44"/><rect x="358" y="20" width="38" height="44"/></g></svg><div id="ball"></div></div>
-  <div class="prs"><i id="prs"></i></div><div class="tb"><i id="tbar"></i></div></div>
+  <div id="mn">0'</div>${stadium()}<div class="prs"><i id="prs"></i></div>${liveStats()}<div class="tb"><i id="tbar"></i></div></div>
   <div class="ctl"><div><div class="lbl">Taktik live</div><div class="seg" id="tacs">${['Def','Normal','Off'].map((l,i)=>`<button data-a="mtac" data-v="${i}">${l}</button>`).join('')}</div></div>
   <div><div class="lbl">Tempo</div><div class="seg" id="spds">${[['140','1×'],['45','2×'],['0','»']].map(([v,l])=>`<button data-a="spd" data-v="${v}">${l}</button>`).join('')}</div></div></div><ul id="tk"></ul></main>`}
 function natStep(){M.min++;M.pr=(M.pr||0)*.92;const p=ME(),t=[[.88,1.1],[1,1],[1.12,.9]][S.tac],inf=M.on?(p.str-M.our)*.15:0,a=(M.our+inf)*t[0]*M.mo,d=(M.our+inf)*t[1]*M.mo,lu=lam(a,M.opp,M.u===0),lo=lam(M.opp,d,M.u===1);
-  [[lu*mf(M.u),M.u],[lo*mf(1-M.u),1-M.u]].forEach(([l,side])=>{if(M.done||Math.random()>=l*3/90)return;M.pr=cl((M.pr||0)+(side===0?18:-18),-100,100);const goal=Math.random()<.33,att=side===0?1:-1;
+  [[lu*mf(M.u),M.u],[lo*mf(1-M.u),1-M.u]].forEach(([l,side])=>{if(M.done||Math.random()>=l*3/90)return;const pre=[M.sc.length,M.og.length,M.as.length];M.pr=cl((M.pr||0)+(side===0?18:-18),-100,100);const goal=Math.random()<.33,att=side===0?1:-1;shotStat(side,goal);
     if(side===M.u){const mine=M.on&&Math.random()<({STU:.3,MIT:.15,ABW:.06,TW:0})[p.pos],sc=mine?p:pick(M.mates);
       if(goal){M.g[side]++;M.sc.push(sc.id);let ast='';const as=Math.random()<.75?(M.on&&!mine&&Math.random()<({STU:.15,MIT:.3,ABW:.08,TW:.01})[p.pos]?p:pick(M.mates.filter(x=>x!==sc))):null;if(as){M.as.push(as.id);ast=` (Vorlage ${as.n})`}
-        log(pick(GOALS).replace('{p}',sc.n)+ast,'g');ball(50+att*45,50);flashSc();if(mine)goalPop(`TOR! ${p.n}`);else if(as===p)goalPop(`Vorlage ${p.n}!`)}
+        log(pick(GOALS).replace('{p}',sc.n)+ast,'g');ball(50+att*45,50);flashSc();if(mine)goalPop(`TOR! ${p.n}`);else if(as===p)goalPop(`Vorlage ${p.n}!`);if(varOk())varGoal(side,pre)}
       else{log(pick(MISS).replace('{p}',sc.n).replace('{t}',nown()[1]));ball(50+att*R(30,42),R(25,75))}}
-    else{const nmx=pick(M.onames);if(goal){M.g[side]++;M.og.push(nmx);log(pick(GOALS).replace('{p}',nmx),'g op');ball(50+att*45,50);flashSc()}else{if(M.on&&ME().pos==='TW'&&Math.random()<.6){M.sv=(M.sv||0)+1;log(`Parade! ${ME().n} hält gegen ${nmx}.`)}else log(pick(MISS).replace('{p}',nmx).replace('{t}',M.oname));ball(50+att*R(30,42),R(25,75))}}});
+    else{const nmx=pick(M.onames);if(goal){M.g[side]++;M.og.push(nmx);log(pick(GOALS).replace('{p}',nmx),'g op');ball(50+att*45,50);flashSc();if(varOk())varGoal(side,pre)}else{if(M.on&&ME().pos==='TW'&&Math.random()<.6){M.sv=(M.sv||0)+1;log(`Parade! ${ME().n} hält gegen ${nmx}.`)}else log(pick(MISS).replace('{p}',nmx).replace('{t}',M.oname));ball(50+att*R(30,42),R(25,75))}}});
   drama();if(M.on&&ME().pos==='ABW'&&Math.random()<.055)M.tk=(M.tk||0)+1;if(Math.random()<.02)log(pick(NFLAV));
   if(!M.on&&M.subMin===M.min&&!p.inj){M.on=true;log(`Einwechslung: ${p.n} kommt ins Spiel!`,'g');if(Math.random()<.85)M.moms=[R(M.min+3,88)]}
-  if(M.on&&M.moms.length&&M.moms[0]===M.min){M.moms.shift();moment()}
+  if(M.on&&M.penMin&&M.penMin===M.min){M.penMin=0;livePen()}else if(M.on&&M.moms.length&&M.moms[0]===M.min){M.moms.shift();moment()}
   if(M.min%6===0)ball(R(25,75),R(30,70));
   if(M.min===45){if(M.quick)log('Halbzeit.');else{M.pause=true;updMatch();halftime()}}
   if(M.min>=90){M.done=true;
@@ -1044,6 +1141,56 @@ function applyTheme(){const r=document.documentElement,k=themeKey(),K=['--bg','-
   r.style.removeProperty('--aci');if(!k){K.forEach(x=>r.style.removeProperty(x));return}const acc=k==='nat'?nown()[7]:ITH[k][4];r.style.setProperty('--aci',lum(acc)>.6?'#0b0d10':'#ffffff');
   if(k==='nat'){const n=nown();[n[3],n[4],n[5],n[6],n[7],...n[8]].forEach((v,i)=>r.style.setProperty(K[i],v));return}
   ITH[k].forEach((v,i)=>r.style.setProperty(K[i],v));K.slice(5).forEach(x=>r.style.removeProperty(x))}
+
+/* Stadion 2.0 */
+const PJ=(u,v)=>{const hw=128+66*v;return[200+(u-.5)*2*hw,68+118*v,.72+.45*v]};
+const F433=[[.05,.5],[.22,.17],[.2,.39],[.2,.61],[.22,.83],[.42,.22],[.4,.42],[.4,.58],[.42,.78],[.6,.38],[.6,.62]];
+function cdist(a,b){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.abs((x>>16)-(y>>16))+Math.abs((x>>8&255)-(y>>8&255))+Math.abs((x&255)-(y&255))}
+function kitCols(){let h,a;if(M.nat){const n=nown()[8]||['#ffffff'],o=(NATL.find(x=>x[1]===M.oname)||[])[8],us=n[1]&&lum(n[0])<.08?n[1]:n[0],th=o?(o[1]&&lum(o[0])<.08?o[1]:o[0]):'#e8e8e8';[h,a]=M.u===0?[us,th]:[th,us]}
+  else{h=S.teams[M.h].c;a=S.teams[M.a].c}
+  if(cdist(h,a)<150)a=lum(h)>.6?'#1b2a4a':'#f2f2f2';return[h,a]}
+function polyP(pts){return pts.map(([u,v])=>PJ(u,v).slice(0,2).map(n=>n.toFixed(1)).join(',')).join(' ')}
+function stadium(){const [hc,ac]=kitCols(),night=!!(M.nat||(M.c&&M.c.id!=='cup'))||Math.random()<.35,wn=(M.wx&&M.wx.n)||'',rain=/Regen|Gewitter/.test(wn),snow=/Schnee/.test(wn);
+  let crowd='';const rows=[[15,1.2,.6],[19.5,1.3,.64],[24,1.4,.68],[28.5,1.5,.72],[39,1.7,.8],[44,1.85,.84],[49,2,.88],[54,2.15,.92]];
+  rows.forEach(([y,r,o],ri)=>{const n=Math.round(185/r);for(let i=0;i<n;i++){const x=i*(400/n)+Math.random()*2.5,rnd=Math.random(),aw=x>300&&x<372&&ri>=3,c=aw?(rnd<.7?ac:'#2a2f38'):rnd<.55?hc:rnd<.7?'#f1f1f1':`hsl(220 8% ${18+Math.random()*22}%)`;
+    crowd+=`<circle cx="${x.toFixed(1)}" cy="${(y+Math.random()*2.4).toFixed(1)}" r="${r}" fill="${c}" opacity="${o}"/>`}});
+  let fl='';for(let i=0;i<14;i++)fl+=`<circle class="fls" style="animation-delay:${(Math.random()*4).toFixed(2)}s" cx="${R(6,394)}" cy="${R(14,54)}" r=".9" fill="#fff"/>`;
+  let st='';for(let i=0;i<12;i++)st+=`<polygon points="${polyP([[i/12,0],[(i+1)/12,0],[(i+1)/12,1],[i/12,1]])}" fill="${i%2?'url(#gA)':'url(#gB)'}"/>`;
+  const L=(a,b)=>{const p=PJ(...a),q=PJ(...b);return`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`};
+  const circ=(cu,cv,ru,rv,a0=0,a1=6.283)=>{const pts=[];for(let i=0;i<=28;i++){const t=a0+(a1-a0)*i/28;pts.push([cu+Math.cos(t)*ru,cv+Math.sin(t)*rv])}return`<polyline points="${polyP(pts)}"/>`};
+  const box=(u0,u1,v0,v1)=>`<polyline points="${polyP([[u0,v0],[u1,v0],[u1,v1],[u0,v1]])}"/>`;
+  const goal=side=>{const u=side?1:0,d=side?.018:-.018,a=PJ(u,.44),b=PJ(u,.56),ab=PJ(u+d,.44),bb=PJ(u+d,.56),h1=13*a[2],h2=13*b[2];
+    let net='';for(let k=1;k<6;k++){const t=k/6,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,hh=h1+(h2-h1)*t;net+=`<line x1="${x.toFixed(1)}" y1="${(y-hh).toFixed(1)}" x2="${(x+(ab[0]-a[0])).toFixed(1)}" y2="${(y+(ab[1]-a[1])-hh*.8).toFixed(1)}"/>`}
+    return`<g class="goal"><polygon points="${a[0]},${a[1]-h1} ${ab[0]},${ab[1]-h1*.8} ${bb[0]},${bb[1]-h2*.8} ${b[0]},${b[1]-h2}" fill="rgba(255,255,255,.12)"/><polygon points="${ab[0]},${ab[1]} ${ab[0]},${ab[1]-h1*.8} ${bb[0]},${bb[1]-h2*.8} ${bb[0]},${bb[1]}" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><g stroke="rgba(255,255,255,.25)" stroke-width=".5">${net}</g><polyline points="${a[0]},${a[1]} ${a[0]},${a[1]-h1} ${b[0]},${b[1]-h2} ${b[0]},${b[1]}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`};
+  const ad=(M.nat?`${nown()[1].toUpperCase()} · ${M.oname.toUpperCase()} · `:`${TN(M.h).toUpperCase()} · ${TN(M.a).toUpperCase()} · `)+'KICK MANAGER · VOLT ENERGY · CARBON SPORTS · ';
+  const pl=[0,1].map(t=>F433.map((_,i)=>{const c=t?ac:hc,dk=lum(c)>.6?'#222':'#fff',k=i===0?(t?'#ff9f1c':'#9be15d'):c;
+    return`<g class="pl" id="pl${t}_${i}"><g transform="scale(1.15)"><ellipse cx="0" cy="0" rx="4.2" ry="1.4" fill="rgba(0,0,0,.35)"/><rect x="-1.9" y="-5" width="1.5" height="5" rx=".6" fill="#111"/><rect x=".4" y="-5" width="1.5" height="5" rx=".6" fill="#111"/><rect x="-3" y="-11.5" width="6" height="7.2" rx="2" fill="${k}" stroke="${dk}" stroke-opacity=".55" stroke-width=".6"/><circle cx="0" cy="-13.6" r="2.3" fill="#e9b98f"/></g></g>`}).join('')).join('');
+  return`<div class="stad${night?' night':''}${rain?' rain':''}${snow?' snow':''}"><svg viewBox="0 0 400 190" aria-hidden="true">
+   <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7d47"/><stop offset="1" stop-color="#3a9656"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7340"/><stop offset="1" stop-color="#348c4e"/></linearGradient>
+   <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#1a1f27"/></linearGradient><radialGradient id="gL" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,255,230,.55)"/><stop offset="1" stop-color="rgba(255,255,230,0)"/></radialGradient>
+   <radialGradient id="gV" cx=".5" cy=".45" r=".7"><stop offset=".55" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.45)"/></radialGradient></defs>
+   <rect width="400" height="70" fill="url(#gS)"/><path d="M0 12 Q200 2 400 12 L400 14 Q200 5 0 14Z" fill="#2b313b"/>
+   <rect x="0" y="34" width="400" height="2.2" fill="#0d1015"/><g class="crowd"><g>${crowd}</g></g>${fl}
+   <g class="mast"><rect x="10" y="0" width="2" height="30" fill="#39404b"/><rect x="4" y="0" width="14" height="5" rx="1" fill="#fffbe0"/><rect x="388" y="0" width="2" height="30" fill="#39404b"/><rect x="382" y="0" width="14" height="5" rx="1" fill="#fffbe0"/></g>
+   <rect x="0" y="58" width="400" height="9" fill="#0b0e13"/><rect x="0" y="58" width="400" height="9" fill="${hc}" opacity=".35"/><svg x="0" y="58" width="400" height="9"><g class="adt"><text x="0" y="7" font-family="Barlow Condensed" font-weight="800" font-size="7.5" letter-spacing="1.2" fill="#f4f7ea">${esc(ad.repeat(4))}</text></g></svg>
+   <rect x="0" y="67" width="400" height="123" fill="#1d4f2e"/>${st}
+   <g fill="none" stroke="rgba(255,255,255,.82)" stroke-width="1.1">${box(0,1,0,1)}${L([.5,0],[.5,1])}${circ(.5,.5,.075,.16)}${box(0,.14,.2,.8)}${box(.86,1,.2,.8)}${box(0,.05,.36,.64)}${box(.95,1,.36,.64)}${circ(.1,.5,.06,.13,-1.05,1.05)}${circ(.9,.5,.06,.13,2.09,4.19)}</g>
+   <g fill="#fff">${[[.5,.5],[.1,.5],[.9,.5]].map(([u,v])=>{const p=PJ(u,v);return`<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="1.3" ry=".8"/>`}).join('')}</g>
+   ${goal(0)}<g id="pls">${pl}</g><g id="bl"><ellipse cx="0" cy="0" rx="2.8" ry="1" fill="rgba(0,0,0,.45)"/><circle id="blb" cx="0" cy="-3" r="2.3" fill="#fff" stroke="#222" stroke-width=".4"/></g><g id="meMk" style="opacity:0"><path d="M-3 -22 L3 -22 L0 -18Z" fill="#d4ff3a"/></g>${goal(1)}
+   <rect x="0" y="0" width="400" height="190" fill="url(#gV)" pointer-events="none"/><ellipse class="fl1" cx="40" cy="70" rx="120" ry="70" fill="url(#gL)"/><ellipse class="fl1" cx="360" cy="70" rx="120" ry="70" fill="url(#gL)"/>
+  </svg><div class="wxo"></div><div class="lvb"><i></i>LIVE</div></div>`}
+function liveStats(){return`<div class="lst"><div><b id="lsp0">50</b><span>Besitz %</span><b id="lsp1">50</b></div><div><b id="lss0">0</b><span>Schüsse</span><b id="lss1">0</b></div><div><b id="lso0">0</b><span>Aufs Tor</span><b id="lso1">0</b></div></div>`}
+function pitchUpd(){if(!M)return;const bx=(M.bx??50)/100,by=(M.by??50)/100;
+  for(let t=0;t<2;t++){const dir=t?-1:1,ps=F433.map(([u,v],i)=>{let uu=t?1-u:u,vv=v;if(i){uu+=(bx-.5)*.55+(M.pr||0)/100*.06*dir;vv+=(by-.5)*.18}else uu+=(bx-.5)*.04;return[uu,vv]});
+    const ord=ps.map((p,i)=>[i,Math.hypot(p[0]-bx,(p[1]-by)*.6)]).filter(x=>x[0]).sort((a,b)=>a[1]-b[1]);ord.slice(0,2).forEach(([i],k)=>{const f=k?.3:.62;ps[i][0]+=(bx-ps[i][0])*f;ps[i][1]+=(by-ps[i][1])*f});
+    ps.forEach(([u,v],i)=>{const e=document.getElementById(`pl${t}_${i}`);if(!e)return;u=cl(u+(Math.random()-.5)*.025,.015,.985);v=cl(v+(Math.random()-.5)*.03,.03,.97);const p=PJ(u,v);e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) scale(${p[2].toFixed(2)})`;
+      if(S.mode==='car'&&M.on&&t===M.u&&i===({TW:0,ABW:2,MIT:6,STU:9})[ME().pos]){const mk=$('#meMk');if(mk){mk.style.opacity=1;mk.style.transform=e.style.transform}}})}
+  const b=$('#bl'),p=PJ(cl(bx,.01,.99),cl(by,.02,.98));if(b)b.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) scale(${p[2].toFixed(2)})`}
+function liveTick(){if(!M||M.done)return;M.st=M.st||{sh:[0,0],on:[0,0],pp:0,n:0};M.st.pp+=cl(50+(M.pr||0)*.3,25,75);M.st.n++;
+  if(M.min-(M.bev||-9)>=2){const dr=(M.pr||0)/100*7;M.bx=cl((M.bx??50)+dr+(Math.random()-.5)*16,12,88);M.by=cl((M.by??50)+(Math.random()-.5)*22,12,88)}
+  pitchUpd();const st=M.st,h=Math.round(st.pp/st.n),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('lsp0',h);set('lsp1',100-h);set('lss0',st.sh[0]);set('lss1',st.sh[1]);set('lso0',st.on[0]);set('lso1',st.on[1])}
+function shotStat(side,goal){M.st=M.st||{sh:[0,0],on:[0,0],pp:0,n:0};M.st.sh[side]++;if(goal||Math.random()<.42)M.st.on[side]++}
 /* Intro & Stadion */
 const CROWD=(()=>{let h='';for(let i=0;i<96;i++){const x=2+i*4.15,y=13+Math.random()*7,l=Math.round(28+Math.random()*40);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2+Math.random()*.9).toFixed(1)}" fill="hsl(0 0% ${l}% / .55)"/>`}return `<svg class="crowd" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><g>${h}</g></svg>`})();
 function intro(cb){if(!M||M.quick)return cb();const k=M.nat?'nat':M.c&&M.c.id!=='cup'?'intl':M.derby?'derby':M.c?'cup':'liga';let a,b,ta,tb;
@@ -1092,14 +1239,14 @@ function act(a,v){
   if(a==='tab'){tab=v;render();$('#main').scrollTop=0;return}
   if(a==='tv'){tv=v;return render()}
   if(a==='tac'){S.tac=+v;save();return render()}
-  if(a==='pf'&&PG&&!PG.res){const i=+v,need=PG.tw?PG.k:1;if(PG.sel.includes(i))PG.sel=PG.sel.filter(x=>x!==i);else{PG.sel.push(i);if(PG.sel.length>need)PG.sel.shift()}const g=document.querySelector('#mod .pgoal'),bt=document.querySelector('#mod [data-a=pgo]');if(!g||!bt)return penShow();g.outerHTML=penGrid(false);bt.disabled=PG.sel.length!==need;bt.textContent=`${PG.tw?'Bereit!':'Schießen!'} ${PG.sel.length}/${need}`;return}
+  if(a==='pf'&&PG&&!PG.res){const i=+v,need=PG.tw?PG.k:1;if(PG.sel.includes(i))PG.sel=PG.sel.filter(x=>x!==i);else{PG.sel.push(i);if(PG.sel.length>need)PG.sel.shift()}const g=document.querySelector('#mod .pgoal'),bt=document.querySelector('#mod [data-a=pgo]');if(!g||!bt)return penShow();g.querySelectorAll('button').forEach((b,j)=>{const on=PG.sel.includes(j);b.classList.toggle('sel',on);b.innerHTML=on?(PG.tw?'🧤':'🎯'):(!PG.tw&&(j===0||j===2)?'<small>!</small>':'')});bt.disabled=PG.sel.length!==need;bt.textContent=`${PG.tw?'Bereit!':'Schießen!'} ${PG.sel.length}/${need}`;return}
   if(a==='pgo'&&PG&&!PG.res)return penGo();
   if(a==='pend'&&PG)return penEnd();
   if(a==='trf'){S.trf=+v;save();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='tr'){S.tr=+v;save();return render()}
   if(a==='tf'){S.tf=+v;save();return render()}
   if(a==='mtac'){if(!M||M.done)return;S.tac=+v;log(['Defensiv! Alle hinten rein.','Zurück zur Grundordnung.','Alles nach vorne!'][+v]);return updMatch()}
-  if(a==='spd'){if(!M)return;M.spd=+v;updMatch();if(!M.pause&&!M.done){clearTimeout(M.to);M.to=setTimeout(tick,M.spd)}return}
+  if(a==='spd'){if(!M)return;M.spd=+v;if(M.spd)try{localStorage.setItem('km-spd',String(M.spd))}catch(e){};updMatch();if(!M.pause&&!M.done){clearTimeout(M.to);M.to=setTimeout(tick,M.spd)}return}
   if(a==='form'){S.form=v;autoXI();save();return render()}
   if(a==='auto'){const n=autoXI();save();toast(n?`Beste Elf aufgestellt – ${n} müde${n>1?' Spieler':'r Spieler'} geschont`:'Beste Elf aufgestellt');return render()}
   if(a==='autom'){S.auto=!S.auto;if(S.auto)autoXI();save();toast(S.auto?'Automatik an: Aufstellung vor jedem Spiel':'Automatik aus');return render()}
