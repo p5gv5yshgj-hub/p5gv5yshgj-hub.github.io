@@ -1,1 +1,3 @@
-# p5gv5yshgj-hub.github.io
+# Kick Manager
+
+Fußball-Manager und Spielerkarriere als Web-App.
