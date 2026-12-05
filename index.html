@@ -100,6 +100,18 @@ tr.me td{background:rgba(255,210,63,.14);font-weight:600}td.pk{font-family:'Barl
 .ctl{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}.ctl .lbl{margin-top:8px}
 #mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #mod[hidden]{display:none}
+.pgoal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;margin:12px 0 6px;border:5px solid #f2f4f7;border-bottom:none;border-radius:8px 8px 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px);box-shadow:0 5px 0 -1px rgba(61,220,132,.5)}
+.pgoal button{height:58px;border-radius:10px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.25);color:var(--ink);font-size:26px;padding:0;min-height:0;box-shadow:none}
+.pgoal button small{font-size:13px;color:var(--mu)}
+.pgoal button.sel{background:var(--ac);border:1px solid var(--ac);color:#000}
+.pgoal button.cov{background:rgba(125,211,252,.28);border-style:solid;border-color:#7dd3fc}
+.pgoal button.tg{outline:3px solid var(--ac);outline-offset:-3px}.pgoal button.cov.tg{outline-color:var(--bad)}
+.pgoal button:disabled{opacity:1}
+.pdots{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px;color:var(--mu);margin:8px 0}
+.pdots div{display:flex;gap:5px}.pd{width:13px;height:13px;border-radius:50%;display:inline-block;background:var(--pn2)}
+.pd.in{background:var(--ok)}.pd.out{background:var(--bad)}.pd.now{background:var(--ac);animation:pul 1s infinite}
+@keyframes pul{50%{opacity:.3}}
+
 .sheet{width:100%;max-width:480px;background:var(--pn);border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow-y:auto;animation:up .3s}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet h2{font-size:34px;margin-bottom:6px}.sheet p{margin:6px 0}
@@ -399,6 +411,45 @@ const uIn=c=>c.pairs.some(p=>p.includes(S.ci));
 const isKO=c=>c.kind==='ko'||c.round>=8;
 function stillIn(c){if(!c.all.includes(S.ci))return false;if(c.win>=0)return c.win===S.ci;return c.kind==='sw'&&c.round<8?true:c.alive.includes(S.ci)}
 function status(c){if(!c.all.includes(S.ci))return null;if(c.win===S.ci)return 'Sieger!';if(!stillIn(c))return c.out||'Aus';return 'Nächste Runde: '+c.rn[c.round]}
+
+let PG=null;
+function penGame(rh,ra,oR,cb){const p=ME(),A=p.at,tw=p.pos==='TW',men=S.pk.men||0,pre=[];let x=0,y=0;
+  for(let t=0;t<300;t++){pre.length=0;x=0;y=0;for(let i=0;i<4;i++){const a=Math.random()<.78,b=Math.random()<.78;x+=a;y+=b;pre.push([a,b])}if(x===y)break}
+  if(x!==y){pre.length=0;for(let i=0;i<4;i++)pre.push([true,true]);x=y=4}
+  const sh=Math.round(A.sch*.8+p.str*.2),sv=Math.round(A.tem*.5+A.def*.3+A.phy*.2);
+  const k=tw?cl(Math.round(9*(.36+(sv-oR)*.006+men*.01)),2,6):cl(Math.round(9*(.28+(oR-sh)*.006-men*.01)),1,5);
+  PG={tw,k,risk:cl(.22-(A.sch-60)*.007,.03,.25),sel:[],pre,x,y,rh,ra,cb,res:null,opn:M.nat?pick(M.onames):pickSc(M.oi)};
+  M.pause=true;penShow()}
+function penDots(){const u=M.u,ours=PG.pre.map(r=>r[u]),opp=PG.pre.map(r=>r[1-u]),d=a=>a.map(v=>`<i class="pd ${v?'in':'out'}"></i>`).join('');
+  const on=M.nat?nown()[1]:me().n,onn=M.nat?M.oname:S.teams[M.oi].n;
+  return `<div class="pdots"><span>${esc(on)}</span><div>${d(ours)}${PG.tw?'<i class="pd in"></i>':'<i class="pd now"></i>'}</div><span>${esc(onn)}</span><div>${d(opp)}${PG.tw?'<i class="pd now"></i>':'<i class="pd out"></i>'}</div></div>`}
+function penGrid(rev){const R=PG.res;return `<div class="pgoal">${Array.from({length:9},(_,i)=>{let c='';
+  if(rev){if(R.cov.includes(i))c+=' cov';if(R.t===i)c+=' tg'}else if(PG.sel.includes(i))c+=' sel';
+  const ic=rev&&R.t===i?(R.over?'↑':'⚽'):rev&&R.cov.includes(i)?'🧤':!rev&&PG.sel.includes(i)?(PG.tw?'🧤':'⚽'):(!PG.tw&&i!==1&&i<3?'<small>!</small>':'');
+  return `<button data-a="pf" data-v="${i}" class="${c}" ${rev?'disabled':''}>${ic}</button>`}).join('')}</div>`}
+function penShow(){const p=ME(),need=PG.tw?PG.k:1,s=PG.tw?`${PG.x+1}:${PG.y}`:`${PG.x}:${PG.y}`;
+  const intro=PG.tw?`Dein Team trifft zum ${s}. Jetzt läuft ${esc(PG.opn)} an – hältst du, ist das Spiel gewonnen!`:`${esc(PG.opn)} scheitert! Jetzt liegt alles an dir: Triffst du, ist das Spiel gewonnen.`;
+  const info=PG.tw?`Du deckst <b>${PG.k} von 9</b> Feldern ab (Reflexe & Stellungsspiel). Wähle ${PG.k} Felder – schießt er in eins davon, hältst du.`:`Der Keeper deckt <b>${PG.k} von 9</b> Feldern ab – Torchance ca. ${Math.round((9-PG.k)/9*100)} %. Obere Ecken (!) sind unhaltbarer, gehen aber zu ${Math.round(PG.risk*100)} % drüber.`;
+  modal(`<span class="badge">Elfmeterschießen · ${s}</span><h2 style="margin-top:8px">${PG.tw?'Halt ihn!':'Der entscheidende Elfer'}</h2>${penDots()}<p>${intro}</p><p class="lbl">${info}</p>${penGrid(false)}
+   <button class="big" data-a="pgo" ${PG.sel.length===need?'':'disabled'}>${PG.tw?'Bereit!':'Schießen!'} ${PG.sel.length}/${need}</button>`,[])
+  const mb=document.querySelector('#mod .mbt');if(mb)mb.remove()}
+function penGo(){const tw=PG.tw,W=[1.3,.8,1.3,1,.6,1,1.4,.8,1.4];let t,cov,over=false,win;
+  if(tw){let r=Math.random()*W.reduce((a,b)=>a+b,0);t=0;for(;t<8;t++){r-=W[t];if(r<=0)break}cov=[...PG.sel];over=t<3&&Math.random()<.08;win=over||cov.includes(t)}
+  else{t=PG.sel[0];const f=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5);cov=f.slice(0,PG.k);over=(t===0||t===2)&&Math.random()<PG.risk;win=!over&&!cov.includes(t)}
+  PG.res={t,cov,over,win};const p=ME(),u=M.u,r5=tw?[true,!win]:[win,false],seq=[...PG.pre,u===0?r5:[r5[1],r5[0]]];
+  let hx=seq.reduce((a,r)=>a+r[0],0),ax=seq.reduce((a,r)=>a+r[1],0);const ph=.75+(PG.rh-PG.ra)*.003,pa=.75+(PG.ra-PG.rh)*.003;
+  while(hx===ax){const a=Math.random()<ph,b=Math.random()<pa;hx+=a;ax+=b;seq.push([a,b])}
+  M.pen={hw:hx>ax,s:`${hx}:${ax}`,seq};const uw=M.pen.hw===(u===0);if(tw&&win&&!over)M.sv=(M.sv||0)+1;
+  if(win){M.mn=(M.mn||0)-.5;S.pop=cl(S.pop+2,0,100)}else M.mn=(M.mn||0)+.3;
+  const h=win?(tw?(over?'DRÜBER!':'GEHALTEN!'):'TOR!'):(tw?'TOR …':over?'DRÜBER …':'GEHALTEN …');
+  const tx=win?(tw?(over?`${esc(PG.opn)} jagt den Ball über die Latte – ihr seid weiter!`:`Was für eine Parade! ${esc(p.n)} hält den entscheidenden Elfer!`):`${esc(p.n)} verwandelt eiskalt – das Spiel ist entschieden!`)
+    :(tw?`${esc(PG.opn)} verwandelt. ${uw?'Im Sudden Death hat dein Team es trotzdem geschafft!':'Im Sudden Death zieht ihr den Kürzeren.'}`:`${over?'Zu hoch angesetzt.':'Der Keeper ahnt die Ecke.'} ${uw?'Zum Glück rettet dein Team dich im Sudden Death!':'Im Sudden Death ist Schluss.'}`);
+  PG.win=win;
+  modal(`<span class="badge">Endstand i.E. ${M.pen.s}</span><h2 class="${win?'up':'dn'}" style="margin-top:8px">${h}</h2>${penGrid(true)}<p>${tx}</p><p class="lbl">${PG.tw?'🧤 = deine Felder':'🧤 = Felder des Keepers'} · ⚽ = Schuss</p><button class="big" data-a="pend">Weiter</button>`,[]);
+  const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();if(win)goalPop(tw?'GEHALTEN!':'TOR!')}
+function penEnd(){$('#mod').hidden=true;const g=PG,p=ME();PG=null;
+  if(g.win){news(`${p.n} ${g.tw?'hält':'verwandelt'} den entscheidenden Elfmeter!`);celebrate({kick:'ELFMETERSCHIESSEN',t:g.tw?'Der Elfmeterkiller!':'Eiskalt vom Punkt!',s:`${p.n} entscheidet das Spiel · ${M.pen.s}`})}
+  M.pause=false;g.cb()}
 function pens(rh,ra){let x=0,y=0;const seq=[],ph=.75+(rh-ra)*.003,pa=.75+(ra-rh)*.003;
   for(let i=0;i<5;i++){const a=Math.random()<ph,b=Math.random()<pa;x+=a;y+=b;seq.push([a,b]);if(x>y+(4-i)||y>x+(4-i))break}
   while(x===y){const a=Math.random()<ph,b=Math.random()<pa;x+=a;y+=b;seq.push([a,b])}return{hw:x>y,s:`${x}:${y}`,seq}}
@@ -581,6 +632,9 @@ function step(){if(M.nat)return natStep();M.min++;M.pr=(M.pr||0)*.92;const m=AD(
   if(M.min%6===0)ball(R(25,75),R(30,70));
   if(M.min===45){if(M.quick)log('Halbzeit.');else{M.pause=true;updMatch();halftime()}}
   if(M.min>=90){M.done=true;
+    if(M.ko&&M.g[0]===M.g[1]&&S.mode==='car'&&M.on){updMatch();return penGame(M.u===0?me().r:S.teams[M.h].r,M.u===1?me().r:S.teams[M.a].r,S.teams[M.oi].r,()=>{const H=S.teams[M.h].k,A=S.teams[M.a].k;
+      log('Unentschieden – Elfmeterschießen!','g');M.pen.seq.forEach(([a,b],i)=>log(`${H} ${a?'trifft':'verschießt'} · ${A} ${b?'trifft':'verschießt'}`,'','E'+(i+1)));
+      log(`${S.teams[M.pen.hw?M.h:M.a].n} gewinnt ${M.pen.s} im Elfmeterschießen!`,'g'+((M.pen.hw?0:1)===M.u?'':' op'),'Ende');updMatch();setTimeout(finishMatch,500)})}
     if(M.ko&&M.g[0]===M.g[1]){M.pen=pens(M.u===0?me().r:S.teams[M.h].r,M.u===1?me().r:S.teams[M.a].r);const H=S.teams[M.h].k,A=S.teams[M.a].k;
       log('Unentschieden – Elfmeterschießen!','g');M.pen.seq.forEach(([a,b],i)=>log(`${H} ${a?'trifft':'verschießt'} · ${A} ${b?'trifft':'verschießt'}`,'','E'+(i+1)));
       log(`${S.teams[M.pen.hw?M.h:M.a].n} gewinnt ${M.pen.s} im Elfmeterschießen!`,'g'+((M.pen.hw?0:1)===M.u?'':' op'),'Ende')}
@@ -910,6 +964,8 @@ function natStep(){M.min++;M.pr=(M.pr||0)*.92;const p=ME(),t=[[.88,1.1],[1,1],[1
   if(M.min%6===0)ball(R(25,75),R(30,70));
   if(M.min===45){if(M.quick)log('Halbzeit.');else{M.pause=true;updMatch();halftime()}}
   if(M.min>=90){M.done=true;
+    if(M.ko&&M.g[0]===M.g[1]&&M.on){updMatch();const ro=M.u===0?[M.our,M.opp]:[M.opp,M.our];return penGame(ro[0],ro[1],M.opp,()=>{log('Unentschieden – Elfmeterschießen!','g');M.pen.seq.forEach(([x,y],i)=>log(`${x?'Treffer':'verschossen'} · ${y?'Treffer':'verschossen'}`,'','E'+(i+1)));
+      const uw=M.pen.hw===(M.u===0);log(`${uw?nown()[1]:M.oname} gewinnt ${M.pen.s} im Elfmeterschießen!`,uw?'g':'g op','Ende');updMatch();setTimeout(natFinish,500)})}
     if(M.ko&&M.g[0]===M.g[1]){const ro=M.u===0?[M.our,M.opp]:[M.opp,M.our];M.pen=pens(ro[0],ro[1]);log('Unentschieden – Elfmeterschießen!','g');M.pen.seq.forEach(([x,y],i)=>log(`${x?'Treffer':'verschossen'} · ${y?'Treffer':'verschossen'}`,'','E'+(i+1)));
       const uw=M.pen.hw===(M.u===0);log(`${uw?nown()[1]:M.oname} gewinnt ${M.pen.s} im Elfmeterschießen!`,uw?'g':'g op','Ende')}else log('Abpfiff!');
     updMatch();setTimeout(natFinish,M.quick?150:M.pen?1700:900)}
@@ -1036,6 +1092,9 @@ function act(a,v){
   if(a==='tab'){tab=v;render();$('#main').scrollTop=0;return}
   if(a==='tv'){tv=v;return render()}
   if(a==='tac'){S.tac=+v;save();return render()}
+  if(a==='pf'&&PG&&!PG.res){const i=+v,need=PG.tw?PG.k:1;if(PG.sel.includes(i))PG.sel=PG.sel.filter(x=>x!==i);else{PG.sel.push(i);if(PG.sel.length>need)PG.sel.shift()}const g=document.querySelector('#mod .pgoal'),bt=document.querySelector('#mod [data-a=pgo]');if(!g||!bt)return penShow();g.outerHTML=penGrid(false);bt.disabled=PG.sel.length!==need;bt.textContent=`${PG.tw?'Bereit!':'Schießen!'} ${PG.sel.length}/${need}`;return}
+  if(a==='pgo'&&PG&&!PG.res)return penGo();
+  if(a==='pend'&&PG)return penEnd();
   if(a==='trf'){S.trf=+v;save();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='tr'){S.tr=+v;save();return render()}
   if(a==='tf'){S.tf=+v;save();return render()}
