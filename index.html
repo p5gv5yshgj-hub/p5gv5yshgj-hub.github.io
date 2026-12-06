@@ -29,6 +29,76 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,[data-a]:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+nav.tabs.n4{grid-template-columns:repeat(4,1fr)}
+.utcols{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}.utcol{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;min-height:0}.utcol.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.utgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}.utgrid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center}
+.utfil{display:grid;grid-template-columns:1fr 1fr;gap:6px}.utfil select{font-size:14px;padding:8px}
+/* Karte */
+.utc{--k0:#7a4a24;--k1:#c88a55;--k2:#f0c08a;--ki:#2a1608;position:relative;color:var(--ki);clip-path:polygon(50% 0,100% 6%,100% 88%,50% 100%,0 88%,0 6%);background:linear-gradient(160deg,var(--k2),var(--k1) 45%,var(--k0));font-family:'Barlow Condensed';cursor:pointer;user-select:none}
+.utc.t-s{--k0:#5d646d;--k1:#b8c0c9;--k2:#f3f6f9;--ki:#1d232a}.utc.t-g{--k0:#7a5a08;--k1:#d9ae2a;--k2:#fff0a8;--ki:#2b2004}
+.utc.rare{background:radial-gradient(120% 70% at 50% 0,rgba(255,255,255,.55),transparent 55%),repeating-linear-gradient(125deg,rgba(255,255,255,.0) 0 10px,rgba(255,255,255,.18) 10px 12px),linear-gradient(160deg,var(--k2),var(--k1) 40%,var(--k0))}
+.utc.rare.t-g{--k0:#3d2a00;--k1:#c79b10;--k2:#fff6c4}.utc.rare.t-s{--k0:#2c333b;--k1:#9aa5b1}.utc.rare.t-b{--k0:#4a2a10;--k1:#b0723e}
+.utc.ico{--k0:#2a2110;--k1:#d8c08a;--k2:#fffaf0;--ki:#2a2110}
+.utc-in{position:absolute;inset:3px;clip-path:inherit;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.utc-s{width:96px;height:130px}.utc-s .utc-in{display:flex;flex-direction:column;align-items:center;padding:12px 4px 6px;gap:1px}
+.utc-top{display:flex;align-items:baseline;gap:4px;line-height:1}.utc-top b{font-size:26px;font-weight:800}.utc-top span{font-size:13px;font-weight:700;opacity:.85}
+.utc-mid{display:flex;align-items:center;gap:6px;height:20px}.utc-fl{font-size:16px;line-height:1}
+.utc-nm{font-weight:800;font-size:14px;text-transform:uppercase;text-align:center;line-height:1.05;max-width:88px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.utc-lg{font-size:11.5px;font-weight:700;background:rgba(0,0,0,.18);border-radius:6px;padding:0 5px;margin-top:2px;white-space:nowrap}
+.utc-ch{font-size:11px;letter-spacing:1px;margin-top:1px}.utc-ch.c0{color:#a33}.utc-ch.c3{color:#0a6b2a}
+.utc.oop{outline:none}.utc.oop::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ff3b3b;clip-path:inherit;pointer-events:none}
+.utc-m{width:168px;height:236px}.utc-l{width:230px;height:322px;cursor:default}
+.utc-m .utc-in,.utc-l .utc-in{padding:16px 12px 8px;display:flex;flex-direction:column}.utc-l .utc-head{padding:0 6px}
+.utc-sh{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);background-size:250% 100%;animation:utsh 4.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:overlay}
+@keyframes utsh{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+.utc-head{display:flex;justify-content:space-between;align-items:flex-start}.utc-ovr{display:flex;flex-direction:column;align-items:center;line-height:.95;gap:3px}
+.utc-fc{display:flex;align-items:center;gap:5px;margin-top:2px}.utc-ovr b{font-size:44px;font-weight:800}.utc-l .utc-ovr b{font-size:58px}.utc-ovr span{font-weight:700;font-size:16px}.utc-l .utc-ovr span{font-size:20px}.utc-ovr .utc-fl{font-size:22px}.utc-l .utc-ovr .utc-fl{font-size:28px}
+.utc-kit{margin-top:6px;margin-right:-4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.utc-name{font-weight:800;font-size:20px;text-transform:uppercase;text-align:center;border-top:1px solid rgba(0,0,0,.25);border-bottom:1px solid rgba(0,0,0,.25);margin:4px 6px 6px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.utc-l .utc-name{font-size:23px}
+.utc-st{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px;padding:0 8px}.utc-st div{display:flex;gap:4px;align-items:baseline;justify-content:center}.utc-st b{font-size:17px;font-weight:800}.utc-l .utc-st b{font-size:22px}.utc-st small{font-size:12px;font-weight:600;opacity:.8}.utc-l .utc-st small{font-size:14px}
+.utc-ft{margin-top:auto;display:flex;justify-content:center;gap:8px;font-weight:800;font-size:13px;padding-bottom:14px}.utc-l .utc-ft{font-size:16px;padding-bottom:20px}.utc-lgc{background:rgba(0,0,0,.2);border-radius:6px;padding:0 6px}
+/* Team */
+.utpitch{position:relative;height:560px;margin:0 0 12px;border-radius:18px;background:repeating-linear-gradient(180deg,#1f7a44 0 40px,#1b6e3d 40px 80px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);overflow:hidden}
+.utpitch::before{content:'';position:absolute;left:25%;right:25%;top:-1px;height:13%;border:2px solid rgba(255,255,255,.35);border-top:0}.utpitch::after{content:'';position:absolute;left:25%;right:25%;bottom:-1px;height:13%;border:2px solid rgba(255,255,255,.35);border-bottom:0}
+.utslot{position:absolute;transform:translate(-50%,-50%) scale(.82)}.utslot .utc-s{width:92px;height:124px}
+.utempty{width:84px;height:110px;border-radius:14px;border:2px dashed rgba(255,255,255,.5);background:rgba(0,0,0,.22);color:#fff;font-size:30px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}.utempty small{font-size:13px}.utempty.sm{width:72px;height:96px;transform:none}
+.utpk-w{position:relative}.utin{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-family:'Barlow Condensed';font-weight:800;font-size:11px;background:#111;color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap}.utin.dup{background:#ff9f3a;color:#111}.utin.new{background:var(--ac);color:#111}
+/* Pack-Kunst */
+.utpkrow{display:flex;gap:14px;align-items:center}.utpk.mini{flex:0 0 auto}
+.utpa{position:relative;width:180px;height:260px;border-radius:16px;overflow:hidden;background:linear-gradient(155deg,var(--p2),var(--p1) 38%,var(--p0));box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'Barlow Condensed';text-align:center}
+.utpa.sm2{width:74px;height:106px;border-radius:9px}.utpa.xl{width:230px;height:330px;border-radius:20px}
+.utpa-foil{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px),radial-gradient(90% 60% at 50% 30%,rgba(255,255,255,.35),transparent 70%)}
+.utpa-shine{position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);animation:utps 3.2s ease-in-out infinite}
+@keyframes utps{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
+.utpa-logo{position:relative;font-size:64px;font-weight:800;font-style:italic;letter-spacing:-2px;text-shadow:0 3px 0 rgba(0,0,0,.35);line-height:1}.utpa.sm2 .utpa-logo{font-size:26px}.utpa.xl .utpa-logo{font-size:86px}
+.utpa-t{position:relative;font-weight:800;font-size:20px;text-transform:uppercase;padding:0 10px;line-height:1.05;margin-top:6px;text-shadow:0 2px 0 rgba(0,0,0,.35)}.utpa.sm2 .utpa-t{font-size:10px;padding:0 4px}.utpa.xl .utpa-t{font-size:26px}
+.utpa-c{position:relative;font-size:14px;opacity:.9;margin-top:4px}.utpa.sm2 .utpa-c{display:none}
+/* Öffnungs-Overlay */
+.utpo{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.utpo-bg{position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 45%,#1a2230,#05070a 75%)}
+.utpo-rays{position:absolute;left:50%;top:45%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 6deg,transparent 6deg 18deg);animation:utrot 30s linear infinite;opacity:.6}
+@keyframes utrot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.utpo-pk{position:relative;animation:utfl 2.4s ease-in-out infinite}@keyframes utfl{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+.utpo-hint{position:relative;color:#fff;font-family:'Barlow Condensed';font-size:20px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-top:22px;animation:utbl 1.6s infinite}@keyframes utbl{50%{opacity:.35}}
+.utpo.open .utpo-pk{animation:utop .9s cubic-bezier(.6,-.3,.7,1) forwards}.utpo.open .utpo-hint{display:none}
+@keyframes utop{0%{transform:scale(1)}25%{transform:scale(1.06) rotate(-3deg)}45%{transform:scale(1.04) rotate(3deg)}70%{transform:scale(1.15);filter:brightness(2.4)}100%{transform:scale(2.6);opacity:0;filter:brightness(5)}}
+.utpo.open .utpo-rays{opacity:1;animation:utrot 6s linear infinite}
+.utpo.walk .utpo-pk,.utpo.rev .utpo-pk{display:none}.utpo.walk .utpo-bg{background:radial-gradient(60% 45% at 50% 45%,#2a2310,#030405 75%)}
+.utpo.walk.t-s .utpo-bg{background:radial-gradient(60% 45% at 50% 45%,#2a3038,#030405 75%)}
+.utw{position:relative;color:#fff;text-align:center;font-family:'Barlow Condensed'}.utw-s{animation:utws 1.5s ease-out both;display:flex;flex-direction:column;align-items:center;gap:14px}
+@keyframes utws{0%{opacity:0;transform:scale(.6);filter:blur(8px)}20%{opacity:1;transform:scale(1);filter:none}85%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
+.utw-big{font-size:140px;line-height:1;filter:drop-shadow(0 0 30px rgba(255,255,255,.35))}.utw-l{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.utw-chip{font-size:64px;font-weight:800;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:18px;padding:6px 22px}
+.utr{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}.utr-card{animation:utrc .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes utrc{0%{transform:perspective(800px) rotateY(180deg) scale(.4);opacity:0}100%{transform:perspective(800px) rotateY(0) scale(1);opacity:1}}
+.utr-burst{position:absolute;left:50%;top:40%;width:520px;height:520px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.75),rgba(255,210,80,.25) 35%,transparent 65%);animation:utbu 1.2s ease-out both}
+.utpo.t-s .utr-burst{background:radial-gradient(circle,rgba(235,240,250,.75),rgba(180,195,210,.25) 35%,transparent 65%)}.utpo.t-b .utr-burst{background:radial-gradient(circle,rgba(250,210,170,.7),rgba(200,140,90,.25) 35%,transparent 65%)}
+@keyframes utbu{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:.85}}
+.utr-cf{position:absolute;inset:0;pointer-events:none}.utr-cf i{position:absolute;left:50%;top:38%;width:8px;height:14px;background:hsl(var(--h) 90% 60%);border-radius:2px;animation:utcf 1.8s var(--d) cubic-bezier(.2,.8,.4,1) both}
+@keyframes utcf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),60vh) rotate(720deg);opacity:0}}
+.utr-go{position:relative;max-width:320px}
+.utpl{position:relative;width:100%;max-width:520px;max-height:100%;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));color:var(--ink)}.utpl h2{margin:0}.utpl .utgrid3{margin-top:12px;row-gap:16px}
+.utpl-b{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#05070a 30%);display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
@@ -543,10 +613,10 @@ function newP(pos,base,age){return{id:S.nid++,n:nm(),pos,str:Math.round(cl(base+
 const MEM={};let DB=null,UID=null;const CQS={},CBUSY={},CTIM={},CHUNK=180000;
 function lsGet(k){let v=null;try{v=localStorage.getItem(k)}catch(e){}return v||MEM[k]||null}
 function lsSet(k,v){MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
-let SL={mgr:1,car:1,ref:1,agt:1,yth:1,pre:1};try{SL.pre=+localStorage.getItem('km-slot-pre')||1;SL.agt=+localStorage.getItem('km-slot-agt')||1;SL.yth=+localStorage.getItem('km-slot-yth')||1;SL.mgr=+localStorage.getItem('km-slot-mgr')||1;SL.car=+localStorage.getItem('km-slot-car')||1;SL.ref=+localStorage.getItem('km-slot-ref')||1}catch(e){}
+let SL={mgr:1,car:1,ref:1,agt:1,yth:1,pre:1,ut:1};try{SL.ut=+localStorage.getItem('km-slot-ut')||1;SL.pre=+localStorage.getItem('km-slot-pre')||1;SL.agt=+localStorage.getItem('km-slot-agt')||1;SL.yth=+localStorage.getItem('km-slot-yth')||1;SL.mgr=+localStorage.getItem('km-slot-mgr')||1;SL.car=+localStorage.getItem('km-slot-car')||1;SL.ref=+localStorage.getItem('km-slot-ref')||1}catch(e){}
 const skey=(m,i)=>(m==='car'?KEYC:m==='ref'?KEYR:m==='agt'?KEYA:m==='yth'?KEYY:m==='pre'?'kickmanager-pre-v1':KEY)+(i>1?'-s'+i:'');
 function setSlot(m,i){SL[m]=i;try{localStorage.setItem('km-slot-'+m,i)}catch(e){}}
-function save(){const m=['car','ref','agt','yth','pre'].includes(S.mode)?S.mode:'mgr',k=skey(m,SL[m]);S._t=Date.now();const str=JSON.stringify(S);lsSet(k,str);cloudPush(k,str)}
+function save(){const m=['car','ref','agt','yth','pre','ut'].includes(S.mode)?S.mode:'mgr',k=skey(m,SL[m]);S._t=Date.now();const str=JSON.stringify(S);lsSet(k,str);cloudPush(k,str)}
 const ucol=()=>DB.collection('data/users/'+UID);
 function cloudPush(k,str){if(!DB)return;CQS[k]=str;clearTimeout(CTIM[k]);CTIM[k]=setTimeout(()=>cloudWrite(k),2500)}
 async function cloudWrite(k){if(!DB||CBUSY[k]||CQS[k]==null)return;CBUSY[k]=true;const str=CQS[k];CQS[k]=null;
@@ -562,7 +632,7 @@ async function cloudInit(){try{const u=await claude.use('user'),db=await claude.
 function load(m,i){m=m||MODE;try{const s=JSON.parse(lsGet(skey(m,i||SL[m])));return s&&s.v===4?mig(s):null}catch(e){return null}}
 function clearSave(m,i){m=m||MODE;i=i||SL[m];const k=skey(m,i);delete MEM[k];try{localStorage.removeItem(k)}catch(e){}if(DB){CQS[k]=null;ucol().doc(k).delete().catch(()=>{})}}
 const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
-function slotInfo(m,i){const s=load(m,i);if(!s)return null;if(m==='agt')return{t:(s.name||'')+' Sports',s:`Ruf ${Math.round(s.rep)} % · Saison ${s.season}`,d:s._t};if(m==='yth')return{t:s.name||'Nachwuchschef',s:`${s.club.n} · Saison ${s.season}`,d:s._t};if(m==='ref')return{t:s.name||'Schiri',s:`${RTITLE[s.lvl]||''} · Saison ${s.season}`,d:s._t};const t=s.teams[s.ci];if(m==='pre')return{t:t.n,s:`Präsident ${(s.pr||{}).pn||''} · ${LGN[t.lg]} · Saison ${s.season}`,d:s._t};if(m==='car'){const p=s.squad.find(x=>x.isMe)||{};return{t:p.n||'Spieler',s:`${t.n} · Saison ${s.season}`,d:s._t}}return{t:t.n,s:`${LGN[t.lg]} · Saison ${s.season} · ST ${Math.min(s.md+1,34)}`,d:s._t}}
+function slotInfo(m,i){const s=load(m,i);if(!s)return null;if(m==='ut')return{t:(s.ut||{}).name||'Club',s:`${Object.keys((s.ut||{}).own||{}).length} Spieler · ${((s.ut||{}).coins||0).toLocaleString('de-DE')} Münzen`,d:s._t};if(m==='agt')return{t:(s.name||'')+' Sports',s:`Ruf ${Math.round(s.rep)} % · Saison ${s.season}`,d:s._t};if(m==='yth')return{t:s.name||'Nachwuchschef',s:`${s.club.n} · Saison ${s.season}`,d:s._t};if(m==='ref')return{t:s.name||'Schiri',s:`${RTITLE[s.lvl]||''} · Saison ${s.season}`,d:s._t};const t=s.teams[s.ci];if(m==='pre')return{t:t.n,s:`Präsident ${(s.pr||{}).pn||''} · ${LGN[t.lg]} · Saison ${s.season}`,d:s._t};if(m==='car'){const p=s.squad.find(x=>x.isMe)||{};return{t:p.n||'Spieler',s:`${t.n} · Saison ${s.season}`,d:s._t}}return{t:t.n,s:`${LGN[t.lg]} · Saison ${s.season} · ST ${Math.min(s.md+1,34)}`,d:s._t}}
 function slotsHtml(m){return `<div class="grp">Spielstände</div><div class="slots">${[1,2,3].map(i=>{const x=slotInfo(m,i),on=SL[m]===i;return x?`<div class="slot ${on?'on':''}"><button class="slot-b" data-a="sload" data-v="${i}"><span class="lbl">Platz ${i}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small>${x.d?`<small>${fmtD(x.d)}</small>`:''}</button><button class="slot-x" data-a="sdel" data-v="${i}" aria-label="Spielstand ${i} löschen">×</button></div>`:`<div class="slot empty ${on?'on':''}"><button class="slot-b" data-a="ssel" data-v="${i}"><span class="lbl">Platz ${i}</span><b>Leer</b><small>${on?'Neues Spiel landet hier':'Antippen für neues Spiel'}</small></button></div>`}).join('')}</div>`}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function news(t){S.news.unshift(t);S.news=S.news.slice(0,8)}
@@ -876,7 +946,8 @@ let LMON=null,ACT=0;
 function render(){renderCore();applyTheme();if(S&&S.view==='hub'&&Date.now()-ACT>1500){ACT=Date.now();try{achCheck()}catch(e){}}try{const el=document.querySelector('.money'),v=S&&(isMgr()?S.budget:S.mode==='yth'?S.bud:S.mode==='ref'?null:S.cash);if(el&&typeof v==='number'&&el.firstChild&&el.firstChild.nodeType===3){const k=S.mode+'|'+(SL[S.mode]||0),old=LMON&&LMON.k===k?LMON.v:v;LMON={k,v};if(Math.abs(old-v)>=1){const tn=el.firstChild,t0=performance.now(),D=700;el.classList.add('cntup');const st=n=>{const f=Math.min(1,(n-t0)/D),e=1-Math.pow(1-f,3);tn.nodeValue=eur(Math.round(old+(v-old)*e));if(f<1)requestAnimationFrame(st)};requestAnimationFrame(st);setTimeout(()=>el.classList.remove('cntup'),600)}}}catch(e){}}
 let HOF=false;
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}
-  if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():pickView();return}
+  if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
+  if(S.mode==='ut')return utRender();
   if(S.mode==='ref')return refRender();if(S.mode==='agt')return agtRender();if(S.mode==='yth')return ythRender();if(S.mode==='pre'&&S.view!=='match')return preRender();
   if(S.view==='ntsq'&&S.nt){a.innerHTML=ntSquadView();return}
   if(S.view==='match'){a.innerHTML=M&&M.nat?natView():matchView();updMatch();return}
@@ -1545,7 +1616,7 @@ const kitSvg=(c,num,s,key)=>{const h=hsh(key),c2=col2(c),pt=h%4,id='ks'+(h%9973)
   return `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="40" height="40" fill="${c}"/>${PT}<rect width="40" height="40" fill="url(#${id}g)"/><path d="M4 9l3 8" stroke="${c2}" stroke-width="2"/><path d="M36 9l-3 8" stroke="${c2}" stroke-width="2"/></g><path d="${body}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 4c1 3 4 5 7 5s6-2 7-5" fill="none" stroke="${c2}" stroke-width="2"/><text x="20" y="29" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${lum(c)>.6&&!pt?'#1a1a1a':'#fff'}" stroke="rgba(0,0,0,.5)" stroke-width="${pt||lum(c)<=.6?1.6:0}" paint-order="stroke">${num}</text></svg>`};
 const shirt=(p,s)=>{const t=me();return kitSvg(t.c,p.num,s,t.n)};
 const msw=()=>`<button class="msw" data-a="mode">⇄ Modus</button>`;
-const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button><button data-a="pmode" data-v="pre" class="${MODE==='pre'?'on':''}">Präsident</button></div><button class="hofb" data-a="hof">🏆 Ruhmeshalle · Erfolge · Trophäen</button><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 54</div>`;
+const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button><button data-a="pmode" data-v="pre" class="${MODE==='pre'?'on':''}">Präsident</button><button data-a="pmode" data-v="ut" class="${MODE==='ut'?'on':''}">Ultimate Team</button></div><button class="hofb" data-a="hof">🏆 Ruhmeshalle · Erfolge · Trophäen</button><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 55</div>`;
 function storeMode(){try{localStorage.setItem('km-mode',MODE)}catch(e){}}
 function salFor(i){const p=ME();return Math.round(Math.max(2,(p.str-45)**2*.08)*[0,3,1.6,1,.5][S.teams[i].lg]*(1+S.pk.ber*.08))}
 function setSal(){S.sal=salFor(S.ci)}
@@ -2441,6 +2512,253 @@ function capCard(){const c=S.cx,ch=Math.round(chem()),m=c.men&&P(c.men.id),eff=M
   else men='<p class="lbl" style="margin:8px 0 0">Ab Vize-Kapitän oder 26 Jahren kannst du einen jungen Mitspieler als Mentor fördern.</p>';
   return `<div class="card"><div class="row2" style="justify-content:space-between"><h2>Kabine</h2><span class="badge">${c.cap>=2?'©️ Kapitän':c.cap>=1?'Vize-Kapitän':'Spieler'}</span></div><div class="lbl" style="margin:4px 0 4px">Teamchemie ${ch} % · Teamstärke ${eff>=0?'+':''}${eff} %</div><div class="bar"><i style="width:${ch}%;background:${ch<40?'var(--bad)':ch>=70?'var(--gd)':'var(--ok)'}"></i></div>${c.cap<1?'<p class="lbl" style="margin:8px 0 0">Als (Vize-)Kapitän triffst du Kabinen-Entscheidungen und prägst die Teamchemie.</p>':''}${men}</div>`}
 
+/* ===== Ultimate Team: Stammdaten (NICHT ändern – Kartenpool hängt davon ab) ===== */
+const UTN=[
+['GER','🇩🇪','Deutschland',4,'Jonas Luca Leon Finn Paul Elias Noah Ben Tim Niklas Jan Kevin Dennis Marco Mats Kai Timo Erik Moritz Felix Lukas Maximilian Julian Florian Tobias Sebastian Philipp Simon David Fabian Jannik Nico Robin Marcel Pascal Dominik Christian Patrick Marvin Lennart Tom Henrik Malte Ole Lars Sven Jakob Johannes Benedikt Konstantin Vincent Anton Emil Theo Max Joshua Leonard Mika Bastian Torben Hannes Jonathan Marius Steffen Daniel Kilian Till Lasse Gerrit Jens Arne','Müller Schmidt Schneider Fischer Weber Meyer Wagner Becker Schulz Hoffmann Schäfer Koch Bauer Richter Klein Wolf Schröder Neumann Schwarz Zimmermann Braun Krüger Hofmann Hartmann Lange Schmitt Werner Schmitz Krause Meier Lehmann Schmid Schulze Maier Köhler Herrmann König Walter Mayer Huber Kaiser Fuchs Peters Lang Scholz Möller Weiß Jung Hahn Schubert Vogel Friedrich Keller Günther Frank Berger Winkler Roth Beck Lorenz Baumann Franke Albrecht Schuster Simon Ludwig Böhm Winter Kraus Martin Schumacher Krämer Vogt Stein Jäger Otto Sommer Groß Seidel Heinrich Brandt Haas Schreiber Graf Schulte Dietrich Ziegler Kuhn Kühn Pohl Engel Horn Busch Bergmann Thomas Voigt Sauer Arnold Wolff Pfeiffer Brinkmann Wolters Terhorst Hülsmann Kemper Ebert Grabowski Szymanski Kowalski'],
+['ENG','🏴󠁧󠁢󠁥󠁮󠁧󠁿','England',4,'Harry Jack Oliver Charlie George Jacob Thomas James William Joshua Daniel Samuel Joseph Ben Luke Mason Callum Kieran Reece Jordan Declan Marcus Jude Bukayo Phil Conor Aaron Kyle Tyrone Ollie Ryan Lewis Jamie Liam Ross Dean Nathan Owen','Smith Jones Taylor Brown Williams Wilson Johnson Davies Robinson Wright Thompson Evans Walker White Roberts Green Hall Wood Jackson Clarke Hughes Edwards Turner Harris Cooper Ward Morris King Baker Harrison Morgan Allen Bennett Carter Mitchell Parker Shaw Fletcher Barnes Webb Lloyd Henderson Foster Holmes Gibbs Palmer'],
+['ESP','🇪🇸','Spanien',5,'Pablo Alejandro Daniel Álvaro Adrián David Javier Sergio Carlos Mario Iker Unai Marcos Rodrigo Hugo Diego Raúl Iván Rubén Jorge Miguel Gonzalo Marc Pau Pedro Fermín Ander Mikel Aitor Dani Nacho Borja Íñigo Jesús Víctor Rafael','García Fernández González Rodríguez López Martínez Sánchez Pérez Gómez Martín Jiménez Ruiz Hernández Díaz Moreno Muñoz Álvarez Romero Alonso Gutiérrez Navarro Torres Domínguez Vázquez Ramos Gil Ramírez Serrano Blanco Molina Morales Suárez Ortega Delgado Castro Ortiz Rubio Marín Sanz Iglesias Medina Garrido Cortés Castillo Santos Lozano Guerrero Cano Prieto Méndez'],
+['ITA','🇮🇹','Italien',3,'Francesco Alessandro Lorenzo Leonardo Mattia Andrea Gabriele Riccardo Tommaso Edoardo Matteo Giuseppe Antonio Federico Davide Marco Luca Simone Nicolò Stefano Giorgio Daniele Fabio Alessio Ciro Gianluca Sandro Manuel Filippo Pietro','Rossi Russo Ferrari Esposito Bianchi Romano Colombo Ricci Marino Greco Bruno Gallo Conti De Luca Mancini Costa Giordano Rizzo Lombardi Moretti Barbieri Fontana Santoro Mariani Rinaldi Caruso Ferrara Galli Martini Leone Longo Gentile Martinelli Vitale Lombardo Serra Coppola De Santis Marchetti Parisi Villa Conte Ferri Fabbri Bellini'],
+['FRA','🇫🇷','Frankreich',6,'Lucas Hugo Louis Gabriel Arthur Jules Adam Raphaël Léo Nathan Ethan Théo Tom Mathis Enzo Maxime Antoine Kylian Ousmane Aurélien William Ibrahima Moussa Youssouf Benjamin Clément Jordan Kingsley Mamadou Wesley Randal Dayot Eduardo Warren Bradley','Martin Bernard Dubois Thomas Robert Richard Petit Durand Leroy Moreau Simon Laurent Lefebvre Michel Garcia David Bertrand Roux Vincent Fournier Morel Girard André Lefèvre Mercier Dupont Lambert Bonnet François Martinez Legrand Garnier Faure Rousseau Blanc Guerin Muller Henry Roussel Nicolas Perrin Morin Mathieu Clément Gauthier Diallo Camara Traoré Koné Sissoko'],
+['POR','🇵🇹','Portugal',4,'João Rodrigo Francisco Martim Santiago Tomás Afonso Duarte Miguel Gonçalo Diogo Rúben Bernardo Bruno Nuno Rafael Pedro Vitinha André Ricardo Fábio Renato Tiago Gonçalo Hélder','Silva Santos Ferreira Pereira Oliveira Costa Rodrigues Martins Jesus Sousa Fernandes Gonçalves Gomes Lopes Marques Alves Almeida Ribeiro Pinto Carvalho Teixeira Moreira Correia Mendes Nunes Soares Vieira Monteiro Cardoso Rocha Neves Coelho Cruz Cunha Pires Ramos Reis Simões Antunes Matos'],
+['NED','🇳🇱','Niederlande',4,'Daan Sem Levi Finn Luuk Milan Bram Jesse Thijs Lars Tim Noah Ruben Stefan Virgil Frenkie Memphis Cody Denzel Jurriën Teun Xavi Joey Sven Wout Quinten Ryan Mats Jorrel Micky','de Jong de Vries van den Berg van Dijk Bakker Janssen Visser Smit Meijer de Boer Mulder de Groot Bos Vos Peters Hendriks van Leeuwen Dekker Brouwer de Wit Dijkstra Smits de Graaf van der Meer van der Linden Kok Jacobs de Haan Vermeulen van den Heuvel van der Veen van den Broek de Bruijn de Bruin van der Heijden Schouten'],
+['TUR','🇹🇷','Türkei',2,'Mehmet Mustafa Ahmet Ali Hüseyin Hasan İbrahim İsmail Osman Yusuf Murat Emre Burak Arda Kerem Hakan Cengiz Ferdi Orkun Kaan Barış Mert Semih Ozan Okay Çağlar Salih Abdülkadir','Yılmaz Kaya Demir Şahin Çelik Yıldız Yıldırım Öztürk Aydın Özdemir Arslan Doğan Kılıç Aslan Çetin Kara Koç Kurt Özkan Şimşek Polat Korkmaz Özer Güler Akın Ünal Erdem Kahveci Söyüncü Ayhan Bardakcı Akgün'],
+['BEL','🇧🇪','Belgien',3,'Lucas Louis Noah Arthur Jules Adam Liam Victor Kevin Romelu Youri Thibaut Axel Leandro Charles Amadou Jérémy Arthur Dodi Zeno Loïs Maxim','Peeters Janssens Maes Jacobs Mertens Willems Claes Goossens Wouters De Smet Dubois Lambert Dupont Martin Simon Vermeulen Hermans Michiels Leclercq Lemmens Pauwels Aerts De Bruyne Vertonghen Tielemans Carrasco Onana Theate De Ketelaere Openda Doku Lukebakio'],
+['AUT','🇦🇹','Österreich',2,'Lukas Tobias David Jakob Maximilian Felix Paul Elias Konrad Marcel Christoph Stefan Florian Michael Xaver Patrick Nicolas Romano Kevin Andreas Philipp','Gruber Huber Bauer Wagner Müller Pichler Steiner Moser Mayer Hofer Leitner Berger Fuchs Eder Fischer Schmid Winkler Weber Schwarz Maier Schneider Reiter Mayr Schmidt Wimmer Egger Brunner Lang Baumgartner Auer Laimer Sabitzer Posch'],
+['SUI','🇨🇭','Schweiz',2,'Noah Liam Luca Gabriel Leon David Elias Nico Yann Granit Xherdan Manuel Remo Fabian Ricardo Denis Breel Silvan Djibril Ruben','Müller Meier Schmid Keller Weber Huber Schneider Meyer Steiner Fischer Gerber Brunner Baumann Frei Zimmermann Moser Widmer Wyss Graf Roth Sommer Akanji Freuler Zakaria Vargas Okafor Rieder Elvedi'],
+['DEN','🇩🇰','Dänemark',2,'William Noah Oscar Lucas Victor Malthe Oliver Alfred Carl Emil Rasmus Kasper Christian Pierre-Emile Andreas Mikkel Joachim Jonas Morten Jannik Mathias','Nielsen Jensen Hansen Pedersen Andersen Christensen Larsen Sørensen Rasmussen Jørgensen Petersen Madsen Kristensen Olsen Thomsen Christiansen Poulsen Johansen Møller Mortensen Højbjerg Eriksen Kjær Højlund Damsgaard Skov'],
+['CRO','🇭🇷','Kroatien',2,'Luka Ivan Marko Josip Mateo Ante Petar Nikola Mario Domagoj Dejan Andrej Joško Lovro Martin Borna Bruno Mislav Duje Kristijan','Horvat Kovačević Babić Marić Jurić Novak Kovačić Knežević Vuković Marković Petrović Matić Tomić Pavlović Perić Brozović Modrić Kramarić Gvardiol Stanišić Sučić Majer Vlašić Livaković Šutalo Budimir Pašalić'],
+['POL','🇵🇱','Polen',2,'Jakub Kacper Szymon Filip Jan Antoni Mateusz Bartosz Piotr Robert Kamil Krzysztof Wojciech Łukasz Arkadiusz Przemysław Karol Sebastian Michał Paweł','Nowak Kowalski Wiśniewski Wójcik Kowalczyk Kamiński Lewandowski Zieliński Szymański Woźniak Dąbrowski Kozłowski Jankowski Mazur Kwiatkowski Krawczyk Piotrowski Grabowski Nowakowski Pawłowski Michalski Bednarek Szczęsny Milik Frankowski Zalewski Kiwior'],
+['BRA','🇧🇷','Brasilien',8,'Gabriel Lucas Matheus Pedro Guilherme Rafael Gustavo Felipe Bruno João Vinícius Rodrygo Neymar Thiago Éder Casemiro Fabinho Marquinhos Alisson Ederson Richarlison Raphinha Antony Endrick Savinho Danilo Alex Douglas Wendell Igor André Murilo Kaio Yan Luiz Caio Diego Renan Everton Willian Paulo','Silva Santos Oliveira Souza Rodrigues Ferreira Alves Pereira Lima Gomes Costa Ribeiro Martins Carvalho Almeida Lopes Soares Fernandes Vieira Barbosa Rocha Dias Nascimento Andrade Moreira Nunes Marques Machado Mendes Freitas Cardoso Ramos Gonçalves Santana Teixeira Araújo Moraes Campos Pinto Monteiro Correia Batista Duarte Leite Militão Paquetá Martinelli Bremer Guimarães Firmino'],
+['ARG','🇦🇷','Argentinien',6,'Mateo Santiago Juan Benjamín Thiago Lautaro Julián Rodrigo Enzo Alexis Nicolás Giovani Ángel Leandro Cristian Lisandro Nahuel Exequiel Alejandro Gonzalo Facundo Franco Germán Paulo Emiliano Valentín Agustín Matías Leonel Ezequiel','González Rodríguez Gómez Fernández López Díaz Martínez Pérez García Sánchez Romero Sosa Álvarez Torres Ruiz Ramírez Flores Acosta Benítez Medina Herrera Suárez Aguirre Giménez Gutiérrez Pereyra Rojas Molina Castro Ortiz Paredes Otamendi Molina Palacios Mac Allister Garnacho Almada Simeone Barco'],
+['URU','🇺🇾','Uruguay',2,'Federico Luis Darwin Rodrigo Ronald José Sebastián Maximiliano Giorgian Nicolás Matías Facundo Manuel Agustín Mathías Santiago Brian Diego Fernando','Rodríguez González Pérez Fernández López Martínez García Silva Suárez Cavani Valverde Núñez Araújo Bentancur Giménez Olivera Pellistri Ugarte Viña Godín De Arrascaeta Torreira Varela Cáceres'],
+['COL','🇨🇴','Kolumbien',2,'Juan James Luis Radamel Davinson Jhon Yerry Daniel Carlos Mateus Rafael Wílmar Jhon Jefferson Richard Camilo Kevin Yaser Johan Andrés','Rodríguez Díaz Muñoz Sánchez Mina Cuadrado Arias Uribe Lerma Borja Ospina Asprilla Córdoba Barrios Castaño Durán Lucumí Valencia Moreno Quintero Ríos Hernández Vargas Mosquera'],
+['MEX','🇲🇽','Mexiko',2,'Santiago Mateo Diego Hirving Raúl Edson César Guillermo Héctor Andrés Luis Jesús Orbelín Alexis Uriel Gerardo Johan Roberto Carlos Érick','Hernández García Martínez López González Rodríguez Pérez Sánchez Ramírez Flores Lozano Jiménez Álvarez Vega Gallardo Ochoa Moreno Herrera Romo Chávez Montes Gutiérrez Antuna Pineda Araujo'],
+['USA','🇺🇸','USA',2,'Christian Weston Tyler Gio Tim Brenden Sergiño Antonee Matt Zack Josh Jordan Yunus Folarin Ricardo Chris Haji Miles Cameron Joe Malik Owen','Pulisic McKennie Adams Reyna Weah Aaronson Dest Robinson Turner Steffen Sargent Morris Musah Balogun Pepi Richards Wright Ream Long Carter-Vickers Scally Tillman Johnson Miller Davis Anderson Brooks Green Hill'],
+['JPN','🇯🇵','Japan',2,'Takefusa Kaoru Wataru Takumi Daichi Ritsu Junya Ko Hiroki Takehiro Ayase Kyogo Daizen Yuki Kento Shogo Takuma Koki Shuto Hidemasa','Kubo Mitoma Endo Minamino Kamada Doan Ito Itakura Sakai Tomiyasu Ueda Furuhashi Maeda Soma Hashioka Taniguchi Asano Machida Morita Tanaka Suzuki Sato Watanabe Yamamoto Nakamura Kobayashi Kato Yoshida Yamada'],
+['KOR','🇰🇷','Südkorea',2,'Heung-min Kang-in Min-jae Hee-chan Ui-jo Woo-young Gue-sung In-beom Jae-sung Young-woo Seung-ho Jun-ho Hyun-woo Tae-hwan Chang-hoon','Son Lee Kim Hwang Cho Jung Park Choi Kang Paik Yoon Jang Lim Han Oh Seo Shin Kwon Hong Jeong'],
+['SEN','🇸🇳','Senegal',2,'Sadio Ismaïla Idrissa Kalidou Édouard Nampalys Pape Iliman Nicolas Boulaye Habib Abdou Krépin Bamba Cheikhou Moussa Lamine Formose Youssouf Abdoulaye','Mané Sarr Gueye Koulibaly Mendy Diallo Ndiaye Dia Diatta Jakobs Camara Sabaly Ciss Kouyaté Niakhaté Diouf Seck Faye Ba Sow Cissé Diop Badji Thiam'],
+['CIV','🇨🇮','Elfenbeinküste',2,'Franck Sébastien Simon Nicolas Wilfried Serge Odilon Jean-Philippe Ibrahim Evan Seko Willy Ousmane Oumar Christian Hamed Amad Yan Karim Jérémie','Kessié Haller Adingra Pépé Zaha Aurier Kossounou Krasso Sangaré Ndicka Fofana Boly Diomandé Konaté Kouamé Traoré Diallo Seri Gbamin Gradel Boga Bamba Doumbia Coulibaly'],
+['NGA','🇳🇬','Nigeria',2,'Victor Ademola Samuel Wilfred Alex Calvin Kelechi Taiwo Moses Ola Frank Joe Terem Paul Raphael Semi Bright Chidera Cyriel Zaidu','Osimhen Lookman Chukwueze Ndidi Iwobi Bassey Iheanacho Awoniyi Simon Aina Onyeka Aribo Moffi Onuachu Onyekuru Ajayi Ekong Okoye Nwakali Uzoho Ejuke Dessers Sanusi Okafor'],
+['GHA','🇬🇭','Ghana',1.5,'Mohammed Thomas Jordan André Iñaki Antoine Kamaldeen Daniel Tariq Abdul Ernest Joseph Alexander Osman Fatawu Kudus Majeed Salis Denis','Kudus Partey Ayew Williams Semenyo Sulemana Salisu Djiku Lamptey Amartey Fatawu Bukari Nuamah Paintsil Odoi Ati-Zigi Baba Abdul Samed Owusu Mensah Asamoah Boateng Agyemang'],
+['MAR','🇲🇦','Marokko',2,'Achraf Hakim Sofyan Youssef Azzedine Nayef Noussair Romain Yassine Abdelhamid Selim Bilal Amine Ilias Brahim Zakaria Abde Ismael Eliesse Oussama','Hakimi Ziyech Amrabat En-Nesyri Ounahi Aguerd Mazraoui Saïss Bounou Sabiri Amallah El Khannouss Adli Akhomach Díaz Aboukhlal Ezzalzouli Saibari Ben Seghir Belammari Attiyat-Allah El Kaabi Harit'],
+['ALG','🇩🇿','Algerien',1,'Riyad Ismaël Saïd Houssem Ramy Youcef Baghdad Aïssa Ramiz Amine Farès Rayan Mohamed Adam Nabil','Mahrez Bennacer Benrahma Aouar Bensebaini Atal Bounedjah Mandi Zerrouki Gouiri Chaïbi Aït-Nouri Amoura Belaïli Feghouli Slimani Ounas Bentaleb Mandrea Tougai'],
+['CMR','🇨🇲','Kamerun',1.5,'André-Frank Vincent Bryan Karl Toko Eric Maxim Jean-Charles Georges-Kévin Nicolas Pierre Olivier Christopher Martin Collins Samuel Carlos','Zambo Anguissa Aboubakar Mbeumo Toko Ekambi Choupo-Moting Castelletto Nkoudou Onana Moukoudi Ngamaleu Kunde Hongla Ntcham Wooh Fai Tolo Baleba Bassogog Mbaizo Nouhou Etame'],
+['SRB','🇷🇸','Serbien',2,'Dušan Aleksandar Sergej Filip Nemanja Strahinja Luka Lazar Saša Andrija Veljko Ivan Miloš Darko Uroš Nikola Marko Srđan','Vlahović Mitrović Milinković-Savić Kostić Gudelj Pavlović Jović Samardžić Lukić Živković Birmančević Ilić Veljković Lazović Račić Tadić Babić Mladenović Stojanović Đorđević Petrović Jovanović'],
+['SWE','🇸🇪','Schweden',2,'Alexander Dejan Viktor Emil Isak Jesper Ludwig Hugo Anthony Gustaf Mattias Robin Kristoffer Victor Yasin Samuel Jens Oscar Elliot Lucas','Isak Kulusevski Gyökeres Forsberg Lindelöf Augustinsson Karlström Ekdal Svensson Larsson Olsson Karlsson Nilsson Eriksson Andersson Johansson Lindqvist Holm Bergvall Ayari Elanga Hien'],
+['NOR','🇳🇴','Norwegen',2,'Erling Martin Alexander Sander Kristoffer Leo Antonio Oscar Jørgen Fredrik Patrick Julian Morten Mohamed Marcus Ola Andreas Stian Aron','Haaland Ødegaard Sørloth Berge Ajer Østigård Nusa Bobb Strand Larsen Aursnes Berg Ryerson Thorsby Elyounoussi Holmgren Pedersen Solbakken Bjørkan Meling Hauge Nyland'],
+['SCO','🏴󠁧󠁢󠁳󠁣󠁴󠁿','Schottland',1,'Andrew Scott John Kieran Callum Billy Che Lewis Ryan Stuart Angus Kenny Grant Lyndon Jack Nathan Craig Ross Liam','Robertson McTominay McGinn Tierney McGregor Gilmour Adams Ferguson Christie Armstrong Gunn Hanley Porteous McLean Dykes Shankland Hendry Patterson Taylor McKenna Campbell Stewart'],
+['CZE','🇨🇿','Tschechien',1,'Patrik Tomáš Adam Vladimír Antonín Lukáš Jan Ladislav David Václav Matěj Pavel Michal Ondřej Jakub','Schick Souček Hložek Coufal Barák Provod Holeš Krejčí Jurásek Černý Chorý Kuchta Staněk Zima Hranáč Sadílek Doudera Vitík Lingr Šulc'],
+['UKR','🇺🇦','Ukraine',1,'Oleksandr Mykhailo Artem Viktor Illia Andriy Vitaliy Georgiy Roman Mykola Anatoliy Ruslan Taras Yukhym Heorhiy','Zinchenko Mudryk Dovbyk Tsygankov Zabarnyi Lunin Malinovskyi Sudakov Yaremchuk Mykolenko Shaparenko Stepanenko Trubin Konoplia Svatok Yarmolenko Brazhko Bondar Tymchyk Matviyenko'],
+['IRL','🇮🇪','Irland',1,'Seamus Evan Nathan Caoimhín Chiedozie Adam Troy Josh Jason Michael Will Andrew Dara Festy Mikey Shane Conor Gavin','Coleman Ferguson Collins Kelleher Ogbene Idah Parrott Cullen Knight Obafemi Smallbone Omobamidele Shea Ebosele Johnston Brady Doherty Hendrick Molumby Robinson Duffy Keane Long']];
+/* Ligen: GER1–4 aus DOM, Ausland aus FOR (je 1. Liga) */
+const UTLC={England:'ENG',Spanien:'ESP',Italien:'ITA',Frankreich:'FRA',Portugal:'POR',Niederlande:'NED','Türkei':'TUR',Belgien:'BEL','Österreich':'AUT',Schweiz:'SUI','Dänemark':'DEN',Kroatien:'CRO',Polen:'POL'};
+const UTLF={England:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'};
+const UTDOMSH={GER:.6,ENG:.38,ESP:.55,ITA:.45,FRA:.5,POR:.45,NED:.55,TUR:.5,BEL:.45,AUT:.55,SUI:.5,DEN:.6,CRO:.6,POL:.6};
+/* Positionen */
+const UTP=['TW','LV','IV','RV','ZDM','ZM','ZOM','LM','RM','LF','RF','MS'];
+const UTPG={TW:'TW',LV:'ABW',IV:'ABW',RV:'ABW',ZDM:'MIT',ZM:'MIT',ZOM:'MIT',LM:'MIT',RM:'MIT',LF:'STU',RF:'STU',MS:'STU'};
+const UTALT={TW:[],LV:['LM','IV'],IV:['ZDM','LV','RV'],RV:['RM','IV'],ZDM:['ZM','IV'],ZM:['ZDM','ZOM'],ZOM:['ZM','MS','LF','RF'],LM:['LF','LV','ZM'],RM:['RF','RV','ZM'],LF:['LM','MS','RF'],RF:['RM','MS','LF'],MS:['ZOM','LF','RF']};
+const UTW={TW:[1,1,1,1,1,1],LV:[.25,0,.15,.1,.35,.15],IV:[.1,0,.1,.05,.5,.25],RV:[.25,0,.15,.1,.35,.15],ZDM:[.05,.05,.2,.1,.4,.2],ZM:[.1,.1,.4,.25,.1,.05],ZOM:[.1,.25,.3,.3,0,.05],LM:[.3,.15,.25,.25,0,.05],RM:[.3,.15,.25,.25,0,.05],LF:[.3,.25,.15,.3,0,0],RF:[.3,.25,.15,.3,0,0],MS:[.2,.5,.05,.15,0,.1]};
+const UTA={TW:[['Reflexkönig',[2,-6,-4,4,0,-2]],['Mitspielender Keeper',[-3,4,6,-2,2,-1]],['Strafraumbeherrscher',[-2,0,-3,0,6,-6]],['Allrounder',[0,0,0,0,0,0]]],
+ IV:[['Zweikämpfer',[-8,-30,-12,-18,6,6]],['Spieleröffner',[-6,-28,2,-10,3,-2]],['Schneller Verteidiger',[8,-32,-14,-12,3,-2]],['Turm',[-14,-25,-16,-22,5,11]]],
+ LV:[['Offensiver Außenverteidiger',[8,-18,2,3,-3,-6]],['Defensiver Außenverteidiger',[0,-28,-10,-8,5,3]],['Flankengeber',[4,-20,7,-2,-3,-8]]],
+ ZDM:[['Abräumer',[-8,-20,-5,-10,5,9]],['Tiefer Spielmacher',[-10,-14,6,0,0,-6]],['Box-to-Box',[2,-10,-2,-4,0,5]]],
+ ZM:[['Spielmacher',[-6,-6,7,4,-22,-10]],['Box-to-Box',[3,-4,0,-2,-8,5]],['Techniker',[-2,-8,3,7,-18,-8]]],
+ ZOM:[['Zehner',[-2,0,7,6,-35,-14]],['Schattenstürmer',[5,5,-1,3,-38,-12]],['Kreativspieler',[-4,-4,8,6,-36,-16]]],
+ LM:[['Flügelflitzer',[11,-6,-2,4,-36,-14]],['Flankengeber',[4,-8,6,0,-30,-10]],['Inverser Flügel',[5,1,0,6,-38,-14]]],
+ LF:[['Dribbler',[8,-2,-2,9,-40,-14]],['Inside-Forward',[6,5,-2,5,-42,-12]],['Sprinter',[13,-4,-4,3,-42,-16]]],
+ MS:[['Knipser',[0,7,-10,-2,-44,1]],['Sprinter',[11,2,-12,0,-46,-6]],['Zielspieler',[-12,4,-10,-8,-40,11]],['Komplettstürmer',[2,3,-4,2,-40,3]],['Falsche Neun',[-2,1,5,7,-42,-8]]]};
+UTA.RV=UTA.LV;UTA.RM=UTA.LM;UTA.RF=UTA.LF;
+const UTSQ=['TW','TW','TW','IV','IV','IV','IV','IV','LV','LV','RV','RV','LV','RV','ZDM','ZDM','ZDM','ZM','ZM','ZM','ZM','ZOM','ZOM','LM','LM','RM','RM','LF','RF','MS','MS','MS','MS'];
+/* 20 Formationen: [Name, [[Pos,x,y]…]] – x 0–100 (links→rechts), y 0–100 (Angriff oben) */
+const UTF=[
+['4-4-2',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['LM',14,44],['ZM',38,48],['ZM',62,48],['RM',86,44],['MS',38,16],['MS',62,16]]],
+['4-4-2 (2)',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['LM',14,42],['ZDM',38,54],['ZDM',62,54],['RM',86,42],['MS',38,16],['MS',62,16]]],
+['4-1-2-1-2',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',50,58],['LM',20,44],['RM',80,44],['ZOM',50,32],['MS',38,14],['MS',62,14]]],
+['4-1-2-1-2 (2)',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',50,58],['ZM',32,46],['ZM',68,46],['ZOM',50,32],['MS',38,14],['MS',62,14]]],
+['4-3-3',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZM',28,48],['ZM',50,52],['ZM',72,48],['LF',16,20],['MS',50,14],['RF',84,20]]],
+['4-3-3 (2)',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',50,56],['ZM',30,44],['ZM',70,44],['LF',16,20],['MS',50,14],['RF',84,20]]],
+['4-3-3 (3)',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',36,56],['ZDM',64,56],['ZM',50,42],['LF',16,20],['MS',50,14],['RF',84,20]]],
+['4-3-3 (4)',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZM',32,50],['ZM',68,50],['ZOM',50,36],['LF',16,20],['MS',50,14],['RF',84,20]]],
+['4-2-3-1',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',36,56],['ZDM',64,56],['ZOM',22,34],['ZOM',50,32],['ZOM',78,34],['MS',50,13]]],
+['4-2-3-1 (2)',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',36,56],['ZDM',64,56],['LM',14,36],['ZOM',50,32],['RM',86,36],['MS',50,13]]],
+['4-3-2-1',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZM',26,50],['ZM',50,54],['ZM',74,50],['LF',33,28],['RF',67,28],['MS',50,13]]],
+['4-4-1-1',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['LM',14,46],['ZM',38,50],['ZM',62,50],['RM',86,46],['ZOM',50,30],['MS',50,13]]],
+['4-5-1',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['LM',12,40],['ZM',50,54],['ZOM',33,36],['ZOM',67,36],['RM',88,40],['MS',50,13]]],
+['4-1-4-1',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',50,58],['LM',12,40],['ZM',36,42],['ZM',64,42],['RM',88,40],['MS',50,13]]],
+['4-2-2-2',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZDM',36,56],['ZDM',64,56],['ZOM',22,34],['ZOM',78,34],['MS',38,14],['MS',62,14]]],
+['4-2-4',[['TW',50,92],['LV',14,72],['IV',38,76],['IV',62,76],['RV',86,72],['ZM',36,50],['ZM',64,50],['LF',12,20],['MS',38,14],['MS',62,14],['RF',88,20]]],
+['3-5-2',[['TW',50,92],['IV',26,76],['IV',50,78],['IV',74,76],['ZDM',36,58],['ZDM',64,58],['LM',10,42],['ZOM',50,36],['RM',90,42],['MS',38,14],['MS',62,14]]],
+['3-4-3',[['TW',50,92],['IV',26,76],['IV',50,78],['IV',74,76],['LM',12,46],['ZM',38,50],['ZM',62,50],['RM',88,46],['LF',18,20],['MS',50,14],['RF',82,20]]],
+['3-4-2-1',[['TW',50,92],['IV',26,76],['IV',50,78],['IV',74,76],['LM',12,48],['ZM',38,52],['ZM',62,52],['RM',88,48],['LF',33,28],['RF',67,28],['MS',50,13]]],
+['5-3-2',[['TW',50,92],['LV',10,64],['IV',30,76],['IV',50,78],['IV',70,76],['RV',90,64],['ZM',28,46],['ZM',50,50],['ZM',72,46],['MS',38,16],['MS',62,16]]]];
+
+/* ===== Ultimate Team: Kartenpool-Generator (deterministisch, Seed fix) ===== */
+function utRng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let UTDB=null;
+function utDB(){if(UTDB)return UTDB;const rnd=utRng(20261206),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),gs=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return s-3};
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const N=UTN.map(n=>({c:n[0],f:n[1],n:n[2],w:n[3],fn:n[4].split(' '),ln:n[5].split(' '),used:new Set(),bag:{}}));const NI={};N.forEach((n,i)=>NI[n.c]=i);
+  /* Ligen & Vereine */
+  const L=[],C=[],usedK=new Set();
+  DOM.forEach((s,li)=>{const id='GER'+(li+1);L.push({id,f:'🇩🇪',land:'Deutschland',nat:'GER',n:LGN?LGN[li+1]:(li+1)+'. Liga',s:'GER '+(li+1),tier:li+1});s.split('|').forEach(e=>{const [n,r,c]=e.split(':');C.push({n,r:+r,c,lg:id,k:mkCode(n,usedK),sz:[66,56,40,30][li]})})});
+  FOR.forEach(([fl,land,base,s])=>{const code=UTLC[land]||land.slice(0,3).toUpperCase(),id=code+'1';L.push({id,f:UTLF[land]||fl,land,nat:code,n:'1. Liga',s:code+' 1',tier:1});s.split('|').forEach((e,k)=>{const [n,c]=e.split(':');C.push({n,r:Math.round(base+.5-k*2.3),c,lg:id,k:mkCode(n,usedK),sz:0})})});
+  const domSum=C.filter(c=>c.sz).reduce((a,c)=>a+c.sz,0),fc=C.filter(c=>!c.sz);fc.forEach((c,i)=>c.sz=Math.floor((10000-domSum)/fc.length)+(i<(10000-domSum)%fc.length?1:0));
+  const LI={};L.forEach((l,i)=>LI[l.id]=i);const wsum=N.reduce((a,n)=>a+n.w,0);
+  const pickNat=lg=>{const dn=L[LI[lg]].nat,sh=UTDOMSH[dn]||.5;if(NI[dn]!=null&&rnd()<sh)return NI[dn];let r=rnd()*wsum;for(let i=0;i<N.length;i++){r-=N[i].w;if(r<=0)return i}return 0};
+  const P=[],RAW=[],JOBS=[];
+  C.forEach((cl,ci)=>{const pos=[];for(let i=0;i<cl.sz;i++)pos.push(UTSQ[i%UTSQ.length]);shuf(pos);
+    for(let k=0;k<cl.sz;k++){const ps=pos[k],ni=pickNat(cl.lg),nat=N[ni];
+      const bag=nat.bag[ps]||(nat.bag[ps]=[]);if(!bag.length){UTA[ps].forEach((a,j)=>bag.push(j));shuf(bag)}const ai=bag.pop(),ar=UTA[ps][ai];
+      const tgt0=cl.r+2.5-19*Math.pow(k/cl.sz,1.25)+gs()*2.3;RAW.push(tgt0);
+      const no=ar[1].map(()=>Math.round(gs()*4.5)),idx=P.length;P.push(null);JOBS.push(tgt=>{const at=ar[1].map((o,i)=>tgt+o+no[i]),w=UTW[ps];const ov=()=>Math.round(at.reduce((a,v,i)=>a+Math.max(15,Math.min(99,v))*w[i],0)/w.reduce((a,b)=>a+b,0));
+      for(let it=0;it<3;it++){const d=tgt-ov();if(!d)break;for(let i=0;i<6;i++)at[i]+=d}for(let i=0;i<6;i++)at[i]=Math.max(15,Math.min(99,at[i]));const r=ov();
+      let nm='';for(let t=0;t<40;t++){nm=nat.fn[Math.floor(rnd()*nat.fn.length)]+' '+nat.ln[Math.floor(rnd()*nat.ln.length)];if(!nat.used.has(nm))break}if(nat.used.has(nm))nm=nm+' '+['Jr.','II','da Costa','Filho','de la Cruz'][ri(0,4)];nat.used.add(nm);
+      const alts=UTALT[ps].filter(()=>rnd()<.38).slice(0,2);const age=Math.max(17,Math.min(37,Math.round(27+gs()*3.2-(k/cl.sz>.7?5:0))));
+      const rr=rnd(),num=ps==='TW'?(k%3?ri(12,40):1):ri(2,49);P[idx]={id:idx,n:nm,r,ps,alt:alts,at,ar:ar[0],nat:ni,cl:ci,lg:LI[cl.lg],age,rare:rr<(r>=75?.4:.28),num}})}});
+  const ord=RAW.map((v,i)=>i).sort((a,b)=>RAW[a]-RAW[b]),QT=[[0,46],[.4,64.99],[.75,74.99],[.97,84.99],[.997,89.99],[1,93.4]],qmap=q=>{for(let i=1;i<QT.length;i++)if(q<=QT[i][0]){const [q0,r0]=QT[i-1],[q1,r1]=QT[i];return Math.floor(r0+(r1-r0)*(q-q0)/(q1-q0))}return 93};
+  ord.forEach((pi,k)=>JOBS[pi](qmap((k+.5)/ord.length)));
+  UTDB={N,L,C,P};return UTDB}
+const utTier=p=>p.r>=75?'g':p.r>=65?'s':'b';const UTTN={b:'Bronze',s:'Silber',g:'Gold'};
+const utP=id=>utDB().P[id];
+function utQS(p){const r=p.r;let v=r<65?40+(r-40)*4:r<75?150+(r-65)*25:500+(r-75)*(r-75)*60;return Math.round(v*(p.rare?1.4:1)/10)*10}
+const utNat=p=>utDB().N[p.nat],utClub=p=>utDB().C[p.cl],utLg=p=>utDB().L[p.lg];
+const utCanPlay=(p,pos)=>p.ps===pos||p.alt.includes(pos);
+/* ===== Kartengrafik ===== */
+function utCard(p,sz='m',o={}){const t=utTier(p),nt=utNat(p),cb=utClub(p),lg=utLg(p),ab=p.ps==='TW'?['REF','ABS','AUF','BAL','STE','SPR']:['TEM','SCH','PAS','DRI','DEF','PHY'];
+  const cls=`utc utc-${sz} t-${t}${p.rare?' rare':''}${o.ico?' ico':''}${o.cls?' '+o.cls:''}`,da=o.a?` data-a="${o.a}" data-v="${o.v??p.id}"`:'';
+  if(sz==='s')return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-top"><b>${p.r}</b><span>${o.pos||p.ps}</span></div><div class="utc-mid"><span class="utc-fl">${nt.f}</span>${crest(cb,15)}</div><div class="utc-nm">${esc(utShort(p.n,0))}</div><div class="utc-lg">${lg.f} ${lg.s}</div>${o.chem!=null?`<div class="utc-ch c${o.chem}">${'◆'.repeat(o.chem)}${'◇'.repeat(3-o.chem)}</div>`:''}</div></div>`;
+  return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-sh"></div><div class="utc-head"><div class="utc-ovr"><b>${p.r}</b><span>${p.ps}</span><span class="utc-fc"><span class="utc-fl">${nt.f}</span>${crest(cb,sz==='l'?26:20)}</span></div><div class="utc-kit">${kitSvg(cb.c,p.num,sz==='l'?104:74,cb.n)}</div></div>
+  <div class="utc-name">${esc(utShort(p.n,14))}</div><div class="utc-st">${p.at.map((v,i)=>`<div><b>${v}</b><small>${ab[i]}</small></div>`).join('')}</div>
+  <div class="utc-ft"><span class="utc-lgc">${lg.f} ${lg.s}</span><span>${nt.c}</span></div></div></div>`}
+const utShort=(n,mx)=>{const w=n.split(' ');if(mx&&n.length<=mx)return n;return w.length>1?w.slice(1).join(' '):n};
+/* ===== Packs ===== */
+const UTPK=[
+ {id:'bz',n:'Bronze-Pack',p:2500,k:'b',c:12,f:{t:'b'},rare:1,d:'12 Bronze-Spieler, 1 seltener garantiert'},
+ {id:'sv',n:'Silber-Pack',p:7500,k:'s',c:12,f:{t:'s'},rare:1,d:'12 Silber-Spieler, 1 seltener garantiert'},
+ {id:'gd',n:'Gold-Pack',p:15000,k:'g',c:12,f:{t:'g'},rare:1,d:'12 Gold-Spieler, 1 seltener garantiert'},
+ {id:'pg',n:'Premium-Gold-Pack',p:25000,k:'g',c:12,f:{t:'g'},rare:4,hi:1.25,d:'12 Gold-Spieler, 4 seltene garantiert'},
+ {id:'rp',n:'Seltene-Spieler-Pack',p:50000,k:'r',c:12,f:{t:'g',rare:1},rare:12,hi:1.6,d:'12 seltene Gold-Spieler'},
+ {id:'lg',n:'Liga-Pack: Deutschland',p:20000,k:'l',c:10,f:{t:'gs',lg:'GER1'},rare:2,sp:1,d:'10 Silber/Gold-Spieler aus der GER 1, 2 seltene'},
+ {id:'mg',n:'Mega-Pack',p:60000,k:'m',c:30,f:{t:'g'},rare:8,hi:1.2,sp:1,d:'30 Gold-Spieler, 8 seltene'},
+ {id:'84',n:'84+ Spieler-Pick',p:150000,k:'x',c:1,f:{t:'g',min:84},rare:0,hi:1,sp:1,d:'1 Spieler mit Wertung 84 oder höher'}];
+const UTPKC={b:['#7a4a24','#c88a55','#f0c08a'],s:['#5d646d','#b8c0c9','#eef2f6'],g:['#7a5a08','#d9ae2a','#ffe48a'],r:['#3b1d6e','#8d4ad9','#e9c8ff'],l:['#0b3d24','#1f8a52','#a8f0c6'],m:['#5b0a12','#c5162b','#ffb1a0'],x:['#101820','#2f4a63','#7ff7ff'],st:['#0c2a52','#2563c9','#b5d4ff']};
+function utPoolF(f){const D=utDB(),lid=f.lg!=null?D.L.findIndex(l=>l.id===f.lg):null;return D.P.filter(p=>(f.t==='gs'?p.r>=65:utTier(p)===f.t)&&(!f.rare||p.rare)&&(f.min==null||p.r>=f.min)&&(lid==null||p.lg===lid))}
+function utDraw(pool,n,hi,rng=Math.random){const base=Math.min(...pool.map(p=>p.r)),d=2.2*(hi||1),w=pool.map(p=>Math.exp(-(p.r-base)/d)),tot=w.reduce((a,b)=>a+b,0),out=new Set();let g=0;
+  while(out.size<n&&g++<n*50){let r=rng()*tot;for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0){out.add(pool[i].id);break}}}return [...out]}
+function utOpenPack(pk){const all=utPoolF(pk.f),rp=all.filter(p=>p.rare),np=pk.f.rare||!pk.rare?all:all.filter(p=>!p.rare);
+  const ids=[...utDraw(rp,pk.rare,pk.hi),...utDraw(np,pk.c-pk.rare,pk.hi)];return ids.sort((a,b)=>utP(b).r-utP(a).r)}
+function utStarter(){const D=utDB(),pick=(fl,n)=>utDraw(D.P.filter(fl),n,1.4),pos=g=>p=>UTPG[p.ps]===g;
+  return [...pick(p=>p.r>=75&&p.r<=78&&p.rare,1),...pick(p=>pos('TW')(p)&&p.r>=60&&p.r<72,2),...pick(p=>pos('ABW')(p)&&p.r>=58&&p.r<74,8),...pick(p=>pos('MIT')(p)&&p.r>=58&&p.r<74,8),...pick(p=>pos('STU')(p)&&p.r>=58&&p.r<74,5)].sort((a,b)=>utP(b).r-utP(a).r)}
+/* ===== Chemie & Team ===== */
+const UTCT={cl:[2,5,7],lg:[3,5,8],nt:[2,5,8]};
+function utChem(f,xi){const F=UTF[f][1],ok=xi.map((id,i)=>id!=null&&utCanPlay(utP(id),F[i][0])),cnt={cl:{},lg:{},nt:{}};
+  xi.forEach((id,i)=>{if(!ok[i])return;const p=utP(id);cnt.cl[p.cl]=(cnt.cl[p.cl]||0)+1;cnt.lg[p.lg]=(cnt.lg[p.lg]||0)+1;cnt.nt[p.nat]=(cnt.nt[p.nat]||0)+1});
+  const pts=(k,n)=>UTCT[k].filter(t=>n>=t).length;const ch=xi.map((id,i)=>{if(!ok[i])return 0;const p=utP(id);return Math.min(3,pts('cl',cnt.cl[p.cl])+pts('lg',cnt.lg[p.lg])+pts('nt',cnt.nt[p.nat]))});return{ch,ok,tot:ch.reduce((a,b)=>a+b,0)}}
+function utRating(xi){const r=xi.filter(x=>x!=null).map(id=>utP(id).r);if(!r.length)return 0;const pad=[...r,...Array(11-r.length).fill(0)],avg=pad.reduce((a,b)=>a+b,0)/11,ex=pad.reduce((a,v)=>a+Math.max(0,v-avg),0)/11;return Math.min(99,Math.floor(avg+ex))}
+function utAuto(){const u=S.ut,F=UTF[u.f][1],own=Object.keys(u.own).map(Number),used=new Set(),xi=Array(11).fill(null);
+  const order=F.map((s,i)=>i).sort((a,b)=>(F[a][0]==='TW'?-1:0)-(F[b][0]==='TW'?-1:0));
+  for(const i of order){const pos=F[i][0];let best=null;for(const id of own){if(used.has(id))continue;const p=utP(id);if(!utCanPlay(p,pos))continue;const sc=p.r+(p.ps===pos?1:0);if(!best||sc>best.sc)best={id,sc}}if(best){xi[i]=best.id;used.add(best.id)}}
+  for(let i=0;i<11;i++)if(xi[i]==null){let b=null;for(const id of own){if(used.has(id)||utP(id).ps==='TW')continue;if(!b||utP(id).r>utP(b).r)b=id}if(b!=null){xi[i]=b;used.add(b)}}
+  /* Chemie-Optimierung: Tausche mit Bankspielern, wenn Gesamtwert (Wertung + 2×Chemie) steigt */
+  const val=x=>{const c=utChem(u.f,x);return x.reduce((a,id)=>a+(id!=null?utP(id).r:0),0)+c.tot*2.2};let cur=val(xi);
+  for(let pass=0;pass<2;pass++)for(let i=0;i<11;i++)for(const id of own){if(xi.includes(id)||!utCanPlay(utP(id),F[i][0]))continue;const t=xi.slice();t[i]=id;const v=val(t);if(v>cur+.01){xi.splice(0,11,...t);cur=v}}
+  u.xi=xi;const rest=own.filter(id=>!xi.includes(id)).sort((a,b)=>utP(b).r-utP(a).r);u.bench=rest.slice(0,7)}
+/* ===== Zustand ===== */
+const UTCOL=['#e30613','#c8102e','#ff6a00','#f5c400','#2e9e44','#006b3f','#00a3e0','#0057b8','#1d2a6b','#6a1b9a','#111111','#ffffff','#8b5a2b','#ff3d8b'];
+function utNewState(o){return{mode:'ut',v:4,view:'hub',ut:{name:o.name,k:o.k,c:o.c,c2:o.c2,sh:o.sh,pt:o.pt,coins:20000,own:{},dup:{},f:4,xi:Array(11).fill(null),bench:[],st:{packs:0,qs:0,best:0},pend:null,seen:0}}}
+const utCrestObj=u=>({n:u.name,k:u.k,c:u.c});
+function utCrest(u,s=40){const c=u.c,c2=u.c2||col2(c),sh=u.sh||0,pt=u.pt||0,id='ucr'+s+'_'+(hsh(u.name)%9973);
+  const SH=['M20 2 37 7v15c0 12-8 19-17 22C11 41 3 34 3 22V7Z','M20 2C30 2 37 9 37 21S30 44 20 44 3 33 3 21 10 2 20 2Z','M4 4h32v20c0 10-7 16-16 20C11 40 4 34 4 24Z','M20 1 37 9 33 30 20 45 7 30 3 9Z'][sh];
+  const PT=[``,[8,18,28].map(x=>`<rect x="${x}" y="0" width="5" height="46" fill="${c2}" opacity=".9"/>`).join(''),`<path d="M-4 30 L44 6 V16 L-4 40Z" fill="${c2}" opacity=".9"/>`,`<rect x="20" y="0" width="20" height="23" fill="${c2}" opacity=".9"/><rect x="0" y="23" width="20" height="23" fill="${c2}" opacity=".9"/>`,`<path d="M0 14 L20 28 L40 14 V22 L20 36 L0 22Z" fill="${c2}" opacity=".9"/>`][pt];
+  const tc=pt===0?(lum(c)>.6?'#1a1a1a':'#fff'):'#fff';
+  return `<svg viewBox="0 0 40 46" width="${s}" height="${Math.round(s*1.15)}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SH}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="40" height="46" fill="${c}"/>${PT}<rect width="40" height="46" fill="url(#${id}g)"/></g><path d="${SH}" fill="none" stroke="#fff" stroke-width="2.4"/><text x="20" y="27" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="12" fill="${tc}" stroke="${pt?'rgba(0,0,0,.55)':'none'}" stroke-width="${pt?2.2:0}" paint-order="stroke">${esc(u.k)}</text></svg>`}
+/* ===== Ansichten ===== */
+let UTNEW={name:'',k:'',c:'#e30613',c2:'#ffffff',sh:0,pt:1},UTF_={pos:'',t:'',lg:'',nt:'',srt:'r',n:60},UTSLOT=null;
+function utNewView(){const u=UTNEW,sv=load('ut');return `<main class="pick">${modeSw()}<div class="rf-hero" style="font-size:64px">🃏</div><h1 style="font-size:44px">Ultimate Team</h1><p class="sub">Öffne Packs, sammle aus 10.000 Spielern, baue dein Traumteam mit Chemie.</p>
+  ${slotsHtml('ut')}<div class="grp" style="color:var(--ink)">Neuer Club in Platz ${SL.ut}${sv?' – überschreibt diesen Spielstand':''}</div>
+  <div class="card"><div class="row2" style="gap:14px;align-items:center"><div id="utcrp">${utCrest(u.name?u:{...u,name:'X',k:u.k||'UT'},64)}</div><div style="flex:1"><label class="lbl" for="utn">Vereinsname</label><input id="utn" class="inp" maxlength="22" value="${esc(u.name)}" placeholder="z. B. FC Ruhrpott Kickers" data-ut="name"><label class="lbl" for="utk" style="margin-top:8px;display:block">Kürzel (3 Zeichen)</label><input id="utk" class="inp" maxlength="3" value="${esc(u.k)}" placeholder="RPK" data-ut="k"></div></div>
+  <div class="lbl" style="margin-top:12px">Hauptfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c===c?'on':''}" style="background:${c}" data-a="utcc" data-v="${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Zweitfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c2===c?'on':''}" style="background:${c}" data-a="utcc2" data-v="${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Wappenform</div><div class="seg">${['Schild','Rund','Klassisch','Raute'].map((l,i)=>`<button data-a="utsh" data-v="${i}" class="${u.sh===i?'on':''}">${l}</button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Muster</div><div class="seg">${['Uni','Streifen','Schärpe','Geviert','Chevron'].map((l,i)=>`<button data-a="utpt" data-v="${i}" class="${u.pt===i?'on':''}">${l}</button>`).join('')}</div>
+  <button class="big" data-a="utgo" style="margin-top:14px">Club gründen</button><p class="lbl" style="margin:8px 0 0">Start: 20.000 Münzen + Starterpaket mit 24 Spielern.</p></div></main>`}
+function utHead(){const u=S.ut,c=utChem(u.f,u.xi);return `<header class="hd">${utCrest(u,34)}<div><h1>${esc(u.name)}</h1><small>Ultimate Team · Teamwertung ${utRating(u.xi)} · Chemie ${c.tot}/33</small></div><div class="money">🪙 ${u.coins.toLocaleString('de-DE')}${msw()}</div></header>`}
+const UTTABS=[['uthome','Club'],['utteam','Team'],['utpacks','Packs'],['utcol','Sammlung']];
+function utRender(){const a=$('#app');if(!UTTABS.some(t=>t[0]===tab))tab='uthome';const V={uthome:utHome,utteam:utTeam,utpacks:utPacks,utcol:utColl};
+  a.innerHTML=utHead()+`<main id="main">${V[tab]()}</main><nav class="tabs n4">${UTTABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${ico({uthome:'buero',utteam:'kader',utpacks:'markt',utcol:'karriere'}[k])}<span>${l}</span></button>`).join('')}</nav>`;
+  if(S.ut.pend&&!$('#utpo'))setTimeout(()=>utPackScreen(),50)}
+function utHome(){const u=S.ut,n=Object.keys(u.own).length,dn=Object.values(u.dup).reduce((a,b)=>a+b,0),c=utChem(u.f,u.xi),best=Object.keys(u.own).map(Number).sort((a,b)=>utP(b).r-utP(a).r).slice(0,3);
+  return `<div class="card"><div class="row2" style="gap:12px;align-items:center">${utCrest(u,56)}<div style="flex:1"><h2 style="margin:0">${esc(u.name)}</h2><p class="lbl" style="margin:2px 0 0">${n} Spieler im Club · ${u.st.packs} Packs geöffnet</p></div></div>
+   <div class="stats" style="margin-top:12px"><div><b>${utRating(u.xi)}</b><span class="lbl">Teamwertung</span></div><div><b>${c.tot}/33</b><span class="lbl">Chemie</span></div><div><b>${UTF[u.f][0]}</b><span class="lbl">Formation</span></div></div></div>
+  ${best.length?`<div class="card"><h2>Deine Topspieler</h2><div class="utgrid3">${best.map(id=>utCard(utP(id),'s',{a:'utdet'})).join('')}</div></div>`:''}
+  <div class="card"><h2>Divisionen</h2><p class="lbl" style="margin:0">10 Divisionen gegen Geisterteams, Auf- und Abstieg, Belohnungen – kommt in der nächsten Etappe. Bis dahin: Packs öffnen, Doppelte verkaufen, Team mit Chemie bauen.</p></div>
+  ${dn?`<div class="card"><h2>Doppelte Spieler · ${dn}</h2><p class="lbl" style="margin:0 0 8px">Doppelte kannst du schnell verkaufen. Später brauchst du sie für Kader-Aufgaben.</p><button class="quick" data-a="utqsdup">Alle Doppelten verkaufen · +${utDupVal().toLocaleString('de-DE')} 🪙</button></div>`:''}
+  <div class="card"><h2>Club</h2><button class="quick" data-a="utedit">Name, Farben & Wappen ändern</button></div>`}
+function utDupVal(){const u=S.ut;return Object.entries(u.dup).reduce((a,[id,n])=>a+utQS(utP(+id))*n,0)}
+function utTeam(){const u=S.ut,F=UTF[u.f][1],c=utChem(u.f,u.xi);
+  return `<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><label class="lbl" for="utfs">Formation</label><select id="utfs" class="inp" style="width:auto;flex:1;margin-left:10px" data-ut="f">${UTF.map((x,i)=>`<option value="${i}" ${i===u.f?'selected':''}>${x[0]}</option>`).join('')}</select></div>
+   <div class="row2" style="justify-content:space-between;margin-top:10px"><span>Wertung <b>${utRating(u.xi)}</b></span><span>Chemie <b>${c.tot}/33</b></span><button class="chip on" data-a="utauto">Automatisch</button></div></div>
+  <div class="utpitch">${F.map((s,i)=>{const id=u.xi[i],st=`left:${s[1]}%;top:${s[2]}%`;return id!=null?`<div class="utslot" style="${st}">${utCard(utP(id),'s',{a:'utslot',v:i,pos:s[0],chem:c.ch[i],cls:c.ok[i]?'':'oop'})}</div>`:`<div class="utslot" style="${st}"><button class="utempty" data-a="utslot" data-v="${i}">+<small>${s[0]}</small></button></div>`}).join('')}</div>
+  <div class="card"><h2>Bank</h2><div class="utgrid4">${Array.from({length:7},(_,i)=>{const id=u.bench[i];return id!=null?utCard(utP(id),'s',{a:'utbslot',v:i}):`<button class="utempty sm" data-a="utbslot" data-v="${i}">+</button>`}).join('')}</div></div>
+  <div class="card"><h2>So funktioniert Chemie</h2><p class="lbl" style="margin:0">Jeder Spieler bekommt 0–3 ◆, wenn er auf einer seiner Positionen steht. Punkte gibt es für Mitspieler aus <b>demselben Verein</b> (2/5/7), <b>derselben Liga</b> (3/5/8) und <b>derselben Nation</b> (2/5/8). Rot umrandet = falsche Position, keine Chemie.</p></div>`}
+function utPacks(){const u=S.ut;return `<div class="card"><h2>Store</h2><p class="lbl" style="margin:0">Dein Guthaben: <b style="color:var(--ink)">${u.coins.toLocaleString('de-DE')} 🪙</b></p></div>
+  ${UTPK.map(pk=>`<div class="card utpkrow"><div class="utpk k-${pk.k}">${utPackArt(pk,'sm2')}</div><div style="flex:1"><b>${pk.n}</b>${pk.sp?' <span class="badge">SPEZIAL</span>':''}<p class="lbl" style="margin:2px 0 8px">${pk.d}</p><button class="chip on" data-a="utbuy" data-v="${pk.id}" ${u.coins<pk.p?'disabled':''}>${pk.p.toLocaleString('de-DE')} 🪙</button></div></div>`).join('')}`}
+function utPackArt(pk,cls=''){const [c0,c1,c2]=UTPKC[pk.k];return `<div class="utpa ${cls}" style="--p0:${c0};--p1:${c1};--p2:${c2}"><div class="utpa-foil"></div><div class="utpa-shine"></div><div class="utpa-logo">UT</div><div class="utpa-t">${esc(pk.n.replace('-Pack','').replace('Pack',''))}</div><div class="utpa-c">${pk.c} ${pk.c>1?'Spieler':'Spieler'}</div></div>`}
+function utColl(){const u=S.ut,D=utDB(),f=UTF_;let ids=Object.keys(u.own).map(Number).map(utP).filter(p=>(!f.pos||p.ps===f.pos)&&(!f.t||utTier(p)===f.t)&&(f.lg===''||p.lg===+f.lg)&&(f.nt===''||p.nat===+f.nt));
+  ids.sort(f.srt==='n'?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.r-a.r||a.n.localeCompare(b.n));const tot=ids.length;ids=ids.slice(0,f.n);
+  const lgs=[...new Set(Object.keys(u.own).map(id=>utP(+id).lg))].sort((a,b)=>a-b),nts=[...new Set(Object.keys(u.own).map(id=>utP(+id).nat))].sort((a,b)=>D.N[a].n.localeCompare(D.N[b].n));
+  return `<div class="card"><h2>Sammlung · ${Object.keys(u.own).length} / ${D.P.length}</h2><div class="utfil">
+   <select class="inp" data-ut="fpos"><option value="">Alle Positionen</option>${UTP.map(p=>`<option ${f.pos===p?'selected':''}>${p}</option>`).join('')}</select>
+   <select class="inp" data-ut="ft"><option value="">Alle Stufen</option>${['g','s','b'].map(t=>`<option value="${t}" ${f.t===t?'selected':''}>${UTTN[t]}</option>`).join('')}</select>
+   <select class="inp" data-ut="flg"><option value="">Alle Ligen</option>${lgs.map(i=>`<option value="${i}" ${String(f.lg)===String(i)?'selected':''}>${D.L[i].f} ${D.L[i].s} · ${esc(D.L[i].land)}</option>`).join('')}</select>
+   <select class="inp" data-ut="fnt"><option value="">Alle Nationen</option>${nts.map(i=>`<option value="${i}" ${String(f.nt)===String(i)?'selected':''}>${D.N[i].f} ${esc(D.N[i].n)}</option>`).join('')}</select>
+   <select class="inp" data-ut="fsrt"><option value="r" ${f.srt==='r'?'selected':''}>Nach Wertung</option><option value="n" ${f.srt==='n'?'selected':''}>Nach Name</option></select></div></div>
+  <div class="utgrid3">${ids.map(p=>utCard(p,'s',{a:'utdet'})).join('')}</div>${tot>ids.length?`<button class="quick" data-a="utmore">Mehr anzeigen (${tot-ids.length})</button>`:''}${!tot?'<p class="lbl" style="text-align:center">Keine Spieler für diesen Filter.</p>':''}`}
+function utDetail(id,ctx){const p=utP(id),nt=utNat(p),cb=utClub(p),lg=utLg(p),u=S.ut,inXI=u.xi.includes(id)||u.bench.includes(id),kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,own=!!u.own[id];
+  modal(`<div style="display:flex;justify-content:center;margin:4px 0 12px">${utCard(p,'l')}</div><div class="kv">${kv('Nation',`${nt.f} ${esc(nt.n)}`)}${kv('Liga',`${lg.f} ${esc(lg.land)} · ${esc(lg.n)} (${lg.s})`)}${kv('Verein',`${crest(cb,16)} ${esc(cb.n)}`)}${kv('Positionen',[p.ps,...p.alt].join(' · '))}${kv('Spielertyp',esc(p.ar))}${kv('Alter',p.age)}${kv('Seltenheit',UTTN[utTier(p)]+(p.rare?' · selten':''))}${kv('Schnellverkauf',utQS(p).toLocaleString('de-DE')+' 🪙')}</div>`,
+   [...(ctx&&ctx.pick?[['Auswählen',()=>ctx.pick(id),'pri']]:[]),...(own&&!inXI&&!ctx?[[`Schnellverkauf · +${utQS(p).toLocaleString('de-DE')} 🪙`,()=>{delete u.own[id];u.coins+=utQS(p);u.st.qs++;save();render();toast('Verkauft')}]]:[]),['Schließen']])}
+function utPickFor(i,bench){const u=S.ut,pos=bench?null:UTF[u.f][1][i][0],cur=bench?u.bench[i]:u.xi[i];
+  const list=Object.keys(u.own).map(Number).filter(id=>id!==cur).map(utP).sort((a,b)=>{const fa=pos?(a.ps===pos?2:utCanPlay(a,pos)?1:0):0,fb=pos?(b.ps===pos?2:utCanPlay(b,pos)?1:0):0;return fb-fa||b.r-a.r}).slice(0,60);
+  window.UTPICK=id=>{const xi=u.xi,b=u.bench,inX=xi.indexOf(id),inB=b.indexOf(id);if(bench){if(inX>=0)xi[inX]=b[i]??null;if(inB>=0)b[inB]=b[i];b[i]=id}else{if(inX>=0)xi[inX]=xi[i];if(inB>=0)b[inB]=xi[i]??undefined;xi[i]=id}u.bench=b.filter(x=>x!=null);save();$('#mod').hidden=true;render()};
+  modal(`<h2>${bench?'Bankspieler wählen':'Spieler für '+pos}</h2><p class="lbl">${pos?'Passende Positionen zuerst.':''}</p><div class="utgrid3">${list.map(p=>`<div class="utpk-w">${utCard(p,'s',{a:'utpick',cls:pos&&!utCanPlay(p,pos)?'oop':''})}${u.xi.includes(p.id)?'<span class="utin">Startelf</span>':u.bench.includes(p.id)?'<span class="utin">Bank</span>':''}</div>`).join('')}</div>`,[...(cur!=null?[['Entfernen',()=>{if(bench)u.bench.splice(i,1);else u.xi[i]=null;save();render()}]]:[]),['Schließen']])}
+/* ===== Pack-Öffnung ===== */
+function utBuy(pid){const u=S.ut,pk=UTPK.find(x=>x.id===pid);if(!pk||u.coins<pk.p)return;modal(`<h2>${esc(pk.n)} kaufen?</h2><p>${pk.d}</p><p class="lbl">Preis: ${pk.p.toLocaleString('de-DE')} 🪙 · Guthaben danach: ${(u.coins-pk.p).toLocaleString('de-DE')} 🪙</p>`,[['Kaufen & öffnen',()=>{u.coins-=pk.p;u.pend={pk:pk.id,ids:utOpenPack(pk)};u.st.packs++;save();utPackScreen()},'pri'],['Abbrechen']])}
+function utPackScreen(){const u=S.ut,pd=u.pend;if(!pd)return;const pk=pd.pk==='start'?{n:'Starterpaket',k:'st',c:pd.ids.length}:UTPK.find(x=>x.id===pd.pk);const best=utP(pd.ids[0]);
+  let o=$('#utpo');if(!o){o=document.createElement('div');o.id='utpo';document.body.appendChild(o)}
+  o.className='utpo';o.innerHTML=`<div class="utpo-bg"></div><div class="utpo-rays"></div><div class="utpo-pk">${utPackArt(pk,'xl')}</div><p class="utpo-hint">Tippen zum Öffnen</p>`;
+  o.onclick=()=>{o.onclick=null;o.classList.add('open');const walk=best.r>=84||(best.rare&&best.r>=82);setTimeout(()=>walk?utWalkout(best,o):utReveal(o),900)}}
+function utWalkout(p,o){const nt=utNat(p),lg=utLg(p),cb=utClub(p),t=utTier(p);o.classList.add('walk','t-'+t);
+  const steps=[`<div class="utw-s"><div class="utw-big">${nt.f}</div><div class="utw-l">${esc(nt.n)}</div></div>`,`<div class="utw-s"><div class="utw-chip">${lg.f} ${lg.s}</div><div class="utw-l">${esc(lg.land)} · ${esc(lg.n)}</div></div>`,`<div class="utw-s"><div>${crest(cb,120)}</div><div class="utw-l">${esc(cb.n)}</div></div>`];
+  let k=0,tm=null;const st=document.createElement('div');st.className='utw';o.appendChild(st);
+  const next=()=>{clearTimeout(tm);if(k<steps.length){st.innerHTML=steps[k++];tm=setTimeout(next,1500)}else{st.remove();o.onclick=null;utReveal(o,true)}};o.onclick=next;next()}
+function utReveal(o,walked){const u=S.ut,pd=u.pend,best=utP(pd.ids[0]);o.classList.remove('walk');o.classList.add('rev','t-'+utTier(best));
+  const hl=document.createElement('div');hl.className='utr';hl.innerHTML=`<div class="utr-burst"></div><div class="utr-card">${utCard(best,'l')}</div><div class="utr-cf">${Array.from({length:28},(_,i)=>`<i style="--x:${Math.round(Math.random()*200-100)}vw;--d:${(Math.random()*.6).toFixed(2)}s;--h:${Math.round(Math.random()*360)}"></i>`).join('')}</div><button class="big utr-go">Alle Spieler ansehen</button>`;o.appendChild(hl);
+  hl.querySelector('.utr-go').onclick=e=>{e.stopPropagation();utPackList(o)}}
+function utPackList(o){const u=S.ut,pd=u.pend;const rows=pd.ids.map(id=>({id,dup:!!u.own[id]}));const nd=rows.filter(r=>r.dup).length,dv=rows.filter(r=>r.dup).reduce((a,r)=>a+utQS(utP(r.id)),0);
+  o.innerHTML=`<div class="utpo-bg"></div><div class="utpl"><h2>${pd.pk==='start'?'Starterpaket':esc(UTPK.find(x=>x.id===pd.pk).n)}</h2><p class="lbl">${pd.ids.length} Spieler${nd?` · ${nd} doppelt`:''}</p><div class="utgrid3">${rows.map(r=>`<div class="utpk-w">${utCard(utP(r.id),'s')}${r.dup?'<span class="utin dup">Doppelt</span>':'<span class="utin new">Neu</span>'}</div>`).join('')}</div>
+   <div class="utpl-b"><button class="big" id="utpl-ok">Neue in den Club${nd?' · Doppelte behalten':''}</button>${nd?`<button class="quick" id="utpl-qs">Neue in den Club · Doppelte verkaufen (+${dv.toLocaleString('de-DE')} 🪙)</button>`:''}</div></div>`;
+  const fin=sell=>{rows.forEach(r=>{if(r.dup){if(sell)u.coins+=utQS(utP(r.id));else u.dup[r.id]=(u.dup[r.id]||0)+1}else u.own[r.id]=1});u.st.best=Math.max(u.st.best,utP(pd.ids[0]).r);const first=pd.pk==='start';u.pend=null;if(first)utAuto();save();o.remove();tab=first?'utteam':tab;render();toast(first?'Dein Team ist aufgestellt – viel Spaß!':'Spieler im Club')};
+  o.querySelector('#utpl-ok').onclick=()=>fin(false);const q=o.querySelector('#utpl-qs');if(q)q.onclick=()=>fin(true)}
+/* ===== Aktionen ===== */
+function utAct(a,v){const u=S&&S.ut;
+  if(a==='utcc'){UTNEW.c=v;return render()}if(a==='utcc2'){UTNEW.c2=v;return render()}if(a==='utsh'){UTNEW.sh=+v;return render()}if(a==='utpt'){UTNEW.pt=+v;return render()}
+  if(a==='utgo'){const n=(($('#utn')||{}).value||'').trim(),k=((($('#utk')||{}).value||'').trim()||n.replace(/[^A-Za-zÄÖÜ]/g,'').slice(0,3)).toUpperCase();if(!n)return toast('Bitte gib einen Vereinsnamen ein');UTNEW.name=n;UTNEW.k=k;
+    const go=()=>{S=utNewState(UTNEW);S.ut.pend={pk:'start',ids:utStarter()};tab='uthome';save();render()};if(load('ut'))return modal(`<h2>Platz ${SL.ut} überschreiben?</h2><p>Dort liegt schon ein Club.</p>`,[['Überschreiben',go,'pri'],['Abbrechen']]);return go()}
+  if(!u)return;
+  if(a==='utbuy')return utBuy(v);if(a==='utdet')return utDetail(+v);if(a==='utauto'){utAuto();save();render();return toast('Bestes Team mit Chemie aufgestellt')}
+  if(a==='utslot')return utPickFor(+v,false);if(a==='utbslot')return utPickFor(+v,true);if(a==='utpick'){return UTPICK&&UTPICK(+v)}
+  if(a==='utmore'){UTF_.n+=60;const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
+  if(a==='utqsdup'){const val=utDupVal();u.coins+=val;u.dup={};save();render();return toast(`+${val.toLocaleString('de-DE')} 🪙`)}
+  if(a==='utedit'){UTNEW={name:u.name,k:u.k,c:u.c,c2:u.c2,sh:u.sh,pt:u.pt};return modal(`<h2>Club bearbeiten</h2><label class="lbl">Vereinsname</label><input id="ute-n" class="inp" maxlength="22" value="${esc(u.name)}"><label class="lbl" style="margin-top:8px;display:block">Kürzel</label><input id="ute-k" class="inp" maxlength="3" value="${esc(u.k)}">
+    <div class="lbl" style="margin-top:10px">Hauptfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c===c?'on':''}" style="background:${c}" onclick="this.parentNode.querySelectorAll('.utcol').forEach(x=>x.classList.remove('on'));this.classList.add('on');UTNEW.c='${c}'"></button>`).join('')}</div>
+    <div class="lbl" style="margin-top:10px">Zweitfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c2===c?'on':''}" style="background:${c}" onclick="this.parentNode.querySelectorAll('.utcol').forEach(x=>x.classList.remove('on'));this.classList.add('on');UTNEW.c2='${c}'"></button>`).join('')}</div>
+    <div class="lbl" style="margin-top:10px">Wappen</div><select id="ute-sh" class="inp">${['Schild','Rund','Klassisch','Raute'].map((l,i)=>`<option value="${i}" ${u.sh===i?'selected':''}>${l}</option>`).join('')}</select><select id="ute-pt" class="inp" style="margin-top:6px">${['Uni','Streifen','Schärpe','Geviert','Chevron'].map((l,i)=>`<option value="${i}" ${u.pt===i?'selected':''}>${l}</option>`).join('')}</select>`,
+    [['Speichern',()=>{const n=$('#ute-n').value.trim();if(n)u.name=n;const k=$('#ute-k').value.trim();if(k)u.k=k.toUpperCase();u.c=UTNEW.c;u.c2=UTNEW.c2;u.sh=+$('#ute-sh').value;u.pt=+$('#ute-pt').value;save();render()},'pri'],['Abbrechen']])}}
+function utInput(el){const k=el.dataset.ut;if(!k)return false;if(k==='name'||k==='k'){UTNEW[k]=el.value;const p=$('#utcrp');if(p)p.innerHTML=utCrest({...UTNEW,name:UTNEW.name||'X',k:(UTNEW.k||'UT').toUpperCase()},64);return true}
+  if(!S||!S.ut)return false;if(k==='f'){S.ut.f=+el.value;save();render();return true}
+  const m={fpos:'pos',ft:'t',flg:'lg',fnt:'nt',fsrt:'srt'}[k];if(m){UTF_[m]=el.value;UTF_.n=60;render();return true}return false}
+
 /* Freistoß */
 function liveFK(){const p=ME(),oR=M.nat?M.opp:S.teams[M.oi].r,k=cl(penK(false,oR)+1,2,6),wall=pick([[3,6],[5,8],[4,7]]);
   PG={live:true,fk:true,wall,tw:false,k,risk:cl(.28-(p.at.sch-60)*.006,.05,.3),sel:[],opn:'',res:null,cb:()=>{M.pause=false;updMatch();if(!M.done)M.to=setTimeout(tick,M.quick?0:500)}};
@@ -2892,8 +3210,8 @@ function leTargets(L,now){const b=L.ball,att=M.att??0,reset=L.reset>now,stop=L.s
       if(b.fl&&b.fl.rcv===p){u=b.fl.tu;v=b.fl.tv;spr=true}
       u=cl(u,.01,.99);v=cl(v,.03,.97);if(spr||car===p||reset||stop||L.kof){p.tu=u;p.tv=v}else{p.tu+=(u-p.tu)*.4;p.tv+=(v-p.tv)*.4}p.spr=spr}}
   if(L.ref){L.ref.tu=cl(b.u-.08,.08,.92);L.ref.tv=cl(b.v+.17,.1,.95)}}
-function leMove(p,dt,gs,slow,now){const dx=p.tu-p.u,dy=(p.tv-p.v)*.65,d=Math.hypot(dx,dy);let vmax=(p.spr&&d>.05?.13:d>.1?.1:d>.03?.062:.028)*gs;if(slow)vmax=Math.min(vmax,.036*gs);
-  const want=d<.004?0:Math.min(vmax,d*2.4),dvx=d>1e-5?dx/d*want:0,dvy=d>1e-5?dy/d*want:0,a=Math.min(1,dt*(p.spr?5:3.4));p.vx=(p.vx||0)+(dvx-(p.vx||0))*a;p.vy=(p.vy||0)+(dvy-(p.vy||0))*a;
+function leMove(p,dt,gs,slow,now){const dx=p.tu-p.u,dy=(p.tv-p.v)*.65,d=Math.hypot(dx,dy);let vmax=(p.spr&&d>.05?.095:d>.1?.072:d>.03?.046:.022)*gs;if(slow)vmax=Math.min(vmax,.03*gs);
+  const want=d<.004?0:Math.min(vmax,d*2.4),dvx=d>1e-5?dx/d*want:0,dvy=d>1e-5?dy/d*want:0,a=Math.min(1,dt*(p.spr?3.6:2.4));p.vx=(p.vx||0)+(dvx-(p.vx||0))*a;p.vy=(p.vy||0)+(dvy-(p.vy||0))*a;
   p.u+=p.vx*dt;p.v+=p.vy*dt/.65;p.sp=Math.hypot(p.vx,p.vy);p.mv=p.vx*dt;p.mvx=(p.mvx||0)*.9+p.vx*.1;p.mvy=(p.mvy||0)*.9+p.vy*.1;return p.sp*dt}
 function leLoop(now){const L=M&&M.le;if(!L||!L.root||!L.root.isConnected){if(L){L.loop=0;L.dead=1}return}requestAnimationFrame(leLoop);
   const dt=Math.min(.05,(now-L.last)/1000);L.last=now;if(dt<=0)return;const gs=leGS(),slow=M.pause||(M.hold&&Date.now()<M.hold)||(L.stop&&L.stop>now)||(L.reset>now);
@@ -2918,7 +3236,7 @@ function leLoop(now){const L=M&&M.le;if(!L||!L.root||!L.root.isConnected){if(L){
   // Render
   const meI=S.mode==='car'&&M.on&&!M.nat?({TW:0,ABW:2,MIT:6,STU:9})[ME().pos]:null;
   const draw=(p)=>{const pr=PJ(p.u,p.v);p.el.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`);p.el.style.transform='';
-    let k,view='s';if(p.pu>now)k=p.pose;else if(p.sp<.012)k=slow||L.cel?(L.cel&&p.t===L.cel.t&&leD(p,L.cel)<.06?'cheer':'idle'):'stand';else{const ax=Math.abs(p.mvx),ay=Math.abs(p.mvy);let cv=ay>ax*1.6&&!p.bw&&p.sp>.03?(p.mvy>0?'f':'b'):'s';if(cv!==(p.vw||'s')){p.vt=(p.vt||0)+.016;if(p.vt>.35){p.vw=cv;p.vt=0}}else p.vt=0;view=p.vw||'s';k=view==='s'?'s'+(((Math.floor(p.ph*2)%8)+8)%8):view+(((Math.floor(p.ph*1.5)%6)+6)%6)}
+    let k,view='s';if(p.pu>now)k=p.pose;else if(p.sp<.012)k=slow||L.cel?(L.cel&&p.t===L.cel.t&&leD(p,L.cel)<.06?'cheer':'idle'):'stand';else{const ax=Math.abs(p.mvx),ay=Math.abs(p.mvy);let cv=ay>ax*1.6&&!p.bw&&p.sp>.03?(p.mvy>0?'f':'b'):'s';if(cv!==(p.vw||'s')){p.vt=(p.vt||0)+.016;if(p.vt>.35){p.vw=cv;p.vt=0}}else p.vt=0;view=p.vw||'s';k=view==='s'?'stand':view+'0'}
     if(k==='dive'&&p.i!==0)k='slide';const key=p.kid+'_'+k;if(key!==p.cur){p.cur=key;p.use.setAttribute('href','#'+key);if(p.bn)p.bn.style.display=view==='b'?'inline':'none'}
     const fl=view==='s'&&p.face<0?-1:1;if(p.fl!==fl){p.fl=fl;p.use.setAttribute('transform',fl<0?'scale(-1 1)':'')}return pr};
   for(const p of A){const pr=draw(p);if(meI!=null&&p.t===M.u&&p.i===meI){const mk=$('#meMk');if(mk){mk.style.opacity=1;mk.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`)}}}
@@ -3001,14 +3319,15 @@ function cLife(){const kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,nw=S.cash+
 /* ---------- UI ---------- */
 function modal(html,btns){MB=btns;const m=$('#mod');m.innerHTML=`<div class="sheet" role="dialog">${html}<div class="mbt">${btns.map((b,i)=>`<button data-a="mb" data-v="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div></div>`;m.hidden=false;m.firstChild.scrollTop=0}
 function act(a,v){
+  if(/^ut[a-z0-9]+$/.test(a))return utAct(a,v);
   if(a==='mb'){$('#mod').hidden=true;const f=MB[+v]&&MB[+v][1];MB=[];f&&f();return}
   if(a==='contc'||a==='contm'){MODE=a==='contc'?'car':'mgr';storeMode();return act('cont')}
   if(a==='sload'){setSlot(MODE,+v);return act('cont')}
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'||MODE==='agt'?'Namen eingeben':MODE==='yth'?'Namen eingeben und Verein wählen':'Verein wählen'}`);return render()}
   if(a==='sdel'){const i=+v,x=slotInfo(MODE,i);return modal(`<h2>Spielstand löschen?</h2><p>Platz ${i}: ${esc(x?x.t:'')} wird endgültig gelöscht.</p>`,[['Ja, löschen',()=>{clearSave(MODE,i);render();toast('Spielstand gelöscht')},'pri'],['Abbrechen']])}
   if(a==='pick'){if(load('mgr'))return modal(`<h2>Platz ${SL.mgr} überschreiben?</h2><p>Dort liegt schon ein Spielstand. Wähle oben einen leeren Platz oder überschreibe ihn.</p>`,[['Überschreiben',()=>newGame(+v),'pri'],['Abbrechen']]);return newGame(+v)}
-  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 54</p>',[['Manager',()=>act('mode2','mgr'),isMgr()?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Präsident',()=>act('mode2','pre'),S.mode==='pre'?'':'pri'],['🏆 Ruhmeshalle',()=>act('hof')],['Abbrechen']]);
-  if(a==='mode2'){if(S&&S.view==='hub')save();MODE=v;storeMode();const sv=load();tv=null;if(sv&&MODE==='pre'){S=sv;S.view='hub';tab='loge';if(S.md>=34&&S.comps.every(c=>c.win>=0))return seasonEnd();return render()}if(sv&&MODE==='ref'){S=sv;S.view='hub';tab='pfeife';return render()}if(sv&&(MODE==='agt'||MODE==='yth')){S=sv;S.view='hub';tab=MODE==='agt'?'woche':'akademie';return render()}if(sv){S=sv;S.view='hub';tab=MODE==='car'?'spieler':'buero';if(S.mode==='car'){ensureCar();natCheck()}if(S.md>=34&&S.comps.every(c=>c.win>=0))return MODE==='car'?carSeasonEnd():seasonEnd()}else S=null;return render()}
+  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 55</p>',[['Manager',()=>act('mode2','mgr'),isMgr()?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Präsident',()=>act('mode2','pre'),S.mode==='pre'?'':'pri'],['Ultimate Team',()=>act('mode2','ut'),S.mode==='ut'?'':'pri'],['🏆 Ruhmeshalle',()=>act('hof')],['Abbrechen']]);
+  if(a==='mode2'){if(S&&S.view==='hub')save();MODE=v;storeMode();const sv=load();tv=null;if(sv&&MODE==='ut'){S=sv;S.view='hub';tab='uthome';return render()}if(sv&&MODE==='pre'){S=sv;S.view='hub';tab='loge';if(S.md>=34&&S.comps.every(c=>c.win>=0))return seasonEnd();return render()}if(sv&&MODE==='ref'){S=sv;S.view='hub';tab='pfeife';return render()}if(sv&&(MODE==='agt'||MODE==='yth')){S=sv;S.view='hub';tab=MODE==='agt'?'woche':'akademie';return render()}if(sv){S=sv;S.view='hub';tab=MODE==='car'?'spieler':'buero';if(S.mode==='car'){ensureCar();natCheck()}if(S.md>=34&&S.comps.every(c=>c.win>=0))return MODE==='car'?carSeasonEnd():seasonEnd()}else S=null;return render()}
   if(a==='pmode'){MODE=v;storeMode();S=null;return render()}
   if(a==='cnat'){const i=$('#cname');if(i)CN.name=i.value;CN.nat=+v;return render()}
   if(a==='celok'){const o=CQ.shift();$('#cele').hidden=true;if(CQ.length)showCel();if(o&&o.cb)o.cb();else if(S&&S.view==='hub')render();return}
@@ -3043,7 +3362,7 @@ function act(a,v){
   if(a==='att'){const p=ME(),x=p.at[v],c=acost(x);if(p.sp<c||x>=acap(p))return;p.sp-=c;p.at[v]++;if(p.at[v]>=99)setTimeout(()=>celebrate({kick:'MAXIMALWERT',t:`${aname(p,ATT.indexOf(v))} 99`,s:'Weltklasse – mehr geht nicht.'}),50);const o=p.str;p.str=ovr(p);if(p.str>o)toast(`OVR ${p.str}!`);save();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='pk'){const l=S.pk[v],c=pkcost(v,l);if(l>=PKMAX||S.cash<c)return;S.cash-=c;S.pk[v]++;if(v==='ber')setSal();toast(PK.find(x=>x[0]===v)[1]+' gebucht!');save();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='cend')return modal('<h2>Karriere beenden?</h2><p>Du hängst die Schuhe an den Nagel.</p>',[['Ja, Karriereende',careerEnd,'pri'],['Weiterspielen']]);
-  if(a==='cont'){S=load();if(S&&S.mode==='pre'){S.view='hub';tab='loge';if(S.pr&&S.pr.vb)return render();if(S.md>=34&&S.comps.every(c=>c.win>=0))return seasonEnd();return render()}if(S&&S.mode==='ref'){S.view='hub';tab='pfeife';return render()}if(S&&(S.mode==='agt'||S.mode==='yth')){S.view='hub';tab=S.mode==='agt'?'woche':'akademie';return render()}if(S.auto==null)S.auto=true;S.view='hub';if(S.mode==='car'){ensureCar();natCheck()}tab=S.mode==='car'?'spieler':'buero';if(S.mode!=='car'&&S.trust<=0)return fired();if(S.nt&&S.nt.sum&&S.nt.sum.on)return render();if(S.md>=34&&S.comps.every(c=>c.win>=0))return S.mode==='car'?carSeasonEnd():seasonEnd();return render()}
+  if(a==='cont'){S=load();if(S&&S.mode==='ut'){S.view='hub';tab='uthome';return render()}if(S&&S.mode==='pre'){S.view='hub';tab='loge';if(S.pr&&S.pr.vb)return render();if(S.md>=34&&S.comps.every(c=>c.win>=0))return seasonEnd();return render()}if(S&&S.mode==='ref'){S.view='hub';tab='pfeife';return render()}if(S&&(S.mode==='agt'||S.mode==='yth')){S.view='hub';tab=S.mode==='agt'?'woche':'akademie';return render()}if(S.auto==null)S.auto=true;S.view='hub';if(S.mode==='car'){ensureCar();natCheck()}tab=S.mode==='car'?'spieler':'buero';if(S.mode!=='car'&&S.trust<=0)return fired();if(S.nt&&S.nt.sum&&S.nt.sum.on)return render();if(S.md>=34&&S.comps.every(c=>c.win>=0))return S.mode==='car'?carSeasonEnd():seasonEnd();return render()}
   if(a==='reset'){if(S&&S.view==='hub')save();S=null;return render()}
   if(a==='tab'){tab=v;document.body.classList.add('tabchg');render();$('#main').scrollTop=0;setTimeout(()=>document.body.classList.remove('tabchg'),450);return}
   if(a==='tv'){tv=v;return render()}
@@ -3105,7 +3424,7 @@ function act(a,v){
   if(a==='quick')return S.mode==='car'&&natNext()?natStart(true):ntNext()?ntStart(true):startMatch(true);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.stopPropagation();act(b.dataset.a,b.dataset.v)});
-document.addEventListener('input',e=>{if(e.target.id==='cname')CN.name=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='cname')CN.name=e.target.value;if(e.target.tagName==='INPUT'&&e.target.dataset.ut)utInput(e.target)});document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.ut)utInput(e.target)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.pr[data-a]'))act('tog',e.target.dataset.v)});
 render();cloudInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
