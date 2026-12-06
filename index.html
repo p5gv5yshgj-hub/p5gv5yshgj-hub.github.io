@@ -551,11 +551,11 @@ function varRun(kind,side,out,cb){const st=document.querySelector('.stad');if(!s
 function varResume(){if(!M)return;M.pause=false;updMatch();if(!M.done&&$('#mod').hidden){clearTimeout(M.to);M.to=setTimeout(tick,300)}}
 function varGoal(side,pre){const out=Math.random()<.35;varRun('goal',side,out,o=>{if(o){M.g[side]=Math.max(0,M.g[side]-1);M.sc.length=pre[0];M.og.length=pre[1];M.as.length=pre[2];const sc=$('#sc');if(sc)sc.classList.add('flash')}varResume()})}
 
-function animRun(root,onEnd){if(!root)return;if(root._af)cancelAnimationFrame(root._af);
-  if(!root._an){root._an=[];root.querySelectorAll('animateTransform,animate,set').forEach(n=>{const p=n.parentNode,at=n.getAttribute('attributeName'),dur=parseFloat(n.getAttribute('dur')||'0'),b=parseFloat(n.getAttribute('begin')||'0');
+function animRun(root,onEnd){if(!root)return;try{root.pauseAnimations&&root.pauseAnimations()}catch(e){}if(root._af)cancelAnimationFrame(root._af);
+  if(!root._an){root._an=[];const L=[],walk=e=>{for(const c of Array.from(e.childNodes)){if(c.nodeType!==1)continue;const ln=(c.localName||c.nodeName||'').toLowerCase();if(ln==='animatetransform'||ln==='animate'||ln==='set')L.push(c);else walk(c)}};walk(root);L.forEach(n=>{const p=n.parentNode,at=n.getAttribute('attributeName'),dur=parseFloat(n.getAttribute('dur')||'0'),b=parseFloat(n.getAttribute('begin')||'0');
       let vals=n.getAttribute('values');if(!vals&&n.getAttribute('from')!=null)vals=n.getAttribute('from')+';'+n.getAttribute('to');
       const V=(vals||'').split(';').map(v=>v.trim().split(/[\s,]+/).map(Number)),kt=n.getAttribute('keyTimes')?n.getAttribute('keyTimes').split(';').map(Number):V.map((_,i)=>V.length>1?i/(V.length-1):0);
-      root._an.push({p,tag:n.tagName.toLowerCase(),type:n.getAttribute('type'),at,V,kt,dur,b,to:n.getAttribute('to'),init:p.getAttribute(at)});n.remove()});
+      root._an.push({p,tag:(n.localName||n.nodeName).toLowerCase(),type:n.getAttribute('type'),at,V,kt,dur,b,to:n.getAttribute('to'),init:p.getAttribute(at)});n.remove()});
     root._an.sort((a,b)=>a.b-b.b)}
   const A=root._an,T=Math.max(0,...A.map(a=>a.b+a.dur)),t0=performance.now();
   const fr=t=>{A.forEach(a=>{if(a.tag==='set')a.init!=null?a.p.setAttribute(a.at,a.init):a.p.removeAttribute(a.at)});
@@ -968,7 +968,7 @@ const CEV=[
 const EVS=()=>S.mode==='car'?CEV:EVENTS;
 const shirt=(p,s)=>{const c=me().c;return `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><path d="M13 4 4 9l3 8 5-2v21h16V15l5 2 3-8-9-5c-1 3-4 5-7 5s-6-2-7-5Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="20" y="29" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${lum(c)>.6?'#1a1a1a':'#fff'}">${p.num}</text></svg>`};
 const msw=()=>`<button class="msw" data-a="mode">⇄ Modus</button>`;
-const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button></div>`;
+const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button></div><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 22</div>`;
 function storeMode(){try{localStorage.setItem('km-mode',MODE)}catch(e){}}
 function salFor(i){const p=ME();return Math.round(Math.max(2,(p.str-45)**2*.08)*[0,3,1.6,1,.5][S.teams[i].lg]*(1+S.pk.ber*.08))}
 function setSal(){S.sal=salFor(S.ci)}
@@ -1355,7 +1355,7 @@ const rFlash=(t,x,y)=>rOp([[0,0],[t-.005,0],[t,1],[t+.2,1],[t+.28,0],[1,0]],`<g 
 const rBallG=()=>`<ellipse cx="0" cy="2" rx="3.4" ry="1.2" fill="rgba(0,0,0,.4)"/><circle cx="0" cy="-2.4" r="3.4" fill="#fff" stroke="#222" stroke-width=".5"/><path d="M-1.2 -3.4 h2.4 l.7 1.6 -1.9 1.2 -1.9 -1.2z" fill="#222"/>`;
 function rStripes(){let g='';for(let i=-2;i<12;i++)g+=`<polygon points="${i*48-20},40 ${i*48+28},40 ${i*48+28-18},200 ${i*48-20-18},200" fill="${i%2?'#2f8f4d':'#2a8045'}"/>`;return g}
 function rZoom(t0,cx,cy,inner,lbl='ZOOM',zs=1.9){return rOp([[0,0],[t0-.005,0],[t0,1],[1,1]],`<circle cx="64" cy="118" r="47" fill="#0b0d10"/><g clip-path="url(#rzc)"><g transform="translate(64 118) scale(${zs}) translate(${-cx} ${-cy})">${rStripes()}${inner}</g></g><circle cx="64" cy="118" r="45" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="40" y="160" width="48" height="13" rx="2" fill="#0b0d10"/><text x="64" y="170" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" letter-spacing="1.5" fill="#d4ff3a">${lbl}</text>`)}
-const rFreezeTag=(a,b,t)=>rOp([[0,0],[a-.005,0],[a,1],[b,1],[b+.01,0],[1,0]],`<rect x="150" y="58" width="100" height="15" rx="2" fill="#ff3b30"/><text x="200" y="69" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" letter-spacing="1.5" fill="#fff">⏸ ${t}</text>`);
+const rFreezeTag=(a,b,t)=>rOp([[0,0],[a-.005,0],[a,1],[b,1],[b+.01,0],[1,0]],`<rect x="125" y="58" width="150" height="15" rx="2" fill="#ff3b30"/><text x="200" y="69" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" letter-spacing="1.5" fill="#fff">⏸ ${t}</text>`);
 function rSceneSvg(sc,rev){const K='#ff9f1c',A=sc.A,D=sc.D;let w='',top='';const tag=(x,y,t,c)=>`<g transform="translate(${x} ${y})"><rect x="-36" y="-9" width="72" height="13" rx="2" fill="${c}"/><text x="0" y="0.5" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" letter-spacing="1" fill="#fff">${t}</text></g>`;
   const defs=`<defs><filter id="rbk"><feGaussianBlur stdDeviation="1.3"/></filter><clipPath id="rzc"><circle cx="64" cy="118" r="45"/></clipPath></defs>`;
   if(sc.t==='gl'){const lx=200,bx=lx+3+14+(sc.inn?sc.m:-sc.m);let net='';for(let x=206;x<400;x+=10)net+=`<line x1="${x}" y1="0" x2="${x}" y2="190"/>`;for(let y=0;y<190;y+=10)net+=`<line x1="206" y1="${y}" x2="400" y2="${y}"/>`;
@@ -1541,7 +1541,7 @@ function act(a,v){
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'?'Namen eingeben':'Verein wählen'}`);return render()}
   if(a==='sdel'){const i=+v,x=slotInfo(MODE,i);return modal(`<h2>Spielstand löschen?</h2><p>Platz ${i}: ${esc(x?x.t:'')} wird endgültig gelöscht.</p>`,[['Ja, löschen',()=>{clearSave(MODE,i);render();toast('Spielstand gelöscht')},'pri'],['Abbrechen']])}
   if(a==='pick'){if(load('mgr'))return modal(`<h2>Platz ${SL.mgr} überschreiben?</h2><p>Dort liegt schon ein Spielstand. Wähle oben einen leeren Platz oder überschreibe ihn.</p>`,[['Überschreiben',()=>newGame(+v),'pri'],['Abbrechen']]);return newGame(+v)}
-  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert.</p>',[['Manager',()=>act('mode2','mgr'),S.mode==='mgr'?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Abbrechen']]);
+  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 22</p>',[['Manager',()=>act('mode2','mgr'),S.mode==='mgr'?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Abbrechen']]);
   if(a==='mode2'){if(S&&S.view==='hub')save();MODE=v;storeMode();const sv=load();tv=null;if(sv&&MODE==='ref'){S=sv;S.view='hub';tab='pfeife';return render()}if(sv){S=sv;S.view='hub';tab=MODE==='car'?'spieler':'buero';if(S.mode==='car'){ensureCar();natCheck()}if(S.md>=34&&S.comps.every(c=>c.win>=0))return MODE==='car'?carSeasonEnd():seasonEnd()}else S=null;return render()}
   if(a==='pmode'){MODE=v;storeMode();S=null;return render()}
   if(a==='cnat'){const i=$('#cname');if(i)CN.name=i.value;CN.nat=+v;return render()}
