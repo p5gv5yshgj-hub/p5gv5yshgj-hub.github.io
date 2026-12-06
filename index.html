@@ -1035,7 +1035,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 70</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 71</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -2937,7 +2937,7 @@ function utPlay(quick,cup,sz){const u=S.ut,dv=u.dv;if(!utFullXI()){tab='utteam';
   const bz=sz?2*utUpL('sz'):0,conv=id=>{const p=utP(id);return{id,n:p.n,pos:UTPG[p.ps],str:p.r+bz,at:{tem:p.at[0]+bz,sch:p.at[1]+bz,pas:p.at[2]+bz,dri:p.at[3]+bz,def:p.at[4]+bz,phy:p.at[5]+bz},fit:100,fo:0,inj:0,age:p.age,num:p.num,xp:0,ss:{sp:0,g:0,a:0,ns:0}}};
   const squad=[...u.xi,...u.bench].filter(x=>x!=null).map(conv),up={};UPG.forEach(x=>up[x[0]]=1);
   const mine={ut:1,c2:u.c2,sh:u.sh,pt:u.pt,n:u.name,k:u.k,c:u.c,r:utRating(u.xi)+bz,lg:1,pl:[],att:0,def:0,fm:0},o={ut:1,c2:opp.c2,sh:opp.sh,pt:opp.pt,n:opp.n,k:opp.k,c:opp.c,r:opp.r,lg:1,att:opp.att,def:opp.def,fm:0,pl:opp.xi.map(id=>D.P[id]).filter(p=>UTPG[p.ps]!=='TW').sort((a,b)=>b.at[1]-a.at[1]).slice(0,6).map(p=>p.n)};
-  UTS=S;S={mode:'utm',v:4,view:'match',teams:[mine,o],ci:0,squad,xi:[...u.xi],form:'ut',tac:1,fans:65,trust:60,md:dv.md,comps:[],news:[],sched:[[]],tb:[{},{}],goals:{},ss:{sc:{},big:null},auto:false,nid:900000,up,utl:lbl,oxi:opp.xi};
+  UTS=S;S={mode:'utm',v:4,view:'match',teams:[mine,o],ci:0,squad,xi:[...u.xi],form:'ut',tac:u.tac??1,fans:65,trust:60,md:dv.md,comps:[],news:[],sched:[[]],tb:[{},{}],goals:{},ss:{sc:{},big:null},auto:false,nid:900000,up,utl:lbl,oxi:opp.xi};
   const h=home?0:1,a=home?1:0;
   M={c:null,ko:false,rname:'',h,a,u:home?0:1,oi:1,derby:false,min:0,g:[0,0],mo:1+(utChem(u.f,u.xi).tot-20)/200,spd:quick?0:spdGet(),quick:!!quick,pause:false,done:false,sc:[],og:[],as:[],pen:null,utq:!!quick};
   const um=[{m:R(14,40),k:'o'},{m:R(50,84),k:'o'}];if(Math.random()<.45)um.push({m:R(20,82),k:'o'});if(Math.random()<.65)um.push({m:R(18,86),k:'d'});um.push({m:R(10,85),k:Math.random()<.5?'f':'c'});if(Math.random()<.35)um.push({m:R(15,85),k:'x'});M.um=um.filter(x=>x.m<43||x.m>47).sort((x,y)=>x.m-y.m).filter((x,i,A)=>!i||x.m-A[i-1].m>=4);
@@ -4143,7 +4143,7 @@ function act(a,v){
   if(a==='trf'){S.trf=+v;save();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='tr'){S.tr=+v;save();return render()}
   if(a==='tf'){S.tf=+v;save();return render()}
-  if(a==='mtac'){if(!M||M.done)return;S.tac=+v;log(['Defensiv! Alle hinten rein.','Zurück zur Grundordnung.','Alles nach vorne!'][+v]);return updMatch()}
+  if(a==='mtac'){if(!M||M.done)return;S.tac=+v;if(S.mode==='utm'&&UTS&&UTS.ut)UTS.ut.tac=+v;log(['Defensiv! Alle hinten rein.','Zurück zur Grundordnung.','Alles nach vorne!'][+v]);return updMatch()}
   if(a==='spd'){if(!M)return;M.spd=+v;if(M.spd)try{localStorage.setItem('km-spd',String(M.spd))}catch(e){};updMatch();if(!M.pause&&!M.done){clearTimeout(M.to);M.to=setTimeout(tick,M.spd)}return}
   if(a==='form'){S.form=v;autoXI();save();return render()}
   if(a==='auto'){const n=autoXI();save();toast(n?`Beste Elf aufgestellt – ${n} müde${n>1?' Spieler':'r Spieler'} geschont`:'Beste Elf aufgestellt');return render()}
