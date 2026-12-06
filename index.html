@@ -1046,7 +1046,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 79</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 80</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3166,8 +3166,9 @@ const UTZ=[['Gewinne 3 Spiele','match',c=>c.res==='S'?1:0,3],['Erziele 8 Tore','
  ['Schaffe eine Serie von 8 bei Wertvoller oder nicht','mgr',c=>c.k==='wv'&&c.v>=8?1:0,1],['Hol einen Stern in einem Szenario','mgr',c=>c.k==='sz'&&c.v?1:0,1],['Spiele 10 Minispiele','mg',()=>1,10]];
 const utZN=()=>{const l=(S.ut.lv||{l:1}).l;return 3+(l>=10?1:0)+(l>=25?1:0)};
 const utZT=z=>{const d=UTZ[z.i];return z.g?(d[3]===1?2:Math.ceil(d[3]*1.5)):d[3]};
-function utZNew(u){const used=u.zi.map(z=>z.i);let i,g=0;do i=R(0,UTZ.length-1);while(used.includes(i)||(UTZ[i][4]&&!UTZ[i][4](u)));return{i,p:0,g:Math.random()<.1?1:0}}
-function utZFill(){const u=S.ut;u.zi=u.zi||[];const n=utZN();while(u.zi.length<n)u.zi.push(utZNew(u))}
+function utZNew(u){const used=u.zi.map(z=>z.i);let i,g=0;do i=R(0,UTZ.length-1);while(used.includes(i)||utZMgK(i)||(UTZ[i][4]&&!UTZ[i][4](u)));return{i,p:0,g:Math.random()<.1?1:0}}
+const utZMgK=i=>UTZ[i][1]==='mg'||UTZ[i][1]==='mgr';
+function utZFill(){const u=S.ut;u.zi=(u.zi||[]).filter(z=>UTZ[z.i]&&!utZMgK(z.i));const n=utZN();while(u.zi.length<n)u.zi.push(utZNew(u))}
 function utZEv(k,ctx){const u=S.ut;utZFill();let done=[];u.zi.forEach(z=>{const d=UTZ[z.i];if(d[1]!==k)return;z.p=Math.max(0,z.p+(+d[2](ctx||{})||0));if(z.p>=utZT(z))done.push(z)});
   done.forEach(z=>{u.zi=u.zi.filter(x=>x!==z);const lv=(u.lv||{l:1}).l,c=Math.round((600+lv*30)/10)*10*(z.g?2:1);u.coins+=c;let pk='';if(z.g){pk='gd'}else if(Math.random()<.25){pk=lv>=40?'gd':'sv'}if(pk)(u.inv=u.inv||[]).push(pk);utXP(z.g?300:120,'ziel');const st=z.g?3:1;
     u.zc=(u.zc||0)+1;const ms=u.zc%25===0;setTimeout(()=>toast(`${z.g?'🌟 Goldenes Ziel':'🎯 Ziel'} erreicht: ${UTZ[z.i][0]} · +${c} 🪙${pk?' + Pack':''} · +${st} ⭐`),700);utStarAdd(st);
