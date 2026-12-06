@@ -285,7 +285,9 @@ tr.z1 td:first-child{box-shadow:inset 4px 0 0 #60a5fa}tr.z2 td:first-child{box-s
 body.natm{background:var(--bg)}body.natm .hd{border-bottom:6px solid;border-image:linear-gradient(90deg,var(--n1) 0 33.3%,var(--n2) 33.3% 66.6%,var(--n3) 66.6%) 1}
 body.natm nav.tabs{background:var(--bg)}body.natm .hd{background:rgba(0,0,0,.35)}
 .natcard{background:linear-gradient(160deg,var(--pn2),var(--pn) 70%);border:2px solid var(--gd)}
-.flg{display:block;font-size:44px;line-height:1.1}.nb .flg{font-size:40px}
+.flg{display:block;font-size:44px;line-height:1.1}
+.flg,.pc-flag,.fe{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.55))}.fe{display:inline-block;margin:0 2px}
+.nctb{color:#ffd84a}.nb .flg{font-size:40px}
 /* Niveau */
 .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.28)}
 main{animation:fadein .28s ease}@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
@@ -1059,7 +1061,7 @@ const CEV=[
 const EVS=()=>S.mode==='car'?CEV:EVENTS;
 const shirt=(p,s)=>{const c=me().c;return `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><path d="M13 4 4 9l3 8 5-2v21h16V15l5 2 3-8-9-5c-1 3-4 5-7 5s-6-2-7-5Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="20" y="29" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${lum(c)>.6?'#1a1a1a':'#fff'}">${p.num}</text></svg>`};
 const msw=()=>`<button class="msw" data-a="mode">⇄ Modus</button>`;
-const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button></div><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 32</div>`;
+const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button></div><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 33</div>`;
 function storeMode(){try{localStorage.setItem('km-mode',MODE)}catch(e){}}
 function salFor(i){const p=ME();return Math.round(Math.max(2,(p.str-45)**2*.08)*[0,3,1.6,1,.5][S.teams[i].lg]*(1+S.pk.ber*.08))}
 function setSal(){S.sal=salFor(S.ci)}
@@ -1169,7 +1171,7 @@ function careerEnd(){const p=ME(),c=S.cs,kv=(a,b)=>`<span>${a}</span><span>${b}<
   [['Neue Karriere',()=>{clearSave();CN={name:'',pos:'STU',nat:0,step:1,offers:null};S=null;render()},'pri']])}
 /* Ansichten */
 function cheader(){const p=ME(),t=me();return `<header class="hd">${shirt(p,36)}<div><h1>${esc(p.n)}</h1><small>${p.pos} · ${p.str} OVR · ${esc(t.n)} · ${LG(t.lg)}</small></div><div class="money">${eur(S.cash)}${msw()}</div>
-  <div class="bars"><div>Trainervertrauen ${Math.round(S.ct)}%<div class="bar"><i style="width:${S.ct}%;background:${S.ct<35?'var(--bad)':'var(--gd)'}"></i></div></div><div>Popularität ${Math.round(S.pop)}%<div class="bar"><i style="width:${S.pop}%;background:#a78bfa"></i></div></div></div></header>`}
+  <div class="bars">${(M&&M.nat)||(!M&&natNext())?`<div class="nctb">Nationaltrainervertrauen ${Math.round(nctG())}%<div class="bar"><i style="width:${nctG()}%;background:linear-gradient(90deg,#e8e8e8,#dd1c1c,#ffcc00)"></i></div></div>`:`<div>Trainervertrauen ${Math.round(S.ct)}%<div class="bar"><i style="width:${S.ct}%;background:${S.ct<35?'var(--bad)':'var(--gd)'}"></i></div></div>`}<div>Popularität ${Math.round(S.pop)}%<div class="bar"><i style="width:${S.pop}%;background:#a78bfa"></i></div></div></div></header>`}
 function cNewView(){const sv=load('car'),om=load('mgr');
   if(CN.step===2&&CN.offers)return `<main class="pick"><h1>Angebote</h1><p class="sub">Drei Vereine wollen ${esc(CN.name.trim()||'dich')} verpflichten.</p>${CN.offers.of.map(([i,l],k)=>{const t=CN.offers.T[i];return `<button class="club" data-a="cclub" data-v="${k}">${crest(t,34)}<span><b>${esc(t.n)}</b><small>${LG(t.lg)} · Stärke ${t.r} · ${l}</small></span></button>`}).join('')}<button class="quick" data-a="cback">Zurück</button></main>`;
   return `<main class="pick">${modeSw()}${om?`<button class="quick" data-a="contm" style="margin-top:10px">Manager weiterspielen: ${esc(om.teams[om.ci].n)}</button>`:''}<h1>Spielerkarriere</h1><p class="sub">Vom 17-jährigen Talent zur Legende.</p>
@@ -1251,16 +1253,18 @@ function natCheck(){if(S.summer||!S.ncal)return;const due=S.ncal.filter(f=>!f.do
     if(l==='A'&&!S.wasA){S.wasA=true;S.nat=true;celebrate({k:'natc',kick:'NOMINIERT!',t:`A-Nationalmannschaft`,s:`${nown()[0]} ${p.n} wird erstmals für ${nown()[1]} berufen!`})}
     else if(l==='U21'&&!S.wasU){S.wasU=true;celebrate({k:'natc',kick:'U21-NOMINIERUNG',t:`${nown()[1]} U21`,s:`${p.n} ist zum ersten Mal dabei!`})}
     else if(l)news(`${l==='U21'?'U21':'Nationalmannschaft'}: ${p.n} ist für die Länderspiele nominiert.`);
-    else news(`Länderspielpause – ${p.n} ist diesmal nicht nominiert.`)}
+    else{news(`Länderspielpause – ${p.n} ist diesmal nicht nominiert.`);if(S.nct!=null)S.nct=cl(S.nct-2,0,100)}}
   if(!S.nwin[md])due.filter(f=>f.md===md).forEach(f=>natSimFx(f))}
 function natNext(){if(!S||S.mode!=='car'||!S.ncal)return null;
   if(S.summer&&!S.summer.done){const g=S.summer.games[S.summer.stage];return g?{...g,lvl:S.summer.lvl,src:'sum',ref:g}:null}
   const f=S.ncal.find(f=>!f.done&&f.md<=S.md&&S.nwin[f.md]);return f?{...f,lvl:S.nwin[f.md],src:'cal',ref:f}:null}
-function natStart(quick){const fx=natNext();if(!fx)return;const p=ME(),u21=fx.lvl==='U21',our=nown()[2]-(u21?14:0),opp=fx.o[2]-(u21?14:0),start=!p.inj&&p.str>=our-6;
+const nctG=()=>{if(S.nct==null)S.nct=35;return S.nct};
+const natXI=(p,our)=>!p.inj&&nctG()+(p.str-our)*4>=50;
+function natStart(quick){const fx=natNext();if(!fx)return;const p=ME(),u21=fx.lvl==='U21',our=nown()[2]-(u21?14:0),opp=fx.o[2]-(u21?14:0),start=natXI(p,our);
   M={nat:true,car:true,fx,lvl:fx.lvl,ko:!!fx.ko,u:fx.h?0:1,our,opp,oflag:fx.o[0],oname:fx.o[1],title:`${u21?'U21 · ':''}${fx.comp}${fx.stage?' · '+fx.stage:''}`,
     min:0,g:[0,0],mo:1,spd:quick?0:spdGet(),quick:!!quick,pause:false,done:false,sc:[],og:[],as:[],pen:null,mn:0,mlog:[],on:start,moms:[],subMin:0,
     mates:S.nmates.map((n,i)=>({id:-(i+1),n})),onames:Array.from({length:5},inm),wx:wxPick()};
-  if(M.on)M.moms=[...new Set(Array.from({length:2+(Math.random()<.4?1:0)},()=>R(8,86)))].filter(x=>x!==45).sort((a,b)=>a-b);else if(!p.inj&&Math.random()<.65)M.subMin=R(55,75);
+  if(M.on)M.moms=[...new Set(Array.from({length:2+(Math.random()<.4?1:0)},()=>R(8,86)))].filter(x=>x!==45).sort((a,b)=>a-b);else if(!p.inj&&Math.random()<.3+nctG()/180)M.subMin=R(55,75);
   M.penMin=0;if(M.on&&Math.random()<.16){let t=R(12,86);for(let k=0;k<20&&(t===45||M.moms.includes(t));k++)t=R(12,86);if(t!==45&&!M.moms.includes(t))M.penMin=t}
   S.view='match';render();log(`Die Hymne von ${nown()[1]} – Gänsehaut!`,'g');log(M.on?`${p.n} steht in der Startelf.`:`${p.n} sitzt auf der Bank.`);intro(()=>{M.to=setTimeout(tick,quick?0:250)})}
 function natView(){const n=nown(),us=[n[0],n[1]+(M.lvl==='U21'?' U21':'')],th=[M.oflag,M.oname+(M.lvl==='U21'?' U21':'')],H=M.u===0?us:th,A=M.u===0?th:us;
@@ -1292,6 +1296,7 @@ function natFinish(){const p=ME(),fx=M.fx,my=M.g[M.u],op=M.g[1-M.u],w=my>op?1:my
   if(M.on){n=3.5+(w>0?-.4:w<0?.4:0)-g*.9-a*.5+(Math.random()*1.2-.6)+(M.mn||0)-(p.str-M.our)/30;if(p.pos==='TW'||p.pos==='ABW')n+=op===0?-.6:(op-1)*.3;n-=Math.min(sv,8)*.12+Math.min(tk,8)*.05;n=cl(Math.round(n*2)/2,1,6);
     xp=Math.round((25+(n<=1.5?30:n<=2.5?18:n<=3.5?8:0)+(isTW?sv*6+(cw?30:0):isD?tk*3+(cw?18:0)+g*30+a*18:g*30+a*18))*(A?1.5:1)*(1+S.pk.pt*.06));p.xp+=xp;while(p.xp>=need(p)){p.xp-=need(p);p.sp+=3;lv++}
     if(A){nc.sp++;nc.g+=g;nc.a+=a;nc.ns+=n;S.cs.nsp++;S.cs.ng+=g}else{nc.u21sp++;nc.u21g+=g}}
+  const nc0=nctG();S.nct=cl(nc0+(n!=null?cl(Math.round((3.5-n)*6+g*3+a*2+(w>0?1:0)+(fx.ko&&w>0?2:0)),-8,14):0),0,100);const dnc=Math.round(S.nct-nc0);
   const first=A&&g>0&&nc.g===g,bonus=(A?(w>0?150:w===0?50:20):(w>0?20:5))*(fx.ko?2:1);S.cash+=bonus;
   S.pop=cl(S.pop+(M.on?(A?3:1):0)+g*(A?3:1),0,100);p.fit=cl(p.fit-(M.on?8:0),20,100);
   const ref=fx.ref;ref.done=true;ref.res={g:[...M.g],pen:M.pen?M.pen.s:null,lvl:M.lvl,n,gm:g,am:a,w};
@@ -1299,9 +1304,9 @@ function natFinish(){const p=ME(),fx=M.fx,my=M.g[M.u],op=M.g[1-M.u],w=my>op?1:my
   let sm='';if(fx.src==='sum')sm=summerAdvance(w);
   news(`${M.title}: ${fxLine({...ref,us:my,them:op})}${M.pen?' (i.E. '+M.pen.s+')':''}${g?` – ${g} Tor${g>1?'e':''} von ${p.n}`:''}`);
   S.view='hub';save();const ml=M.mlog;
-  modal(`<div class="rv natr"><span class="lbl">${esc(M.title)}</span><h2 style="margin:4px 0">${w>0?'Sieg!':w<0?'Niederlage':'Unentschieden'} ${my}:${op}</h2><p style="margin:0">${nown()[0]} ${esc(nown()[1])}${A?'':' U21'} gegen ${M.oflag} ${esc(M.oname)}${M.pen?` · i.E. ${M.pen.s}`:''}</p>
+  modal(`<div class="rv natr"><span class="lbl">${esc(M.title)}</span><h2 style="margin:4px 0">${w>0?'Sieg!':w<0?'Niederlage':'Unentschieden'} ${my}:${op}</h2><p style="margin:0"><span class="fe">${nown()[0]}</span> ${esc(nown()[1])}${A?'':' U21'} gegen <span class="fe">${M.oflag}</span> ${esc(M.oname)}${M.pen?` · i.E. ${M.pen.s}`:''}</p>
    <div class="rvh" style="margin:12px 0">${shirt(p,50)}<div>${n!=null?`<h2>Note ${d1(n)}</h2>`:`<h2>Nicht eingesetzt</h2>`}</div></div>
-   <div class="kv">${n!=null?(isTW?kv('Paraden',sv)+kv('Gegentore',op):isD?kv('Zweikämpfe',tk)+kv('Gegentore',op)+(g?kv('Tore',g):''):kv('Tore',g)+kv('Vorlagen',a))+kv('EP',`+${xp}`):''}${lv?kv('Level-up!',`+${lv*3} Skillpunkte`):''}${kv('Prämie',eur(bonus))}${kv(A?'Länderspiele':'U21-Spiele',A?nc.sp:nc.u21sp)}${ml.map(l=>kv('Spielmoment',esc(l))).join('')}</div>
+   <div class="kv">${n!=null?(isTW?kv('Paraden',sv)+kv('Gegentore',op):isD?kv('Zweikämpfe',tk)+kv('Gegentore',op)+(g?kv('Tore',g):''):kv('Tore',g)+kv('Vorlagen',a))+kv('EP',`+${xp}`):''}${lv?kv('Level-up!',`+${lv*3} Skillpunkte`):''}${kv('Nationaltrainervertrauen',`<span class="${dnc>=0?'up':'dn'}">${dnc>=0?'+':''}${dnc}</span> → ${Math.round(S.nct)}%`)}${kv('Prämie',eur(bonus))}${kv(A?'Länderspiele':'U21-Spiele',A?nc.sp:nc.u21sp)}${ml.map(l=>kv('Spielmoment',esc(l))).join('')}</div>
    ${sm?`<p style="margin:10px 0 0"><b>${esc(sm)}</b></p>`:''}</div>`,[['Weiter',()=>natAfter(g,first,A),'pri']]);M=null}
 function natAfter(g,first,A){const p=ME();
   if(g&&A)celebrate({k:'natc',kick:first?'ERSTES LÄNDERSPIELTOR!':'TOR FÜR '+nown()[1].toUpperCase()+'!',t:`${p.n}${g>1?` · ${g} Tore`:''}`,s:`${nown()[0]} ${first?'Ein Moment für die Ewigkeit.':'Das ganze Land jubelt.'}`});
@@ -1334,17 +1339,17 @@ function summerOrOffers(){S.pendOff=carOffers();const sm=mkSummerFor();
   if(sm&&sm.lvl){S.summer=sm;save();celebrate({k:'natc',kick:sm.lvl==='U21'?'U21-KADER':'TURNIER-KADER',t:sm.name,s:`${nown()[0]} ${nown()[1]}${sm.lvl==='U21'?' U21':''} setzt auf ${ME().n}!`,cb:()=>{tab='spieler';render()}})}
   else{if(sm)simSummer(sm);afterSummer()}}
 function afterSummer(){S.summer=null;const of=S.pendOff||[];S.pendOff=null;save();of.length?cOfferModal(of):cNext()}
-function natCard(fx){const p=ME(),n=nown(),u21=fx.lvl==='U21',our=n[2]-(u21?14:0),start=!p.inj&&p.str>=our-6,sm=S.summer&&!S.summer.done?S.summer:null;
+function natCard(fx){const p=ME(),n=nown(),u21=fx.lvl==='U21',our=n[2]-(u21?14:0),start=natXI(p,our),sm=S.summer&&!S.summer.done?S.summer:null;
   return `<div class="card natcard"><div class="row2" style="justify-content:space-between"><span class="lbl">${u21?'U21 · ':''}${esc(fx.comp)}${fx.stage?' · '+esc(fx.stage):''} · ${fx.h?'Heim':'Auswärts'}</span><span class="badge">LÄNDERSPIEL</span></div>
   <div class="vs" style="margin:12px 0"><div><span class="flg">${n[0]}</span><b>${esc(n[1])}${u21?' U21':''}</b></div><h2 style="font-size:26px">vs</h2><div><span class="flg">${fx.o[0]}</span><b>${esc(fx.o[1])}</b></div></div>
-  <p style="margin:4px 0">${start?'<b class="up">Du stehst in der Startelf.</b>':'<b>Du sitzt auf der Bank</b> – Einwechslung möglich.'} Teamstärke ${our} gegen ${fx.o[2]-(u21?14:0)}.</p>
-  ${sm&&sm.tab&&fx.ko?'':''}${sm&&sm.grp&&!sm.tab?`<p class="lbl" style="margin:4px 0">Gruppe: ${sm.grp.map(o=>o[0]+' '+esc(o[1])).join(' · ')}</p>`:''}
+  <p style="margin:4px 0">${start?'<b class="up">Du stehst in der Startelf.</b>':'<b>Du sitzt auf der Bank</b> – Einwechslung möglich. Bau Nationaltrainervertrauen auf, um in die Startelf zu kommen.'} Nationaltrainervertrauen ${Math.round(nctG())}%. Teamstärke ${our} gegen ${fx.o[2]-(u21?14:0)}.</p>
+  ${sm&&sm.tab&&fx.ko?'':''}${sm&&sm.grp&&!sm.tab?`<p class="lbl" style="margin:4px 0">Gruppe: ${sm.grp.map(o=>`<span class="fe">${o[0]}</span> `+' '+esc(o[1])).join(' · ')}</p>`:''}
   <button class="big" data-a="kick">Anpfiff für ${esc(n[1])}!</button><button class="quick" data-a="quick">Sofort-Ergebnis</button></div>`}
 function natSection(){const c=S.ncs,n=nown(),kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,nx=(S.ncal||[]).filter(f=>!f.done).slice(0,4);
   return `<div class="card natcard"><div class="row2" style="justify-content:space-between"><h2>${n[0]} ${esc(n[1])}</h2><span class="badge">${S.wasA?'Nationalspieler':S.wasU?'U21':'Noch nicht nominiert'}</span></div>
   <div class="kv">${kv('Länderspiele',c.sp)}${kv('Tore',c.g)}${kv('Vorlagen',c.a)}${kv('Ø-Note',c.sp?d1(c.ns/c.sp):'–')}${kv('U21-Spiele',`${c.u21sp} (${c.u21g} Tore)`)}</div>
   ${S.ntab?`<div class="grp">${esc(S.ntab.name)}</div>${S.ntab.tb.map((t,i)=>`<div class="cr"><span>${i+1}. ${t.f||''} ${esc(t.n)}</span><b>${t.p} Pkt</b></div>`).join('')}`:''}
-  ${nx.length?`<div class="grp">Nächste Länderspiele</div>${nx.map(f=>`<div class="cr"><span>${f.o[0]} ${esc(f.o[1])} · ${esc(f.comp)}</span><b>nach ST ${f.md}</b></div>`).join('')}`:''}
+  ${nx.length?`<div class="grp">Nächste Länderspiele</div>${nx.map(f=>`<div class="cr"><span><span class="fe">${f.o[0]}</span> ${esc(f.o[1])} · ${esc(f.comp)}</span><b>nach ST ${f.md}</b></div>`).join('')}`:''}
   ${c.hist.length?`<div class="grp">Turniere</div>${c.hist.slice().reverse().map(h=>`<div class="cr"><span>Saison ${h.s} · ${esc(h.n)}</span><b>${esc(h.r)}</b></div>`).join('')}`:''}</div>`}
 /* Feiern */
 let CQ=[];
@@ -2131,7 +2136,7 @@ function act(a,v){
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'||MODE==='agt'?'Namen eingeben':MODE==='yth'?'Namen eingeben und Verein wählen':'Verein wählen'}`);return render()}
   if(a==='sdel'){const i=+v,x=slotInfo(MODE,i);return modal(`<h2>Spielstand löschen?</h2><p>Platz ${i}: ${esc(x?x.t:'')} wird endgültig gelöscht.</p>`,[['Ja, löschen',()=>{clearSave(MODE,i);render();toast('Spielstand gelöscht')},'pri'],['Abbrechen']])}
   if(a==='pick'){if(load('mgr'))return modal(`<h2>Platz ${SL.mgr} überschreiben?</h2><p>Dort liegt schon ein Spielstand. Wähle oben einen leeren Platz oder überschreibe ihn.</p>`,[['Überschreiben',()=>newGame(+v),'pri'],['Abbrechen']]);return newGame(+v)}
-  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 32</p>',[['Manager',()=>act('mode2','mgr'),S.mode==='mgr'?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Abbrechen']]);
+  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 33</p>',[['Manager',()=>act('mode2','mgr'),S.mode==='mgr'?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Abbrechen']]);
   if(a==='mode2'){if(S&&S.view==='hub')save();MODE=v;storeMode();const sv=load();tv=null;if(sv&&MODE==='ref'){S=sv;S.view='hub';tab='pfeife';return render()}if(sv&&(MODE==='agt'||MODE==='yth')){S=sv;S.view='hub';tab=MODE==='agt'?'woche':'akademie';return render()}if(sv){S=sv;S.view='hub';tab=MODE==='car'?'spieler':'buero';if(S.mode==='car'){ensureCar();natCheck()}if(S.md>=34&&S.comps.every(c=>c.win>=0))return MODE==='car'?carSeasonEnd():seasonEnd()}else S=null;return render()}
   if(a==='pmode'){MODE=v;storeMode();S=null;return render()}
   if(a==='cnat'){const i=$('#cname');if(i)CN.name=i.value;CN.nat=+v;return render()}
