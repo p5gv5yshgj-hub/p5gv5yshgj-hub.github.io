@@ -1050,7 +1050,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 82</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 83</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3124,7 +3124,7 @@ const UTIT=[
 [T_('Die Ikone erzielt 8 Tore','Halte 5 Spiele mit der Ikone zu null'),'match',(c,p)=>p.ps==='TW'?(c.ico&&c.op===0?1:0):c.icoG,p=>p&&p.ps==='TW'?5:8],
 [T_('Halte einen Elfmeter'),'match',c=>c.penS,1],
 [T_('Gewinne mit mindestens 7 Spielern einer Nation in der Startelf'),'match',c=>c.res==='S'&&c.natMax>=7?1:0,1],
-[T_('Vervollständige einen Verein im Album'),'state',()=>utAlbStats().clubsFull,1],
+[T_('Sammle 11 Spieler eines Vereins im Album'),'state',()=>utAlbStats().clubs11,1],
 [T_('Sammle 400 verschiedene Karten'),'state',()=>utUniq(),400],
 [T_('Steige in eine höhere Division auf'),'season',c=>c.up?1:0,1],
 [T_('Gewinne ein Spiel mit 4 oder mehr Toren'),'match',c=>c.res==='S'&&c.my>=4?1:0,1],
@@ -3193,7 +3193,7 @@ const utUniq=()=>Object.keys(S.ut.own).filter(k=>+k<UTICO).length;
 let UTALS=null;
 function utAlbStats(){const u=S.ut,D=utDB(),ok=Object.keys(u.own),key=ok.length+'|'+ok.reduce((a,k)=>(a+(+k)*7919)%1000000007,0)+'|'+Object.values(u.dup).reduce((a,b)=>a+b,0);if(UTALS&&UTALS.key===key&&UTALS.u===u)return UTALS;
   const cl={},lg={},ld={};Object.keys(u.own).forEach(k=>{const id=+k;if(id>=UTICO)return;const p=D.P[id];cl[p.cl]=(cl[p.cl]||0)+1;lg[p.lg]=(lg[p.lg]||0)+1;const n=D.L[p.lg].nat;ld[n]=(ld[n]||0)+1});
-  const clubsFull=Object.values(cl).filter(v=>v>=33).length;UTALS={key,u,cl,lg,ld,clubsFull};return UTALS}
+  const clubsFull=Object.values(cl).filter(v=>v>=33).length,clubs11=Object.values(cl).filter(v=>v>=11).length;UTALS={key,u,cl,lg,ld,clubsFull,clubs11};return UTALS}
 const UTLANDS=()=>{const D=utDB();return [...new Set(D.L.map(l=>l.nat))].map(n=>{const ls=D.L.map((l,i)=>[l,i]).filter(x=>x[0].nat===n);return{nat:n,f:ls[0][0].f,land:ls[0][0].land,ls:ls.map(x=>x[1])}})};
 let UTAL={lv:'root',x:null,flt:'all',q:''};
 function utAlbum(){const u=S.ut,D=utDB(),st=utAlbStats(),A=UTAL,tot=D.P.length,own=utUniq(),dn=Object.values(u.dup).reduce((a,b)=>a+b,0),cl=utAlbClaimable().length;
