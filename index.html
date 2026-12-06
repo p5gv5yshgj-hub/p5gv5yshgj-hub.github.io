@@ -159,6 +159,20 @@ nav.tabs.n4{grid-template-columns:repeat(4,1fr)}
 .hm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hm-mode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--bd);color:var(--ink);min-height:0}.hm-mode b{font-family:'Barlow Condensed';font-size:16px;text-transform:uppercase}.hm-mode small{font-size:10.5px;color:var(--mu);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hm-ic{font-size:24px}
 .hm-hof{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,210,63,.5);background:radial-gradient(circle at 35% 30%,#3a3220,#15120a);color:#ffd23f;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;min-height:0}.hm-hof small{font-size:9px;font-family:'Barlow Condensed';text-transform:uppercase;letter-spacing:.06em;color:#e8c766}
 .hm-ver{margin-top:18px;font-size:11px;color:var(--mu)}.hmback{margin-bottom:8px}
+.home{flex:1;min-height:0;height:auto;overflow:hidden;padding:clamp(8px,2dvh,24px) 16px calc(10px + env(safe-area-inset-bottom));justify-content:space-between}
+.hm-hero{margin-top:0;flex-shrink:1;min-height:0}
+.hm-glow{width:clamp(150px,26dvh,260px);height:clamp(150px,26dvh,260px)}
+.hm-crest svg,.hm-crest img{width:clamp(84px,16dvh,150px)!important;height:auto!important}
+.hm-ph{width:clamp(84px,16dvh,150px);height:clamp(96px,18dvh,172px);font-size:clamp(34px,6dvh,56px)}
+.hm-title{margin-top:clamp(6px,1.4dvh,18px)}.hm-title span:first-child{font-size:clamp(36px,6.2dvh,58px)}.hm-title span:last-child{font-size:clamp(48px,8.4dvh,78px)}
+.hm-club{margin-top:clamp(4px,1dvh,10px);font-size:clamp(17px,2.4dvh,22px)}
+.hm-stats{margin-top:clamp(4px,1dvh,10px)}
+.hm-play{margin-top:clamp(10px,2.2dvh,26px);height:clamp(54px,7.4dvh,74px);font-size:clamp(30px,4dvh,38px);flex-shrink:0}
+.hm-mods{margin-top:clamp(10px,2.2dvh,30px);flex-shrink:0}
+.hm-mode{padding:clamp(6px,1.1dvh,12px) 6px}.hm-ic{font-size:clamp(19px,2.6dvh,24px)}
+.hm-hof{position:absolute;top:10px;right:12px;bottom:auto;width:58px;height:58px;font-size:22px}.hm-hof small{font-size:7.5px;letter-spacing:0}
+.hm-ver{margin-top:6px;flex-shrink:0}
+
 </style>
 </head>
 <body>
@@ -1018,7 +1032,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 63</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 64</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
