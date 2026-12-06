@@ -1436,7 +1436,7 @@ const kitSvg=(c,num,s,key)=>{const h=hsh(key),c2=col2(c),pt=h%4,id='ks'+(h%9973)
   return `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="40" height="40" fill="${c}"/>${PT}<rect width="40" height="40" fill="url(#${id}g)"/><path d="M4 9l3 8" stroke="${c2}" stroke-width="2"/><path d="M36 9l-3 8" stroke="${c2}" stroke-width="2"/></g><path d="${body}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 4c1 3 4 5 7 5s6-2 7-5" fill="none" stroke="${c2}" stroke-width="2"/><text x="20" y="29" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${lum(c)>.6&&!pt?'#1a1a1a':'#fff'}" stroke="rgba(0,0,0,.5)" stroke-width="${pt||lum(c)<=.6?1.6:0}" paint-order="stroke">${num}</text></svg>`};
 const shirt=(p,s)=>{const t=me();return kitSvg(t.c,p.num,s,t.n)};
 const msw=()=>`<button class="msw" data-a="mode">⇄ Modus</button>`;
-const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button><button data-a="pmode" data-v="pre" class="${MODE==='pre'?'on':''}">Präsident</button></div><button class="hofb" data-a="hof">🏆 Ruhmeshalle · Erfolge · Trophäen</button><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 47</div>`;
+const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button><button data-a="pmode" data-v="pre" class="${MODE==='pre'?'on':''}">Präsident</button></div><button class="hofb" data-a="hof">🏆 Ruhmeshalle · Erfolge · Trophäen</button><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 48</div>`;
 function storeMode(){try{localStorage.setItem('km-mode',MODE)}catch(e){}}
 function salFor(i){const p=ME();return Math.round(Math.max(2,(p.str-45)**2*.08)*[0,3,1.6,1,.5][S.teams[i].lg]*(1+S.pk.ber*.08))}
 function setSal(){S.sal=salFor(S.ci)}
@@ -2557,7 +2557,7 @@ function rSeason(){const a=rAvg(),l=S.lvl;let res='Klasse gehalten',k='';
   else modal(`<h2>Saison ${S.season-1}</h2><p>Ø Note ${d1r(a)} – <b>${res}</b>.</p><p class="lbl">${k==='dn'?'Kopf hoch – nächste Saison greifst du wieder an.':S.lvl<5?`Für den Aufstieg brauchst du Ø ${d1r(RUP[S.lvl])} oder besser.`:'Bleib in Form – mit Ø 2,4 oder besser pfeifst du am Saisonende das WM-Finale.'}</p>`,[['Neue Saison','', 'pri']])}
 
 /* Stadion 2.0 */
-const PJ=(u,v)=>{const hw=104+112*v;return[200+(u-.5)*2*hw,70+117*Math.pow(v,1.06),.6+.72*v]};
+const PJ=(u,v)=>{const hw=104+112*v;return[200+(u-.5)*2*hw,70+117*Math.pow(v,1.06),.72+.9*v]};
 const F433=[[.05,.5],[.22,.17],[.2,.39],[.2,.61],[.22,.83],[.42,.22],[.4,.42],[.4,.58],[.42,.78],[.6,.38],[.6,.62]];
 function cdist(a,b){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.abs((x>>16)-(y>>16))+Math.abs((x>>8&255)-(y>>8&255))+Math.abs((x&255)-(y&255))}
 function kitCols(){let h,a;if(M.nat){const n=nown()[8]||['#ffffff'],o=(NATL.find(x=>x[1]===M.oname)||[])[8],us=n[1]&&lum(n[0])<.08?n[1]:n[0],th=o?(o[1]&&lum(o[0])<.08?o[1]:o[0]):'#e8e8e8';[h,a]=M.u===0?[us,th]:[th,us]}
@@ -2578,10 +2578,12 @@ function stadium(o={}){const [hc,ac]=o.cols||kitCols(),night=o.night??(!!(M.nat|
     return`<g class="goal"><polygon points="${a[0]},${a[1]-h1} ${ab[0]},${ab[1]-h1*.8} ${bb[0]},${bb[1]-h2*.8} ${b[0]},${b[1]-h2}" fill="rgba(255,255,255,.12)"/><polygon points="${ab[0]},${ab[1]} ${ab[0]},${ab[1]-h1*.8} ${bb[0]},${bb[1]-h2*.8} ${bb[0]},${bb[1]}" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><g stroke="rgba(255,255,255,.25)" stroke-width=".5">${net}</g><polyline points="${a[0]},${a[1]} ${a[0]},${a[1]-h1} ${b[0]},${b[1]-h2} ${b[0]},${b[1]}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`};
   const ad=o.ad||((M.nat?`${nown()[1].toUpperCase()} · ${M.oname.toUpperCase()} · `:`${TN(M.h).toUpperCase()} · ${TN(M.a).toUpperCase()} · `)+'KICK MANAGER · VOLT ENERGY · CARBON SPORTS · ');
 
-  const shc=c=>lum(c)>.62?'#15171b':lum(c)<.2?'#f2f2f2':'#f4f4f4',pl=[0,1].map(t=>F433.map((_,i)=>{const c=i===0?(t?'#ff9f1c':'#9be15d'):(t?ac:hc),n=i?[0,2,3,4,5,6,7,8,11,9,10][i]:1;return lePlayer(`pl${t}_${i}`,c,n,i===0,i===0?'#1b1d22':shc(c))}).join('')).join('')+lePlayer('refp','#16181c','',false,'#16181c');
+  let hk='h',ak='a';try{hk=M.nat?(M.u===0?nown()[1]:M.oname):TN(M.h);ak=M.nat?(M.u===0?M.oname:nown()[1]):TN(M.a)}catch(e){}
+  const KITS={k0:kitOf(hc,hk),k1:kitOf(ac,ak),g0:kitOf('#9be15d','g0',true),g1:kitOf('#ff9f1c','g1',true),rf:{c:'#16181c',c2:'#2c3038',pt:0,sh:'#16181c',so:'#16181c'}};
+  const pl=[0,1].map(t=>F433.map((_,i)=>{const kid=i===0?'g'+t:'k'+t,K=KITS[kid],n=i?[0,2,3,4,5,6,7,8,11,9,10][i]:1;return lePlayer(`pl${t}_${i}`,kid,n,i===0,K.pt||lum(K.c)<=.6?'#fff':'#111')}).join('')).join('')+lePlayer('refp','rf','',false);
   const tmp=(String(wn).match(/(-?\d+)\s*°/)||[])[1],cold=snow||(tmp!=null&&+tmp<=5);
   return`<div class="stad${night?' night':''}${rain?' rain':''}${storm?' storm':''}${snow?' snow':''}${cold?' cold':''}"><svg viewBox="0 0 400 190" aria-hidden="true">
-   <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7d47"/><stop offset="1" stop-color="#3a9656"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7340"/><stop offset="1" stop-color="#348c4e"/></linearGradient>
+   <defs>${figDefs(KITS)}<linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7d47"/><stop offset="1" stop-color="#3a9656"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7340"/><stop offset="1" stop-color="#348c4e"/></linearGradient>
    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#1a1f27"/></linearGradient><radialGradient id="gL" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,255,230,.55)"/><stop offset="1" stop-color="rgba(255,255,230,0)"/></radialGradient>
    <linearGradient id="gBm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,252,225,.38)"/><stop offset="1" stop-color="rgba(255,252,225,0)"/></linearGradient><linearGradient id="gLa" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="gHz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#0a1020':'#cfe3ff'}" stop-opacity="${night?.35:.22}"/><stop offset="1" stop-color="#cfe3ff" stop-opacity="0"/></linearGradient><radialGradient id="gV" cx=".5" cy=".45" r=".7"><stop offset=".55" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.45)"/></radialGradient></defs>
    <rect width="400" height="70" fill="url(#gS)"/>${[13,18,23,28,38,43,48,53].map((y,k)=>`<rect x="0" y="${y}" width="400" height="${k<4?4.6:5}" fill="rgba(255,255,255,${k%2?.025:.045})"/>`).join("")}<path d="M0 12 Q200 2 400 12 L400 14 Q200 5 0 14Z" fill="#2b313b"/><g fill="#fffbe0" opacity=".85">${Array.from({length:18},(_,k)=>`<rect x="${12+k*22}" y="${8.6-Math.sin(k/17*Math.PI)*4}" width="7" height="1.4" rx=".6"/>`).join("")}</g>
@@ -2599,16 +2601,70 @@ function liveStats(){return`<div class="lst"><div><b id="lsp0">50</b><span>Besit
 /* ===== Live-Engine 2: flüssige Spielerbewegung ===== */
 const LEP={idle:{y:-38,sl:-20,el:110,sr:20,er:110,hl:4,kl:6,hr:-4,kr:8},stand:{y:-38,sl:8,el:14,sr:-8,er:14},kick:{y:-38,hl:75,kl:20,hr:-25,kr:45,sl:-45,el:20,sr:45,er:20,r:-8},recv:{y:-38,hl:-25,kl:85,hr:10,kr:20,sl:-35,el:30,sr:30,er:30,r:5},head:{y:-52,hl:25,kl:55,hr:5,kr:65,sl:140,el:10,sr:120,er:10,r:-12},slide:{y:-16,r:-62,hl:105,kl:10,hr:75,kr:55,sl:80,el:20,sr:-20,er:10},fall:{y:-6,r:-88,hl:5,kl:20,hr:-10,kr:40,sl:120,el:30,sr:60,er:30},cheer:{y:-38,sl:170,el:0,sr:170,er:0,hl:4,kl:6,hr:-4,kr:8},dive:{y:-30,r:78,hl:10,kl:20,hr:-15,kr:30,sl:170,el:0,sr:170,er:0}};
 const SKIN=['#f1c9a5','#e2ae84','#d29a6c','#b87a4b','#8d5a3b','#5f3b25'],HAIR=['#2a1c12','#120c08','#5a3a1e','#c99a4e','#e3c27a','#3b2618','#7a2e14'];
-function leFrames(c,n,opt,gk){const FR=[0,14.28,28.56,42.84].map(X=>Object.assign({},skRunCyc(skPose({x:X,y:-38}),1),{x:0}));let h=FR.map((P,k)=>`<g data-k="r${k}" style="display:${k?'none':'inline'}">${skDraw(P,1,c,n,0,opt)}</g>`).join('');
-  ['idle','stand','kick','recv','head','slide','fall','cheer'].concat(gk?['dive']:[]).forEach(k=>h+=`<g data-k="${k}" style="display:none">${skDraw(skPose(LEP[k]),1,c,n,0,opt)}</g>`);return h}
-function lePlayer(id,c,n,gk,sh){const opt={sh,sk:pick(SKIN),hc:pick(HAIR),hs:R(0,3)};return `<g class="pl" id="${id}"><g class="nsh"><ellipse cx="-4" cy="0" rx="7" ry="1.6"/><ellipse cx="4" cy="0" rx="7" ry="1.6"/><ellipse cx="0" cy="-1" rx="6" ry="1.4"/></g><g class="pf"><g transform="scale(.25)">${leFrames(c,n,opt,gk)}</g></g><circle class="brt" cx="3" cy="-14" r="1.6" style="animation-delay:-${(Math.random()*3).toFixed(1)}s"/></g>`}
+/* ===== Spielerfiguren 2: Körperformen, mehrere Ansichten, Symbole ===== */
+const FX=n=>n.toFixed(1);
+function fSeg(a,b,w1,w2,fill,extra=''){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  return `<path d="M${FX(a[0]+nx*w1/2)} ${FX(a[1]+ny*w1/2)}L${FX(b[0]+nx*w2/2)} ${FX(b[1]+ny*w2/2)}L${FX(b[0]-nx*w2/2)} ${FX(b[1]-ny*w2/2)}L${FX(a[0]-nx*w1/2)} ${FX(a[1]-ny*w1/2)}Z" fill="${fill}" ${extra}/><circle cx="${FX(a[0])}" cy="${FX(a[1])}" r="${FX(w1/2)}" fill="${fill}" ${extra}/><circle cx="${FX(b[0])}" cy="${FX(b[1])}" r="${FX(w2/2)}" fill="${fill}" ${extra}/>`}
+const lerp2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const FSKV='var(--sk,#e2ae84)',FSKD='var(--skd,#c48d63)',HCV='var(--hc,#2a1c12)',BTV='var(--bt,#111)';
+const dkn=(c,p=28)=>`color-mix(in srgb,${c} ${100-p}%,#000)`,ltn=(c,p=18)=>`color-mix(in srgb,${c} ${100-p}%,#fff)`;
+function fHair(cx,cy,r,f,view){// 4 Frisuren + Bart, gesteuert über CSS-Variablen
+  const back=view==='b',front=view==='f';let h='';
+  // 0: kurz
+  h+=`<g style="display:var(--h0,inline)">${front?`<path d="M${FX(cx-r)} ${FX(cy-1)}Q${FX(cx)} ${FX(cy-r*1.75)} ${FX(cx+r)} ${FX(cy-1)}Q${FX(cx)} ${FX(cy-r*.85)} ${FX(cx-r)} ${FX(cy-1)}Z" fill="${HCV}"/>`:back?`<path d="M${FX(cx-r)} ${FX(cy+1)}Q${FX(cx)} ${FX(cy-r*1.8)} ${FX(cx+r)} ${FX(cy+1)}Q${FX(cx)} ${FX(cy+r*.7)} ${FX(cx-r)} ${FX(cy+1)}Z" fill="${HCV}"/>`:`<path d="M${FX(cx-f*r*1.05)} ${FX(cy+2)}Q${FX(cx-f*r*.9)} ${FX(cy-r*1.35)} ${FX(cx+f*r*.55)} ${FX(cy-r*.95)}Q${FX(cx+f*r*.2)} ${FX(cy-r*.4)} ${FX(cx-f*r*.25)} ${FX(cy-r*.3)}Q${FX(cx-f*r*.5)} ${FX(cy+r*.4)} ${FX(cx-f*r*1.05)} ${FX(cy+2)}Z" fill="${HCV}"/>`}</g>`;
+  // 1: Buzzcut
+  h+=`<g style="display:var(--h1,none)"><path d="M${FX(cx-r*.98)} ${FX(cy-1)}A${FX(r)} ${FX(r)} 0 0 1 ${FX(cx+r*.98)} ${FX(cy-1)}" fill="${HCV}" opacity=".55"/></g>`;
+  // 2: Locken
+  h+=`<g style="display:var(--h2,none)" fill="${HCV}">${[[-.8,-.3],[-.45,-.85],[.05,-1.05],[.55,-.85],[.85,-.3],[0,-.55]].map(([a,b])=>`<circle cx="${FX(cx+a*r*(side(view)?.9:1)-(view==='s'?f*r*.15:0))}" cy="${FX(cy+b*r)}" r="${FX(r*.48)}"/>`).join('')}${back?`<circle cx="${FX(cx)}" cy="${FX(cy+r*.2)}" r="${FX(r*.75)}"/>`:''}</g>`;
+  // 3: lang / Dutt
+  h+=`<g style="display:var(--h3,none)" fill="${HCV}"><path d="M${FX(cx-r*1.05)} ${FX(cy+r*.6)}Q${FX(cx-r*1.1)} ${FX(cy-r*1.4)} ${FX(cx)} ${FX(cy-r*1.15)}Q${FX(cx+r*1.1)} ${FX(cy-r*1.4)} ${FX(cx+r*1.05)} ${FX(cy+r*.6)}Q${FX(cx)} ${FX(cy-r*.2)} ${FX(cx-r*1.05)} ${FX(cy+r*.6)}Z"/>${view==='s'?`<circle cx="${FX(cx-f*r*1.05)}" cy="${FX(cy-r*.35)}" r="${FX(r*.45)}"/>`:back?`<circle cx="${FX(cx)}" cy="${FX(cy-r*.2)}" r="${FX(r*.5)}"/>`:''}</g>`;
+  // Bart
+  if(!back)h+=`<path style="display:var(--bd,none)" d="M${FX(cx-(front?r*.75:f*-r*.1))} ${FX(cy+r*.25)}Q${FX(cx+(front?0:f*r*.45))} ${FX(cy+r*1.25)} ${FX(cx+(front?r*.75:f*r*.95))} ${FX(cy+r*.25)}" stroke="${HCV}" stroke-width="2.6" fill="none" opacity=".85"/>`;
+  return h}
+const side=v=>v==='s';
+function fShirtPat(K,box,clipId){if(!K.pt)return '';const [x0,y0,x1,y1]=box,c2=K.c2;let p='';
+  if(K.pt===1)for(let x=x0+3;x<x1;x+=6)p+=`<rect x="${FX(x)}" y="${y0}" width="2.6" height="${y1-y0}" fill="${c2}"/>`;
+  else if(K.pt===2)for(let y=y0+4;y<y1;y+=7)p+=`<rect x="${x0}" y="${FX(y)}" width="${x1-x0}" height="3" fill="${c2}"/>`;
+  else if(K.pt===3)p=`<path d="M${x0} ${y0+2}L${x1} ${y1-4}L${x1} ${y1+2}L${x0} ${y0+8}Z" fill="${c2}"/>`;
+  return `<g clip-path="url(#${clipId})">${p}</g>`}
+function figSide(P,K,id){const J=skFK(P,1),c=K.c,sh=K.sh,so=K.so,gl=K.gk;
+  const leg=(L,back)=>{const sk=back?FSKD:FSKV,shd=back?dkn(sh,20):sh,sod=back?dkn(so,22):so,kn=L.k,an=L.a,sm=lerp2(kn,an,.28),hip=J.H;
+    return fSeg(hip,kn,11,8,sk)+fSeg(hip,lerp2(hip,kn,.62),13,11.5,shd)+fSeg(sm,an,7.4,5.4,sod)+fSeg(sm,lerp2(sm,an,.18),7.6,7.2,back?dkn(K.c2,20):K.c2)+fSeg(kn,sm,7.6,7.2,sk)+fSeg(an,L.t,6.6,4.6,back?dkn(BTV,10):BTV)};
+  const arm=(A,back)=>{const sk=back?FSKD:FSKV,cc=back?dkn(c,22):c;return fSeg(J.S,A.e,7.4,6,cc)+fSeg(lerp2(J.S,A.e,.62),A.e,5.6,5,sk)+fSeg(A.e,A.h,5.2,4.2,sk)+(gl?`<circle cx="${FX(A.h[0])}" cy="${FX(A.h[1])}" r="3.6" fill="${back?'#cfd3d8':'#f4f6f8'}"/>`:`<circle cx="${FX(A.h[0])}" cy="${FX(A.h[1])}" r="2.5" fill="${sk}"/>`)};
+  const tor=`<clipPath id="${id}c"><path d="${(()=>{const a=J.H,b=J.N,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;return `M${FX(a[0]+nx*8)} ${FX(a[1]+ny*8)}L${FX(b[0]+nx*9.5)} ${FX(b[1]+ny*9.5)}L${FX(b[0]-nx*9.5)} ${FX(b[1]-ny*9.5)}L${FX(a[0]-nx*8)} ${FX(a[1]-ny*8)}Z`})()}"/></clipPath>`+fSeg(J.H,J.N,16,19,c)+fShirtPat(K,[Math.min(J.H[0],J.N[0])-12,Math.min(J.H[1],J.N[1])-6,Math.max(J.H[0],J.N[0])+12,Math.max(J.H[1],J.N[1])+6],id+'c')+fSeg(lerp2(J.H,J.N,.05),lerp2(J.H,J.N,.95),5,6,'#000','opacity=".14" transform="translate(-4 0)"')+fSeg(lerp2(J.H,J.N,.1),lerp2(J.H,J.N,.9),3,3.5,'#fff','opacity=".13" transform="translate(4 0)"')+fSeg(J.H,lerp2(J.H,J.N,.12),15,15,sh);
+  const hd=J.HD,r=SKL.hd+.6;const head=fSeg(J.N,lerp2(J.N,hd,.55),5.5,5.5,FSKV)+`<circle cx="${FX(J.N[0])}" cy="${FX(J.N[1]+1)}" r="4.4" fill="${K.c2}"/><circle cx="${FX(hd[0])}" cy="${FX(hd[1])}" r="${FX(r)}" fill="${FSKV}"/><circle cx="${FX(hd[0]-r*.15)}" cy="${FX(hd[1]+.6)}" r="1.7" fill="${FSKD}"/><path d="M${FX(hd[0]+r*.92)} ${FX(hd[1]-.6)}l2 1.8-1.9.5" fill="${FSKV}"/><circle cx="${FX(hd[0]+r*.5)}" cy="${FX(hd[1]-1.3)}" r=".95" fill="#1a1a1a"/>`+fHair(hd[0],hd[1],r,1,'s');
+  return arm(J.AR,1)+leg(J.Rl,1)+leg(J.L,0)+tor+head+arm(J.AL,0)}
+function figFB(k,n,K,view,id){// Front- oder Rückansicht, Laufphase k von n
+  const a=k/n*Math.PI*2,sL=Math.max(0,Math.sin(a)),sR=Math.max(0,-Math.sin(a)),sw=Math.sin(a),c=K.c,sh=K.sh,so=K.so,bob=-Math.abs(Math.cos(a))*1.6,back=view==='b';
+  const legF=(x,l,dark)=>{const kneeY=-19-l*7,footY=-l*9,kx=x*.95,sk=dark?FSKD:FSKV;return fSeg([x,-36+bob],[kx,kneeY+bob*.5],10,7.5,sk)+fSeg([kx,kneeY+bob*.5],[x*.95,footY-3],7,5.4,dark?dkn(so,15):so)+`<rect x="${FX(kx-3.6)}" y="${FX(kneeY+bob*.5+1)}" width="7.2" height="3" fill="${K.c2}"/>`+`<ellipse cx="${FX(x*.95)}" cy="${FX(footY-1.4)}" rx="${l>.3?3.6:4.2}" ry="${FX(2.6-l*.8)}" fill="${BTV}"/>`};
+  const ys=-61+bob,yh=-38+bob,clip=`<clipPath id="${id}c"><path d="M-9.5 ${FX(yh)}L-12.5 ${FX(ys)}Q0 ${FX(ys-3)} 12.5 ${FX(ys)}L9.5 ${FX(yh)}Z"/></clipPath>`;
+  const armF=(x,s,dark)=>{const hy=-44+bob-s*5,ey=-51+bob-s*2;const sk=dark?FSKD:FSKV;return fSeg([x,ys+3],[x*1.12,ey],7,6,dark?dkn(c,15):c)+fSeg([x*1.12,ey],[x*1.05+(s>0?-x*.25:0),hy],5,4.2,sk)+(K.gk?`<circle cx="${FX(x*1.05+(s>0?-x*.25:0))}" cy="${FX(hy)}" r="3.4" fill="#f4f6f8"/>`:'')};
+  let h=legF(-5,back?sR:sL,sw<0)+legF(5,back?sL:sR,sw>0);
+  h+=`<path d="M-10.5 ${FX(yh-1)}L10.5 ${FX(yh-1)}L11.5 ${FX(yh+9)}L1.5 ${FX(yh+9)}L0 ${FX(yh+5)}L-1.5 ${FX(yh+9)}L-11.5 ${FX(yh+9)}Z" fill="${sh}"/>`;
+  h+=clip+`<path d="M-9.5 ${FX(yh)}L-12.5 ${FX(ys)}Q0 ${FX(ys-3)} 12.5 ${FX(ys)}L9.5 ${FX(yh)}Z" fill="${c}"/>`+fShirtPat(K,[-13,ys-3,13,yh+1],id+'c')+`<path d="M-9.5 ${FX(yh)}L-12.5 ${FX(ys)}L-7 ${FX(ys)}L-5 ${FX(yh)}Z" fill="#000" opacity=".16"/><path d="M5 ${FX(yh)}L7 ${FX(ys)}L12.5 ${FX(ys)}L9.5 ${FX(yh)}Z" fill="#000" opacity=".08"/>`;
+  if(!back)h+=`<path d="M-4 ${FX(ys-.5)}L0 ${FX(ys+4.5)}L4 ${FX(ys-.5)}" stroke="${K.c2}" stroke-width="2.2" fill="none"/><rect x="-6" y="${FX(ys+9)}" width="12" height="4.2" rx="1" fill="${ltn(c,35)}" opacity=".55"/>`;else h+=`<path d="M-4 ${FX(ys-.5)}Q0 ${FX(ys+1.5)} 4 ${FX(ys-.5)}" stroke="${K.c2}" stroke-width="2" fill="none"/>`;
+  h+=armF(-12,back?-sw:sw,back)+armF(12,back?sw:-sw,!back&&false);
+  const hy=-74+bob,r=SKL.hd+.6;h+=fSeg([0,ys],[0,hy+4],5.2,5.2,FSKV)+`<circle cx="0" cy="${FX(hy)}" r="${FX(r)}" fill="${FSKV}"/>`;
+  if(!back)h+=`<circle cx="-2.7" cy="${FX(hy-.4)}" r=".95" fill="#1a1a1a"/><circle cx="2.7" cy="${FX(hy-.4)}" r=".95" fill="#1a1a1a"/><path d="M-1.6 ${FX(hy+3.6)}Q0 ${FX(hy+4.6)} 1.6 ${FX(hy+3.6)}" stroke="${FSKD}" stroke-width=".9" fill="none"/><circle cx="${FX(-r)}" cy="${FX(hy+.5)}" r="1.6" fill="${FSKD}"/><circle cx="${FX(r)}" cy="${FX(hy+.5)}" r="1.6" fill="${FSKD}"/>`;
+  else h+=`<circle cx="${FX(-r)}" cy="${FX(hy+.5)}" r="1.6" fill="${FSKD}"/><circle cx="${FX(r)}" cy="${FX(hy+.5)}" r="1.6" fill="${FSKD}"/>`;
+  h+=fHair(0,hy,r,1,back?'b':'f');return h}
+const FIGN={s:8,f:6,b:6};
+function kitOf(c,key,gk){const h=hsh(key||c);return{c,c2:gk?dkn(c,40):col2(c),pt:gk?0:h%4,sh:gk?'#1b1d22':(lum(c)>.62?'#15171b':'#f2f2f2'),so:gk?c:(h>>2)%2?c:(lum(c)>.62?'#15171b':'#f2f2f2'),gk}}
+function figDefs(kits){let d='';for(const [kid,K] of Object.entries(kits)){
+    for(let k=0;k<FIGN.s;k++){const P=Object.assign({},skRunCyc(skPose({x:k*7.14,y:-38}),1),{x:0});d+=`<symbol id="${kid}_s${k}" overflow="visible">${figSide(P,K,`${kid}s${k}`)}</symbol>`}
+    for(const v of ['f','b'])for(let k=0;k<FIGN[v];k++)d+=`<symbol id="${kid}_${v}${k}" overflow="visible">${figFB(k,FIGN[v],K,v,`${kid}${v}${k}`)}</symbol>`;
+    for(const a of ['idle','stand','kick','recv','head','slide','fall','cheer'].concat(K.gk?['dive']:[]))d+=`<symbol id="${kid}_${a}" overflow="visible">${figSide(skPose(LEP[a]),K,`${kid}${a}`)}</symbol>`}
+  return d}
+function lePlayer(id,kid,n,gk,bnc='#fff'){const hs=R(0,3),sk=pick(SKIN),vars=`--sk:${sk};--skd:color-mix(in srgb,${sk} 78%,#000);--hc:${pick(HAIR)};--bt:${pick(['#111','#111','#f4f4f4','#e63946','#1d4ed8','#f5b700','#18b26b','#ff6a00'])};--h0:${hs===0?'inline':'none'};--h1:${hs===1?'inline':'none'};--h2:${hs===2?'inline':'none'};--h3:${hs===3?'inline':'none'};--bd:${Math.random()<.3?'inline':'none'}`;
+  return `<g class="pl" id="${id}" style="${vars}"><g class="nsh"><ellipse cx="-5" cy="0" rx="9" ry="2"/><ellipse cx="5" cy="0" rx="9" ry="2"/><ellipse cx="0" cy="-1" rx="7" ry="1.6"/></g><ellipse cx="0" cy="0" rx="2.8" ry=".8" fill="rgba(0,0,0,.36)"/><g transform="scale(.25)"><use class="fb" href="#${kid}_stand"/>${n!==''?`<text class="bn" x="0" y="-45" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${bnc}" stroke="rgba(0,0,0,.35)" stroke-width="1.2" paint-order="stroke" style="display:none">${n}</text>`:''}</g><circle class="brt" cx="3" cy="-17" r="1.6" style="animation-delay:-${(Math.random()*3).toFixed(1)}s"/></g>`}
+
 const leGS=()=>!M?1:M.spd>=280?1:M.spd>=140?1.3:M.spd>=45?1.8:2.4;
 const leBase=(t,i)=>{const [u,v]=F433[i];return[t?1-u:u,v]};
 function leInit(){const st=document.querySelector('.stad');if(!st||!M||M.quick)return;const old=M.le;if(old&&old.root===st)return;
   const L={root:st,P:[[],[]],ball:old?old.ball:{u:(M.bx??50)/100,v:(M.by??50)/100,h:0,fl:null},car:old?old.car:null,tu:old?old.tu:null,tv:old?old.tv:null,stop:old?old.stop:null,reset:old?old.reset:0,cel:old?old.cel:null,last:performance.now(),cam:0,drib:null};
-  for(let t=0;t<2;t++)for(let i=0;i<11;i++){const el=document.getElementById(`pl${t}_${i}`);if(!el)return;const fr={};el.querySelectorAll('[data-k]').forEach(g=>fr[g.dataset.k]=g);const b=leBase(t,i),o=old&&old.P[t][i];
-    L.P[t][i]={t,i,u:o?o.u:b[0],v:o?o.v:b[1],ph:Math.random()*4,face:t?-1:1,pose:'r0',pu:0,el,pf:el.querySelector('.pf'),fr,cur:'r0',bw:false,sp:0,tu:b[0],tv:b[1],fl:o?o.face:0}}
-  const rf=document.getElementById('refp');if(rf){const fr={};rf.querySelectorAll('[data-k]').forEach(g=>fr[g.dataset.k]=g);L.ref={u:old&&old.ref?old.ref.u:.45,v:old&&old.ref?old.ref.v:.7,ph:0,face:1,el:rf,pf:rf.querySelector('.pf'),fr,cur:'r0',pose:'r0',pu:0}}
+  for(let t=0;t<2;t++)for(let i=0;i<11;i++){const el=document.getElementById(`pl${t}_${i}`);if(!el)return;const use=el.querySelector('use.fb'),b=leBase(t,i),o=old&&old.P[t][i];
+    L.P[t][i]={t,i,u:o?o.u:b[0],v:o?o.v:b[1],ph:Math.random()*4,face:t?-1:1,pose:'',pu:0,el,use,bn:el.querySelector('.bn'),kid:(use.getAttribute('href')||'#k0_').slice(1).split('_')[0],cur:'',bw:false,sp:0,mvx:0,mvy:0,tu:b[0],tv:b[1],fl:0}}
+  const rf=document.getElementById('refp');if(rf){L.ref={u:old&&old.ref?old.ref.u:.45,v:old&&old.ref?old.ref.v:.7,ph:0,face:1,el:rf,use:rf.querySelector('use.fb'),kid:'rf',cur:'',pose:'',pu:0,mvx:0,mvy:0,fl:0}}
   L.bl=$('#bl');L.bh=L.bl&&L.bl.querySelector('.bh');M.le=L;if(!old||old.dead||!old.loop){L.loop=1;requestAnimationFrame(leLoop)}else L.loop=1}
 const leAll=L=>L.P[0].concat(L.P[1]);
 const leD=(a,b)=>Math.hypot(a.u-b.u,(a.v-b.v)*.65);
@@ -2648,7 +2704,7 @@ function leTargets(L,now){const b=L.ball,att=M.att??0,reset=L.reset>now,stop=L.s
       p.tu=cl(u,.01,.99);p.tv=cl(v,.03,.97);p.spr=spr}}
   if(L.ref){L.ref.tu=cl(b.u-.08,.08,.92);L.ref.tv=cl(b.v+.17,.1,.95)}}
 function leMove(p,dt,gs,slow,now){const dx=p.tu-p.u,dy=(p.tv-p.v)*.65,d=Math.hypot(dx,dy);let vmax=(p.spr||d>.12?.17:d>.035?.085:.035)*gs;if(slow)vmax=Math.min(vmax,.04*gs);
-  const step=Math.min(d,vmax*dt,d*Math.min(1,dt*5));if(d>1e-4){p.u+=dx/d*step;p.v+=dy/d*step/.65}p.sp=step/Math.max(dt,1e-3);p.mv=dx/(d||1)*step;return step}
+  const step=Math.min(d,vmax*dt,d*Math.min(1,dt*5));if(d>1e-4){p.u+=dx/d*step;p.v+=dy/d*step/.65}p.sp=step/Math.max(dt,1e-3);p.mv=dx/(d||1)*step;p.mvx=p.mvx*.8+p.mv*.2;p.mvy=p.mvy*.8+dy/(d||1)*step*.2;return step}
 function leLoop(now){const L=M&&M.le;if(!L||!L.root||!L.root.isConnected){if(L){L.loop=0;L.dead=1}return}requestAnimationFrame(leLoop);
   const dt=Math.min(.05,(now-L.last)/1000);L.last=now;if(dt<=0)return;const gs=leGS(),slow=M.pause||(M.hold&&Date.now()<M.hold)||(L.stop&&L.stop>now)||(L.reset>now);
   if(!L.tgt||now-L.tgt>120){L.tgt=now;try{leTargets(L,now)}catch(e){}}
@@ -2670,16 +2726,16 @@ function leLoop(now){const L=M&&M.le;if(!L||!L.root||!L.root.isConnected){if(L){
   // Render
   const meI=S.mode==='car'&&M.on&&!M.nat?({TW:0,ABW:2,MIT:6,STU:9})[ME().pos]:null;
   const draw=(p)=>{const pr=PJ(p.u,p.v);p.el.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`);p.el.style.transform='';
-    let k=p.pu>now?p.pose:(p.sp<.012?(slow||L.cel?(L.cel&&p.t===L.cel.t&&leD(p,L.cel)<.06?'cheer':'idle'):'stand'):'r'+(((Math.floor(p.ph)%4)+4)%4));if(!p.fr[k])k='r0';
-    if(k!==p.cur){if(p.fr[p.cur])p.fr[p.cur].style.display='none';p.fr[k].style.display='inline';p.cur=k}
-    if(p.fl!==p.face){p.fl=p.face;p.pf.setAttribute('transform',p.face<0?'scale(-1 1)':'')}return pr};
+    let k,view='s';if(p.pu>now)k=p.pose;else if(p.sp<.012)k=slow||L.cel?(L.cel&&p.t===L.cel.t&&leD(p,L.cel)<.06?'cheer':'idle'):'stand';else{const ax=Math.abs(p.mvx),ay=Math.abs(p.mvy);if(ay>ax*1.35&&!p.bw){view=p.mvy>0?'f':'b';k=view+(((Math.floor(p.ph*1.5)%6)+6)%6)}else k='s'+(((Math.floor(p.ph*2)%8)+8)%8)}
+    if(k==='dive'&&p.i!==0)k='slide';const key=p.kid+'_'+k;if(key!==p.cur){p.cur=key;p.use.setAttribute('href','#'+key);if(p.bn)p.bn.style.display=view==='b'?'inline':'none'}
+    const fl=view==='s'&&p.face<0?-1:1;if(p.fl!==fl){p.fl=fl;p.use.setAttribute('transform',fl<0?'scale(-1 1)':'')}return pr};
   for(const p of A){const pr=draw(p);if(meI!=null&&p.t===M.u&&p.i===meI){const mk=$('#meMk');if(mk){mk.style.opacity=1;mk.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`)}}}
   if(L.ref)draw(L.ref);
   if(L.bl){const pr=PJ(cl(b.u,.005,.995),cl(b.v,.02,.98));L.bl.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`);L.bl.style.transform='';if(L.bh)L.bh.setAttribute('transform',`translate(0 ${(-b.h*260).toFixed(1)})`);
     if(now-L.cam>300){L.cam=now;camUpd(pr,b.u)}}}
 
 function pitchUpd(){if(!M)return;leInit();if(M.le)leSync();else{const b=$('#bl'),p=PJ(cl((M.bx??50)/100,.01,.99),cl((M.by??50)/100,.02,.98));if(b)b.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${p[2].toFixed(2)})`)}}
-function camUpd(p,bx){const sv=document.querySelector('.stad:not(.var)>svg');if(!sv||!M)return;const hot=(M.pq&&M.pq.length)||Math.abs(bx-.5)>.33||M.mfoc,z=hot?1.34:1.13;sv.style.transformOrigin=`${cl(p[0]/4,18,82).toFixed(1)}% ${cl(p[1]/1.9,42,82).toFixed(1)}%`;sv.style.transform=`scale(${z})`}
+function camUpd(p,bx){const sv=document.querySelector('.stad:not(.var)>svg');if(!sv||!M)return;const hot=(M.pq&&M.pq.length)||Math.abs(bx-.5)>.33||M.mfoc,z=hot?1.6:1.32;sv.style.transformOrigin=`${cl(p[0]/4,18,82).toFixed(1)}% ${cl(p[1]/1.9,42,82).toFixed(1)}%`;sv.style.transform=`scale(${z})`}
 let PT=null;
 function passIv(){return M.spd>=280?900:M.spd>=140?640:M.spd>=45?400:260}
 function passLoop(){const m=M;clearTimeout(PT);if(!m||m.done)return;PT=setTimeout(()=>{if(M!==m||m.done)return;try{passStep()}catch(e){}passLoop()},passIv())}
@@ -2759,7 +2815,7 @@ function act(a,v){
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'||MODE==='agt'?'Namen eingeben':MODE==='yth'?'Namen eingeben und Verein wählen':'Verein wählen'}`);return render()}
   if(a==='sdel'){const i=+v,x=slotInfo(MODE,i);return modal(`<h2>Spielstand löschen?</h2><p>Platz ${i}: ${esc(x?x.t:'')} wird endgültig gelöscht.</p>`,[['Ja, löschen',()=>{clearSave(MODE,i);render();toast('Spielstand gelöscht')},'pri'],['Abbrechen']])}
   if(a==='pick'){if(load('mgr'))return modal(`<h2>Platz ${SL.mgr} überschreiben?</h2><p>Dort liegt schon ein Spielstand. Wähle oben einen leeren Platz oder überschreibe ihn.</p>`,[['Überschreiben',()=>newGame(+v),'pri'],['Abbrechen']]);return newGame(+v)}
-  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 47</p>',[['Manager',()=>act('mode2','mgr'),isMgr()?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Präsident',()=>act('mode2','pre'),S.mode==='pre'?'':'pri'],['🏆 Ruhmeshalle',()=>act('hof')],['Abbrechen']]);
+  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 48</p>',[['Manager',()=>act('mode2','mgr'),isMgr()?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Präsident',()=>act('mode2','pre'),S.mode==='pre'?'':'pri'],['🏆 Ruhmeshalle',()=>act('hof')],['Abbrechen']]);
   if(a==='mode2'){if(S&&S.view==='hub')save();MODE=v;storeMode();const sv=load();tv=null;if(sv&&MODE==='pre'){S=sv;S.view='hub';tab='loge';if(S.md>=34&&S.comps.every(c=>c.win>=0))return seasonEnd();return render()}if(sv&&MODE==='ref'){S=sv;S.view='hub';tab='pfeife';return render()}if(sv&&(MODE==='agt'||MODE==='yth')){S=sv;S.view='hub';tab=MODE==='agt'?'woche':'akademie';return render()}if(sv){S=sv;S.view='hub';tab=MODE==='car'?'spieler':'buero';if(S.mode==='car'){ensureCar();natCheck()}if(S.md>=34&&S.comps.every(c=>c.win>=0))return MODE==='car'?carSeasonEnd():seasonEnd()}else S=null;return render()}
   if(a==='pmode'){MODE=v;storeMode();S=null;return render()}
   if(a==='cnat'){const i=$('#cname');if(i)CN.name=i.value;CN.nat=+v;return render()}
