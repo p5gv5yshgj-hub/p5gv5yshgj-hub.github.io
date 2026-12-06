@@ -1032,7 +1032,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 66</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 67</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -2774,12 +2774,13 @@ function utChem(f,xi){const F=UTF[f][1],ok=xi.map((id,i)=>id!=null&&utCanPlay(ut
   const pts=(k,n)=>UTCT[k].filter(t=>n>=t).length;const ch=xi.map((id,i)=>{if(!ok[i])return 0;const p=utP(id);if(p.ico)return 3;return Math.min(3,pts('cl',cnt.cl[p.cl])+pts('lg',cnt.lg[p.lg])+pts('nt',cnt.nt[p.nat]))});return{ch,ok,tot:ch.reduce((a,b)=>a+b,0)}}
 function utRating(xi){const r=xi.filter(x=>x!=null).map(id=>utP(id).r);if(!r.length)return 0;const pad=[...r,...Array(11-r.length).fill(0)],avg=pad.reduce((a,b)=>a+b,0)/11,ex=pad.reduce((a,v)=>a+Math.max(0,v-avg),0)/11;return Math.min(99,Math.floor(avg+ex))}
 function utAuto(){const u=S.ut,F=UTF[u.f][1],own=Object.keys(u.own).map(Number),used=new Set(),xi=Array(11).fill(null);
+  /* Ikone bleibt immer drin, wenn sie in der Startelf steht */let lk=-1;const ip=u.xi.indexOf(UTICO);if(ip>=0&&u.own[UTICO]){const ic=utP(UTICO);lk=ic?F.findIndex(s=>s[0]===ic.ps):-1;if(lk<0)lk=ip;xi[lk]=UTICO;used.add(UTICO)}
   const order=F.map((s,i)=>i).sort((a,b)=>(F[a][0]==='TW'?-1:0)-(F[b][0]==='TW'?-1:0));
-  for(const i of order){const pos=F[i][0];let best=null;for(const id of own){if(used.has(id))continue;const p=utP(id);if(!utCanPlay(p,pos))continue;const sc=p.r+(p.ps===pos?1:0);if(!best||sc>best.sc)best={id,sc}}if(best){xi[i]=best.id;used.add(best.id)}}
+  for(const i of order){if(i===lk)continue;const pos=F[i][0];let best=null;for(const id of own){if(used.has(id))continue;const p=utP(id);if(!utCanPlay(p,pos))continue;const sc=p.r+(p.ps===pos?1:0);if(!best||sc>best.sc)best={id,sc}}if(best){xi[i]=best.id;used.add(best.id)}}
   for(let i=0;i<11;i++)if(xi[i]==null){let b=null;for(const id of own){if(used.has(id)||utP(id).ps==='TW')continue;if(!b||utP(id).r>utP(b).r)b=id}if(b!=null){xi[i]=b;used.add(b)}}
   /* Chemie-Optimierung: Tausche mit Bankspielern, wenn Gesamtwert (Wertung + 2×Chemie) steigt */
   const val=x=>{const c=utChem(u.f,x);return x.reduce((a,id)=>a+(id!=null?utP(id).r:0),0)+c.tot*2.2};let cur=val(xi);
-  for(let pass=0;pass<2;pass++)for(let i=0;i<11;i++)for(const id of own){if(xi.includes(id)||!utCanPlay(utP(id),F[i][0]))continue;const t=xi.slice();t[i]=id;const v=val(t);if(v>cur+.01){xi.splice(0,11,...t);cur=v}}
+  for(let pass=0;pass<2;pass++)for(let i=0;i<11;i++)for(const id of own){if(i===lk||xi.includes(id)||!utCanPlay(utP(id),F[i][0]))continue;const t=xi.slice();t[i]=id;const v=val(t);if(v>cur+.01){xi.splice(0,11,...t);cur=v}}
   u.xi=xi;const rest=own.filter(id=>!xi.includes(id)).sort((a,b)=>utP(b).r-utP(a).r);u.bench=rest.slice(0,7)}
 /* ===== Zustand ===== */
 const UTCOL=['#e30613','#c8102e','#ff6a00','#f5c400','#2e9e44','#006b3f','#00a3e0','#0057b8','#1d2a6b','#6a1b9a','#111111','#ffffff','#8b5a2b','#ff3d8b'];
