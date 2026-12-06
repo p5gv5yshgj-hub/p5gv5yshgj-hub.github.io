@@ -101,6 +101,10 @@ tr.me td{background:rgba(255,210,63,.14);font-weight:600}td.pk{font-family:'Barl
 #mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #mod[hidden]{display:none}
 
+.rf-rep{position:absolute;right:8px;bottom:8px;min-height:30px;padding:0 10px;font:800 12px/1 'Barlow Condensed';letter-spacing:.08em;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:4px}
+.rf-opts.wait{opacity:.45}
+
+
 .rf-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#111;border:2px solid #d4ff3a}
 .rf-hero{display:flex;justify-content:center;margin:18px 0 0;filter:drop-shadow(0 0 18px rgba(212,255,58,.45))}
 .rf-id{position:relative;border-radius:18px;padding:16px;margin-bottom:14px;overflow:hidden;background:linear-gradient(140deg,var(--rc),#07090c 85%);border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 30px rgba(0,0,0,.4)}
@@ -539,13 +543,26 @@ function varRun(kind,side,out,cb){const st=document.querySelector('.stad');if(!s
   const o=document.createElement('div');o.className='varo';o.innerHTML=`<div class="varh"><i></i>VAR · ${kind==='goal'?'TOR-CHECK':'ELFMETER-CHECK'}</div><div class="vart">Überprüfung läuft …</div><div class="vars"></div><div class="varsc"></div>`;st.appendChild(o);st.classList.add('var');
   log(kind==='goal'?'Moment … der VAR schaut sich das Tor noch einmal an.':'Der VAR überprüft die Elfmeterentscheidung …','g');
   const T=+(4.2*k).toFixed(2);
-  setTimeout(()=>{if(!M)return;const r=document.createElement('div');r.className='vrw';r.innerHTML=varScene(kind,side,out,why,T)+`<div class="vrt"><b>▶ REPLAY</b><span>SUPER SLOW-MO · CAM 4</span></div>`;st.appendChild(r);o.classList.add('dim')},1000*k);
+  setTimeout(()=>{if(!M)return;const r=document.createElement('div');r.className='vrw';r.innerHTML=varScene(kind,side,out,why,T)+`<div class="vrt"><b>▶ REPLAY</b><span>SUPER SLOW-MO · CAM 4</span></div>`;st.appendChild(r);animRun(r.querySelector('svg'));o.classList.add('dim')},1000*k);
   setTimeout(()=>{if(!M)return;o.classList.remove('dim');o.classList.add('dec');o.querySelector('.vart').textContent='Entscheidung';const sv=o.querySelector('.vars');
     sv.className='vars '+(out?'no':'ok');sv.innerHTML=kind==='goal'?(out?'TOR ZURÜCK&shy;GENOMMEN':'TOR ZÄHLT!'):(out?'KEIN ELFMETER':'ELFMETER!');o.querySelector('.varsc').textContent=out?why:(kind==='goal'?'Alles korrekt – die Entscheidung steht.':'Der Schiri bleibt dabei.')},1000*k+T*1000+400);
   setTimeout(()=>{o.remove();const r=st.querySelector('.vrw');if(r)r.remove();st.classList.remove('var');if(!M)return;M.varOn=false;
     if(kind==='goal')log(out?`VAR-Entscheidung: Tor zurückgenommen – ${why}`:'VAR-Entscheidung: Das Tor zählt!',out?'g op':'g');else log(out?`VAR-Entscheidung: Kein Elfmeter! ${why}`:'VAR-Entscheidung: Elfmeter bleibt!','g');cb(out)},1000*k+T*1000+2300)}
 function varResume(){if(!M)return;M.pause=false;updMatch();if(!M.done&&$('#mod').hidden){clearTimeout(M.to);M.to=setTimeout(tick,300)}}
 function varGoal(side,pre){const out=Math.random()<.35;varRun('goal',side,out,o=>{if(o){M.g[side]=Math.max(0,M.g[side]-1);M.sc.length=pre[0];M.og.length=pre[1];M.as.length=pre[2];const sc=$('#sc');if(sc)sc.classList.add('flash')}varResume()})}
+
+function animRun(root,onEnd){if(!root)return;if(root._af)cancelAnimationFrame(root._af);
+  if(!root._an){root._an=[];root.querySelectorAll('animateTransform,animate,set').forEach(n=>{const p=n.parentNode,at=n.getAttribute('attributeName'),dur=parseFloat(n.getAttribute('dur')||'0'),b=parseFloat(n.getAttribute('begin')||'0');
+      let vals=n.getAttribute('values');if(!vals&&n.getAttribute('from')!=null)vals=n.getAttribute('from')+';'+n.getAttribute('to');
+      const V=(vals||'').split(';').map(v=>v.trim().split(/[\s,]+/).map(Number)),kt=n.getAttribute('keyTimes')?n.getAttribute('keyTimes').split(';').map(Number):V.map((_,i)=>V.length>1?i/(V.length-1):0);
+      root._an.push({p,tag:n.tagName.toLowerCase(),type:n.getAttribute('type'),at,V,kt,dur,b,to:n.getAttribute('to'),init:p.getAttribute(at)});n.remove()});
+    root._an.sort((a,b)=>a.b-b.b)}
+  const A=root._an,T=Math.max(0,...A.map(a=>a.b+a.dur)),t0=performance.now();
+  const fr=t=>{A.forEach(a=>{if(a.tag==='set')a.init!=null?a.p.setAttribute(a.at,a.init):a.p.removeAttribute(a.at)});
+    A.forEach(a=>{if(a.tag==='set'){if(t>=a.b)a.p.setAttribute(a.at,a.to);return}
+      const u=a.dur?cl((t-a.b)/a.dur,0,1):1;let i=0;while(i<a.kt.length-2&&a.kt[i+1]<=u)i++;const k0=a.kt[i],k1=a.kt[i+1]??k0,w=k1>k0?cl((u-k0)/(k1-k0),0,1):0,P=a.V[i],Q=a.V[i+1]||P,v=P.map((x,j)=>+(x+((Q[j]??x)-x)*w).toFixed(2));
+      if(a.tag==='animatetransform')a.p.setAttribute('transform',`${a.type}(${v.join(' ')})`);else a.p.setAttribute(a.at,v[0])})};
+  fr(0);const f=now=>{const t=(now-t0)/1000;fr(t);if(t<T)root._af=requestAnimationFrame(f);else{root._af=0;onEnd&&onEnd()}};root._af=requestAnimationFrame(f)}
 let PG=null;
 function spdGet(){try{const v=+localStorage.getItem('km-spd');return v===45||v===140?v:140}catch(e){return 140}}
 function penK(tw,oR){const p=ME(),A=p.at,men=S.pk.men||0,sh=Math.round(A.sch*.8+p.str*.2),sv=Math.round(A.tem*.5+A.def*.3+A.phy*.2);
@@ -1321,7 +1338,7 @@ function rGen(){const l=S.lvl,hid=Math.max(0,(l<=1?0:l<=3?1:2)-S.pk.rk),fx=S.fx,
   const hideF=f=>{const idx=shuffle(f.map((_,i)=>i)).slice(0,hid);return f.map((x,i)=>({...x,h:idx.includes(i)}))};
   if(T==='off'){const m=[15,12,9,7,5.5,4][l]*(0.75+Math.random()*.5),off=Math.random()<.5,dx=R(268,282),ya=R(100,114),ax=VX(dx,95,ya)+(off?m:-m);
     Object.assign(sc,{q:`${att.n} trifft nach Steilpass – Abseits?`,o:['Tor geben','Abseits – kein Tor'],ans:off?1:0,dx,ax,ya,off,cm:Math.round(m*6),facts:[],expl:off?`Abseits! Der Stürmer war ${Math.round(m*6)} cm vorne.`:`Kein Abseits – ${Math.round(m*6)} cm dahinter. Das Tor zählt.`})}
-  else if(T==='gl'){const m=[7,5.5,4.5,3.5,2.5,1.8][l]*(0.75+Math.random()*.5),inn=Math.random()<.5;
+  else if(T==='gl'){const m=[10,8,7,6,5,4][l]*(0.75+Math.random()*.5),inn=Math.random()<.5;
     Object.assign(sc,{q:'Rettet der Verteidiger auf der Linie – war der Ball drin?',o:['Tor','Kein Tor'],ans:inn?0:1,m,inn,facts:[],expl:inn?`Tor! Der Ball war ${Math.round(m*2)} cm hinter der Linie – in vollem Umfang.`:`Kein Tor – es fehlten ${Math.round(m*2)} cm.`})}
   else if(T==='pen'){const k=pick(['foul','clean','dive']),f=hideF([{l:'Kontakt',v:k==='dive'?'Nein':'Ja'},{l:'Ball zuerst gespielt',v:k==='clean'?'Ja':'Nein'}]);
     Object.assign(sc,{q:`${att.n}-Stürmer geht im Strafraum zu Boden!`,o:['Weiterspielen','Elfmeter','Gelb: Schwalbe'],ans:{clean:0,foul:1,dive:2}[k],k,facts:f,expl:{clean:'Sauber – der Verteidiger spielt zuerst den Ball.',foul:'Elfmeter! Kontakt, aber kein Ball.',dive:'Schwalbe! Es gab gar keinen Kontakt.'}[k]})}
@@ -1330,28 +1347,62 @@ function rGen(){const l=S.lvl,hid=Math.max(0,(l<=1?0:l<=3?1:2)-S.pk.rk),fx=S.fx,
   else{const sh=Math.random()<.35,vg=!sh&&Math.random()<.4,ab=Math.random()<.3,pen=(sh||vg)&&!ab,f=hideF([{l:'Arm über Schulterhöhe',v:sh?'Ja':'Nein'},{l:'Körper vergrößert',v:vg?'Ja':'Nein'},{l:'Abpraller vom eigenen Körper',v:ab?'Ja':'Nein'}]);
     Object.assign(sc,{t:'hand',q:'Ball an die Hand im Strafraum!',o:['Weiterspielen','Elfmeter'],ans:pen?1:0,sh,vg,ab,facts:f,expl:pen?'Strafbares Handspiel – Elfmeter!':ab?'Abpraller vom eigenen Körper – kein Handspiel.':'Natürliche Armhaltung – weiterspielen.'})}
   return sc}
-function rSceneSvg(sc,rev){const K='#ff9f1c',A=sc.A,D=sc.D;let b='';const tag=(x,y,t,c)=>`<g transform="translate(${x} ${y})"><rect x="-34" y="-9" width="68" height="13" rx="2" fill="${c}"/><text x="0" y="0.5" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" letter-spacing="1" fill="#fff">${t}</text></g>`;
-  if(sc.t==='gl'){const lx=200,bx=lx+3+14+(sc.inn?sc.m:-sc.m)*1;let net='';for(let x=206;x<400;x+=10)net+=`<line x1="${x}" y1="0" x2="${x}" y2="190"/>`;for(let y=0;y<190;y+=10)net+=`<line x1="206" y1="${y}" x2="400" y2="${y}"/>`;
-    b=`<rect width="400" height="190" fill="#2a8045"/>${[0,1,2,3].map(i=>`<rect x="${i*50}" width="25" height="190" fill="#2f8f4d"/>`).join('')}<rect x="206" width="194" height="190" fill="#1d5a32"/><g stroke="rgba(255,255,255,.25)" stroke-width=".8">${net}</g>
+const RD=4.6;
+const rKT=(pts,typ='translate')=>`<animateTransform attributeName="transform" type="${typ}" values="${pts.map(p=>p.slice(1).join(' ')).join(';')}" keyTimes="${pts.map(p=>p[0]).join(';')}" dur="${RD}s" fill="freeze"/>`;
+const rAct=(pts,inner,rp)=>`<g transform="translate(${pts[0][1]} ${pts[0][2]})">${rKT(pts)}<g transform="rotate(${rp?rp[0][1]:0})">${rp?rKT(rp,'rotate'):''}${inner}</g></g>`;
+const rOp=(pts,inner)=>`<g opacity="${pts[0][1]}"><animate attributeName="opacity" values="${pts.map(p=>p[1]).join(';')}" keyTimes="${pts.map(p=>p[0]).join(';')}" dur="${RD}s" fill="freeze"/>${inner}</g>`;
+const rFlash=(t,x,y)=>rOp([[0,0],[t-.005,0],[t,1],[t+.2,1],[t+.28,0],[1,0]],`<g transform="translate(${x} ${y})"><path d="M0 -11 L3 -4 L11 -5 L5 1 L9 9 L0 4 L-9 9 L-5 1 L-11 -5 L-3 -4Z" fill="#ffd23f" stroke="#fff" stroke-width="1"/></g>`);
+const rBallG=()=>`<ellipse cx="0" cy="2" rx="3.4" ry="1.2" fill="rgba(0,0,0,.4)"/><circle cx="0" cy="-2.4" r="3.4" fill="#fff" stroke="#222" stroke-width=".5"/><path d="M-1.2 -3.4 h2.4 l.7 1.6 -1.9 1.2 -1.9 -1.2z" fill="#222"/>`;
+function rStripes(){let g='';for(let i=-2;i<12;i++)g+=`<polygon points="${i*48-20},40 ${i*48+28},40 ${i*48+28-18},200 ${i*48-20-18},200" fill="${i%2?'#2f8f4d':'#2a8045'}"/>`;return g}
+function rZoom(t0,cx,cy,inner,lbl='ZOOM',zs=1.9){return rOp([[0,0],[t0-.005,0],[t0,1],[1,1]],`<circle cx="64" cy="118" r="47" fill="#0b0d10"/><g clip-path="url(#rzc)"><g transform="translate(64 118) scale(${zs}) translate(${-cx} ${-cy})">${rStripes()}${inner}</g></g><circle cx="64" cy="118" r="45" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="40" y="160" width="48" height="13" rx="2" fill="#0b0d10"/><text x="64" y="170" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" letter-spacing="1.5" fill="#d4ff3a">${lbl}</text>`)}
+const rFreezeTag=(a,b,t)=>rOp([[0,0],[a-.005,0],[a,1],[b,1],[b+.01,0],[1,0]],`<rect x="150" y="58" width="100" height="15" rx="2" fill="#ff3b30"/><text x="200" y="69" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" letter-spacing="1.5" fill="#fff">⏸ ${t}</text>`);
+function rSceneSvg(sc,rev){const K='#ff9f1c',A=sc.A,D=sc.D;let w='',top='';const tag=(x,y,t,c)=>`<g transform="translate(${x} ${y})"><rect x="-36" y="-9" width="72" height="13" rx="2" fill="${c}"/><text x="0" y="0.5" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" letter-spacing="1" fill="#fff">${t}</text></g>`;
+  const defs=`<defs><filter id="rbk"><feGaussianBlur stdDeviation="1.3"/></filter><clipPath id="rzc"><circle cx="64" cy="118" r="45"/></clipPath></defs>`;
+  if(sc.t==='gl'){const lx=200,bx=lx+3+14+(sc.inn?sc.m:-sc.m);let net='';for(let x=206;x<400;x+=10)net+=`<line x1="${x}" y1="0" x2="${x}" y2="190"/>`;for(let y=0;y<190;y+=10)net+=`<line x1="206" y1="${y}" x2="400" y2="${y}"/>`;
+    const ball=`<circle r="14" fill="#fff" stroke="#222" stroke-width="1"/><path d="M-4 -5 h8 l2.5 5 -6.5 4 -6.5 -4z" fill="#222"/><path d="M0 -14 v4 M12 -7 l-4 2 M12 7 l-4 -2 M0 14 v-4 M-12 7 l4 -2 M-12 -7 l4 2" stroke="#222" stroke-width="2"/>`;
+    const leg=`<rect x="-34" y="-7" width="40" height="14" rx="7" fill="${D}"/><rect x="2" y="-8" width="16" height="16" rx="5" fill="#f2f2f2"/><rect x="14" y="-9" width="12" height="18" rx="5" fill="#111"/>`;
+    w=`<rect width="400" height="190" fill="#2a8045"/>${[0,1,2,3].map(i=>`<rect x="${i*50}" width="25" height="190" fill="#2f8f4d"/>`).join('')}<rect x="206" width="194" height="190" fill="#1d5a32"/><g stroke="rgba(255,255,255,.25)" stroke-width=".8">${net}</g>
      <rect x="${lx-3}" width="6" height="190" fill="#fff"/><circle cx="${lx}" cy="18" r="8" fill="#fff" stroke="#bbb"/><circle cx="${lx}" cy="172" r="8" fill="#fff" stroke="#bbb"/>
-     <g transform="translate(${bx} 96)"><circle r="14" fill="#fff" stroke="#222" stroke-width="1"/><path d="M-4 -5 h8 l2.5 5 -6.5 4 -6.5 -4z" fill="#222"/><path d="M0 -14 v4 M12 -7 l-4 2 M12 7 l-4 -2 M0 14 v-4 M-12 7 l4 -2 M-12 -7 l4 2" stroke="#222" stroke-width="2"/></g>
-     <g transform="translate(${bx+46} 118) rotate(-20)"><rect x="-26" y="-6" width="34" height="12" rx="6" fill="${D}"/><rect x="6" y="-8" width="14" height="16" rx="5" fill="#e2ae84"/></g>`;
-    if(rev)b+=`<line x1="${lx+3}" y1="96" x2="${bx-14}" y2="96" stroke="${sc.inn?'#3ddc84':'#ff3b30'}" stroke-width="2"/><circle cx="${bx}" cy="96" r="14" fill="none" stroke="${sc.inn?'#3ddc84':'#ff3b30'}" stroke-width="2.5"/>${tag(bx,60,sc.inn?`TOR · +${Math.round(sc.m*2)} CM`:`KEIN TOR · −${Math.round(sc.m*2)} CM`,sc.inn?'#16a34a':'#ff3b30')}${tag(110,176,'TORLINIEN-TECHNIK','#1f3cff')}`;
-    return `<svg class="rf-sc" viewBox="0 0 400 190"><g ${rev?'':'transform="translate(200 95) skewX(-14) scale(1.05) translate(-200 -95)"'}>${b}</g>${rev?'':'<rect width="400" height="190" fill="rgba(0,0,0,.12)"/>'}</svg>`}
-  b=rField(sc.side?sc.D:sc.A);
-  if(sc.t==='off'){const dx=sc.dx,ax=sc.ax,ya=sc.ya;b+=rAt(160,128,vfig(A,8),[140,130])+rAt(250,150,vfig(D,5),[236,154])+rAt(dx,95,vfig(D,4),[dx-14,92])+rAt(ax,ya,vfig(A,9),[ax-30,ya+2])+rAt(372,122,vfig(K,1))+rGoal()+`<g>${rBall(205,118)}</g>`;
-    if(rev)b+=`<g stroke-width="2.2">${`<line x1="${VX(dx,95,52)}" y1="52" x2="${VX(dx,95,190)}" y2="190" stroke="#3b82f6"/><line x1="${VX(ax,ya,52)}" y1="52" x2="${VX(ax,ya,190)}" y2="190" stroke="${sc.off?'#ff3b30':'#3ddc84'}"/>`}</g>${tag(dx-40,66,'VERTEIDIGER','#3b82f6')}${tag(ax+38,80,sc.off?`ABSEITS · ${sc.cm} CM`:`KEIN ABSEITS · ${sc.cm} CM`,sc.off?'#ff3b30':'#16a34a')}`}
-  else if(sc.t==='pen'){const k=sc.k,ax=296,ay=120;b+=rAt(ax,ay,`<g transform="rotate(${k==='clean'?0:-18})">${vfig(A,9)}</g>`,[260,114])+rAt(372,122,vfig(K,1))+rGoal();
-    const dX=k==='dive'?ax+30:ax+12,dY=ay+12;b+=rSlider(dX,dY,D,3,-62)+rBall(k==='clean'?dX-8:ax+16,k==='clean'?dY-2:ay+2);
-    if(rev)b+=`<circle cx="${k==='dive'?ax+14:ax+3}" cy="${ay-4}" r="13" fill="none" stroke="#ffd23f" stroke-width="2"/>${tag(ax+4,ay-44,{foul:'KONTAKT – KEIN BALL',clean:'BALL ZUERST',dive:'KEIN KONTAKT'}[k],{foul:'#ff3b30',clean:'#16a34a',dive:'#c2410c'}[k])}`}
-  else if(sc.t==='card'){const k=sc.k,ax=210,ay=122;b+=rAt(ax,ay,`<g transform="rotate(-16)">${vfig(A,10)}</g>`,[180,118])+rAt(372,122,vfig(K,1))+rGoal()+(k==='notb'?'':rAt(300,100,vfig(D,2))+rAt(318,140,vfig(D,6)));
-    b+=`<g transform="translate(${ax-16} ${ay+6}) rotate(${k==='sohle'?-100:-70})">${vfig(D,7)}${k==='sohle'?'<path d="M2 -2 l10 -3" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>':''}</g>`+rBall(ax+18,ay+2);
-    if(rev)b+=`<circle cx="${ax-6}" cy="${ay-6}" r="15" fill="none" stroke="#ffd23f" stroke-width="2"/>${tag(ax,ay-50,{fk:'NORMALES FOUL',yel:'TAKTISCHES FOUL',sohle:'OFFENE SOHLE',notb:'NOTBREMSE'}[k],k==='fk'?'#16a34a':k==='yel'?'#ca8a04':'#ff3b30')}`}
-  else{const dx=318,dy=116;b+=rAt(270,124,vfig(A,11),[250,126])+rAt(dx,dy,vfig(D,4,sc.sh))+rAt(372,122,vfig(K,1))+rGoal();
-    if(sc.vg)b+=`<path d="M${dx+7} ${dy-27} L${dx+18} ${dy-24}" stroke="${D}" stroke-width="3.6" stroke-linecap="round"/><circle cx="${dx+19}" cy="${dy-24}" r="1.9" fill="#e2ae84"/>`;
-    const hx=sc.sh?dx-13.5:sc.vg?dx+19:dx+10.5,hy=sc.sh?dy-36:sc.vg?dy-24:dy-17;b+=rBall(hx-4,hy+3);
-    if(rev)b+=`<circle cx="${hx}" cy="${hy}" r="10" fill="none" stroke="#ffd23f" stroke-width="2"/>${tag(dx,dy-58,sc.ans?'STRAFBAR':'NICHT STRAFBAR',sc.ans?'#ff3b30':'#16a34a')}`}
-  return `<svg class="rf-sc" viewBox="0 0 400 190"><defs><filter id="rbk"><feGaussianBlur stdDeviation="1.3"/></filter></defs><g transform="translate(-28 0)">${b}</g></svg>`}
+     ${rAct([[0,40,30],[.42,bx,96],[.66,bx,96],[1,40,180]],ball,[[0,0],[.42,300],[.66,300],[1,700]])}${rAct([[0,bx+110,175],[.42,bx+30,112],[.66,bx+30,112],[1,bx-40,140]],leg,[[0,-60],[.42,-28],[.66,-28],[1,20]])}`;
+    if(rev)w+=`<line x1="${lx+3}" y1="96" x2="${bx-14}" y2="96" stroke="${sc.inn?'#3ddc84':'#ff3b30'}" stroke-width="2"/><circle cx="${bx}" cy="96" r="14" fill="none" stroke="${sc.inn?'#3ddc84':'#ff3b30'}" stroke-width="2.5"/>${tag(bx,60,sc.inn?`TOR · +${Math.round(sc.m*2)} CM`:`KEIN TOR · −${Math.round(sc.m*2)} CM`,sc.inn?'#16a34a':'#ff3b30')}${tag(110,176,'TORLINIEN-TECHNIK','#1f3cff')}`;
+    return `<svg class="rf-sc" viewBox="0 0 400 190">${defs}<g ${rev?'':'transform="translate(200 95) skewX(-8) translate(-200 -95)"'}>${w}</g>${rFreezeTag(.42,.66,'STANDBILD')}</svg>`}
+  w=rField(sc.side?sc.D:sc.A)+rGoal();
+  if(sc.t==='off'){const dx=sc.dx,ax=sc.ax,ya=sc.ya;
+    w+=rAct([[0,132,130],[.3,150,128],[.56,150,128],[1,166,126]],vfig(A,8))+rAct([[0,232,152],[.3,246,149],[.56,246,149],[1,280,142]],vfig(D,5))
+     +rAct([[0,dx-22,93],[.3,dx,95],[.56,dx,95],[1,dx+42,99]],vfig(D,4))+rAct([[0,ax-42,ya+3],[.3,ax,ya],[.56,ax,ya],[.85,ax+40,ya],[1,ax+52,ya+1]],vfig(A,9))+rAct([[0,372,122],[1,366,120]],vfig(K,1))
+     +rAct([[0,138,130],[.3,157,129],[.56,157,129],[.85,ax+44,ya],[1,ax+56,ya+1]],rBallG());
+    const zl=rev?`<line x1="${VX(dx,95,40)}" y1="40" x2="${VX(dx,95,200)}" y2="200" stroke="#3b82f6" stroke-width="1"/><line x1="${VX(ax,ya,40)}" y1="40" x2="${VX(ax,ya,200)}" y2="200" stroke="${sc.off?'#ff3b30':'#3ddc84'}" stroke-width="1"/>`:'';
+    const df=(ax-VSL*(ya-95))-dx,zx=d=>64+d*2.2,pl=(x,y,c,n)=>`<g transform="translate(${x} ${y})"><circle r="9" fill="${c}" stroke="#fff" stroke-width="1.6"/><text y="3.5" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" fill="${lum(c)>.6?'#111':'#fff'}">${n}</text></g>`;
+    let zs='';for(let k=-6;k<7;k++)zs+=`<rect x="${64+k*22-11}" y="70" width="11" height="100" fill="rgba(255,255,255,.05)"/>`;
+    top=rOp([[0,0],[.295,0],[.3,1],[1,1]],`<circle cx="64" cy="118" r="47" fill="#2a8045"/><g clip-path="url(#rzc)">${zs}<line x1="108" y1="70" x2="108" y2="170" stroke="#fff" stroke-width="2"/>${rev?`<line x1="${zx(-df/2)}" y1="70" x2="${zx(-df/2)}" y2="170" stroke="#3b82f6" stroke-width="2"/><line x1="${zx(df/2)}" y1="70" x2="${zx(df/2)}" y2="170" stroke="${sc.off?'#ff3b30':'#3ddc84'}" stroke-width="2"/>`:''}${pl(zx(-df/2),104,D,4)}${pl(zx(df/2),134,A,9)}<path d="M20 150 l14 -6" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/></g><circle cx="64" cy="118" r="45" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="30" y="160" width="68" height="13" rx="2" fill="#0b0d10"/><text x="64" y="170" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="9" letter-spacing="1.2" fill="#d4ff3a">DRAUFSICHT · PASS</text><text x="104" y="80" text-anchor="end" font-family="Barlow Condensed" font-weight="800" font-size="7" fill="#fff">TOR →</text>`)+rFreezeTag(.3,.56,'MOMENT DES PASSES');
+    if(rev)w+=`<g stroke-width="2.2"><line x1="${VX(dx,95,52)}" y1="52" x2="${VX(dx,95,190)}" y2="190" stroke="#3b82f6"/><line x1="${VX(ax,ya,52)}" y1="52" x2="${VX(ax,ya,190)}" y2="190" stroke="${sc.off?'#ff3b30':'#3ddc84'}"/></g>${tag(dx-40,66,'VERTEIDIGER','#3b82f6')}${tag(ax+40,80,sc.off?`ABSEITS · ${sc.cm} CM`:`KEIN ABSEITS · ${sc.cm} CM`,sc.off?'#ff3b30':'#16a34a')}`}
+  else if(sc.t==='pen'){const k=sc.k,cp={foul:[296,116],clean:[300,121],dive:[320,130]}[k],bp={foul:[[0,234,112],[.46,300,120],[.5,306,120],[.68,306,120],[1,352,122]],clean:[[0,234,112],[.46,298,120],[.5,300,121],[.68,300,121],[1,262,174]],dive:[[0,234,112],[.46,300,120],[.5,306,120],[.68,306,120],[1,354,121]]}[k];
+    const Ap=[[0,226,110],[.48,290,118],[.5,292,118],[.68,292,118],[.86,302,124],[1,306,127]],Ar=[[0,0],[.5,0],[.68,k==='dive'?-14:-10],[.86,-72],[1,-86]];
+    const Dp=[[0,342,160],[.32,324,144],[.5,cp[0],cp[1]],[.68,cp[0],cp[1]],[1,cp[0]+5,cp[1]+3]],Dr=[[0,20],[.32,90],[.5,122],[.68,122],[1,126]];
+    w+=rAct([[0,372,122],[.5,368,120],[1,364,118]],vfig(K,1))+rAct(Dp,vfig(D,3),Dr)+rAct(Ap,vfig(A,9),Ar)+rAct(bp,rBallG());
+    if(k==='foul')w+=rFlash(.5,293,111);if(k==='clean')w+=rFlash(.5,300,118);
+    const zi=`<g transform="translate(-28 0)"><g transform="translate(${cp[0]} ${cp[1]}) rotate(122)">${vfig(D,3)}</g><g transform="translate(292 118)">${vfig(A,9)}</g><g transform="translate(${bp[3][1]} ${bp[3][2]})">${rBallG()}</g></g>`;
+    top=rZoom(.5,cp[0]-28,cp[1]-6,zi,'ZOOM · ZWEIKAMPF')+rFreezeTag(.5,.68,'MOMENT DES KONTAKTS');
+    if(rev)w+=`<circle cx="${k==='dive'?306:296}" cy="114" r="13" fill="none" stroke="#ffd23f" stroke-width="2"/>${tag(298,72,{foul:'KONTAKT – KEIN BALL',clean:'BALL ZUERST',dive:'KEIN KONTAKT'}[k],{foul:'#ff3b30',clean:'#16a34a',dive:'#c2410c'}[k])}`}
+  else if(sc.t==='card'){const k=sc.k,Ap=[[0,160,122],[.5,220,122],[.68,220,122],[.86,230,128],[1,234,130]],Ar=[[0,0],[.5,0],[.68,-12],[.86,-72],[1,-86]];
+    const cp={fk:[226,126],yel:[214,124],notb:[214,124],sohle:[228,122]}[k],bx={fk:226,yel:252,notb:256,sohle:224}[k];
+    const Dp=k==='fk'?[[0,236,170],[.32,232,146],[.5,cp[0],cp[1]],[.68,cp[0],cp[1]],[1,cp[0]+2,cp[1]+2]]:k==='sohle'?[[0,276,116],[.32,248,120],[.5,cp[0]+10,cp[1]],[.68,cp[0]+10,cp[1]],[1,cp[0]+14,cp[1]+2]]:[[0,140,130],[.32,180,128],[.5,cp[0],cp[1]],[.68,cp[0],cp[1]],[1,cp[0]+3,cp[1]+2]];
+    const Dr=k==='fk'?[[0,0],[.32,120],[.5,168],[1,172]]:k==='sohle'?[[0,0],[.32,-10],[.5,-18],[1,-24]]:[[0,0],[.32,70],[.5,104],[1,110]];
+    const dfig=vfig(D,7)+(k==='sohle'?`<path d="M-3 -12 L-15 -14" stroke="#e2ae84" stroke-width="3.4" stroke-linecap="round"/><path d="M-13 -14 L-20 -15" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M-21 -18 v6" stroke="#bbb" stroke-width="1.4" stroke-dasharray="1.2 1"/>`:'');
+    const ballP=[[0,168,124],[.5,bx,124],[.68,bx,124],[1,bx+(k==='fk'||k==='sohle'?8:30),126]];
+    w+=rAct([[0,372,122],[1,368,120]],vfig(K,1))+(k==='notb'?'':rAct([[0,300,104],[1,292,106]],vfig(D,2))+rAct([[0,318,140],[1,310,138]],vfig(D,6)))+rAct([[0,120,100],[1,170,100]],vfig(A,11))
+      +rAct(Dp,dfig,Dr)+rAct(Ap,vfig(A,10),Ar)+rAct(ballP,rBallG())+rFlash(.5,k==='sohle'?216:cp[0]-2,k==='sohle'?108:cp[1]-6);
+    const zi=`<g transform="translate(-28 0)"><g transform="translate(${Dp[2][1]} ${Dp[2][2]}) rotate(${Dr.find(x=>x[0]===.5)[1]})">${dfig}</g><g transform="translate(220 122)">${vfig(A,10)}</g><g transform="translate(${bx} 124)">${rBallG()}</g></g>`;
+    top=rZoom(.5,(k==='sohle'?216:cp[0])-28,cp[1]-8,zi,'ZOOM · FOUL')+rFreezeTag(.5,.68,'MOMENT DES FOULS');
+    if(rev)w+=`<circle cx="${k==='sohle'?214:cp[0]-4}" cy="${k==='sohle'?108:cp[1]-8}" r="15" fill="none" stroke="#ffd23f" stroke-width="2"/>${tag(222,72,{fk:'NORMALES FOUL',yel:'TAKTISCHES FOUL',sohle:'OFFENE SOHLE',notb:'NOTBREMSE'}[k],k==='fk'?'#16a34a':k==='yel'?'#ca8a04':'#ff3b30')}`}
+  else{const dx=318,dy=116,hx=sc.sh?dx-13.5:sc.vg?dx+19:dx+10.5,hy=sc.sh?dy-36:sc.vg?dy-24:dy-17;
+    const dfig=vfig(D,4,sc.sh)+(sc.vg?`<path d="M7 -27 L18 -24" stroke="${D}" stroke-width="3.6" stroke-linecap="round"/><circle cx="19" cy="-24" r="1.9" fill="#e2ae84"/>`:'');
+    const bp=sc.ab?[[0,268,124],[.15,270,124],[.38,dx+2,dy-6],[.45,hx-3,hy+3],[.66,hx-3,hy+3],[1,hx-40,hy+50]]:[[0,268,124],[.15,270,124],[.45,hx-3,hy+3],[.66,hx-3,hy+3],[1,hx-40,hy+50]];
+    w+=rAct([[0,240,126],[.15,262,124],[1,270,124]],vfig(A,11))+rAct([[0,dx+6,dy+2],[.45,dx,dy],[1,dx-2,dy]],dfig)+rAct([[0,372,122],[1,368,120]],vfig(K,1))+rAct(bp,rBallG());
+    if(sc.ab)w+=rFlash(.38,dx+2,dy-8);w+=rFlash(.45,hx,hy);
+    top=rZoom(.45,dx-28,dy-18,`<g transform="translate(-28 0)"><g transform="translate(${dx} ${dy})">${dfig}</g><g transform="translate(${hx-3} ${hy+3})">${rBallG()}</g></g>`,'ZOOM · ARM')+rFreezeTag(.45,.66,'BALLKONTAKT');
+    if(rev)w+=`<circle cx="${hx}" cy="${hy}" r="10" fill="none" stroke="#ffd23f" stroke-width="2"/>${tag(dx,dy-58,sc.ans?'STRAFBAR':'NICHT STRAFBAR',sc.ans?'#ff3b30':'#16a34a')}`}
+  return `<svg class="rf-sc" viewBox="0 0 400 190">${defs}<g transform="translate(-28 0)">${w}</g>${top}</svg>`}
 /* --- Spiel --- */
 function rStart(){const f=S.fx,l=S.lvl,n=4+(l>=3?1:0)+(Math.random()<.35?1:0)+(f.fin?1:0);let mins=[];while(mins.length<n){const m=R(6,88);if(!mins.some(x=>Math.abs(x-m)<5))mins.push(m)}mins.sort((a,b)=>a-b);
   RM={min:0,g:[0,0],mins,i:0,res:[],varL:1+S.pk.var,log:[],y:0,r:0,pen:0,vu:0,spd:spdGet()===45?40:85,done:false};S.view='rmatch';render();rLog('Anpfiff! Du hast die Pfeife.','g');if(f.fin)rLog('WM-FINALE. Die Hymnen sind verklungen – jetzt zählt jede Entscheidung.','g');RT=setTimeout(rTick,600)}
@@ -1371,13 +1422,15 @@ function rMatchUpd(){if(!RM)return;const s=$('#sc');if(s)s.textContent=`${RM.g[0
 let RS=null;
 function rScene(){const sc=rGen(),secs=[12,11,10,9,8,7][S.lvl]+S.pk.eye*1.5;RS={sc,secs,t0:0,to:null,used:false,done:false};
   rLog(sc.t==='off'?`${sc.att.n} trifft! Aber die Fahne …?`:sc.t==='gl'?'Kopfball – auf der Linie geklärt?!':sc.t==='pen'?'Zweikampf im Strafraum – Pfiff?':sc.t==='card'?'Hartes Einsteigen im Mittelfeld!':'Handspiel-Alarm im Strafraum!','g');
-  rSceneShow();setTimeout(()=>{if(!RS||RS.done||RS.used)return;RS.t0=Date.now();const b=document.querySelector('#mod .rf-tm i');if(b){b.style.transition=`width ${RS.secs}s linear`;b.style.width='0%'}RS.to=setTimeout(()=>rAnswer(-1),RS.secs*1000)},1350)}
+  rSceneShow()}
+function rTimer(){if(!RS||RS.done||RS.used||RS.t0)return;RS.t0=Date.now();const b=document.querySelector('#mod .rf-tm i');if(b){b.style.transition=`width ${RS.secs}s linear`;b.style.width='0%'}RS.to=setTimeout(()=>rAnswer(-1),RS.secs*1000);const o=document.querySelector('#mod .rf-opts');if(o)o.classList.remove('wait')}
+function rReplay(){const sv=document.querySelector('#mod .rf-sc');if(sv)animRun(sv,()=>rTimer())}
 function rFacts(sc,all){if(!sc.facts.length)return '';return `<div class="rf-facts">${sc.facts.map(f=>`<div class="${!all&&f.h?'hid':f.v==='Ja'?'yes':'no'}"><span>${f.l}</span><b>${!all&&f.h?'?':f.v}</b></div>`).join('')}</div>`}
 function rSceneShow(){const sc=RS.sc,canVar=RM.varL>0&&!RS.used;
-  modal(`<span class="badge">Szene ${RM.i}/${RM.mins.length} · ${RM.min}'</span><h2 style="margin-top:8px;font-size:28px">${esc(sc.q)}</h2><div class="rf-scw ${RS.used?'var':''}">${rSceneSvg(sc,RS.used)}<div class="vrt"><b>${RS.used?'VAR':'▶ LIVE'}</b><span>${RS.used?'CHECK ABGESCHLOSSEN':'SCHIRI-CAM'}</span></div></div>
+  modal(`<span class="badge">Szene ${RM.i}/${RM.mins.length} · ${RM.min}'</span><h2 style="margin-top:8px;font-size:28px">${esc(sc.q)}</h2><div class="rf-scw ${RS.used?'var':''}">${rSceneSvg(sc,RS.used)}<div class="vrt"><b>${RS.used?'VAR':'▶ SLOW-MO'}</b><span>${RS.used?'CHECK ABGESCHLOSSEN':'SCHIRI-CAM'}</span></div><button class="rf-rep" data-a="rrep">↻ Nochmal</button></div>
    ${rFacts(sc,RS.used)}<div class="rf-tm ${RS.used?'off':''}"><i style="width:100%"></i></div>
-   <div class="rf-opts">${sc.o.map((o,i)=>`<button data-a="ropt" data-v="${i}" class="${i===sc.o.length-1&&sc.o.length===3?'':''}">${esc(o)}</button>`).join('')}</div>
-   ${canVar?`<button class="quick rf-varb" data-a="rvar">📺 VAR-Check (${RM.varL} übrig) – stoppt die Uhr</button>`:RS.used?'<p class="lbl" style="text-align:center">Die Uhr ist gestoppt – entscheide in Ruhe.</p>':''}`,[]);const mb=document.querySelector('#mod .mbt');if(mb)mb.remove()}
+   <div class="rf-opts ${RS.t0||RS.used?'':'wait'}">${sc.o.map((o,i)=>`<button data-a="ropt" data-v="${i}" class="${i===sc.o.length-1&&sc.o.length===3?'':''}">${esc(o)}</button>`).join('')}</div>
+   ${canVar?`<button class="quick rf-varb" data-a="rvar">📺 VAR-Check (${RM.varL} übrig) – stoppt die Uhr</button>`:RS.used?'<p class="lbl" style="text-align:center">Die Uhr ist gestoppt – entscheide in Ruhe.</p>':''}`,[]);const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();rReplay()}
 function rVar(){if(!RS||RS.used||RM.varL<1)return;clearTimeout(RS.to);RS.used=true;RM.varL--;RM.vu++;S.st.var++;if(S.st.var>=10)rAch('var10');rLog('Du gehst raus an den Monitor – VAR-Check.','g');rSceneShow()}
 function rAnswer(i){if(!RS||RS.done)return;RS.done=true;clearTimeout(RS.to);const sc=RS.sc,ok=i===sc.ans,el=RS.t0?(Date.now()-RS.t0)/1000:0;
   const big=sc.t!=='off'&&sc.t!=='gl';
@@ -1392,8 +1445,8 @@ function rAnswer(i){if(!RS||RS.done)return;RS.done=true;clearTimeout(RS.to);cons
   else rLog('Du zögerst zu lange – die Szene ist vorbei, das Publikum tobt.');
   rMatchUpd();
   modal(`<span class="badge">Szene ${RM.i}/${RM.mins.length}</span><h2 class="${ok?'up':'dn'}" style="margin-top:8px">${i<0?'ZEIT ABGELAUFEN':ok?(RM.res[RM.res.length-1]===2?'BLITZSAUBER!':'RICHTIG!'):'FEHLENTSCHEIDUNG'}</h2>
-   <div class="rf-scw var">${rSceneSvg(sc,true)}<div class="vrt"><b>REPLAY</b><span>AUFLÖSUNG</span></div></div>${rFacts(sc,true)}
-   <p><b>${esc(sc.o[sc.ans])}</b> war richtig. ${esc(sc.expl)}</p>${i>=0&&!ok?`<p class="lbl">Deine Entscheidung: ${esc(sc.o[i])}</p>`:''}<button class="big" data-a="rnext">Weiter</button>`,[]);const mb=document.querySelector('#mod .mbt');if(mb)mb.remove()}
+   <div class="rf-scw var">${rSceneSvg(sc,true)}<div class="vrt"><b>REPLAY</b><span>AUFLÖSUNG</span></div><button class="rf-rep" data-a="rrep2">↻ Nochmal</button></div>${rFacts(sc,true)}
+   <p><b>${esc(sc.o[sc.ans])}</b> war richtig. ${esc(sc.expl)}</p>${i>=0&&!ok?`<p class="lbl">Deine Entscheidung: ${esc(sc.o[i])}</p>`:''}<button class="big" data-a="rnext">Weiter</button>`,[]);const mb=document.querySelector('#mod .mbt');if(mb)mb.remove();animRun(document.querySelector('#mod .rf-sc'))}
 function rNext(){$('#mod').hidden=true;RS=null;if(RM&&!RM.done)RT=setTimeout(rTick,RM.spd)}
 function rFinish(){if(!RM)return;const r=RM.res,aut=S.pk.aut*.1;let n=2.6;r.forEach(x=>{n+=x===2?-.45:x===1?-.35:x===-2?1.1*(1-aut):x===-1.5?1.2*(1-aut):.85*(1-aut)});n=cl(Math.round(n*2)/2,1,6);
   const ok=r.filter(x=>x>0).length,perf=ok===r.length,l=S.lvl,f=S.fx;S.sn.push(n);S.gm++;S.st.g++;if(n<S.st.best)S.st.best=n;if(perf){S.st.perf++;rAch('perfect');if(S.st.perf>=5)rAch('perf5')}rAch('debut');if(l>=4)rAch('uefa');
@@ -1517,6 +1570,8 @@ function act(a,v){
   if(a==='rgo')return rStart();
   if(a==='ropt')return rAnswer(+v);
   if(a==='rvar')return rVar();
+  if(a==='rrep')return rReplay();
+  if(a==='rrep2')return animRun(document.querySelector('#mod .rf-sc'));
   if(a==='rnext')return rNext();
   if(a==='rspd'){if(!RM)return;RM.spd=+v;try{localStorage.setItem('km-spd',v==='40'?'45':'140')}catch(e){}document.querySelectorAll('#rspd button').forEach(b=>b.classList.toggle('on',+b.dataset.v===RM.spd));return}
   if(a==='rperk'){const mx=RPK.find(x=>x[0]===v)[3];if(S.sp<1||S.pk[v]>=mx)return;S.sp--;S.pk[v]++;save();toast(RPK.find(x=>x[0]===v)[1]+' verbessert!');const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
