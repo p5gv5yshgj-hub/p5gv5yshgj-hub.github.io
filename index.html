@@ -107,6 +107,18 @@ nav.tabs.n4{grid-template-columns:repeat(4,1fr)}
 .utshelf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;padding:12px 6px 8px;border-radius:14px;background:linear-gradient(#1a1f26,#11151a);box-shadow:inset 0 -6px 0 #2a2016}.uttro{display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}.uttro small{font-size:10.5px;color:var(--mu);text-align:center;line-height:1.1}
 .utrophy-big{filter:drop-shadow(0 12px 30px rgba(255,220,120,.45))}
 .sheet .utc-s{flex:0 0 auto}
+
+.utlvc{cursor:pointer}.utlv{display:flex;gap:12px;align-items:center}.utlv-b{min-width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7ff9a,var(--ac) 45%,#6f9400);color:#111;font-family:'Barlow Condensed';font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(212,255,58,.25)}
+.utlvpk{background:rgba(212,255,58,.06)}.utlvr{display:flex;align-items:center;gap:8px}.utlvr .utpa.sm2{width:40px;height:58px}.utlvr .utpa.sm2 .utpa-logo{font-size:15px}.utlvr .utpa.sm2 .utpa-t{display:none}.utlvr small{font-size:12px;color:var(--mu)}
+.utz{margin:8px 0}.utz .bar{margin-top:4px}.utcur{background:rgba(216,192,138,.1);border-radius:10px}.utdot{position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#ff5a5a}nav.tabs button{position:relative}
+.utico-cta{background:linear-gradient(135deg,rgba(216,192,138,.18),transparent)}
+.utalrow{display:flex;gap:10px;align-items:center;width:100%;background:transparent;border:0;border-top:1px solid var(--bd);padding:10px 2px;color:var(--ink);text-align:left;min-height:0}.utalf{font-size:26px;min-width:40px;text-align:center}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.utmiss .utc{filter:grayscale(1) brightness(.55);opacity:.75}.utmiss .utc::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.15)}
+.utcnt{position:absolute;top:4px;right:2px;background:#111;color:var(--ac);font-family:'Barlow Condensed';font-weight:800;font-size:13px;border-radius:9px;padding:1px 6px;border:1px solid var(--ac);z-index:2}
+.utc.ico{--k0:#8c7445;--k1:#e9dcb8;--k2:#fffaf0;--ki:#3a2c12;background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.8),transparent 55%),linear-gradient(160deg,var(--k2),var(--k1) 50%,var(--k0))}
+.utc.ico .utc-in{box-shadow:inset 0 0 0 2px #c9a75a}.utc.ico.f70 .utc-in{box-shadow:inset 0 0 0 3px #b08d57}.utc.ico.f80 .utc-in{box-shadow:inset 0 0 0 3px #c0c8d2,inset 0 0 0 5px #8a96a3}.utc.ico.f90 .utc-in{box-shadow:inset 0 0 0 3px #f0c43a,inset 0 0 0 6px #9a7410}
+.utc.ico.f99{animation:utprism 4s linear infinite}.utc.ico.f99 .utc-in{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #d8a6ff}@keyframes utprism{0%{filter:hue-rotate(0deg) saturate(1.2)}100%{filter:hue-rotate(360deg) saturate(1.2)}}
+.utc-face{height:34px;display:flex;justify-content:center}
 </style>
 </head>
 <body>
@@ -1624,7 +1636,7 @@ const kitSvg=(c,num,s,key)=>{const h=hsh(key),c2=col2(c),pt=h%4,id='ks'+(h%9973)
   return `<svg viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="40" height="40" fill="${c}"/>${PT}<rect width="40" height="40" fill="url(#${id}g)"/><path d="M4 9l3 8" stroke="${c2}" stroke-width="2"/><path d="M36 9l-3 8" stroke="${c2}" stroke-width="2"/></g><path d="${body}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 4c1 3 4 5 7 5s6-2 7-5" fill="none" stroke="${c2}" stroke-width="2"/><text x="20" y="29" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${lum(c)>.6&&!pt?'#1a1a1a':'#fff'}" stroke="rgba(0,0,0,.5)" stroke-width="${pt||lum(c)<=.6?1.6:0}" paint-order="stroke">${num}</text></svg>`};
 const shirt=(p,s)=>{const t=me();return kitSvg(t.c,p.num,s,t.n)};
 const msw=()=>`<button class="msw" data-a="mode">⇄ Modus</button>`;
-const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button><button data-a="pmode" data-v="pre" class="${MODE==='pre'?'on':''}">Präsident</button><button data-a="pmode" data-v="ut" class="${MODE==='ut'?'on':''}">Ultimate Team</button></div><button class="hofb" data-a="hof">🏆 Ruhmeshalle · Erfolge · Trophäen</button><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 56</div>`;
+const modeSw=()=>`<div class="msw2"><button data-a="pmode" data-v="mgr" class="${MODE==='mgr'?'on':''}">Manager</button><button data-a="pmode" data-v="car" class="${MODE==='car'?'on':''}">Karriere</button><button data-a="pmode" data-v="ref" class="${MODE==='ref'?'on':''}">Schiri</button><button data-a="pmode" data-v="agt" class="${MODE==='agt'?'on':''}">Berater</button><button data-a="pmode" data-v="yth" class="${MODE==='yth'?'on':''}">Nachwuchs</button><button data-a="pmode" data-v="pre" class="${MODE==='pre'?'on':''}">Präsident</button><button data-a="pmode" data-v="ut" class="${MODE==='ut'?'on':''}">Ultimate Team</button></div><button class="hofb" data-a="hof">🏆 Ruhmeshalle · Erfolge · Trophäen</button><div class="lbl" style="text-align:center;margin-top:6px;font-size:11px">Version 57</div>`;
 function storeMode(){try{localStorage.setItem('km-mode',MODE)}catch(e){}}
 function salFor(i){const p=ME();return Math.round(Math.max(2,(p.str-45)**2*.08)*[0,3,1.6,1,.5][S.teams[i].lg]*(1+S.pk.ber*.08))}
 function setSal(){S.sal=salFor(S.ci)}
@@ -2652,17 +2664,20 @@ function utDB(){if(UTDB)return UTDB;const rnd=utRng(20261207),ri=(a,b)=>a+Math.f
   const BY={};P.forEach(p=>{(BY[p.ps]=BY[p.ps]||[]).push(p.id)});Object.values(BY).forEach(a=>a.sort((x,y)=>P[x].r-P[y].r));
   UTDB={N,L,C,P,BY};return UTDB}
 const utTier=p=>p.r>=75?'g':p.r>=65?'s':'b';const UTTN={b:'Bronze',s:'Silber',g:'Gold'};
-const utP=id=>utDB().P[id];
+const utP=id=>+id===UTICO?utIcoP():utDB().P[id];
 function utQS(p){const r=p.r;let v=r<65?40+(r-40)*4:r<75?150+(r-65)*25:500+(r-75)*(r-75)*60;return Math.round(v*(p.rare?1.4:1)/10)*10}
 const utNat=p=>utDB().N[p.nat],utClub=p=>utDB().C[p.cl],utLg=p=>utDB().L[p.lg];
 const utCanPlay=(p,pos)=>p.ps===pos||p.alt.includes(pos);
 /* ===== Kartengrafik ===== */
-function utCard(p,sz='m',o={}){const t=utTier(p),nt=utNat(p),cb=utClub(p),lg=utLg(p),ab=p.ps==='TW'?['REF','ABS','AUF','BAL','STE','SPR']:['TEM','SCH','PAS','DRI','DEF','PHY'];
+function utCard(p,sz='m',o={}){if(p&&p.ico)return utCardIco(p,sz,o);const t=utTier(p),nt=utNat(p),cb=utClub(p),lg=utLg(p),ab=p.ps==='TW'?['REF','ABS','AUF','BAL','STE','SPR']:['TEM','SCH','PAS','DRI','DEF','PHY'];
   const cls=`utc utc-${sz} t-${t}${p.rare?' rare':''}${o.ico?' ico':''}${o.cls?' '+o.cls:''}`,da=o.a?` data-a="${o.a}" data-v="${o.v??p.id}"`:'';
   if(sz==='s')return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-top"><b>${p.r}</b><span>${o.pos||p.ps}</span></div><div class="utc-nm">${esc(utShort(p.n,0))}</div><div class="utc-lg"><span class="utc-fl">${nt.f}</span><b>${lg.s}</b>${crest(cb,14)}</div>${o.chem!=null?`<div class="utc-ch c${o.chem}">${'◆'.repeat(o.chem)}${'◇'.repeat(3-o.chem)}</div>`:''}</div></div>`;
   return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-sh"></div><div class="utc-head"><div class="utc-ovr"><b>${p.r}</b><span>${p.ps}</span></div><div class="utc-kit">${kitSvg(cb.c,p.num,sz==='l'?104:74,cb.n)}</div></div>
   <div class="utc-name">${esc(utShort(p.n,14))}</div><div class="utc-st">${p.at.map((v,i)=>`<div><b>${v}</b><small>${ab[i]}</small></div>`).join('')}</div>
   <div class="utc-ft"><span class="utc-fl">${nt.f}</span><span>${nt.c}</span><i>·</i><span class="utc-lgc">${lg.s}</span><i>·</i>${crest(cb,sz==='l'?22:17)}</div></div></div>`}
+function utCardIco(p,sz,o){const nt=utNat(p),c=utU().ico,fr=utIcoFrame(p.r),ab=p.ps==='TW'?['REF','ABS','AUF','BAL','STE','SPR']:['TEM','SCH','PAS','DRI','DEF','PHY'],cls=`utc utc-${sz} ico ${fr}${o.cls?' '+o.cls:''}`,da=o.a?` data-a="${o.a}" data-v="${o.v??p.id}"`:'';
+  if(sz==='s')return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-top"><b>${p.r}</b><span>${o.pos||p.ps}</span></div><div class="utc-face">${utFace(c,34)}</div><div class="utc-nm">${esc(utShort(p.n,0))}</div><div class="utc-lg"><span class="utc-fl">${nt.f}</span><b>IKONE</b></div>${o.chem!=null?`<div class="utc-ch c3">◆◆◆</div>`:''}</div></div>`;
+  return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-sh"></div><div class="utc-head"><div class="utc-ovr"><b>${p.r}</b><span>${p.ps}</span></div><div class="utc-kit">${utFace(c,sz==='l'?112:80)}</div></div><div class="utc-name">${esc(utShort(p.n,14))}</div><div class="utc-st">${p.at.map((v,i)=>`<div><b>${v}</b><small>${ab[i]}</small></div>`).join('')}</div><div class="utc-ft"><span class="utc-fl">${nt.f}</span><span>${nt.c}</span><i>·</i><span class="utc-lgc">IKONE</span></div></div></div>`}
 const utShort=(n,mx)=>{const w=n.split(' ');if(mx&&n.length<=mx)return n;return w.length>1?w.slice(1).join(' '):n};
 /* ===== Packs ===== */
 const UTPK=[
@@ -2685,8 +2700,9 @@ function utStarter(){const D=utDB(),pick=(fl,n)=>utDraw(D.P.filter(fl),n,1.4),po
 /* ===== Chemie & Team ===== */
 const UTCT={cl:[2,5,7],lg:[3,5,8],nt:[2,5,8]};
 function utChem(f,xi){const F=UTF[f][1],ok=xi.map((id,i)=>id!=null&&utCanPlay(utP(id),F[i][0])),cnt={cl:{},lg:{},nt:{}};
-  xi.forEach((id,i)=>{if(!ok[i])return;const p=utP(id);cnt.cl[p.cl]=(cnt.cl[p.cl]||0)+1;cnt.lg[p.lg]=(cnt.lg[p.lg]||0)+1;cnt.nt[p.nat]=(cnt.nt[p.nat]||0)+1});
-  const pts=(k,n)=>UTCT[k].filter(t=>n>=t).length;const ch=xi.map((id,i)=>{if(!ok[i])return 0;const p=utP(id);return Math.min(3,pts('cl',cnt.cl[p.cl])+pts('lg',cnt.lg[p.lg])+pts('nt',cnt.nt[p.nat]))});return{ch,ok,tot:ch.reduce((a,b)=>a+b,0)}}
+  let ic=null;xi.forEach((id,i)=>{if(!ok[i])return;const p=utP(id);if(p.ico){ic=p;return}cnt.cl[p.cl]=(cnt.cl[p.cl]||0)+1;cnt.lg[p.lg]=(cnt.lg[p.lg]||0)+1;cnt.nt[p.nat]=(cnt.nt[p.nat]||0)+1});
+  if(ic){cnt.nt[ic.nat]=(cnt.nt[ic.nat]||0)+2;Object.keys(cnt.lg).forEach(k=>cnt.lg[k]++)}
+  const pts=(k,n)=>UTCT[k].filter(t=>n>=t).length;const ch=xi.map((id,i)=>{if(!ok[i])return 0;const p=utP(id);if(p.ico)return 3;return Math.min(3,pts('cl',cnt.cl[p.cl])+pts('lg',cnt.lg[p.lg])+pts('nt',cnt.nt[p.nat]))});return{ch,ok,tot:ch.reduce((a,b)=>a+b,0)}}
 function utRating(xi){const r=xi.filter(x=>x!=null).map(id=>utP(id).r);if(!r.length)return 0;const pad=[...r,...Array(11-r.length).fill(0)],avg=pad.reduce((a,b)=>a+b,0)/11,ex=pad.reduce((a,v)=>a+Math.max(0,v-avg),0)/11;return Math.min(99,Math.floor(avg+ex))}
 function utAuto(){const u=S.ut,F=UTF[u.f][1],own=Object.keys(u.own).map(Number),used=new Set(),xi=Array(11).fill(null);
   const order=F.map((s,i)=>i).sort((a,b)=>(F[a][0]==='TW'?-1:0)-(F[b][0]==='TW'?-1:0));
@@ -2715,13 +2731,13 @@ function utNewView(){const u=UTNEW,sv=load('ut');return `<main class="pick">${mo
   <div class="lbl" style="margin-top:10px">Wappenform</div><div class="seg">${['Schild','Rund','Klassisch','Raute'].map((l,i)=>`<button data-a="utsh" data-v="${i}" class="${u.sh===i?'on':''}">${l}</button>`).join('')}</div>
   <div class="lbl" style="margin-top:10px">Muster</div><div class="seg">${['Uni','Streifen','Schärpe','Geviert','Chevron'].map((l,i)=>`<button data-a="utpt" data-v="${i}" class="${u.pt===i?'on':''}">${l}</button>`).join('')}</div>
   <button class="big" data-a="utgo" style="margin-top:14px">Club gründen</button><p class="lbl" style="margin:8px 0 0">Start: 20.000 Münzen + Starterpaket mit 24 Spielern.</p></div></main>`}
-function utHead(){const u=S.ut,c=utChem(u.f,u.xi);return `<header class="hd">${utCrest(u,34)}<div><h1>${esc(u.name)}</h1><small>Ultimate Team · Teamwertung ${utRating(u.xi)} · Chemie ${c.tot}/33</small></div><div class="money">🪙 ${u.coins.toLocaleString('de-DE')}${msw()}</div></header>`}
-const UTTABS=[['uthome','Club'],['utdiv','Spielen'],['utteam','Team'],['utpacks','Packs'],['utcol','Sammlung']];
-function utRender(){const a=$('#app');if(!UTTABS.some(t=>t[0]===tab))tab='uthome';const V={uthome:utHome,utdiv:utDiv,utteam:utTeam,utpacks:utPacks,utcol:utColl};utDvInit();
-  a.innerHTML=utHead()+`<main id="main">${V[tab]()}</main><nav class="tabs">${UTTABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${ico({uthome:'buero',utdiv:'tabelle',utteam:'kader',utpacks:'markt',utcol:'karriere'}[k])}<span>${l}</span></button>`).join('')}</nav>`;
+function utHead(){const u=S.ut,c=utChem(u.f,u.xi);return `<header class="hd">${utCrest(u,34)}<div><h1>${esc(u.name)}</h1><small>Level ${(u.lv||{l:1}).l} · Teamwertung ${utRating(u.xi)} · Chemie ${c.tot}/33</small></div><div class="money">🪙 ${u.coins.toLocaleString('de-DE')}${msw()}</div></header>`}
+const UTTABS=[['uthome','Club'],['utdiv','Spielen'],['utteam','Team'],['utpacks','Packs'],['utalb','Album']],UTSUB={utico:'uthome',utlvl:'uthome',utsbc:'uthome',utsbb:'uthome',utalr:'utalb',utcol:'utalb'};
+function utRender(){const a=$('#app');if(!UTTABS.some(t=>t[0]===tab)&&!UTSUB[tab])tab='uthome';if(tab==='utsbb'&&!UTSBS)tab='utsbc';const V={uthome:utHome,utdiv:utDiv,utteam:utTeam,utpacks:utPacks,utcol:utColl,utalb:utAlbum,utalr:utAlbRView,utico:utIcoView,utlvl:utLvView,utsbc:utSbView,utsbb:utSbBuild},nt=UTSUB[tab]||tab;utDvInit();
+  a.innerHTML=utHead()+`<main id="main">${V[tab]()}</main><nav class="tabs">${UTTABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${nt===k?'on':''}">${ico({uthome:'buero',utdiv:'tabelle',utteam:'kader',utpacks:'markt',utalb:'karriere'}[k])}<span>${l}</span>${k==='utalb'&&utAlbClaimable().length?'<i class="utdot"></i>':''}</button>`).join('')}</nav>`;
   if(S.ut.pend&&!$('#utpo'))setTimeout(()=>utPackScreen(),50)}
 function utHome(){const u=S.ut,n=Object.keys(u.own).length,dn=Object.values(u.dup).reduce((a,b)=>a+b,0),c=utChem(u.f,u.xi),best=Object.keys(u.own).map(Number).sort((a,b)=>utP(b).r-utP(a).r).slice(0,3);
-  return `<div class="card"><div class="row2" style="gap:12px;align-items:center">${utCrest(u,56)}<div style="flex:1"><h2 style="margin:0">${esc(u.name)}</h2><p class="lbl" style="margin:2px 0 0">${n} Spieler im Club · ${u.st.packs} Packs geöffnet</p></div></div>
+  return `<div class="card utlvc" data-a="tab" data-v="utlvl">${utLvBar()}</div>${utIcoCard()}${utZCard()}${utSbCard()}<div class="card"><div class="row2" style="gap:12px;align-items:center">${utCrest(u,56)}<div style="flex:1"><h2 style="margin:0">${esc(u.name)}</h2><p class="lbl" style="margin:2px 0 0">${n} Spieler im Club · ${u.st.packs} Packs geöffnet</p></div></div>
    <div class="stats" style="margin-top:12px"><div><b>${utRating(u.xi)}</b><span class="lbl">Teamwertung</span></div><div><b>${c.tot}/33</b><span class="lbl">Chemie</span></div><div><b>${UTF[u.f][0]}</b><span class="lbl">Formation</span></div></div></div>
   ${best.length?`<div class="card"><h2>Deine Topspieler</h2><div class="utgrid3">${best.map(id=>utCard(utP(id),'s',{a:'utdet'})).join('')}</div></div>`:''}
   <div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><span class="lbl">Saison ${u.dv.s} · Spieltag ${Math.min(17,u.dv.md+(u.dv.md<17?1:0))}/17</span><h2 style="margin:2px 0 0">Division ${u.dv.d}</h2><p class="lbl" style="margin:4px 0 0">Platz ${utOrd().indexOf(0)+1} · ${utZone(utOrd().indexOf(0)+1)}</p></div><div class="utdivb">${u.dv.d}</div></div><button class="big" data-a="tab" data-v="utdiv" style="margin-top:10px">Zum nächsten Spiel</button>${u.inv&&u.inv.length?`<button class="quick" data-a="tab" data-v="utpacks">🎁 ${u.inv.length} ungeöffnete${u.inv.length>1?'':'s'} Pack${u.inv.length>1?'s':''}</button>`:''}</div>
@@ -2740,15 +2756,15 @@ function utPacks(){const u=S.ut;return `${u.inv&&u.inv.length?`<div class="card"
 function utPackArt(pk,cls=''){const [c0,c1,c2]=UTPKC[pk.k];return `<div class="utpa ${cls}" style="--p0:${c0};--p1:${c1};--p2:${c2}"><div class="utpa-foil"></div><div class="utpa-shine"></div><div class="utpa-logo">UT</div><div class="utpa-t">${esc(pk.n.replace('-Pack','').replace('Pack',''))}</div><div class="utpa-c">${pk.c} ${pk.c>1?'Spieler':'Spieler'}</div></div>`}
 function utColl(){const u=S.ut,D=utDB(),f=UTF_;let ids=Object.keys(u.own).map(Number).map(utP).filter(p=>(!f.pos||p.ps===f.pos)&&(!f.t||utTier(p)===f.t)&&(f.lg===''||p.lg===+f.lg)&&(f.nt===''||p.nat===+f.nt));
   ids.sort(f.srt==='n'?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.r-a.r||a.n.localeCompare(b.n));const tot=ids.length;ids=ids.slice(0,f.n);
-  const lgs=[...new Set(Object.keys(u.own).map(id=>utP(+id).lg))].sort((a,b)=>a-b),nts=[...new Set(Object.keys(u.own).map(id=>utP(+id).nat))].sort((a,b)=>D.N[a].n.localeCompare(D.N[b].n));
-  return `<div class="card"><h2>Sammlung · ${Object.keys(u.own).length} / ${D.P.length}</h2><div class="utfil">
+  const lgs=[...new Set(Object.keys(u.own).filter(k=>+k<UTICO).map(id=>utP(+id).lg))].sort((a,b)=>a-b),nts=[...new Set(Object.keys(u.own).map(id=>utP(+id).nat))].sort((a,b)=>D.N[a].n.localeCompare(D.N[b].n));
+  return `<button class="quick" data-a="tab" data-v="utalb">← Zurück zum Album</button><div class="card"><h2>Meine Karten · ${utUniq()} / ${D.P.length}</h2><div class="utfil">
    <select class="inp" data-ut="fpos"><option value="">Alle Positionen</option>${UTP.map(p=>`<option ${f.pos===p?'selected':''}>${p}</option>`).join('')}</select>
    <select class="inp" data-ut="ft"><option value="">Alle Stufen</option>${['g','s','b'].map(t=>`<option value="${t}" ${f.t===t?'selected':''}>${UTTN[t]}</option>`).join('')}</select>
    <select class="inp" data-ut="flg"><option value="">Alle Ligen</option>${lgs.map(i=>`<option value="${i}" ${String(f.lg)===String(i)?'selected':''}>${D.L[i].f} ${D.L[i].s} · ${esc(D.L[i].land)}</option>`).join('')}</select>
    <select class="inp" data-ut="fnt"><option value="">Alle Nationen</option>${nts.map(i=>`<option value="${i}" ${String(f.nt)===String(i)?'selected':''}>${D.N[i].f} ${esc(D.N[i].n)}</option>`).join('')}</select>
    <select class="inp" data-ut="fsrt"><option value="r" ${f.srt==='r'?'selected':''}>Nach Wertung</option><option value="n" ${f.srt==='n'?'selected':''}>Nach Name</option></select></div></div>
   <div class="utgrid3">${ids.map(p=>utCard(p,'s',{a:'utdet'})).join('')}</div>${tot>ids.length?`<button class="quick" data-a="utmore">Mehr anzeigen (${tot-ids.length})</button>`:''}${!tot?'<p class="lbl" style="text-align:center">Keine Spieler für diesen Filter.</p>':''}`}
-function utDetail(id,ctx){const p=utP(id),nt=utNat(p),cb=utClub(p),lg=utLg(p),u=S.ut,inXI=u.xi.includes(id)||u.bench.includes(id),kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,own=!!u.own[id];
+function utDetail(id,ctx){if(+id===UTICO){tab='utico';return render()}const p=utP(id),nt=utNat(p),cb=utClub(p),lg=utLg(p),u=S.ut,inXI=u.xi.includes(id)||u.bench.includes(id),kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,own=!!u.own[id];
   modal(`<div style="display:flex;justify-content:center;margin:4px 0 12px">${utCard(p,'l')}</div><div class="kv">${kv('Nation',`${nt.f} ${esc(nt.n)}`)}${kv('Liga',`${lg.f} ${esc(lg.land)} · ${esc(lg.n)} (${lg.s})`)}${kv('Verein',`${crest(cb,16)} ${esc(cb.n)}`)}${kv('Positionen',[p.ps,...p.alt].join(' · '))}${kv('Spielertyp',esc(p.ar))}${kv('Alter',p.age)}${kv('Seltenheit',UTTN[utTier(p)]+(p.rare?' · selten':''))}${kv('Schnellverkauf',utQS(p).toLocaleString('de-DE')+' 🪙')}</div>`,
    [...(ctx&&ctx.pick?[['Auswählen',()=>ctx.pick(id),'pri']]:[]),...(own&&!inXI&&!ctx?[[`Schnellverkauf · +${utQS(p).toLocaleString('de-DE')} 🪙`,()=>{delete u.own[id];u.coins+=utQS(p);u.st.qs++;save();render();toast('Verkauft')}]]:[]),['Schließen']])}
 function utPickFor(i,bench){const u=S.ut,pos=bench?null:UTF[u.f][1][i][0],cur=bench?u.bench[i]:u.xi[i];
@@ -2771,7 +2787,7 @@ function utReveal(o,walked){const u=S.ut,pd=u.pend,best=utP(pd.ids[0]);o.classLi
 function utPackList(o){const u=S.ut,pd=u.pend;const rows=pd.ids.map(id=>({id,dup:!!u.own[id]}));const nd=rows.filter(r=>r.dup).length,dv=rows.filter(r=>r.dup).reduce((a,r)=>a+utQS(utP(r.id)),0);
   o.innerHTML=`<div class="utpo-bg"></div><div class="utpl"><h2>${pd.pk==='start'?'Starterpaket':esc(UTPK.find(x=>x.id===pd.pk).n)}</h2><p class="lbl">${pd.ids.length} Spieler${nd?` · ${nd} doppelt`:''}</p><div class="utgrid3">${rows.map(r=>`<div class="utpk-w">${utCard(utP(r.id),'s')}${r.dup?'<span class="utin dup">Doppelt</span>':'<span class="utin new">Neu</span>'}</div>`).join('')}</div>
    <div class="utpl-b"><button class="big" id="utpl-ok">Neue in den Club${nd?' · Doppelte behalten':''}</button>${nd?`<button class="quick" id="utpl-qs">Neue in den Club · Doppelte verkaufen (+${dv.toLocaleString('de-DE')} 🪙)</button>`:''}</div></div>`;
-  const fin=sell=>{rows.forEach(r=>{if(r.dup){if(sell)u.coins+=utQS(utP(r.id));else u.dup[r.id]=(u.dup[r.id]||0)+1}else u.own[r.id]=1});u.st.best=Math.max(u.st.best,utP(pd.ids[0]).r);const first=pd.pk==='start';u.pend=null;if(first)utAuto();save();o.remove();tab=first?'utteam':tab;render();toast(first?'Dein Team ist aufgestellt – viel Spaß!':'Spieler im Club')};
+  const fin=sell=>{rows.forEach(r=>{if(r.dup){if(sell)u.coins+=utQS(utP(r.id));else u.dup[r.id]=(u.dup[r.id]||0)+1}else u.own[r.id]=1});if(pd.pk!=='start'){const pk=UTPK.find(x=>x.id===pd.pk);utXP(20+Math.round(Math.sqrt(pk.p)/2),'pack');utIcoEv('pack');utZEv('pack')}utZEv('new',{n:rows.length-nd});if(sell&&nd)utZEv('qs',{n:nd});u.st.best=Math.max(u.st.best,utP(pd.ids[0]).r);const first=pd.pk==='start';u.pend=null;if(first)utAuto();save();o.remove();tab=first?'utteam':tab;render();toast(first?'Dein Team ist aufgestellt – viel Spaß!':'Spieler im Club')};
   o.querySelector('#utpl-ok').onclick=()=>fin(false);const q=o.querySelector('#utpl-qs');if(q)q.onclick=()=>fin(true)}
 /* ===== Aktionen ===== */
 function utAct(a,v){const u=S&&S.ut;
@@ -2779,17 +2795,26 @@ function utAct(a,v){const u=S&&S.ut;
   if(a==='utgo'){const n=(($('#utn')||{}).value||'').trim(),k=((($('#utk')||{}).value||'').trim()||n.replace(/[^A-Za-zÄÖÜ]/g,'').slice(0,3)).toUpperCase();if(!n)return toast('Bitte gib einen Vereinsnamen ein');UTNEW.name=n;UTNEW.k=k;
     const go=()=>{S=utNewState(UTNEW);S.ut.pend={pk:'start',ids:utStarter()};tab='uthome';save();render()};if(load('ut'))return modal(`<h2>Platz ${SL.ut} überschreiben?</h2><p>Dort liegt schon ein Club.</p>`,[['Überschreiben',go,'pri'],['Abbrechen']]);return go()}
   if(!u)return;
+  if(a==='utic'){const [k,x]=v.split('|');UTICN[k]=k==='ps'?x:+x;return render()}
+  if(a==='utico'){const n=(($('#uicn')||{}).value||'').trim();if(!n)return toast('Bitte gib deiner Ikone einen Namen');if(u.ico)return;u.ico={...UTICN,n,lv:60,ti:0,prog:0,lock:0,num:10};u.own[UTICO]=1;utXP(100,'ikone');save();render();return celebrate({trophy:1,kick:'IKONE',t:n,s:'Deine Legende ist geboren – Start bei 60.',col:'#d8c08a'})}
+  if(a==='utal'){const [k,x]=v.split('|');if(k==='root'){UTAL.lv='root';UTAL.x=null}else if(k==='flt')UTAL.flt=x;else{UTAL.lv=k;UTAL.x=k==='land'?x:+x;UTAL.flt='all'}UTAL.q='';render();$('#main').scrollTop=0;return}
+  if(a==='utalc')return utAlbClaim(v);
+  if(a==='utsbo'){UTSBS={id:v,ids:[]};tab='utsbb';return render()}if(a==='utsbx'){UTSBS=null;tab='utsbc';return render()}
+  if(a==='utsba'){const s_=utSbList().find(x=>x.id===UTSBS.id);if(UTSBS.ids.length>=s_.c)return toast('Auswahl ist voll');UTSBS.ids.push(+v);const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
+  if(a==='utsbr'){UTSBS.ids=UTSBS.ids.filter(x=>x!==+v);const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
+  if(a==='utsbf')return utSbFill();if(a==='utsbg')return utSbGo();
   if(a==='utbuy')return utBuy(v);if(a==='utplay')return utPlay(false);if(a==='utquick')return utPlay(true);if(a==='utsend')return utSeasonEnd();
   if(a==='utopen'){const id=u.inv[+v],pk=UTPK.find(x=>x.id===id);if(!pk)return;u.inv.splice(+v,1);u.pend={pk:pk.id,ids:utOpenPack(pk)};u.st.packs++;save();return utPackScreen()}if(a==='utdet')return utDetail(+v);if(a==='utauto'){utAuto();save();render();return toast('Bestes Team mit Chemie aufgestellt')}
   if(a==='utslot')return utPickFor(+v,false);if(a==='utbslot')return utPickFor(+v,true);if(a==='utpick'){return UTPICK&&UTPICK(+v)}
   if(a==='utmore'){UTF_.n+=60;const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
-  if(a==='utqsdup'){const val=utDupVal();u.coins+=val;u.dup={};save();render();return toast(`+${val.toLocaleString('de-DE')} 🪙`)}
+  if(a==='utqsdup'){const val=utDupVal();utZEv('qs',{n:Object.values(u.dup).reduce((x,y)=>x+y,0)});u.coins+=val;u.dup={};save();render();return toast(`+${val.toLocaleString('de-DE')} 🪙`)}
   if(a==='utedit'){UTNEW={name:u.name,k:u.k,c:u.c,c2:u.c2,sh:u.sh,pt:u.pt};return modal(`<h2>Club bearbeiten</h2><label class="lbl">Vereinsname</label><input id="ute-n" class="inp" maxlength="22" value="${esc(u.name)}"><label class="lbl" style="margin-top:8px;display:block">Kürzel</label><input id="ute-k" class="inp" maxlength="3" value="${esc(u.k)}">
     <div class="lbl" style="margin-top:10px">Hauptfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c===c?'on':''}" style="background:${c}" onclick="this.parentNode.querySelectorAll('.utcol').forEach(x=>x.classList.remove('on'));this.classList.add('on');UTNEW.c='${c}'"></button>`).join('')}</div>
     <div class="lbl" style="margin-top:10px">Zweitfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c2===c?'on':''}" style="background:${c}" onclick="this.parentNode.querySelectorAll('.utcol').forEach(x=>x.classList.remove('on'));this.classList.add('on');UTNEW.c2='${c}'"></button>`).join('')}</div>
     <div class="lbl" style="margin-top:10px">Wappen</div><select id="ute-sh" class="inp">${['Schild','Rund','Klassisch','Raute'].map((l,i)=>`<option value="${i}" ${u.sh===i?'selected':''}>${l}</option>`).join('')}</select><select id="ute-pt" class="inp" style="margin-top:6px">${['Uni','Streifen','Schärpe','Geviert','Chevron'].map((l,i)=>`<option value="${i}" ${u.pt===i?'selected':''}>${l}</option>`).join('')}</select>`,
     [['Speichern',()=>{const n=$('#ute-n').value.trim();if(n)u.name=n;const k=$('#ute-k').value.trim();if(k)u.k=k.toUpperCase();u.c=UTNEW.c;u.c2=UTNEW.c2;u.sh=+$('#ute-sh').value;u.pt=+$('#ute-pt').value;save();render()},'pri'],['Abbrechen']])}}
-function utInput(el){const k=el.dataset.ut;if(!k)return false;if(k==='name'||k==='k'){UTNEW[k]=el.value;const p=$('#utcrp');if(p)p.innerHTML=utCrest({...UTNEW,name:UTNEW.name||'X',k:(UTNEW.k||'UT').toUpperCase()},64);return true}
+function utInput(el){const k=el.dataset.ut;if(!k)return false;if(k==='icn'){UTICN.n=el.value;return true}if(k==='icnat'){UTICN.nat=+el.value;return render()}
+  if(k==='alq'){UTAL.q=el.value;clearTimeout(utInput.t);utInput.t=setTimeout(()=>{render();const q=document.querySelector('[data-ut=alq]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},350);return true}if(k==='name'||k==='k'){UTNEW[k]=el.value;const p=$('#utcrp');if(p)p.innerHTML=utCrest({...UTNEW,name:UTNEW.name||'X',k:(UTNEW.k||'UT').toUpperCase()},64);return true}
   if(!S||!S.ut)return false;if(k==='f'){S.ut.f=+el.value;save();render();return true}
   const m={fpos:'pos',ft:'t',flg:'lg',fnt:'nt',fsrt:'srt'}[k];if(m){UTF_[m]=el.value;UTF_.n=60;render();return true}return false}
 
@@ -2822,7 +2847,7 @@ function utPlay(quick){const u=S.ut,dv=u.dv;if(!utFullXI()){tab='utteam';render(
   let opp,home,lbl;if(dv.rel&&!dv.rel.done){const r=dv.rel;opp=r.opp;home=r.leg===1?!r.up:r.up;lbl=`Relegation · ${r.leg===1?'Hinspiel':'Rückspiel'}${r.leg===2?` · Hinspiel ${r.agg[0]}:${r.agg[1]}`:''}`}
   else{const pr=dv.sch[dv.md].find(p=>p.includes(0));home=pr[0]===0;opp=dv.T[pr[0]===0?pr[1]:pr[0]];lbl=`Division ${dv.d} · Spieltag ${dv.md+1}/17`}
   const D=utDB(),F=UTF[u.f][1],cnt=[0,0,0,0];F.forEach(s=>cnt[POS.indexOf(UTPG[s[0]])]++);FORMS.ut=cnt;
-  const conv=id=>{const p=D.P[id];return{id,n:p.n,pos:UTPG[p.ps],str:p.r,at:{tem:p.at[0],sch:p.at[1],pas:p.at[2],dri:p.at[3],def:p.at[4],phy:p.at[5]},fit:100,fo:0,inj:0,age:p.age,num:p.num,xp:0,ss:{sp:0,g:0,a:0,ns:0}}};
+  const conv=id=>{const p=utP(id);return{id,n:p.n,pos:UTPG[p.ps],str:p.r,at:{tem:p.at[0],sch:p.at[1],pas:p.at[2],dri:p.at[3],def:p.at[4],phy:p.at[5]},fit:100,fo:0,inj:0,age:p.age,num:p.num,xp:0,ss:{sp:0,g:0,a:0,ns:0}}};
   const squad=[...u.xi,...u.bench].filter(x=>x!=null).map(conv),up={};UPG.forEach(x=>up[x[0]]=1);
   const mine={ut:1,c2:u.c2,sh:u.sh,pt:u.pt,n:u.name,k:u.k,c:u.c,r:utRating(u.xi),lg:1,pl:[],att:0,def:0,fm:0},o={ut:1,c2:opp.c2,sh:opp.sh,pt:opp.pt,n:opp.n,k:opp.k,c:opp.c,r:opp.r,lg:1,att:opp.att,def:opp.def,fm:0,pl:opp.xi.map(id=>D.P[id]).filter(p=>UTPG[p.ps]!=='TW').sort((a,b)=>b.at[1]-a.at[1]).slice(0,6).map(p=>p.n)};
   UTS=S;S={mode:'utm',v:4,view:'match',teams:[mine,o],ci:0,squad,xi:[...u.xi],form:'ut',tac:1,fans:65,trust:60,md:dv.md,comps:[],news:[],sched:[[]],tb:[{},{}],goals:{},ss:{sc:{},big:null},auto:false,nid:900000,up,utl:lbl,oxi:opp.xi};
@@ -2834,7 +2859,7 @@ function utPlay(quick){const u=S.ut,dv=u.dv;if(!utFullXI()){tab='utteam';render(
 /* --- Momente: Großchance, Konter, Elfmeter --- */
 const utChLbl=p=>p>=.6?'sehr gut':p>=.45?'gut':p>=.3?'mittel':'gering';
 function utOppR(){return S.teams[M.oi].def}
-function utStep(){if(S.mode!=='utm'||M.quick||!M.um||!M.um.length||M.um[0].m!==M.min||M.done)return;const mo=M.um.shift();M.pause=true;clearTimeout(M.to);setTimeout(()=>mo.k==='o'?utMomO():utMomD(),M.hold&&M.hold>Date.now()?M.hold-Date.now()+100:150)}
+function utStep(){if(S.mode==='utm'&&M.min===45&&!M.htg)M.htg=[...M.g];if(S.mode!=='utm'||M.quick||!M.um||!M.um.length||M.um[0].m!==M.min||M.done)return;const mo=M.um.shift();M.pause=true;clearTimeout(M.to);setTimeout(()=>mo.k==='o'?utMomO():utMomD(),M.hold&&M.hold>Date.now()?M.hold-Date.now()+100:150)}
 function utPl(){return S.xi.map(P).filter(Boolean)}
 function utMomO(){if(!M)return;const pl=utPl(),at=pl.filter(p=>p.pos!=='TW'),w=at.map(p=>p.pos==='STU'?5:p.pos==='MIT'?2.5:.6);let r=Math.random()*w.reduce((a,b)=>a+b,0),sh=at[0];for(let i=0;i<at.length;i++){r-=w[i];if(r<=0){sh=at[i];break}}
   const mate=pick(at.filter(p=>p!==sh&&p.pos!=='ABW'))||pick(at.filter(p=>p!==sh)),od=utOppR(),q=(v,b)=>cl(b+(v-od)*.012,.08,.82),A=sh.at;
@@ -2843,7 +2868,7 @@ function utMomO(){if(!M)return;const pl=utPl(),at=pl.filter(p=>p.pos!=='TW'),w=a
    o.map(([l,p,k])=>[`${l} · Chance ${utChLbl(p)}`,()=>utResO(sh,mate,k,p)]))}
 function utResO(sh,mate,k,p){const ok=Math.random()<p,tn=S.teams[0].n;
   if(k==='d'&&!ok&&Math.random()<.28){log(`${sh.n} wird im Strafraum gelegt – ELFMETER!`,'g');return setTimeout(()=>utPen(M.u,sh),400)}
-  if(ok){const sc=k==='p'?mate:sh;utGoal(M.u,sc,k==='p'?sh:null);log(k==='p'?`${sh.n} legt quer – ${mate.n} schiebt ein!`:k==='c'?`${sh.n} zirkelt den Ball ins lange Eck!`:k==='d'?`${sh.n} tanzt den Verteidiger aus und trifft!`:`${sh.n} hämmert den Ball ins Netz!`,'g')}
+  if(ok){M.ue=M.ue||{};M.ue.bcG=(M.ue.bcG||0)+1;const sc=k==='p'?mate:sh;utGoal(M.u,sc,k==='p'?sh:null);log(k==='p'?`${sh.n} legt quer – ${mate.n} schiebt ein!`:k==='c'?`${sh.n} zirkelt den Ball ins lange Eck!`:k==='d'?`${sh.n} tanzt den Verteidiger aus und trifft!`:`${sh.n} hämmert den Ball ins Netz!`,'g')}
   else{shotStat(M.u,false);log(k==='p'?`Der Querpass von ${sh.n} wird abgefangen.`:pick([`${sh.n} scheitert am Keeper!`,`${sh.n} setzt den Ball knapp vorbei!`,`Glanzparade gegen ${sh.n}!`]),'g');goalAnim(true,'',tn,{save:1,fside:1-M.u,title:k==='p'?'ABGEFANGEN':'GEHALTEN!',tcol:'#c9d3df',conf:false})}
   updMatch();varResume()}
 function utMomD(){if(!M)return;const pl=utPl(),df=pick(pl.filter(p=>p.pos==='ABW'))||pick(pl),or=S.teams[M.oi].att,A=df.at,q=(v,b)=>cl(b+(v-or)*.012,.1,.85),on=pick(S.teams[M.oi].pl)||'Der Stürmer';
@@ -2851,7 +2876,7 @@ function utMomD(){if(!M)return;const pl=utPl(),df=pick(pl.filter(p=>p.pos==='ABW
    [[`Grätsche · Chance ${utChLbl(q(A.def,.5))}`,()=>utResD(df,on,'g',q(A.def,.5))],[`Stellen und Zeit gewinnen · Chance ${utChLbl(q((A.tem+A.phy)/2,.46))}`,()=>utResD(df,on,'s',q((A.tem+A.phy)/2,.46))],['Taktisches Foul (Gelb)',()=>utResD(df,on,'f',1)]])}
 function utResD(df,on,k,p){const ok=Math.random()<p;
   if(k==='f'){log(`🟨 ${df.n} stoppt den Konter mit einem taktischen Foul.`,'g op');if(Math.random()<.15){utGoal(1-M.u,null,null,on);log(`Den Freistoß setzt ${on} direkt ins Tor!`,'g op')}}
-  else if(ok)log(k==='g'?`Saubere Grätsche von ${df.n}!`:`${df.n} läuft ihn ab und erobert den Ball!`,'g');
+  else if(ok&&(M.ue=M.ue||{},M.ue.dWin=(M.ue.dWin||0)+1))log(k==='g'?`Saubere Grätsche von ${df.n}!`:`${df.n} läuft ihn ab und erobert den Ball!`,'g');
   else if(k==='g'&&Math.random()<.35){log(`${df.n} kommt zu spät – ELFMETER für den Gegner!`,'g op');return setTimeout(()=>utPen(1-M.u,null,on),400)}
   else if(Math.random()<.55){utGoal(1-M.u,null,null,on);log(`${on} lässt ${df.n} stehen und trifft.`,'g op')}else{shotStat(1-M.u,false);log(`${on} kommt zum Schuss – vorbei!`,'g')}
   updMatch();varResume()}
@@ -2860,19 +2885,25 @@ function utPen(side,tk,onm){if(!M)return;M.pause=true;clearTimeout(M.to);const o
   if(M.quick){const g=Math.random()<.76;if(g)utGoal(side,ours?(tk||pl.sort((a,b)=>b.at.sch-a.at.sch)[0]):null,null,onm);log(`Elfmeter – ${g?'verwandelt':'vergeben'}!`,'g');return varResume()}
   if(ours){const s=tk||pl.filter(p=>p.pos!=='TW').sort((a,b)=>b.at.sch-a.at.sch)[0],D=['Links unten','Links oben','Mitte','Rechts oben','Rechts unten'];
     modal(`<span class="badge">ELFMETER · ${M.min}'</span><div style="display:flex;gap:12px;align-items:center;margin:10px 0">${utCard(utP(s.id),'s')}<div><h2 style="margin:0">${esc(s.n)} läuft an</h2><p class="lbl" style="margin:4px 0 0">Wohin schießt er?</p></div></div>`,D.map((l,i)=>[l,()=>{const kd=Math.random()<.42?0:Math.random()<.72?2:1,side_=i<2?0:i===2?1:2,high=i===1||i===3,miss=high&&Math.random()<cl(.13-(s.at.sch-70)/400,.02,.2),saved=!miss&&kd===side_&&Math.random()<(side_===1?.85:high?.42:.72);
-      const g=!miss&&!saved;if(g){utGoal(M.u,s);log(`ELFMETER – ${s.n} verwandelt ${l.toLowerCase()}! Der Keeper springt nach ${['links','bleibt stehen','rechts'][kd]}.`,'g')}else{shotStat(M.u,false);log(miss?`ELFMETER – ${s.n} jagt den Ball über das Tor!`:`ELFMETER – gehalten! Der Keeper ahnt die Ecke.`,'g');goalAnim(true,'',S.teams[0].n,{save:1,fside:1-M.u,title:miss?'DRÜBER!':'GEHALTEN!',tcol:'#c9d3df',conf:false})}updMatch();varResume()}]))}
+      const g=!miss&&!saved;if(g){M.ue=M.ue||{};M.ue.penG=(M.ue.penG||0)+1;utGoal(M.u,s);log(`ELFMETER – ${s.n} verwandelt ${l.toLowerCase()}! Der Keeper springt nach ${['links','bleibt stehen','rechts'][kd]}.`,'g')}else{shotStat(M.u,false);log(miss?`ELFMETER – ${s.n} jagt den Ball über das Tor!`:`ELFMETER – gehalten! Der Keeper ahnt die Ecke.`,'g');goalAnim(true,'',S.teams[0].n,{save:1,fside:1-M.u,title:miss?'DRÜBER!':'GEHALTEN!',tcol:'#c9d3df',conf:false})}updMatch();varResume()}]))}
   else{const kp=pl.find(p=>p.pos==='TW')||pl[0],nm=onm||pickSc(M.oi);modal(`<span class="badge" style="background:#ff5a5a;color:#fff">ELFMETER GEGEN DICH · ${M.min}'</span><div style="display:flex;gap:12px;align-items:center;margin:10px 0">${utCard(utP(kp.id),'s')}<div><h2 style="margin:0">${esc(kp.n)} im Tor</h2><p class="lbl" style="margin:4px 0 0">${esc(nm)} legt sich den Ball hin. Wohin springst du?</p></div></div>`,
     ['Links','Mitte bleiben','Rechts'].map((l,i)=>[l,()=>{const sd=Math.random()<.44?0:Math.random()<.79?2:1,miss=Math.random()<.07,saved=!miss&&sd===i&&Math.random()<cl(.62+(kp.str-S.teams[M.oi].att)*.01,.4,.85);
-      if(!miss&&!saved){utGoal(1-M.u,null,null,nm);log(`ELFMETER – ${nm} verwandelt nach ${['links','in die Mitte','rechts'][sd]}.`,'g op')}else{shotStat(1-M.u,false);log(miss?`ELFMETER – ${nm} schießt vorbei!`:`GEHALTEN! ${kp.n} pariert den Elfmeter!`,'g');goalAnim(false,'',nm,{save:1,fside:M.u,title:miss?'VORBEI!':'GEHALTEN!',tcol:'#c9d3df',conf:false})}updMatch();varResume()}]))}}
+      if(!miss&&!saved){utGoal(1-M.u,null,null,nm);log(`ELFMETER – ${nm} verwandelt nach ${['links','in die Mitte','rechts'][sd]}.`,'g op')}else{if(!miss){M.ue=M.ue||{};M.ue.penS=(M.ue.penS||0)+1}shotStat(1-M.u,false);log(miss?`ELFMETER – ${nm} schießt vorbei!`:`GEHALTEN! ${kp.n} pariert den Elfmeter!`,'g');goalAnim(false,'',nm,{save:1,fside:M.u,title:miss?'VORBEI!':'GEHALTEN!',tcol:'#c9d3df',conf:false})}updMatch();varResume()}]))}}
 /* --- Spielende --- */
-function utFinish(){const my=M.g[M.u],op=M.g[1-M.u],res=my>op?'S':my<op?'N':'U',sc=M.sc.slice(),as=M.as.slice(),home=M.u===0;S=UTS;UTS=null;const u=S.ut,dv=u.dv;M=null;S.view='hub';
+let XPG=0;function utFinish(){const my=M.g[M.u],op=M.g[1-M.u],res=my>op?'S':my<op?'N':'U',sc=M.sc.slice(),as=M.as.slice(),home=M.u===0,ue=M.ue||{},htg=M.htg,f0=S.ut;S=UTS;UTS=null;const u=S.ut,dv=u.dv;M=null;S.view='hub';
+  try{utMatchEv({my,op,res,sc,as,home,ue,htg})}catch(e){console.log(e)}
   const D=utDB();u.xi.forEach(id=>{const x=u.ps[id]||(u.ps[id]={sp:0,g:0,a:0});x.sp++});sc.forEach(id=>{(u.ps[id]||(u.ps[id]={sp:0,g:0,a:0})).g++});as.forEach(id=>{(u.ps[id]||(u.ps[id]={sp:0,g:0,a:0})).a++});
   const cw=utCoinW(dv.d)[res];u.coins+=cw;u.st[res==='S'?'w':res==='U'?'dr':'l']=(u.st[res==='S'?'w':res==='U'?'dr':'l']||0)+1;u.st.gf=(u.st.gf||0)+my;
   if(dv.rel&&!dv.rel.done)return utRelAfter(my,op,cw);
   const pr=dv.sch[dv.md],mine=pr.find(p=>p.includes(0));const gh=home?my:op,ga=home?op:my;utAddRes(mine[0],mine[1],gh,ga);dv.last=[{h:mine[0],a:mine[1],gh,ga}];
   const myR=utMyR();pr.forEach(p=>{if(p===mine)return;const rh=dv.T[p[0]].r,ra=dv.T[p[1]].r,x=utSimG(rh,ra,true),y=utSimG(ra,rh,false);utAddRes(p[0],p[1],x,y);dv.last.push({h:p[0],a:p[1],gh:x,ga:y})});
   dv.md++;save();tab='utdiv';render();const pl=utOrd().indexOf(0)+1;
-  modal(`<span class="badge">${res==='S'?'SIEG':res==='U'?'UNENTSCHIEDEN':'NIEDERLAGE'}</span><h2 style="margin-top:8px">${esc(utTN(mine[0]))} ${gh}:${ga} ${esc(utTN(mine[1]))}</h2><div class="kv"><span>Münzen</span><span class="up">+${cw.toLocaleString('de-DE')} 🪙</span><span>Tabellenplatz</span><span>${pl}. · ${utZone(pl)}</span><span>Spieltag</span><span>${dv.md}/17</span></div>${sc.length?`<p class="lbl" style="margin:8px 0 0">Tore: ${sc.map(id=>esc(utShort(D.P[id].n,0))).join(', ')}</p>`:''}`,[['Weiter',()=>{if(dv.md>=17)utSeasonEnd()},'pri']])}
+  modal(`<span class="badge">${res==='S'?'SIEG':res==='U'?'UNENTSCHIEDEN':'NIEDERLAGE'}</span><h2 style="margin-top:8px">${esc(utTN(mine[0]))} ${gh}:${ga} ${esc(utTN(mine[1]))}</h2><div class="kv"><span>Münzen</span><span class="up">+${cw.toLocaleString('de-DE')} 🪙</span><span>Tabellenplatz</span><span>${pl}. · ${utZone(pl)}</span><span>Spieltag</span><span>${dv.md}/17</span></div>${sc.length?`<p class="lbl" style="margin:8px 0 0">Tore: ${sc.map(id=>esc(utShort(utP(id).n,0))).join(', ')}</p>`:''}<p class="lbl" style="margin:6px 0 0">+${XPG} EP</p>`,[['Weiter',()=>{if(dv.md>=17)utSeasonEnd()},'pri']])}
+function utMatchEv(o){const u=S.ut,dv=u.dv,xi=u.xi,ico=xi.includes(UTICO),cnt=id=>o.sc.filter(x=>x===id).length;let oi=null,above=false,top3=false;
+  if(!(dv.rel&&!dv.rel.done)){const pr=dv.sch[dv.md].find(p=>p.includes(0));oi=pr[0]===0?pr[1]:pr[0];const ord=utOrd();above=ord.indexOf(oi)<ord.indexOf(0);top3=ord.indexOf(oi)<3}else{above=dv.rel.up;top3=false}
+  const nats={};xi.forEach(id=>{if(id==null)return;const p=utP(id);nats[p.nat]=(nats[p.nat]||0)+1});
+  const ctx={res:o.res,my:o.my,op:o.op,home:o.home,ico,icoG:cnt(UTICO),icoA:o.as.filter(x=>x===UTICO).length,chem:utChem(u.f,xi).tot,f:u.f,htBehind:o.htg?o.htg[o.home?0:1]<o.htg[o.home?1:0]:false,oppAbove:above,oppTop3:top3,natMax:Math.max(0,...Object.values(nats)),bcG:o.ue.bcG||0,penG:o.ue.penG||0,penS:o.ue.penS||0,dWin:o.ue.dWin||0};
+  u.st.ws=o.res==='S'?(u.st.ws||0)+1:0;u.st.ub=o.res!=='N'?(u.st.ub||0)+1:0;XPG=(o.res==='S'?120:o.res==='U'?60:30)+o.my*10;utXP(XPG,'match');utIcoEv('match',ctx);utZEv('match',ctx)}
 function utZone(pl){const d=S.ut.dv.d;if(d===1&&pl===1)return '🏆 Meisterplatz';if(pl<=2&&d>1)return '⬆ Aufstiegsplatz';if(pl===3&&d>1)return '↗ Relegation (Aufstieg)';if(pl===16&&d<30)return '↘ Relegation (Abstieg)';if(pl>=17&&d<30)return '⬇ Abstiegsplatz';return 'Mittelfeld'}
 /* --- Saisonende, Relegation, Belohnungen --- */
 const UTUPPK=d=>d>=21?'sv':d>=11?'gd':'pg';
@@ -2891,9 +2922,9 @@ function utRelAfter(my,op,cw){const u=S.ut,dv=u.dv,r=dv.rel;r.agg[0]+=my;r.agg[1
   if(r.up){if(win)return modal(`<span class="badge">RELEGATION GEWONNEN</span><h2 style="margin-top:8px">Aufstieg in Division ${dv.d-1}!</h2><p>${t}</p>`,[['Feiern',()=>utTrophy('rel',dv.d,()=>utNext(-1)),'pri']]);return modal(`<span class="badge">RELEGATION VERLOREN</span><h2 style="margin-top:8px">So knapp.</h2><p>${t} – du bleibst in Division ${dv.d}.</p>`,[['Neue Saison',()=>utNext(0),'pri']])}
   if(win)return modal(`<span class="badge">KLASSENERHALT</span><h2 style="margin-top:8px">Gerettet!</h2><p>${t} – du bleibst in Division ${dv.d}.</p>`,[['Neue Saison',()=>utNext(0),'pri']]);
   modal(`<span class="badge" style="background:#ff5a5a;color:#fff">ABSTIEG</span><h2 style="margin-top:8px">Bitter.</h2><p>${t} – es geht runter in Division ${dv.d+1}.</p>`,[['Weiter',()=>utNext(1),'pri']])}
-function utNext(delta){const u=S.ut,dv=u.dv;dv.d=cl(dv.d+delta,1,30);dv.best=Math.min(dv.best||30,dv.d);dv.s++;utNewSeason();save();tab='utdiv';render();toast(`Saison ${dv.s} · Division ${dv.d}`)}
+function utNext(delta){const u=S.ut,dv=u.dv;try{utIcoEv('season',{pl:(dv.end||{}).pl||9,d:dv.d,up:delta<0,l:dv.tb[0].l})}catch(e){}if(delta<0)utXP(500,'auf');dv.d=cl(dv.d+delta,1,30);dv.best=Math.min(dv.best||30,dv.d);dv.s++;utNewSeason();save();tab='utdiv';render();toast(`Saison ${dv.s} · Division ${dv.d}`)}
 const UTTRN={auf:'Aufstieg',dm:'Divisionsmeister',rel:'Aufstieg (Relegation)',meister:'Meisterschale'};
-function utTrophy(k,d,cb){const u=S.ut,pk=k==='meister'?'rp':UTUPPK(d);u.tro.push({k,d,s:u.dv.s});u.inv.push(pk);if(k==='dm')u.inv.push('gd');save();
+function utTrophy(k,d,cb){const u=S.ut,pk=k==='meister'?'rp':UTUPPK(d);utXP(k==='meister'?3000:800,'pokal');u.tro.push({k,d,s:u.dv.s});u.inv.push(pk);if(k==='dm')u.inv.push('gd');save();
   const t={k,d,s:u.dv.s},pn=UTPK.find(x=>x.id===pk).n;
   let o=document.createElement('div');o.className='utpo rev t-g';o.innerHTML=`<div class="utpo-bg"></div><div class="utpo-rays"></div><div class="utr"><div class="utr-burst"></div><div class="utr-card utrophy-big">${utTroSvg(t,190)}</div><div class="utw-l" style="color:#fff">${esc(UTTRN[k])}</div><p style="color:#fff;margin:0;font-family:'Barlow Condensed';font-size:20px">Division ${d} · Saison ${u.dv.s}</p><p class="lbl" style="margin:0">Belohnung: ${esc(pn)}${k==='dm'?' + Gold-Pack':''} · liegt unter „Packs“</p><button class="big utr-go">In den Trophäenraum</button></div>`;document.body.appendChild(o);
   o.querySelector('.utr-go').onclick=()=>{o.remove();cb&&cb()}}
@@ -2914,6 +2945,185 @@ function utDiv(){const u=S.ut;utDvInit();const dv=u.dv,o=utOrd(),D=utDB();
   return `<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><span class="lbl">Saison ${dv.s}</span><h2 style="margin:2px 0 0">Division ${dv.d}</h2></div><div class="utdivb">${dv.d}</div></div><p class="lbl" style="margin:6px 0 0">Platz 1–2 steigen auf, Platz 3 spielt Relegation · Platz 16 Relegation, 17–18 steigen ab · Beste Division: ${dv.best||dv.d}</p></div>${nx}
   <div class="card" style="padding:10px 8px"><h2 style="padding:4px 6px">Tabelle</h2><table class="uttb"><thead><tr><th></th><th style="text-align:left">Team</th><th>Sp</th><th>TD</th><th>Pkt</th></tr></thead><tbody>${o.map((i,k)=>{const t=dv.tb[i];return `<tr class="${zone(k+1)} ${i===0?'me':''}"><td>${k+1}</td><td style="text-align:left"><span class="uttn">${utTC(i)} ${esc(utTN(i))}</span></td><td>${t.sp}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><b>${t.p}</b></td></tr>`}).join('')}</tbody></table></div>
   ${dv.last&&dv.last.length?`<div class="card"><h2>Letzter Spieltag</h2>${dv.last.map(m=>`<div class="cr"><span style="${m.h===0||m.a===0?'color:var(--ac)':''}">${esc(utTN(m.h))} – ${esc(utTN(m.a))}</span><b>${m.gh}:${m.ga}</b></div>`).join('')}</div>`:''}`}
+
+/* ===== Ultimate Team Etappe 3: Level, Ikone, Ziele, Kader-Aufgaben, Album ===== */
+const UTICO=900000;
+/* ---------- Level / EP ---------- */
+const utNeed=l=>100+8*l;
+function utLvPack(l){if(l%100===0)return '84';if(l%25===0)return 'rp';if(l%10===0)return l>=30?'pg':'gd';if(l%5===0)return l>=500?'rp':l>=200?'pg':l>=40?'gd':l>=15?'sv':'bz';return null}
+const utLvCoins=l=>Math.round((200+l*20)/10)*10;
+function utXP(n,why){const u=S.ut;u.lv=u.lv||{l:1,xp:0};const L=u.lv;L.xp+=Math.round(n);let ups=[];while(L.xp>=utNeed(L.l)){L.xp-=utNeed(L.l);L.l++;const c=utLvCoins(L.l),pk=utLvPack(L.l);u.coins+=c;if(pk)(u.inv=u.inv||[]).push(pk);ups.push({l:L.l,c,pk})}
+  if(ups.length){const last=ups[ups.length-1],pks=ups.filter(x=>x.pk);setTimeout(()=>{if(pks.length||last.l%10===0)celebrate({kick:'LEVEL '+last.l,t:`Club-Level ${last.l}!`,s:`+${ups.reduce((a,x)=>a+x.c,0).toLocaleString('de-DE')} Münzen${pks.length?' · '+pks.map(x=>UTPK.find(p=>p.id===x.pk).n).join(', '):''}`});else toast(`⬆ Club-Level ${last.l} · +${last.c} 🪙`)},400)}}
+function utLvBar(){const u=S.ut,L=u.lv||{l:1,xp:0};return `<div class="utlv"><span class="utlv-b">${L.l}</span><div style="flex:1"><div class="row2" style="justify-content:space-between"><b>Club-Level ${L.l}</b><small class="lbl">${L.xp}/${utNeed(L.l)} EP</small></div><div class="bar"><i style="width:${Math.min(100,L.xp/utNeed(L.l)*100)}%;background:var(--ac)"></i></div></div></div>`}
+function utLvView(){const u=S.ut,L=u.lv||{l:1,xp:0};let rows='';for(let l=L.l+1;l<=L.l+30;l++){const pk=utLvPack(l);rows+=`<div class="cr ${pk?'utlvpk':''}"><span><b>Level ${l}</b> <small class="lbl">· ${utLvCoins(l).toLocaleString('de-DE')} 🪙</small></span>${pk?`<span class="utlvr">${utPackArt(UTPK.find(p=>p.id===pk),'sm2')}<small>${esc(UTPK.find(p=>p.id===pk).n)}</small></span>`:''}</div>`}
+  return `<button class="quick" data-a="tab" data-v="uthome">← Zurück</button><div class="card">${utLvBar()}<p class="lbl" style="margin:10px 0 0">EP gibt es für jedes Spiel, jedes geöffnete Pack, Ikonen-Aufgaben, Ziele, Kader-Aufgaben, Album-Belohnungen und Aufstiege. Das Level ist unbegrenzt – je höher, desto bessere Packs: alle 5 Level ein Pack, alle 10 ein besseres, alle 25 ein Seltene-Spieler-Pack, alle 100 ein 84+ Pick.</p></div><div class="card"><h2>Die nächsten 30 Level</h2>${rows}</div>`}
+/* ---------- Ikone ---------- */
+const UTSK=['#f3d2b5','#e0ac85','#c18a62','#8d5a3a','#5a3a26'],UTHC=['#1b1b1b','#4a2f1d','#8b5a2b','#d9b061','#b33a1d','#cfcfcf'],UTHS=['Kurz','Locken','Undercut','Lang','Glatze'],UTBD=['Ohne','Stoppel','Vollbart'];
+function utIcoAt(ps,r){const ar=UTA[ps][UTA[ps].length-1][1],w=UTW[ps],at=ar.map(o=>r+o);const ov=()=>Math.round(at.reduce((a,v,i)=>a+Math.max(15,Math.min(99,v))*w[i],0)/w.reduce((a,b)=>a+b,0));for(let it=0;it<4;it++){const d=r-ov();if(!d)break;for(let i=0;i<6;i++)at[i]+=d}return at.map(v=>Math.max(15,Math.min(99,v)))}
+const utU=()=>(S&&S.ut)||(UTS&&UTS.ut);function utIcoP(){const u=utU();if(!u||!u.ico)return null;const c=u.ico;return{id:UTICO,ico:1,n:c.n,r:c.lv,ps:c.ps,alt:UTALT[c.ps],at:utIcoAt(c.ps,c.lv),ar:'Ikone',nat:c.nat,cl:-1,lg:-1,age:30,rare:1,num:c.num||10}}
+function utFace(c,s){const sk=UTSK[c.sk||0],hc=UTHC[c.hc||0],hs=c.hs||0,bd=c.bd||0;const hair=[`<path d="M14 22c0-11 8-16 16-16s16 5 16 16c-3-4-8-7-16-7s-13 3-16 7Z" fill="${hc}"/>`,`${[16,22,28,34,40,44].map((x,i)=>`<circle cx="${x}" cy="${i%2?11:14}" r="6" fill="${hc}"/>`).join('')}<circle cx="30" cy="9" r="7" fill="${hc}"/>`,`<path d="M15 20c1-10 8-15 15-15s14 4 15 14c-4-5-9-6-15-6s-11 2-15 7Z" fill="${hc}"/><path d="M16 20v-3M44 20v-3" stroke="${sk}" stroke-width="3"/>`,`<path d="M12 40c-2-20 6-34 18-34s20 14 18 34c-3-10-5-18-18-20-13 2-15 10-18 20Z" fill="${hc}"/>`,''][hs];
+  const beard=bd===1?`<path d="M18 36c3 9 8 12 12 12s9-3 12-12" fill="none" stroke="${hc}" stroke-width="4" stroke-opacity=".45"/>`:bd===2?`<path d="M17 33c1 11 7 16 13 16s12-5 13-16c-3 4-7 5-13 5s-10-1-13-5Z" fill="${hc}"/>`:'';
+  return `<svg viewBox="0 0 60 64" width="${s}" height="${Math.round(s*1.07)}" aria-hidden="true"><path d="M6 64c2-12 12-16 24-16s22 4 24 16Z" fill="#f4ecd8" stroke="#c9b27a" stroke-width="1.5"/><path d="M24 46h12v6c0 3-12 3-12 0Z" fill="${sk}"/><ellipse cx="30" cy="28" rx="15" ry="18" fill="${sk}"/><circle cx="24" cy="27" r="1.8" fill="#222"/><circle cx="36" cy="27" r="1.8" fill="#222"/><path d="M26 37c2 2 6 2 8 0" stroke="#7a3b2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>${hair}${beard}</svg>`}
+function utIcoFrame(l){return l>=99?'f99':l>=90?'f90':l>=80?'f80':l>=70?'f70':''}
+const UTICOK=[2,3,4,6];
+const T_=(t,tw)=>p=>p&&p.ps==='TW'&&tw?tw:t;
+const UTIT=[
+/* Kapitel 1 · Anfänge */
+[T_('Spiele 3 Spiele mit der Ikone in der Startelf'),'match',c=>c.ico?1:0,3],
+[T_('Die Ikone erzielt ein Tor','Halte mit der Ikone im Tor zu null'),'match',(c,p)=>p.ps==='TW'?(c.ico&&c.op===0?1:0):c.icoG,1],
+[T_('Die Ikone bereitet ein Tor vor','Gewinne ein Spiel mit der Ikone im Tor'),'match',(c,p)=>p.ps==='TW'?(c.ico&&c.res==='S'?1:0):c.icoA,1],
+[T_('Gewinne 2 Heimspiele'),'match',c=>c.res==='S'&&c.home?1:0,2],
+[T_('Gewinne ein Spiel mit mindestens 15 Chemie'),'match',c=>c.res==='S'&&c.chem>=15?1:0,1],
+[T_('Verwandle eine Großchance (eigene Entscheidung)'),'match',c=>c.bcG,1],
+[T_('Öffne 2 Packs'),'pack',()=>1,2],
+[T_('Schließe eine Kader-Aufgabe ab'),'sbc',()=>1,1],
+[T_('Sammle 50 verschiedene Karten'),'state',()=>utUniq(),50],
+[T_('Gewinne ein Auswärtsspiel'),'match',c=>c.res==='S'&&!c.home?1:0,1],
+/* Kapitel 2 · Durchbruch */
+[T_('Gewinne 3 Spiele in Folge'),'state',()=>S.ut.st.ws||0,3],
+[T_('Die Ikone trifft doppelt in einem Spiel','Halte 2 Spiele mit der Ikone zu null'),'match',(c,p)=>p.ps==='TW'?(c.ico&&c.op===0?1:0):(c.icoG>=2?1:0),(p)=>p&&p.ps==='TW'?2:1],
+[T_('Drehe ein Spiel nach Halbzeitrückstand'),'match',c=>c.res==='S'&&c.htBehind?1:0,1],
+[T_('Verwandle einen Elfmeter'),'match',c=>c.penG,1],
+[T_('Schlage ein Team, das in der Tabelle über dir steht'),'match',c=>c.res==='S'&&c.oppAbove?1:0,1],
+[T_('Gewinne mit 3 verschiedenen Formationen'),'match',c=>{const f=S.ut.ico.fs=S.ut.ico.fs||[];if(c.res==='S'&&!f.includes(c.f)){f.push(c.f);return 1}return 0},3],
+[T_('Sammle 150 verschiedene Karten'),'state',()=>utUniq(),150],
+[T_('Schließe 3 Kader-Aufgaben ab'),'sbc',()=>1,3],
+[T_('Stoppe einen Konter (eigene Entscheidung)'),'match',c=>c.dWin,1],
+[T_('Beende eine Saison auf Platz 5 oder besser'),'season',c=>c.pl<=5?1:0,1],
+/* Kapitel 3 · Weltklasse */
+[T_('Bleib 6 Spiele in Folge ungeschlagen'),'state',()=>S.ut.st.ub||0,6],
+[T_('Gewinne ein Spiel mit 33 Chemie'),'match',c=>c.res==='S'&&c.chem>=33?1:0,1],
+[T_('Schlage 2 Teams aus den Top 3'),'match',c=>c.res==='S'&&c.oppTop3?1:0,2],
+[T_('Die Ikone erzielt 8 Tore','Halte 5 Spiele mit der Ikone zu null'),'match',(c,p)=>p.ps==='TW'?(c.ico&&c.op===0?1:0):c.icoG,p=>p&&p.ps==='TW'?5:8],
+[T_('Halte einen Elfmeter'),'match',c=>c.penS,1],
+[T_('Gewinne mit mindestens 7 Spielern einer Nation in der Startelf'),'match',c=>c.res==='S'&&c.natMax>=7?1:0,1],
+[T_('Vervollständige einen Verein im Album'),'state',()=>utAlbStats().clubsFull,1],
+[T_('Sammle 400 verschiedene Karten'),'state',()=>utUniq(),400],
+[T_('Steige in eine höhere Division auf'),'season',c=>c.up?1:0,1],
+[T_('Gewinne ein Spiel mit 4 oder mehr Toren'),'match',c=>c.res==='S'&&c.my>=4?1:0,1],
+/* Kapitel 4 · Legende */
+[T_('Bleib 10 Spiele in Folge ungeschlagen'),'state',()=>S.ut.st.ub||0,10],
+[T_('Beende eine Saison mit höchstens 2 Niederlagen'),'season',c=>c.l<=2?1:0,1],
+[T_('Die Ikone erzielt 15 Tore','Halte 8 Spiele mit der Ikone zu null'),'match',(c,p)=>p.ps==='TW'?(c.ico&&c.op===0?1:0):c.icoG,p=>p&&p.ps==='TW'?8:15],
+[T_('Gewinne 5 Spiele mit 3 oder mehr Toren Unterschied'),'match',c=>c.res==='S'&&c.my-c.op>=3?1:0,5],
+[T_('Erreiche Division 10'),'state',()=>31-(S.ut.dv.best||30),21],
+[T_('Sammle 1.000 verschiedene Karten'),'state',()=>utUniq(),1000],
+[T_('Vervollständige 3 Vereine im Album'),'state',()=>utAlbStats().clubsFull,3],
+[T_('Werde Divisionsmeister (Platz 1)'),'season',c=>c.pl===1?1:0,1],
+[T_('Werde Meister in Division 1'),'season',c=>c.pl===1&&c.d===1?1:0,1]];
+const UTCHN=['Anfänge','Durchbruch','Weltklasse','Legende'];
+const utTaskN=(t,p)=>typeof t[3]==='function'?t[3](p):t[3];
+function utIcoCur(){const u=S.ut,c=u.ico;if(!c||c.ti>=UTIT.length)return null;const t=UTIT[c.ti],p=utIcoP(),n=utTaskN(t,p),pr=t[1]==='state'?Math.min(n,t[2]()):c.prog;return{t,txt:t[0](p),n,pr,ch:Math.floor(c.ti/10),lock:c.lock||0}}
+function utIcoEv(k,ctx){const u=S.ut,c=u.ico;if(!c||c.ti>=UTIT.length)return;if(k==='match'&&c.lock>0){c.lock--;if(!c.lock)setTimeout(()=>toast('🔓 Neue Ikonen-Aufgabe freigeschaltet!'),900);return}if(c.lock>0)return;const t=UTIT[c.ti],p=utIcoP();
+  if(t[1]===k)c.prog+=t[2](ctx||{},p);utIcoChk()}
+function utIcoChk(){const u=S.ut,c=u.ico;if(!c||c.lock>0||c.ti>=UTIT.length)return;const cur=utIcoCur();if(cur.pr<cur.n)return;
+  c.ti++;c.lv=Math.min(99,c.lv+1);c.prog=0;c.fs=[];c.lock=c.ti<UTIT.length?UTICOK[Math.floor(c.ti/10)]:0;utXP(250,'ikone');const l=c.lv;
+  setTimeout(()=>{if([70,80,90,99].includes(l))celebrate({trophy:1,kick:'IKONE '+l,t:c.n,s:l===99?'Die Ikone ist vollendet – 99!':`Neue Rahmenstufe freigeschaltet!`,col:'#d8c08a'});else toast(`⭐ Ikone ${c.n}: jetzt ${l}!`)},600)}
+function utIcoNew(){const c=UTICN;return `<button class="quick" data-a="tab" data-v="uthome">← Zurück</button><div class="card"><h2>Ikone erstellen</h2><p class="lbl" style="margin:0 0 10px">Deine eigene Legende. Sie startet bei 60 und wächst mit jeder Aufgabe um +1 – bis 99. Sie hat immer volle Chemie und stärkt ihre Nation und alle Ligen deines Teams.</p>
+  <div style="display:flex;justify-content:center">${utFace(c,110)}</div>
+  <label class="lbl" for="uicn">Name</label><input id="uicn" class="inp" maxlength="22" value="${esc(c.n)}" placeholder="z. B. Marlon Wetzel" data-ut="icn">
+  <div class="lbl" style="margin-top:10px">Position</div><div class="chips">${UTP.map(p=>`<button class="chip ${c.ps===p?'on':''}" data-a="utic" data-v="ps|${p}">${p}</button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Nation</div><select class="inp" data-ut="icnat">${UTN.map((n,i)=>`<option value="${i}" ${c.nat===i?'selected':''}>${n[1]} ${esc(n[2])}</option>`).join('')}</select>
+  <div class="lbl" style="margin-top:10px">Hautfarbe</div><div class="utcols">${UTSK.map((x,i)=>`<button class="utcol ${c.sk===i?'on':''}" style="background:${x}" data-a="utic" data-v="sk|${i}"></button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Frisur</div><div class="seg">${UTHS.map((x,i)=>`<button class="${c.hs===i?'on':''}" data-a="utic" data-v="hs|${i}">${x}</button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Haarfarbe</div><div class="utcols">${UTHC.map((x,i)=>`<button class="utcol ${c.hc===i?'on':''}" style="background:${x}" data-a="utic" data-v="hc|${i}"></button>`).join('')}</div>
+  <div class="lbl" style="margin-top:10px">Bart</div><div class="seg">${UTBD.map((x,i)=>`<button class="${c.bd===i?'on':''}" data-a="utic" data-v="bd|${i}">${x}</button>`).join('')}</div>
+  <button class="big" data-a="utico" style="margin-top:14px">Ikone erschaffen</button></div>`}
+let UTICN={n:'',ps:'MS',nat:0,sk:0,hs:0,hc:0,bd:0};
+function utIcoView(){const u=S.ut,c=u.ico;if(!c)return utIcoNew();const p=utIcoP(),cur=utIcoCur();
+  return `<button class="quick" data-a="tab" data-v="uthome">← Zurück</button><div class="card" style="display:flex;flex-direction:column;align-items:center">${utCard(p,'l')}<p class="lbl" style="margin:10px 0 0">${c.ti}/${UTIT.length} Aufgaben · ${c.lv<99?`Nächste Stufe: ${c.lv+1}`:'Vollendet'}</p></div>
+  ${UTCHN.map((nm,ch)=>`<div class="card"><h2>Kapitel ${ch+1} · ${nm} <small class="lbl">(${60+ch*10}–${ch===3?99:69+ch*10})</small></h2>${UTIT.slice(ch*10,ch*10+10).map((t,j)=>{const i=ch*10+j,dn=i<c.ti,cu=i===c.ti;return `<div class="cr ${cu?'utcur':''}"><span>${dn?'✅':cu?(c.lock?'🔒':'▶️'):'⬜'} ${i<=c.ti?esc(t[0](p)):'<span class="lbl">Noch verborgen</span>'}${cu?`<small class="lbl"><br>${c.lock?`Freischaltung in ${c.lock} Spiel${c.lock>1?'en':''}`:`Fortschritt ${cur.pr}/${cur.n}`}</small>`:''}</span><b class="${dn?'up':''}">${61+i}</b></div>`}).join('')}</div>`).join('')}`}
+function utIcoCard(){const u=S.ut,c=u.ico;if(!c)return `<div class="card utico-cta"><h2>Deine Ikone</h2><p class="lbl" style="margin:0 0 10px">Erschaffe eine eigene Legende – Start bei 60, mit jeder Aufgabe +1 bis 99.</p><button class="big" data-a="tab" data-v="utico">Ikone erstellen</button></div>`;
+  const p=utIcoP(),cur=utIcoCur();return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${utCard(p,'s',{a:'tab',v:'utico'})}<div style="flex:1"><span class="lbl">Ikone · Kapitel ${cur?cur.ch+1:4} ${cur?'· '+UTCHN[cur.ch]:''}</span><h2 style="margin:2px 0 6px">${esc(c.n)} · ${c.lv}</h2>${cur?(cur.lock?`<p class="lbl" style="margin:0">🔒 Nächste Aufgabe in ${cur.lock} Spiel${cur.lock>1?'en':''}</p>`:`<p style="margin:0 0 6px;font-size:14px">${esc(cur.txt)}</p><div class="bar"><i style="width:${Math.min(100,cur.pr/cur.n*100)}%;background:#d8c08a"></i></div><small class="lbl">${cur.pr}/${cur.n}</small>`):'<p class="up" style="margin:0">Vollendet – 99!</p>'}</div></div><button class="quick" data-a="tab" data-v="utico" style="margin-top:8px">Ikonen-Weg ansehen</button></div>`}
+/* ---------- Ziele ---------- */
+const UTZ=[['Gewinne 3 Spiele','match',c=>c.res==='S'?1:0,3],['Erziele 8 Tore','match',c=>c.my,8],['Spiele 5 Spiele','match',()=>1,5],['Halte 2-mal zu null','match',c=>c.op===0?1:0,2],['Öffne 3 Packs','pack',()=>1,3],['Verwandle 2 Großchancen','match',c=>c.bcG,2],['Gewinne 2 Auswärtsspiele','match',c=>c.res==='S'&&!c.home?1:0,2],['Schließe eine Kader-Aufgabe ab','sbc',()=>1,1],['Sammle 25 neue Karten','new',c=>c.n,25],['Gewinne mit mindestens 25 Chemie','match',c=>c.res==='S'&&c.chem>=25?1:0,1],['Erziele 3 Tore in einem Spiel','match',c=>c.my>=3?1:0,1],['Gewinne 2 Spiele mit 2+ Toren Unterschied','match',c=>c.res==='S'&&c.my-c.op>=2?1:0,2],['Verkaufe 15 Doppelte','qs',c=>c.n,15],['Bleib 4 Spiele ungeschlagen','match',c=>c.res!=='N'?1:-99,4],['Stoppe 2 Konter','match',c=>c.dWin,2]];
+function utZFill(){const u=S.ut;u.zi=u.zi||[];while(u.zi.length<3){const used=u.zi.map(z=>z.i);let i;do i=R(0,UTZ.length-1);while(used.includes(i));u.zi.push({i,p:0})}}
+function utZEv(k,ctx){const u=S.ut;utZFill();let done=[];u.zi.forEach(z=>{const d=UTZ[z.i];if(d[1]!==k)return;z.p=Math.max(0,z.p+d[2](ctx||{}));if(z.p>=d[3])done.push(z)});
+  done.forEach(z=>{u.zi=u.zi.filter(x=>x!==z);const lv=(u.lv||{l:1}).l,c=Math.round((600+lv*30)/10)*10;u.coins+=c;let pk='';if(Math.random()<.25){pk=lv>=40?'gd':'sv';(u.inv=u.inv||[]).push(pk)}utXP(120,'ziel');setTimeout(()=>toast(`🎯 Ziel erreicht: ${UTZ[z.i][0]} · +${c} 🪙${pk?' + Pack':''}`),700)});utZFill()}
+function utZCard(){const u=S.ut;utZFill();return `<div class="card"><h2>Ziele</h2>${u.zi.map(z=>{const d=UTZ[z.i];return `<div class="utz"><div class="row2" style="justify-content:space-between"><span>${esc(d[0])}</span><small class="lbl">${Math.min(z.p,d[3])}/${d[3]}</small></div><div class="bar"><i style="width:${Math.min(100,z.p/d[3]*100)}%;background:var(--ok)"></i></div></div>`}).join('')}<p class="lbl" style="margin:6px 0 0">Belohnung: Münzen, 120 EP, manchmal ein Pack. Erledigte Ziele werden sofort ersetzt.</p></div>`}
+/* ---------- Sammel-Statistik & Album ---------- */
+const utUniq=()=>Object.keys(S.ut.own).filter(k=>+k<UTICO).length;
+let UTALS=null;
+function utAlbStats(){const u=S.ut,D=utDB(),key=Object.keys(u.own).length+'|'+Object.values(u.dup).reduce((a,b)=>a+b,0);if(UTALS&&UTALS.key===key&&UTALS.u===u)return UTALS;
+  const cl={},lg={},ld={};Object.keys(u.own).forEach(k=>{const id=+k;if(id>=UTICO)return;const p=D.P[id];cl[p.cl]=(cl[p.cl]||0)+1;lg[p.lg]=(lg[p.lg]||0)+1;const n=D.L[p.lg].nat;ld[n]=(ld[n]||0)+1});
+  const clubsFull=Object.values(cl).filter(v=>v>=33).length;UTALS={key,u,cl,lg,ld,clubsFull};return UTALS}
+const UTLANDS=()=>{const D=utDB();return [...new Set(D.L.map(l=>l.nat))].map(n=>{const ls=D.L.map((l,i)=>[l,i]).filter(x=>x[0].nat===n);return{nat:n,f:ls[0][0].f,land:ls[0][0].land,ls:ls.map(x=>x[1])}})};
+let UTAL={lv:'root',x:null,flt:'all',q:''};
+function utAlbum(){const u=S.ut,D=utDB(),st=utAlbStats(),A=UTAL,tot=D.P.length,own=utUniq(),dn=Object.values(u.dup).reduce((a,b)=>a+b,0),cl=utAlbClaimable().length;
+  const pb=(a,b)=>`<div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,a/b*100)}%;background:${a>=b?'var(--ok)':'var(--ac)'}"></i></div>`;
+  let head=`<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><span class="lbl">Album</span><h2 style="margin:2px 0 0">${own.toLocaleString('de-DE')} / ${tot.toLocaleString('de-DE')}</h2><small class="lbl">${(own/tot*100).toFixed(1)} % gesammelt · ${dn} Doppelte</small></div><button class="chip on" data-a="tab" data-v="utalr">🎁 Belohnungen${cl?` (${cl})`:''}</button></div>${pb(own,tot)}
+   <div class="row2" style="gap:8px;margin-top:10px"><input class="inp" placeholder="Spieler suchen …" value="${esc(A.q)}" data-ut="alq" style="flex:1"><button class="chip" data-a="tab" data-v="utcol">Meine Karten</button></div></div>`;
+  if(A.q&&A.q.length>=2){const q=A.q.toLowerCase(),res=D.P.filter(p=>p.n.toLowerCase().includes(q)).sort((a,b)=>b.r-a.r).slice(0,48);return head+`<div class="card"><h2>Suche · ${res.length}${res.length===48?'+':''}</h2><div class="utgrid3">${res.map(p=>utAlbC(p)).join('')}</div></div>`}
+  const crumbs=[`<button class="chip" data-a="utal" data-v="root">Alle Länder</button>`];
+  if(A.lv==='root'){return head+`<div class="card"><h2>Länder</h2>${UTLANDS().map(l=>{const n=st.ld[l.nat]||0,t=l.ls.length*18*33;return `<button class="utalrow" data-a="utal" data-v="land|${l.nat}"><span class="utalf">${l.f}</span><span style="flex:1"><b>${esc(l.land)}</b><small class="lbl"> · 3 Ligen · ${n}/${t}</small>${pb(n,t)}</span><span class="lbl">›</span></button>`}).join('')}</div>`}
+  if(A.lv==='land'){const l=UTLANDS().find(x=>x.nat===A.x);return head+`<div class="crumbs">${crumbs.join('')}</div><div class="card"><h2>${l.f} ${esc(l.land)}</h2>${l.ls.map(li=>{const L=D.L[li],n=st.lg[li]||0,t=18*33;return `<button class="utalrow" data-a="utal" data-v="lg|${li}"><span class="utalf" style="font-size:15px;font-weight:800">${L.s}</span><span style="flex:1"><b>${esc(L.land)} · ${esc(L.n)}</b><small class="lbl"> · ${n}/${t}</small>${pb(n,t)}</span><span class="lbl">›</span></button>`}).join('')}</div>`}
+  if(A.lv==='lg'){const L=D.L[A.x],cs=D.C.map((c,i)=>[c,i]).filter(x=>x[0].lg===L.id);crumbs.push(`<button class="chip" data-a="utal" data-v="land|${L.nat}">${L.f} ${esc(L.land)}</button>`);
+    return head+`<div class="crumbs">${crumbs.join('')}</div><div class="card"><h2>${L.f} ${L.s} · ${esc(L.n)}</h2>${cs.map(([c,ci])=>{const n=st.cl[ci]||0;return `<button class="utalrow" data-a="utal" data-v="cl|${ci}">${crest(c,30)}<span style="flex:1"><b>${esc(c.n)}</b><small class="lbl"> · ${n}/33${n>=33?' ✅':''}</small>${pb(n,33)}</span><span class="lbl">›</span></button>`}).join('')}</div>`}
+  if(A.lv==='cl'){const c=D.C[A.x],L=D.L.find(l=>l.id===c.lg),li=D.L.indexOf(L);crumbs.push(`<button class="chip" data-a="utal" data-v="land|${L.nat}">${L.f} ${esc(L.land)}</button>`,`<button class="chip" data-a="utal" data-v="lg|${li}">${L.s}</button>`);
+    let ps=D.P.filter(p=>p.cl===A.x).sort((a,b)=>b.r-a.r);const n=ps.filter(p=>u.own[p.id]).length;if(A.flt==='own')ps=ps.filter(p=>u.own[p.id]);if(A.flt==='miss')ps=ps.filter(p=>!u.own[p.id]);if(A.flt==='dup')ps=ps.filter(p=>u.dup[p.id]);
+    return head+`<div class="crumbs">${crumbs.join('')}</div><div class="card"><div class="row2" style="gap:10px;align-items:center">${crest(c,44)}<div style="flex:1"><h2 style="margin:0">${esc(c.n)}</h2><small class="lbl">${L.f} ${L.s} · ${n}/33 gesammelt</small>${pb(n,33)}</div></div><div class="seg" style="margin-top:10px">${[['all','Alle'],['own','Habe ich'],['miss','Fehlt'],['dup','Doppelt']].map(([k,l])=>`<button class="${A.flt===k?'on':''}" data-a="utal" data-v="flt|${k}">${l}</button>`).join('')}</div><p class="lbl" style="margin:8px 0 0">Meilensteine: 11 · 22 · 33 Spieler – Belohnungen unter 🎁</p></div><div class="utgrid3">${ps.map(p=>utAlbC(p)).join('')}</div>`}
+  return head}
+function utAlbC(p){const u=S.ut,o=!!u.own[p.id],n=o?1+(u.dup[p.id]||0):0;return `<div class="utpk-w ${o?'':'utmiss'}">${utCard(p,'s',{a:'utdet'})}${n>1?`<span class="utcnt">×${n}</span>`:''}</div>`}
+/* Album-Belohnungen */
+function utAlbRewards(){const D=utDB(),st=utAlbStats(),out=[];
+  D.C.forEach((c,ci)=>{const n=st.cl[ci]||0;[[11,'Elf',{c:500,x:60}],[22,'Kader',{c:1500,pk:'sv',x:120}],[33,'Komplett',{c:5000,pk:'gd',x:350}]].forEach(([t,nm,r])=>out.push({k:'c'+ci+'_'+t,t:`${c.n} · ${nm} (${t}/33)`,ico:crest(c,26),n,need:t,r}))});
+  D.L.forEach((L,li)=>{const n=st.lg[li]||0,t=594;[[.25,'gd'],[.5,'pg'],[.75,'rp'],[1,'84']].forEach(([q,pk])=>out.push({k:'l'+li+'_'+q,t:`${L.f} ${L.s} · ${Math.round(q*100)} %`,ico:`<span class="utalf" style="font-size:13px;font-weight:800">${L.s}</span>`,n,need:Math.ceil(t*q),r:{c:Math.round(3000*q*(L.tier===1?2:1)),pk,x:Math.round(500*q)}}))});
+  UTLANDS().forEach(l=>{const n=st.ld[l.nat]||0,t=l.ls.length*594;[[.5,'mg'],[1,'84']].forEach(([q,pk])=>out.push({k:'n'+l.nat+'_'+q,t:`${l.f} ${l.land} · ${Math.round(q*100)} %`,ico:`<span class="utalf">${l.f}</span>`,n,need:Math.ceil(t*q),r:{c:Math.round(15000*q),pk,x:Math.round(1500*q)}}))});return out}
+function utAlbClaimable(){const u=S.ut,cl=u.alc||{};return utAlbRewards().filter(x=>x.n>=x.need&&!cl[x.k])}
+function utAlbRView(){const u=S.ut,cl=u.alc||{},all=utAlbRewards(),can=all.filter(x=>x.n>=x.need&&!cl[x.k]),next=all.filter(x=>x.n<x.need&&x.n>0).sort((a,b)=>b.n/b.need-a.n/a.need).slice(0,12),got=all.filter(x=>cl[x.k]).length;
+  const rw=r=>`+${r.c.toLocaleString('de-DE')} 🪙${r.pk?' · '+esc(UTPK.find(p=>p.id===r.pk).n):''} · ${r.x} EP`;
+  return `<button class="quick" data-a="tab" data-v="utalb">← Zurück zum Album</button><div class="card"><h2>Album-Belohnungen</h2><p class="lbl" style="margin:0">Für jeden Verein gibt es Belohnungen bei 11, 22 und 33 gesammelten Spielern, für jede Liga bei 25/50/75/100 % und für jedes Land bei 50/100 %. Bereits abgeholt: ${got}.</p></div>
+  <div class="card"><h2>Bereit zum Abholen · ${can.length}</h2>${can.length?can.slice(0,40).map(x=>`<div class="cr"><span class="uttn">${x.ico} <span><b>${esc(x.t)}</b><small class="lbl"><br>${rw(x.r)}</small></span></span><button class="chip on" data-a="utalc" data-v="${x.k}">Abholen</button></div>`).join('')+(can.length>1?`<button class="big" data-a="utalc" data-v="*" style="margin-top:10px">Alle abholen</button>`:''):'<p class="lbl" style="margin:0">Gerade nichts – sammle weiter!</p>'}</div>
+  <div class="card"><h2>Fast geschafft</h2>${next.length?next.map(x=>`<div class="utz"><div class="row2" style="justify-content:space-between"><span class="uttn">${x.ico} ${esc(x.t)}</span><small class="lbl">${x.n}/${x.need}</small></div><div class="bar"><i style="width:${x.n/x.need*100}%;background:var(--ac)"></i></div><small class="lbl">${rw(x.r)}</small></div>`).join(''):'<p class="lbl" style="margin:0">Öffne Packs, um Fortschritt zu machen.</p>'}</div>`}
+function utAlbClaim(k){const u=S.ut;u.alc=u.alc||{};const L=k==='*'?utAlbClaimable():utAlbClaimable().filter(x=>x.k===k);let c=0,x=0,pk=[];L.forEach(r=>{u.alc[r.k]=1;c+=r.r.c;x+=r.r.x;if(r.r.pk){(u.inv=u.inv||[]).push(r.r.pk);pk.push(r.r.pk)}});u.coins+=c;save();if(x)utXP(x,'album');save();render();
+  if(L.length)celebrate({kick:'ALBUM',t:`+${c.toLocaleString('de-DE')} Münzen`,s:pk.length?pk.length+' Pack'+(pk.length>1?'s':'')+' unter „Packs“':`${L.length} Belohnung${L.length>1?'en':''} abgeholt`})}
+/* ---------- Kader-Aufgaben (nur Doppelte) ---------- */
+const UTSB=[
+ {id:'b1',g:'Grundaufgaben',n:'Bronze-Tausch',c:8,rq:{t:'b'},rw:{pk:'sv',x:80},rep:1},
+ {id:'b2',g:'Grundaufgaben',n:'Silber-Tausch',c:8,rq:{t:'s'},rw:{pk:'gd',x:120},rep:1},
+ {id:'b3',g:'Grundaufgaben',n:'Gold-Tausch',c:8,rq:{t:'g',avg:77},rw:{pk:'pg',x:180},rep:1},
+ {id:'b4',g:'Grundaufgaben',n:'Seltener Tausch',c:5,rq:{t:'g',rare:5},rw:{pk:'rp',x:220},rep:1},
+ {id:'b5',g:'Grundaufgaben',n:'Bunte Mischung',c:11,rq:{rat:68,nats:5},rw:{pk:'gd',c:1000,x:150},rep:1},
+ {id:'m25',g:'Meilensteine',n:'Aufsteiger',c:11,rq:{rat:72},rw:{pk:'pg',c:5000,x:400},dv:25},
+ {id:'m20',g:'Meilensteine',n:'Ambitioniert',c:11,rq:{rat:74,rare:3},rw:{pk:'rp',c:8000,x:600},dv:20},
+ {id:'m15',g:'Meilensteine',n:'Oberhaus',c:11,rq:{rat:76,rare:4},rw:{pk:'mg',c:12000,x:800},dv:15},
+ {id:'m10',g:'Meilensteine',n:'Elite',c:11,rq:{rat:79,rare:5},rw:{pk:'84',c:15000,x:1200},dv:10},
+ {id:'m5',g:'Meilensteine',n:'Weltspitze',c:11,rq:{rat:82,rare:6},rw:{pk:'84',c:50000,x:2000},dv:5},
+ {id:'m1',g:'Meilensteine',n:'Unsterblich',c:11,rq:{rat:85,rare:8},rw:{pk:'84',pk2:'84',c:100000,x:4000},dv:1}];
+function utSbRot(){const u=S.ut,D=utDB();u.sbr=u.sbr||[];while(u.sbr.length<4){const kind=Math.random()<.5?'lg':'nt';let s;if(kind==='lg'){const li=R(0,D.L.length-1),L=D.L[li],t=L.tier;s={id:'r'+Date.now()+R(0,999),g:'Liga & Nation',n:`Liga-Challenge: ${L.s}`,c:11,rq:{lg:li,lgn:t===1?3:4,rat:[0,70,66,62][t]},rw:{pk:t===1?'gd':'sv',c:[0,1500,1000,700][t],x:150}}}
+    else{const ni=pick([0,1,2,3,4,5,6,14,15,8,7,9,10,11,12,13]),N=D.N[ni];s={id:'r'+Date.now()+R(0,999),g:'Liga & Nation',n:`Nationen-Challenge: ${N.n}`,c:11,rq:{nt:ni,ntn:2,rat:66},rw:{pk:'gd',c:1000,x:150}}}u.sbr.push(s)}return u.sbr}
+function utSbList(){const u=S.ut,best=(u.dv&&u.dv.best)||30;return [...UTSB.filter(s=>s.rep||(s.dv&&!(u.sbd||{})[s.id])),...utSbRot()]}
+function utSbAvg(ids){if(!ids.length)return 0;return ids.reduce((a,id)=>a+utP(id).r,0)/ids.length}
+function utSbRat(ids){if(!ids.length)return 0;if(ids.length<11)return Math.floor(utSbAvg(ids));return utRating(ids)}
+function utSbCheck(s,ids){const D=utDB(),q=s.rq,P=ids.map(utP),r=[];r.push([`Genau ${s.c} Spieler`,ids.length===s.c]);
+  if(q.t)r.push([`Nur ${UTTN[q.t]}-Spieler`,P.length>0&&P.every(p=>utTier(p)===q.t)]);if(q.avg)r.push([`Ø-Wertung mindestens ${q.avg}`,utSbAvg(ids)>=q.avg]);if(q.rat)r.push([`Teamwertung mindestens ${q.rat}`,utSbRat(ids)>=q.rat&&ids.length===s.c]);
+  if(q.rare)r.push([`Mindestens ${q.rare} seltene Spieler`,P.filter(p=>p.rare).length>=q.rare]);if(q.nats)r.push([`Mindestens ${q.nats} Nationen`,new Set(P.map(p=>p.nat)).size>=q.nats]);
+  if(q.lg!=null)r.push([`Mindestens ${q.lgn} aus ${D.L[q.lg].f} ${D.L[q.lg].s}`,P.filter(p=>p.lg===q.lg).length>=q.lgn]);if(q.nt!=null)r.push([`Mindestens ${q.ntn} aus ${D.N[q.nt].f} ${D.N[q.nt].n}`,P.filter(p=>p.nat===q.nt).length>=q.ntn]);
+  return r}
+function utSbOk(s,ids){return utSbCheck(s,ids).every(x=>x[1])}
+const utDupIds=()=>Object.entries(S.ut.dup).filter(([,n])=>n>0).map(([id])=>+id);
+function utSbLocked(s){const u=S.ut;return s.dv&&((u.dv&&u.dv.best)||30)>s.dv}
+function utSbView(){const u=S.ut,L=utSbList(),G=[...new Set(L.map(s=>s.g))],dn=utDupIds().length,rw=r=>`${r.pk?esc(UTPK.find(p=>p.id===r.pk).n):''}${r.pk2?' + '+esc(UTPK.find(p=>p.id===r.pk2).n):''}${r.c?` · +${r.c.toLocaleString('de-DE')} 🪙`:''} · ${r.x} EP`;
+  return `<button class="quick" data-a="tab" data-v="uthome">← Zurück</button><div class="card"><h2>Kader-Aufgaben</h2><p class="lbl" style="margin:0">Gib doppelte Spieler ab und hol dir Packs. Verfügbare Doppelte: <b style="color:var(--ink)">${dn}</b> verschiedene Karten.</p></div>
+  ${G.map(g=>`<div class="card"><h2>${g}</h2>${L.filter(s=>s.g===g).map(s=>{const lk=utSbLocked(s);return `<div class="cr ${lk?'utmiss':''}"><span><b>${esc(s.n)}</b>${s.rep?' <small class="badge">wiederholbar</small>':''}<small class="lbl"><br>${s.c} Spieler · ${esc(utSbCheck(s,[]).slice(1).map(x=>x[0]).join(' · '))}<br>🎁 ${rw(s.rw)}</small></span>${lk?`<small class="lbl">ab Div ${s.dv}</small>`:`<button class="chip on" data-a="utsbo" data-v="${s.id}">Starten</button>`}</div>`}).join('')}</div>`).join('')}`}
+let UTSBS=null;
+function utSbBuild(){const u=S.ut,s=utSbList().find(x=>x.id===UTSBS.id);if(!s){UTSBS=null;tab='utsbc';return utSbView()}const ids=UTSBS.ids,chk=utSbCheck(s,ids),ok=chk.every(x=>x[1]);
+  let pool=utDupIds().filter(id=>!ids.includes(id)).map(utP);const q=s.rq;if(q.t)pool=pool.filter(p=>utTier(p)===q.t);if(q.rare&&q.t)pool=pool.filter(p=>p.rare||!q.rare);pool.sort((a,b)=>(q.lg!=null?(b.lg===q.lg)-(a.lg===q.lg):0)||(q.nt!=null?(b.nat===q.nt)-(a.nat===q.nt):0)||b.r-a.r);
+  return `<button class="quick" data-a="utsbx">← Abbrechen</button><div class="card"><h2>${esc(s.n)}</h2>${chk.map(([t,v])=>`<div class="cr"><span>${t}</span><b class="${v?'up':'dn'}">${v?'✓':'✗'}</b></div>`).join('')}<div class="row2" style="justify-content:space-between;margin-top:8px"><span>Auswahl ${ids.length}/${s.c} · Wertung <b>${utSbRat(ids)}</b></span><button class="chip" data-a="utsbf">Automatisch füllen</button></div>
+   <button class="big" data-a="utsbg" ${ok?'':'disabled'} style="margin-top:10px">Abgeben</button></div>
+  <div class="card"><h2>Deine Auswahl</h2>${ids.length?`<div class="utgrid3">${ids.map(id=>utCard(utP(id),'s',{a:'utsbr',v:id})).join('')}</div><p class="lbl" style="margin:6px 0 0">Antippen zum Entfernen.</p>`:'<p class="lbl" style="margin:0">Tippe unten auf Doppelte, um sie hinzuzufügen.</p>'}</div>
+  <div class="card"><h2>Deine Doppelten · ${pool.length}</h2>${pool.length?`<div class="utgrid3">${pool.slice(0,60).map(p=>`<div class="utpk-w">${utCard(p,'s',{a:'utsba',v:p.id})}<span class="utcnt">×${u.dup[p.id]}</span></div>`).join('')}</div>`:'<p class="lbl" style="margin:0">Keine passenden Doppelten. Öffne Packs und behalte Doppelte.</p>'}</div>`}
+function utSbFill(){const s=utSbList().find(x=>x.id===UTSBS.id),q=s.rq,D=utDB();let pool=utDupIds().map(utP);if(q.t)pool=pool.filter(p=>utTier(p)===q.t);let ids=[];
+  const take=(arr,n)=>{for(const p of arr){if(ids.length>=s.c||n<=0)break;if(!ids.includes(p.id)){ids.push(p.id);n--}}};
+  if(q.lg!=null)take(pool.filter(p=>p.lg===q.lg).sort((a,b)=>a.r-b.r),q.lgn);if(q.nt!=null)take(pool.filter(p=>p.nat===q.nt).sort((a,b)=>a.r-b.r),q.ntn);if(q.rare)take(pool.filter(p=>p.rare).sort((a,b)=>a.r-b.r),q.rare);
+  if(q.nats){const seen=new Set(ids.map(id=>utP(id).nat));for(const p of pool.slice().sort((a,b)=>a.r-b.r)){if(seen.size>=q.nats||ids.length>=s.c)break;if(!seen.has(p.nat)&&!ids.includes(p.id)){ids.push(p.id);seen.add(p.nat)}}}
+  const need=q.rat||q.avg||0,rest=pool.filter(p=>!ids.includes(p.id)).sort((a,b)=>Math.abs(a.r-need)-Math.abs(b.r-need)||a.r-b.r);take(rest,s.c);
+  for(let it=0;it<40&&!utSbOk(s,ids);it++){const lo=ids.slice().sort((a,b)=>utP(a).r-utP(b).r).find(id=>!(q.lg!=null&&utP(id).lg===q.lg)&&!(q.nt!=null&&utP(id).nat===q.nt)&&!(q.rare&&utP(id).rare));const hi=pool.filter(p=>!ids.includes(p.id)&&lo!=null&&p.r>utP(lo).r).sort((a,b)=>a.r-b.r)[0];if(lo==null||!hi)break;ids[ids.indexOf(lo)]=hi.id}
+  UTSBS.ids=ids;render();if(!utSbOk(s,ids))toast('Mit deinen Doppelten klappt es noch nicht ganz')}
+function utSbGo(){const u=S.ut,s=utSbList().find(x=>x.id===UTSBS.id);if(!s||!utSbOk(s,UTSBS.ids))return;UTSBS.ids.forEach(id=>{u.dup[id]--;if(u.dup[id]<=0)delete u.dup[id]});
+  const r=s.rw;if(r.pk)(u.inv=u.inv||[]).push(r.pk);if(r.pk2)u.inv.push(r.pk2);if(r.c)u.coins+=r.c;u.st.sbc=(u.st.sbc||0)+1;if(!s.rep&&s.dv){u.sbd=u.sbd||{};u.sbd[s.id]=1}if(u.sbr)u.sbr=u.sbr.filter(x=>x.id!==s.id);
+  UTSBS=null;tab='utsbc';utXP(r.x,'sbc');utIcoEv('sbc');utZEv('sbc');save();render();celebrate({kick:'KADER-AUFGABE',t:s.n,s:`Belohnung: ${r.pk?UTPK.find(p=>p.id===r.pk).n:''}${r.pk2?' + '+UTPK.find(p=>p.id===r.pk2).n:''}${r.c?` · +${r.c.toLocaleString('de-DE')} Münzen`:''} – Packs liegen unter „Packs“`})}
+function utSbCard(){const u=S.ut,L=utSbList().filter(s=>!utSbLocked(s)),dn=utDupIds().length;return `<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Kader-Aufgaben</h2><small class="lbl">${L.length} verfügbar · ${dn} Doppelte zum Abgeben</small></div><button class="chip on" data-a="tab" data-v="utsbc">Öffnen</button></div></div>`}
 
 /* Freistoß */
 function liveFK(){const p=ME(),oR=M.nat?M.opp:S.teams[M.oi].r,k=cl(penK(false,oR)+1,2,6),wall=pick([[3,6],[5,8],[4,7]]);
@@ -3482,7 +3692,7 @@ function act(a,v){
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'||MODE==='agt'?'Namen eingeben':MODE==='yth'?'Namen eingeben und Verein wählen':'Verein wählen'}`);return render()}
   if(a==='sdel'){const i=+v,x=slotInfo(MODE,i);return modal(`<h2>Spielstand löschen?</h2><p>Platz ${i}: ${esc(x?x.t:'')} wird endgültig gelöscht.</p>`,[['Ja, löschen',()=>{clearSave(MODE,i);render();toast('Spielstand gelöscht')},'pri'],['Abbrechen']])}
   if(a==='pick'){if(load('mgr'))return modal(`<h2>Platz ${SL.mgr} überschreiben?</h2><p>Dort liegt schon ein Spielstand. Wähle oben einen leeren Platz oder überschreibe ihn.</p>`,[['Überschreiben',()=>newGame(+v),'pri'],['Abbrechen']]);return newGame(+v)}
-  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 56</p>',[['Manager',()=>act('mode2','mgr'),isMgr()?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Präsident',()=>act('mode2','pre'),S.mode==='pre'?'':'pri'],['Ultimate Team',()=>act('mode2','ut'),S.mode==='ut'?'':'pri'],['🏆 Ruhmeshalle',()=>act('hof')],['Abbrechen']]);
+  if(a==='mode')return modal('<h2>Modus wechseln</h2><p class="lbl">Dein aktueller Spielstand wird gespeichert. · Version 57</p>',[['Manager',()=>act('mode2','mgr'),isMgr()?'':'pri'],['Spielerkarriere',()=>act('mode2','car'),S.mode==='car'?'':'pri'],['Schiri-Karriere',()=>act('mode2','ref'),S.mode==='ref'?'':'pri'],['Spielerberater',()=>act('mode2','agt'),S.mode==='agt'?'':'pri'],['Nachwuchschef',()=>act('mode2','yth'),S.mode==='yth'?'':'pri'],['Präsident',()=>act('mode2','pre'),S.mode==='pre'?'':'pri'],['Ultimate Team',()=>act('mode2','ut'),S.mode==='ut'?'':'pri'],['🏆 Ruhmeshalle',()=>act('hof')],['Abbrechen']]);
   if(a==='mode2'){if(S&&S.view==='hub')save();MODE=v;storeMode();const sv=load();tv=null;if(sv&&MODE==='ut'){if(!sv.ut||sv.ut.pv!==2){S=null;render();return toast('Ultimate Team startet mit neuem Kartenpool – gründe deinen Club neu')}S=sv;S.view='hub';tab='uthome';return render()}if(sv&&MODE==='pre'){S=sv;S.view='hub';tab='loge';if(S.md>=34&&S.comps.every(c=>c.win>=0))return seasonEnd();return render()}if(sv&&MODE==='ref'){S=sv;S.view='hub';tab='pfeife';return render()}if(sv&&(MODE==='agt'||MODE==='yth')){S=sv;S.view='hub';tab=MODE==='agt'?'woche':'akademie';return render()}if(sv){S=sv;S.view='hub';tab=MODE==='car'?'spieler':'buero';if(S.mode==='car'){ensureCar();natCheck()}if(S.md>=34&&S.comps.every(c=>c.win>=0))return MODE==='car'?carSeasonEnd():seasonEnd()}else S=null;return render()}
   if(a==='pmode'){MODE=v;storeMode();S=null;return render()}
   if(a==='cnat'){const i=$('#cname');if(i)CN.name=i.value;CN.nat=+v;return render()}
