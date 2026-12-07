@@ -12,15 +12,15 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function permR(id) { return SAVE.perm[id] || 0; }
 function baseMods() {
   return {
-    bombDmg: 40 * (1 + .12 * permR('bomb')), bombR: 55, cdMul: 1 - .05 * permR('cd'), towerDmg: 1 + .06 * permR('dmg'),
-    towerRange: 1 + .04 * permR('range'), towerRate: 1, coalMul: 1 + .06 * permR('loot'), gasDur: 5, gasDps: 9, shiftN: 3,
+    bombDmg: 40 * (1 + .12 * permR('bomb')) * (1 + xpBonus(SAVE.lvl)), bombR: 55, cdMul: 1 - .05 * permR('cd'), towerDmg: 1 + .06 * permR('dmg'),
+    towerRange: 1 + .04 * permR('range'), towerRate: 1, coalMul: 1 + .06 * permR('loot'), gasDur: 5, gasDps: 9 * (1 + xpBonus(SAVE.lvl)), shiftN: 3,
     curryDur: 5, curryHeal: 1, chain: false, costMul: 1 - .04 * permR('cost'), crit: 0, enemySlow: 1
   };
 }
 
 // ---------- Start ----------
 function newMatch(mode, idx, carry) {
-  const L = LEVELS[idx];
+  const L = getLevel(idx);
   const M = carry ? carry.M : baseMods();
   const hpMax = carry && carry.base ? carry.base.max : L.hp + 2 * permR('hp');
   G = {
@@ -42,21 +42,22 @@ function waveList(w) { // w: 0-basiert
   if (G.mode === 'campaign') return G.waves[w];
   if (G.mode === 'runs') {
     const lv = 6 + G.runStage * 4 + G.idx * .2;
-    const all = genWaves(lv, 8, ['fan', 'radler', 'buero', 'rentner', 'hipster', 'gutachter', 'drohne'], w === 7 ? ['birne', 'investor', 'raupe'][G.runStage] : null, G.runStage < 2, 500 + G.idx * 13 + G.runStage * 101, 1.05);
+    const all = genWaves(lv, 8, levelPool(G.L.a), w === 7 ? 'B' + G.L.a : null, G.runStage < 2, 500 + G.idx * 13 + G.runStage * 101, 1.05);
     return all[w];
   }
   const lv = 3 + w * .7;
   const boss = (w + 1) % 10 === 0 ? ['birne', 'investor', 'raupe'][((w + 1) / 10 - 1) % 3] : null;
-  const all = genWaves(lv, w + 1, ['fan', 'radler', 'buero', 'rentner', 'hipster', 'gutachter', 'drohne'], null, false, 900 + w * 7, 1);
+  const ea = Math.floor(Math.random() * Math.min(100, Math.max(3, Math.floor((SAVE.maxLevel || 0) / 25) + 1)));
+  const all = genWaves(lv, w + 1, [...levelPool(G.L.a), 'A' + ea], null, false, 900 + w * 7, 1);
   const l = all[w].slice();
   if (boss) l.push({ t: 4, type: boss, path: 0, hpm: .6 + w * .03 });
   return l;
 }
 function hpMulFor(w) {
-  const lv = G.mode === 'campaign' ? G.idx : G.mode === 'runs' ? 6 + G.runStage * 3 : 4;
-  let m = (1 + w * .3) * (1 + .05 * lv);
+  if (G.mode === 'campaign') return levelHpMul(G.idx, w);
+  const prog = 1 + Math.min(3, (SAVE.maxLevel || 0) / 500);
+  let m = (1 + w * .3) * (G.mode === 'runs' ? (1.2 + G.runStage * .25) * prog : 1.1 * prog);
   if (G.mode === 'endless' && w > 15) m *= 1 + (w - 15) * .05;
-  if (G.mode === 'campaign' && G.idx < 2) m *= G.idx === 0 ? .75 : .88;
   return m;
 }
 
@@ -66,7 +67,7 @@ const upcost = t => Math.round(TOWERS[t.type].cost * .75 * t.lvl * G.M.costMul);
 function tStats(t) {
   const d = TOWERS[t.type], l = t.lvl - 1;
   return {
-    dmg: d.dmg * Math.pow(1.4, l) * G.M.towerDmg,
+    dmg: d.dmg * Math.pow(1.4, l) * G.M.towerDmg * (1 + xpBonus(SAVE.lvl)),
     range: d.range * (1 + .08 * l) * G.M.towerRange,
     rate: d.rate * (1 - .05 * l) / G.M.towerRate / (G.curryT > 0 ? 2 : 1),
     slow: (d.slow || 0) + .05 * l, splash: (d.splash || 0) + 3 * l
@@ -94,7 +95,7 @@ function spawn(s) {
   const hpm = s.hpm || 1, hp = d.hp * hpMulFor(G.wave - 1) * hpm;
   const p = L.paths[(s.path || 0) % L.paths.length];
   const mini = d.boss && hpm < .6;
-  const e = { type: s.type, hp, max: hp, p, d: s.d0 || 0, x: 0, y: 0, r: mini ? d.r * .8 : d.r, dmg: mini ? Math.ceil(d.dmg / 2) : d.dmg, slowT: 0, slowF: 0, dead: false, hit: 0, prog: 0, pause: 0, stun: 0, mark: 0, shield: false, selfie: rnd(2, 4), spawnT: 5, pulse: 3, fly: !!d.fly, say: null, wob: Math.random() * 6, ang: Math.PI / 2 };
+  const e = { ab: d.ab || [], dashT: rnd(1, 3), hideT: rnd(2, 4), healT: 1, nosplit: !!s.nosplit, type: s.type, hp, max: hp, p, d: s.d0 || 0, x: 0, y: 0, r: mini ? d.r * .8 : d.r, dmg: mini ? Math.ceil(d.dmg / 2) : d.dmg, slowT: 0, slowF: 0, dead: false, hit: 0, prog: 0, pause: 0, stun: 0, mark: 0, shield: false, selfie: rnd(2, 4), spawnT: 5, pulse: 3, fly: !!d.fly, say: null, wob: Math.random() * 6, ang: Math.PI / 2 };
   if (e.fly) { const a = p.pts[0]; e.x = Math.max(-10, Math.min(W + 10, a[0])); e.y = Math.max(-20, Math.min(H + 10, a[1])); e.d0 = Math.hypot(L.base.x - e.x, L.base.y - e.y); }
   else { const q = posAt(p, e.d); e.x = q.x; e.y = q.y; }
   if (d.boss || Math.random() < .3) e.say = { s: pick(d.q), t: 1.8 };
@@ -116,6 +117,7 @@ function hurt(e, dmg, src) {
   if (src === 'tower' && G.M.crit > 0 && Math.random() < G.M.crit) { dmg *= 2.5; txt(e.x, e.y - 14, 'KRIT!', '#ff7b4a', 12, .6); }
   if (e.mark > 0) dmg *= 1.25;
   if (e.shield) dmg *= .65;
+  if ((src === 'tower' || src === 'unit') && (e.ab.includes('armor') || ENEMIES[e.type].armorBoss)) dmg *= .6;
   e.hp -= dmg; e.hit = .07;
   if (e.hp <= 0) kill(e, src);
 }
@@ -125,12 +127,13 @@ function kill(e, src) {
   const rw = Math.max(1, Math.round(d.rw * .8 * G.M.coalMul * (d.boss && e.max < d.hp ? .5 : 1)));
   G.coal += rw; G.kills++;
   txt(e.x, e.y - 8, '+' + rw, '#ffd34d', 12, .9);
-  burst(e.x, e.y, ENEMY_COL[e.type] || '#fff', d.boss ? 40 : 9, d.boss ? 180 : 90);
+  burst(e.x, e.y, ENEMY_COL0[e.type] || (d.look && d.look.col) || '#fff', d.boss ? 40 : 9, d.boss ? 180 : 90);
+  if (e.ab.includes('split') && !e.nosplit) for (let k = 0; k < 2; k++) G.spawnQ.unshift({ t: G.waveT, type: e.type, path: G.L.paths.indexOf(e.p), d0: Math.max(0, e.d - k * 12), hpm: .35, nosplit: true });
   if (src === 'bomb') { comboKills++; if (G.M.chain) chainQ.push({ x: e.x, y: e.y }); }
   if (d.boss && e.max >= d.hp * .9) { G.shake = 14; haptic([40, 40, 80]); showBanner(d.n + ' erledigt!', 'Glück Auf!'); ring(e.x, e.y, 90, '#ffd34d', .6); }
   else if (Math.random() < .04) txt(e.x, e.y - 22, 'Glück Auf!', '#9fe07a', 12, 1.1);
 }
-const ENEMY_COL = { fan: '#2f6fe8', radler: '#18c2a5', buero: '#7d879c', rentner: '#c9a77c', hipster: '#e0a83a', drohne: '#4fd1c5', gutachter: '#ffd400', birne: '#6b707b', investor: '#2c2c36', raupe: '#ffc21a' };
+const ENEMY_COL0 = { fan: '#2f6fe8', radler: '#18c2a5', buero: '#7d879c', rentner: '#c9a77c', hipster: '#e0a83a', drohne: '#4fd1c5', gutachter: '#ffd400', birne: '#6b707b', investor: '#2c2c36', raupe: '#ffc21a' };
 function explode(x, y, r, dmg, src) {
   for (const e of G.enemies) { if (!e.dead && Math.hypot(e.x - x, e.y - y) <= r + e.r) hurt(e, dmg, src); }
   ring(x, y, r, '#ff9a3c', .4); burst(x, y, '#ff9a3c', 18, 170); burst(x, y, '#ffe27a', 8, 110);
@@ -177,7 +180,7 @@ function update(dt) {
   const L = G.L, base = L.base;
 
   // Gutachter-Aura
-  const guts = G.enemies.filter(e => e.type === 'gutachter' && !e.dead);
+  const guts = G.enemies.filter(e => e.ab.includes('shield') && !e.dead);
   for (const e of G.enemies) e.shield = guts.some(g => g !== e && Math.hypot(g.x - e.x, g.y - e.y) < 60);
 
   for (const e of G.enemies) {
@@ -185,7 +188,11 @@ function update(dt) {
     const d = ENEMIES[e.type];
     e.slowT -= dt; e.hit -= dt; e.wob += dt * 8; e.mark -= dt;
     if (e.say) { e.say.t -= dt; if (e.say.t <= 0) e.say = null; }
-    if (e.type === 'hipster') {
+    if (e.ab.includes('regen')) e.hp = Math.min(e.max, e.hp + e.max * .03 * dt);
+    if (e.ab.includes('heal')) { e.healT -= dt; if (e.healT <= 0) { e.healT = 1; for (const o of G.enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 60) o.hp = Math.min(o.max, o.hp + o.max * .05); ring(e.x, e.y, 60, '#7df08a', .3); } }
+    if (e.ab.includes('hide')) { e.hideT -= dt; if (e.hideT <= 0) { e.hidden = !e.hidden; e.hideT = e.hidden ? 1.2 : 4.5; } }
+    if (e.ab.includes('dash')) { e.dashT -= dt; if (e.dashT <= 0) { e.dashing = !e.dashing; e.dashT = e.dashing ? .8 : 3; } }
+    if (e.ab.includes('stun')) {
       e.selfie -= dt;
       if (e.selfie <= 0) {
         e.selfie = 4.5; e.pause = .9;
@@ -194,17 +201,17 @@ function update(dt) {
         if (best) { best.stun = 2.2; txt(e.x, e.y - 16, '📸 Selfie!', '#fff', 12, 1); ring(e.x, e.y, 30, '#ffffff', .25); }
       }
     }
-    if (e.type === 'investor') {
+    if (e.ab.includes('summon')) {
       e.spawnT -= dt;
-      if (e.spawnT <= 0) { e.spawnT = 6; for (let k = 0; k < 2; k++) spawn({ type: 'hipster', path: G.L.paths.indexOf(e.p), d0: Math.max(0, e.d - 10 - k * 14), hpm: .8 }); txt(e.x, e.y - 30, 'Verstärkung!', '#ffd34d', 13, 1); }
+      if (e.spawnT <= 0) { e.spawnT = 6; if (!e.fly) for (let k = 0; k < 2; k++) spawn({ type: d.sumType || 'fan', path: G.L.paths.indexOf(e.p), d0: Math.max(0, e.d - 10 - k * 14), hpm: d.boss ? .8 : .5 }); txt(e.x, e.y - 30, 'Verstärkung!', '#ffd34d', 13, 1); }
     }
-    if (e.type === 'raupe') {
+    if (e.ab.includes('pulse')) {
       e.pulse -= dt;
       if (e.pulse <= 0) { e.pulse = 3; ring(e.x, e.y, 70, '#ffc21a', .5); G.shake = Math.max(G.shake, 5); G.towers.forEach((t, i) => { if (t && Math.hypot(G.slots[i][0] - e.x, G.slots[i][1] - e.y) < 70) t.stun = 1.5; }); }
     }
     if (e.stun > 0) { e.stun -= dt; continue; }
     if (e.pause > 0) { e.pause -= dt; continue; }
-    const sp = d.sp * G.M.enemySlow * (e.slowT > 0 ? 1 - e.slowF : 1);
+    const sp = d.sp * G.M.enemySlow * (e.slowT > 0 ? 1 - e.slowF : 1) * (e.dashing ? 2.4 : 1);
     if (e.fly) {
       const dx = base.x - e.x, dy = base.y - 30 - e.y, dl = Math.hypot(dx, dy);
       if (dl < 12) { reach(e); continue; }
@@ -213,7 +220,7 @@ function update(dt) {
       e.d += sp * dt;
       if (e.d >= e.p.total) { reach(e); continue; }
       const q = posAt(e.p, e.d);
-      if (e.type === 'raupe') e.ang = Math.atan2(q.y - e.y, q.x - e.x) || e.ang;
+      if (q.x !== e.x || q.y !== e.y) e.ang = Math.atan2(q.y - e.y, q.x - e.x);
       e.x = q.x; e.y = q.y; e.prog = e.d / e.p.total;
     }
   }
@@ -226,7 +233,7 @@ function update(dt) {
     t.cd -= dt; t.fire -= dt;
     if (t.stun > 0) { t.stun -= dt; return; }
     const st = tStats(t), def = TOWERS[t.type];
-    const inR = e => !e.dead && dist(pos, e) <= st.range + e.r * .5;
+    const inR = e => !e.dead && !e.hidden && dist(pos, e) <= st.range + e.r * .5;
     if (t.type === 'lampe') {
       let any = false;
       for (const e of G.enemies) if (inR(e)) { any = true; applySlow(e, st.slow, .2); if (t.lvl >= 5) e.mark = .2; }
@@ -283,7 +290,7 @@ function update(dt) {
       if (e.dead || e.fly) continue;
       if (Math.hypot(e.x - u.x, e.y - u.y) < e.r + 9) {
         fight = true;
-        if (u.hc <= 0) { u.hc = .35; hurt(e, 25, 'unit'); u.hp -= ENEMIES[e.type].dmg * 6; burst(u.x, u.y, '#ffd56b', 4, 70); }
+        if (u.hc <= 0) { u.hc = .35; hurt(e, 25 * (1 + xpBonus(SAVE.lvl)), 'unit'); u.hp -= ENEMIES[e.type].dmg * 6; burst(u.x, u.y, '#ffd56b', 4, 70); }
         break;
       }
     }
@@ -350,7 +357,7 @@ function render(now) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0d0d0f'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.drawImage(bg, sx * scale * dpr, sy * scale * dpr);
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, sx * scale * dpr, sy * scale * dpr);
-  const c = ctx, ch = G.L.ch;
+  const c = ctx;
 
   for (const z of G.zones) {
     const a = Math.min(1, z.t / .6) * .55;
@@ -372,7 +379,7 @@ function render(now) {
     }
   });
 
-  drawBase(c, ch, G.L.base, now, G.base.flash, G.base.hp / G.base.max);
+  drawBase(c, (THEMES[G.L.th] || THEMES.city).base, G.L.base, now, G.base.flash, G.base.hp / G.base.max);
 
   // Türme
   G.towers.forEach((t, i) => {
@@ -391,19 +398,28 @@ function render(now) {
   const sorted = G.enemies.slice().sort((a, b) => (a.fly - b.fly) || (a.y - b.y));
   for (const e of sorted) {
     const d = ENEMIES[e.type], bob = Math.abs(Math.sin(e.wob)) * -2.2;
+    if (e.hidden) c.globalAlpha = .3;
+    const shp = d.shape && d.shape !== 'chibi' ? d.shape : null, col = d.look ? d.look.col : '#888';
     if (e.type === 'drohne') drawDrone(c, e.x, e.y + bob, now);
-    else if (e.type === 'birne') drawBall(c, e.x, e.y, e.r, now);
-    else if (e.type === 'raupe') drawDozer(c, e.x, e.y, e.ang, now);
+    else if (shp === 'ball') drawBall(c, e.x, e.y, e.r, now);
+    else if (shp === 'dozer') { if (d.look) drawDozerCol(c, e.x, e.y, e.ang, now, col, e.r / 24); else drawDozer(c, e.x, e.y, e.ang, now); }
+    else if (shp === 'bus') drawBus(c, e.x, e.y, e.ang, col, now);
+    else if (shp === 'train') drawTrain(c, e.x, e.y, e.ang, col, now);
+    else if (shp === 'crane') drawCrane(c, e.x, e.y, col, now);
+    else if (shp === 'ufo') drawUfo(c, e.x, e.y + bob, col, now);
+    else if (shp === 'boat') drawBoat(c, e.x, e.y, e.ang, col, now);
     else {
       ell(c, e.x, e.y + e.r * .95, e.r * .8, e.r * .3, 'rgba(0,0,0,.25)');
-      const sc = e.r / d.r;
-      dSpr(c, ESPR[e.type], e.x, e.y + bob, sc);
+      const spr = ESPR[e.type] || charSprite(e.type), base = d.boss && d.look ? 20 : d.r;
+      if (spr) dSpr(c, spr, e.x, e.y + bob, e.r / base);
       if (e.hit > 0) { c.globalAlpha = .55; circ(c, e.x, e.y + bob, e.r * .9, '#fff'); c.globalAlpha = 1; }
     }
+    c.globalAlpha = 1;
     if (e.shield) circ(c, e.x, e.y, e.r + 4, null, 'rgba(255,212,0,.8)', 1.5);
+    if (e.dashing) circ(c, e.x, e.y, e.r + 3, null, 'rgba(255,120,60,.8)', 1.5);
     if (e.slowT > 0) circ(c, e.x, e.y + 2, e.r + 2, null, 'rgba(140,230,255,.85)', 2);
     if (e.stun > 0) { c.font = '12px sans-serif'; c.textAlign = 'center'; c.fillText('💫', e.x, e.y - e.r - 6); }
-    if (e.pause > 0 && e.type === 'hipster') { c.font = '12px sans-serif'; c.textAlign = 'center'; c.fillText('📸', e.x + 11, e.y - 12); }
+    if (e.pause > 0 && e.ab.includes('stun')) { c.font = '12px sans-serif'; c.textAlign = 'center'; c.fillText('📸', e.x + 11, e.y - 12); }
     if (e.hp < e.max && !(d.boss && e.max >= d.hp * .6)) { const w = d.boss ? 40 : 22; box(c, e.x - w / 2 - 1, e.y - e.r - 10, w + 2, 6, 3, 'rgba(0,0,0,.6)'); box(c, e.x - w / 2, e.y - e.r - 9, w * Math.max(0, e.hp / e.max), 4, 2, e.hp / e.max > .5 ? '#5fe06a' : e.hp / e.max > .25 ? '#ffc21a' : '#ff4d4d'); }
     if (e.say) {
       c.font = '800 10px Nunito, sans-serif'; const tw = c.measureText(e.say.s).width + 12;

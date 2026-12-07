@@ -2,12 +2,16 @@
 // ================= Spielstand =================
 let SAVE = null;
 function loadSave() {
-  let s = null; try { s = JSON.parse(localStorage.getItem('zd_save_v1')); } catch (e) { }
-  SAVE = Object.assign({ xp: 0, lvl: 1, marken: 0, stars: {}, perm: {}, seen: {}, endless: 0, runs: 0, hapt: true }, s || {});
+  let s = null, old = null;
+  try { s = JSON.parse(localStorage.getItem('zd_save_v2')); } catch (e) { }
+  if (!s) { try { old = JSON.parse(localStorage.getItem('zd_save_v1')); } catch (e) { } }
+  SAVE = Object.assign({ xp: 0, lvl: 1, marken: 0, stars: {}, perm: {}, seen: {}, endless: 0, runs: 0, hapt: true, maxLevel: 0 }, s || {});
+  if (old) { SAVE.xp = old.xp || 0; SAVE.lvl = old.lvl || 1; SAVE.marken = old.marken || 0; SAVE.perm = old.perm || {}; SAVE.hapt = old.hapt !== false; SAVE.seen = old.seen || {}; saveGame(); }
 }
-function saveGame() { try { localStorage.setItem('zd_save_v1', JSON.stringify(SAVE)); } catch (e) { } }
+function saveGame() { try { localStorage.setItem('zd_save_v2', JSON.stringify(SAVE)); } catch (e) { } }
 loadSave();
-const campaignDone = () => (SAVE.stars[14] || 0) > 0;
+const MODES_AT = 50;
+const campaignDone = () => (SAVE.maxLevel || 0) >= MODES_AT;
 const totalStars = () => Object.values(SAVE.stars).reduce((a, b) => a + b, 0);
 
 // ================= Vibration =================
@@ -38,8 +42,8 @@ const UPG = [
 // ================= Navigation =================
 const $ = id => document.getElementById(id);
 let screen = 'sMenu';
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('show', s.id === id)); screen = id; if (id === 'sMenu') renderMenu(); if (id === 'sMap') renderMap(); if (id === 'sShop') renderShop(); if (id === 'sGame') requestAnimationFrame(resizeCanvas); }
-document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show('sMenu'));
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('show', s.id === id)); screen = id; if (id === 'sMenu') renderMenu(); if (id === 'sMap') renderMap(); if (id === 'sArea') renderArea(); if (id === 'sShop') renderShop(); if (id === 'sGame') requestAnimationFrame(resizeCanvas); }
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(b.dataset.back || 'sMenu'));
 function toast(html, ms = 2200) { const t = $('toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms); }
 const marke = n => MARKE_SVG + '<b>' + n + '</b>';
 
@@ -47,13 +51,13 @@ const marke = n => MARKE_SVG + '<b>' + n + '</b>';
 function profHTML() {
   const need = xpNeed(SAVE.lvl), f = Math.min(1, SAVE.xp / need);
   return '<div class="lvlbadge lil">' + SAVE.lvl + '</div><div style="flex:1"><div class="rk lil">' + rankOf(SAVE.lvl) + '</div>' +
-    '<div class="xpbar"><i style="width:' + (f * 100) + '%"></i></div><div class="meta"><span>' + SAVE.xp + ' / ' + need + ' XP</span><span>' + MARKE_SVG + ' ' + SAVE.marken + ' · ★ ' + totalStars() + '/45</span></div></div>';
+    '<div class="xpbar"><i style="width:' + (f * 100) + '%"></i></div><div class="meta"><span>' + SAVE.xp + ' / ' + need + ' XP</span><span>' + MARKE_SVG + ' ' + SAVE.marken + ' · ★ ' + totalStars() + '/' + (TOTAL_LEVELS * 3) + '</span></div></div>';
 }
 function renderMenu() {
   $('profMenu').innerHTML = profHTML();
   const done = campaignDone();
-  $('mRuns').innerHTML = done ? '🎲 Runs' : '🔒 Runs<br><span class="lock">nach Level 15</span>';
-  $('mEndl').innerHTML = done ? '♾️ Endlos' : '🔒 Endlos<br><span class="lock">nach Level 15</span>';
+  $('mRuns').innerHTML = done ? '🎲 Runs' : '🔒 Runs<br><span class="lock">ab Level ' + MODES_AT + '</span>';
+  $('mEndl').innerHTML = done ? '♾️ Endlos' : '🔒 Endlos<br><span class="lock">ab Level ' + MODES_AT + '</span>';
   paintMenuArt();
 }
 function paintMenuArt() {
@@ -77,45 +81,58 @@ function paintMenuArt() {
 }
 $('mCamp').onclick = () => show('sMap');
 $('mShop').onclick = () => show('sShop');
-$('mRuns').onclick = () => { if (!campaignDone()) return toast('🔒 Runs schaltest du frei, wenn du Level 15 geschafft hast.'); startRuns(); };
-$('mEndl').onclick = () => { if (!campaignDone()) return toast('🔒 Endlos schaltest du frei, wenn du Level 15 geschafft hast.'); startMatch('endless', 8); };
+$('mRuns').onclick = () => { if (!campaignDone()) return toast('🔒 Runs schaltest du mit Level ' + MODES_AT + ' frei.'); startRuns(); };
+$('mEndl').onclick = () => { if (!campaignDone()) return toast('🔒 Endlos schaltest du mit Level ' + MODES_AT + ' frei.'); startMatch('endless', endlessIdx()); };
 $('mSet').onclick = () => { $('tHapt').classList.toggle('on', SAVE.hapt); $('ovSet').classList.add('show'); };
 $('tHapt').onclick = () => { SAVE.hapt = !SAVE.hapt; saveGame(); $('tHapt').classList.toggle('on', SAVE.hapt); haptic(20); };
 $('sClose').onclick = () => $('ovSet').classList.remove('show');
 $('sReset').onclick = () => {
   const b = $('sReset');
-  if (b.dataset.sure) { localStorage.removeItem('zd_save_v1'); loadSave(); b.dataset.sure = ''; b.textContent = 'Spielstand löschen'; $('ovSet').classList.remove('show'); renderMenu(); toast('Spielstand gelöscht. Glück Auf, neuer Kumpel!'); }
+  if (b.dataset.sure) { localStorage.removeItem('zd_save_v2'); localStorage.removeItem('zd_save_v1'); loadSave(); b.dataset.sure = ''; b.textContent = 'Spielstand löschen'; $('ovSet').classList.remove('show'); renderMenu(); toast('Spielstand gelöscht. Glück Auf, neuer Kumpel!'); }
   else { b.dataset.sure = 1; b.textContent = 'Wirklich löschen? Nochmal tippen'; }
 };
 
 // ================= Karte =================
-const POS = [[28, 70], [70, 170], [32, 270], [68, 370], [50, 475]];
 function unlockedLevel(i) { return i === 0 || (SAVE.stars[i - 1] || 0) > 0; }
+const areaStars = a => { let t = 0; for (let k = 0; k < PER_AREA; k++) t += SAVE.stars[a * PER_AREA + k] || 0; return t; };
+const areaDone = a => { let t = 0; for (let k = 0; k < PER_AREA; k++) if (SAVE.stars[a * PER_AREA + k]) t++; return t; };
+const LMTHUMB = {};
+function lmThumb(a) { return LMTHUMB[a] || (LMTHUMB[a] = landmarkThumb(a)); }
+let curArea = 0;
 function renderMap() {
   $('mapMarken').innerHTML = marke(SAVE.marken);
-  let h = '', cur = -1;
-  for (let i = 0; i < 15; i++) if (unlockedLevel(i) && !SAVE.stars[i]) { cur = i; break; }
-  CHAPTERS.forEach((chp, ci) => {
-    h += '<div class="chap c' + ci + '"><div class="chead"><b class="lil">Kapitel ' + (ci + 1) + ' · ' + chp.n + '</b><span>' + chp.sub + '</span></div><div class="nodes">';
-    h += '<svg viewBox="0 0 100 560" preserveAspectRatio="none"><path d="' + POS.map((p, k) => (k ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-dasharray="2.5 2.5" vector-effect="non-scaling-stroke" style="stroke-width:5px"/></svg>';
-    for (let k = 0; k < 5; k++) {
-      const i = ci * 5 + k, L = LEVELS[i], st = SAVE.stars[i] || 0, un = unlockedLevel(i);
-      const cls = 'node lil' + (un ? '' : ' locked') + (st ? ' done' : '') + (L.boss && !L.mini ? ' boss' : '') + (i === cur ? ' cur' : '');
-      h += '<button class="' + cls + '" style="left:' + POS[k][0] + '%;top:' + POS[k][1] + 'px" data-l="' + i + '">' +
-        (L.boss && !L.mini ? '<span class="bossTag">BOSS</span>' : '') + (un ? (i + 1) : '🔒') +
-        (un ? '<span class="st">' + '★'.repeat(st) + '<span style="opacity:.35">' + '★'.repeat(3 - st) + '</span></span>' : '') +
-        '<span class="nm">' + L.n + '</span></button>';
-    }
-    h += '</div></div>';
-  });
+  const curLv = Math.min(TOTAL_LEVELS - 1, SAVE.maxLevel || 0), ca = Math.floor(curLv / PER_AREA);
+  let h = '<div class="mapHead"><b class="lil">Bochum-Kampagne</b><span>100 Orte · 2500 Levels · Level ' + (curLv + 1) + ' wartet</span></div>';
+  for (let a = 0; a < AREAS.length; a++) {
+    const A = AREAS[a], un = unlockedLevel(a * PER_AREA), done = areaDone(a), st = areaStars(a);
+    h += '<button class="acard th-' + A.th + (un ? '' : ' locked') + (a === ca ? ' cur' : '') + '" data-a="' + a + '">' +
+      '<div class="lm" data-th="' + a + '"></div><div class="tx"><small>Ort ' + (a + 1) + ' · Level ' + (a * PER_AREA + 1) + '–' + ((a + 1) * PER_AREA) + '</small><b class="lil">' + (un ? A.n : '🔒 ' + A.n) + '</b><span>' + A.s + '</span>' +
+      '<div class="ab2"><div class="pb"><i style="width:' + (done / PER_AREA * 100) + '%"></i></div><em>★ ' + st + '/75</em></div></div></button>';
+  }
   $('mapScroll').innerHTML = h;
-  $('mapScroll').querySelectorAll('.node').forEach(b => b.onclick = () => {
-    const i = +b.dataset.l; if (!unlockedLevel(i)) return toast('🔒 Schaff erst Level ' + i + '.');
-    startMatch('campaign', i);
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const d = en.target; d.style.backgroundImage = 'url(' + lmThumb(+d.dataset.th) + ')'; io.unobserve(d); } }), { root: $('mapScroll'), rootMargin: '300px' });
+  $('mapScroll').querySelectorAll('.lm').forEach(d => io.observe(d));
+  $('mapScroll').querySelectorAll('.acard').forEach(b => b.onclick = () => {
+    const a = +b.dataset.a; if (!unlockedLevel(a * PER_AREA)) return toast('🔒 Schaff erst alle Levels von ' + AREAS[a - 1].n + '.');
+    curArea = a; show('sArea');
   });
-  if (cur >= 0) { const n = $('mapScroll').querySelector('[data-l="' + cur + '"]'); if (n) setTimeout(() => n.scrollIntoView({ block: 'center' }), 30); }
+  const n = $('mapScroll').querySelector('[data-a="' + ca + '"]'); if (n) setTimeout(() => n.scrollIntoView({ block: 'center' }), 30);
 }
-
+function renderArea() {
+  const a = curArea, A = AREAS[a];
+  $('areaTitle').textContent = A.n;
+  $('areaMarken').innerHTML = marke(SAVE.marken);
+  let cur = -1; for (let k = 0; k < PER_AREA; k++) { const i = a * PER_AREA + k; if (unlockedLevel(i) && !SAVE.stars[i]) { cur = i; break; } }
+  let h = '<div class="ahero th-' + A.th + '"><div class="lmBig" style="background-image:url(' + lmThumb(a) + ')"></div><div><small>Ort ' + (a + 1) + ' von 100</small><b class="lil">' + A.n + '</b><span>' + A.s + '</span><div class="foes"><img src="' + enemyThumbX('A' + a) + '" alt=""><div><em>Gebietsgegner</em>' + A.e.n + '</div><img src="' + enemyThumbX('B' + a) + '" alt=""><div><em>Boss</em>' + A.b.n + '</div></div></div></div><div class="grid">';
+  for (let k = 0; k < PER_AREA; k++) {
+    const i = a * PER_AREA + k, st = SAVE.stars[i] || 0, un = unlockedLevel(i), row = Math.floor(k / 5), col = row % 2 ? 4 - k % 5 : k % 5;
+    h += '<button class="lnode lil' + (un ? '' : ' locked') + (st ? ' done' : '') + (k === PER_AREA - 1 ? ' boss' : '') + (i === cur ? ' cur' : '') + '" style="grid-row:' + (row + 1) + ';grid-column:' + (col + 1) + '" data-l="' + i + '">' + (k === PER_AREA - 1 ? '<span class="bossTag">BOSS</span>' : '') + (un ? i + 1 : '🔒') + (un ? '<span class="st">' + '★'.repeat(st) + '<span style="opacity:.3">' + '★'.repeat(3 - st) + '</span></span>' : '') + '</button>';
+  }
+  h += '</div>';
+  $('areaBody').innerHTML = h;
+  $('areaBody').querySelectorAll('.lnode').forEach(b => b.onclick = () => { const i = +b.dataset.l; if (!unlockedLevel(i)) return toast('🔒 Schaff erst Level ' + i + '.'); startMatch('campaign', i); });
+}
+function endlessIdx() { const a = Math.min(99, Math.floor((SAVE.maxLevel || 0) / PER_AREA)); return a * PER_AREA + 12; }
 // ================= Werkstatt =================
 function renderShop() {
   $('shopMarken').innerHTML = marke(SAVE.marken);
@@ -141,8 +158,8 @@ function startMatch(mode, idx, carry) {
   showIntro();
 }
 function startRuns() {
-  const pool = [...Array(15).keys()], maps = [];
-  while (maps.length < 3) maps.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const top = Math.max(1, Math.floor((SAVE.maxLevel || 0) / PER_AREA) + 1), maps = [];
+  while (maps.length < 3) maps.push(Math.floor(Math.random() * Math.min(100, top)) * PER_AREA + Math.floor(Math.random() * PER_AREA));
   startMatch('runs', maps[0], { M: baseMods(), base: null, taken: new Set(), kills: 0, maxCombo: 0, runStage: 0, runMaps: maps, score: 0 });
 }
 function hideOv() { document.querySelectorAll('#sGame .ov').forEach(o => o.classList.remove('show')); }
@@ -150,19 +167,20 @@ function showIntro() {
   const L = G.L;
   let title, sub, extra = '';
   if (G.mode === 'campaign') {
-    title = 'Level ' + (G.idx + 1) + ': ' + L.n; sub = 'Kapitel ' + (L.ch + 1) + ' · ' + CHAPTERS[L.ch].n + ' · ' + L.waves + ' Wellen';
+    const A = AREAS[L.a];
+    title = 'Level ' + (G.idx + 1); sub = A.n + ' · ' + (L.k + 1) + '/25 · ' + L.waves + ' Wellen' + (L.boss ? ' · BOSS' : '');
     const st = SAVE.stars[G.idx] || 0; if (st) extra = '<p class="sub">Bisher: ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</p>';
-    const types = [...L.pool, ...(L.boss ? [L.boss] : [])];
-    extra += '<div class="enemyRow">' + types.map(t => '<img src="' + ETHUMB[t] + '" alt="' + ENEMIES[t].n + '">').join('') + '</div>';
+    const types = [...new Set(levelPool(L.a))].slice(0, 6); if (L.boss) types.unshift('B' + L.a);
+    extra += '<div class="enemyRow">' + types.map(t => '<img src="' + enemyThumbX(t) + '" alt="">').join('') + '</div>';
   } else if (G.mode === 'runs') {
-    title = 'Run · Revier ' + (G.runStage + 1) + ' von 3'; sub = L.n + ' · 8 Wellen · Upgrades bleiben erhalten';
+    title = 'Run · Revier ' + (G.runStage + 1) + ' von 3'; sub = AREAS[L.a].n + ' · 8 Wellen · Upgrades bleiben erhalten';
   } else { title = 'Endlos-Schicht'; sub = 'Halte so viele Wellen wie möglich. Rekord: Welle ' + SAVE.endless; }
   $('introBox').innerHTML = '<h2 class="lil">' + title + '</h2><p class="sub">' + sub + '</p>' + extra +
     '<p class="sub" style="margin-top:12px">Tipp: Bau zuerst Türme auf die <b>+</b>-Plätze, dann starte die erste Welle.</p>' +
     '<div class="acts"><button class="btn green lil" id="iGo" style="font-size:22px">Schicht beginnen</button><button class="btn gray" id="iBack">Zurück</button></div>';
   $('ovIntro').classList.add('show');
   $('iGo').onclick = () => { $('ovIntro').classList.remove('show'); G.state = 'build'; showNext('▶ Erste Welle starten'); haptic(15); };
-  $('iBack').onclick = () => { const m = G.mode; G = null; show(m === 'campaign' ? 'sMap' : 'sMenu'); };
+  $('iBack').onclick = () => { const m = G.mode; if (m === 'campaign') curArea = G.L.a; G = null; show(m === 'campaign' ? 'sArea' : 'sMenu'); };
 }
 function screenAfter() { return 'sMap'; }
 function showNext(label) { const n = $('next'); n.innerHTML = label; n.classList.add('show'); }
@@ -279,7 +297,7 @@ const UI = {
   },
   newEnemy(type) {
     G.paused = true; const e = ENEMIES[type];
-    $('newBox').innerHTML = '<p class="sub" style="color:#d7263d;opacity:1">' + (e.boss ? 'BOSS!' : 'Neuer Gegner!') + '</p><h2 class="lil">' + e.n + '</h2><img src="' + ETHUMB[type] + '" alt=""><p class="sub" style="font-size:15px;opacity:.9">' + e.d + '</p><p class="sub">„' + e.q[0] + '“</p><div class="acts"><button class="btn green" id="nOk">Verstanden!</button></div>';
+    $('newBox').innerHTML = '<p class="sub" style="color:#d7263d;opacity:1">' + (e.boss ? 'BOSS!' : 'Neuer Gegner!') + '</p><h2 class="lil">' + e.n + '</h2><img src="' + enemyThumbX(type) + '" alt=""><p class="sub" style="font-size:15px;opacity:.9">' + e.d + '</p><p class="sub">„' + e.q[0] + '“</p><div class="acts"><button class="btn green" id="nOk">Verstanden!</button></div>';
     $('ovNew').classList.add('show');
     $('nOk').onclick = () => { $('ovNew').classList.remove('show'); G.paused = false; };
   },
@@ -307,13 +325,17 @@ function showEnd(win) {
   const g = G; let h = '', xp = 0, mk = 0, acts = '';
   const frac = g.base.hp / g.base.max;
   if (g.mode === 'campaign') {
-    const stars = win ? (frac >= .9 ? 3 : frac >= .5 ? 2 : 1) : 0, prev = SAVE.stars[g.idx] || 0, newS = Math.max(0, stars - prev);
-    if (win) { xp = Math.round((50 + 12 * (g.idx + 1)) * (prev ? .5 : 1) + 20 * stars); mk = (prev ? 3 : 10) + newS * 5; SAVE.stars[g.idx] = Math.max(prev, stars); }
-    else { xp = 10 + g.wave * 4; mk = 0; }
-    h += '<h2 class="lil">' + (win ? 'Glück Auf!' : 'Zeche dicht!') + '</h2><p class="sub">' + (win ? 'Level ' + (g.idx + 1) + ' geschafft' : 'Gefallen in Welle ' + g.wave + ' von ' + g.maxWaves) + '</p>';
+    const stars = win ? (frac >= .9 ? 3 : frac >= .5 ? 2 : 1) : 0, prev = SAVE.stars[g.idx] || 0, newS = Math.max(0, stars - prev), L = g.L;
+    if (win) {
+      xp = Math.round((40 + 2 * L.a + (L.boss ? 60 : 0)) * (prev ? .5 : 1) + 15 * stars); mk = (prev ? 2 : 4 + (L.boss ? 10 : 0)) + newS * 3;
+      SAVE.stars[g.idx] = Math.max(prev, stars); SAVE.maxLevel = Math.max(SAVE.maxLevel || 0, g.idx + 1);
+    } else { xp = 10 + g.wave * 3; mk = 0; }
+    h += '<h2 class="lil">' + (win ? 'Glück Auf!' : 'Zeche dicht!') + '</h2><p class="sub">' + (win ? 'Level ' + (g.idx + 1) + ' geschafft · ' + AREAS[L.a].n : 'Gefallen in Welle ' + g.wave + ' von ' + g.maxWaves) + '</p>';
     if (win) h += '<div class="bigstars">' + STAR(stars >= 1) + STAR(stars >= 2) + STAR(stars >= 3) + '</div><p class="sub">' + (stars < 3 ? '3 Sterne: mind. 90 % Leben behalten' : 'Perfekte Schicht!') + '</p>';
-    acts = win && g.idx < 14 ? '<button class="btn green lil" id="eNext" style="font-size:20px">Weiter zu Level ' + (g.idx + 2) + '</button>' : '';
-    acts += '<div class="row2"><button class="btn" id="eAgain">Nochmal</button><button class="btn gray" id="eMap">Karte</button></div>';
+    if (win && L.boss && !prev && L.a < 99) h += '<div class="lvup"><b>🗺️ Neuer Ort freigeschaltet!</b>' + AREAS[L.a + 1].n + ' wartet auf dich.</div>';
+    if (win && L.boss && !prev && L.a === 99) h += '<div class="lvup"><b>🏆 Kampagne geschafft!</b>Alle 2500 Levels. Glück Auf, Bergwerksdirektor!</div>';
+    acts = win && g.idx < TOTAL_LEVELS - 1 ? '<button class="btn green lil" id="eNext" style="font-size:20px">Weiter zu Level ' + (g.idx + 2) + '</button>' : '';
+    acts += '<div class="row2"><button class="btn" id="eAgain">Nochmal</button><button class="btn gray" id="eMap">Übersicht</button></div>';
   } else if (g.mode === 'runs') {
     const stageWin = win && g.runStage < 2;
     if (stageWin) {
@@ -345,16 +367,25 @@ function showEnd(win) {
   setTimeout(() => { const b = $('endXp'); if (b) b.style.width = Math.min(100, SAVE.xp / xpNeed(SAVE.lvl) * 100) + '%'; }, 120);
   if (win) haptic([30, 50, 30]);
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  on('eNext', () => startMatch('campaign', g.idx + 1));
+  on('eNext', () => { if ((g.idx + 1) % PER_AREA === 0) { curArea = Math.floor((g.idx + 1) / PER_AREA); } startMatch('campaign', g.idx + 1); });
   on('eAgain', () => startMatch('campaign', g.idx));
-  on('eMap', () => { G = null; show('sMap'); });
+  on('eMap', () => { curArea = Math.floor(g.idx / PER_AREA); G = null; show('sArea'); });
   on('eRuns', () => startRuns());
-  on('eEndl', () => startMatch('endless', 8));
+  on('eEndl', () => startMatch('endless', endlessIdx()));
   on('eMenu', () => { G = null; show('sMenu'); });
 }
 
 // ================= Schleife =================
 let TTHUMB = {}, ETHUMB = {};
+function enemyThumbX(k) {
+  if (ETHUMB[k]) return ETHUMB[k];
+  const d = ENEMIES[k];
+  if (d && d.look && (!d.boss || d.shape === 'chibi')) { charSprite(k); return ETHUMB[k] = enemyThumb(k); }
+  if (d && d.boss && d.shape && d.look) { const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'); c.scale(120 / 70, 120 / 70); const col = d.look.col, sh = d.shape;
+    if (sh === 'bus') drawBus(c, 35, 35, Math.PI / 2, col, 0); else if (sh === 'train') { const g0 = G; G = { parts: [] }; drawTrain(c, 35, 35, Math.PI / 2, col, 0); G = g0; } else if (sh === 'crane') drawCrane(c, 30, 45, col, 0); else if (sh === 'ufo') drawUfo(c, 35, 35, col, 0); else if (sh === 'boat') { const g0 = G; G = { parts: [] }; drawBoat(c, 35, 35, Math.PI / 2, col, 0); G = g0; } else if (sh === 'dozer') drawDozerCol(c, 35, 35, Math.PI / 2, 0, col, 1); else drawBall(c, 35, 38, 20, 0);
+    return ETHUMB[k] = cv.toDataURL(); }
+  return ETHUMB[k] = enemyThumb(k);
+}
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -376,7 +407,7 @@ document.addEventListener('dblclick', e => e.preventDefault());
 function boot() {
   buildEnemySprites(); buildTowerSprites();
   for (const k of TORDER) TTHUMB[k] = towerThumb(k);
-  for (const k in ENEMIES) ETHUMB[k] = enemyThumb(k);
+
   show('sMenu');
   requestAnimationFrame(loop);
 }

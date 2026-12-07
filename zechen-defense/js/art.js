@@ -434,3 +434,14 @@ function enemyThumb(k) {
 }
 const COAL_SVG = '<svg class="coal" viewBox="0 0 32 32"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e6b"/><stop offset="1" stop-color="#14151a"/></linearGradient></defs><path d="M4 20 9 9l9-3 9 7 1 9-8 6-11-1z" fill="url(#cg)" stroke="#0a0a0d" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 9l5 7 4-10M14 16l-10 4M14 16l6 12M14 16l13-3" stroke="#3b3e48" stroke-width="1.2" fill="none"/><path d="M10 11l3 4 3-7z" fill="#9aa3b5" opacity=".8"/><circle cx="23" cy="14" r="1.6" fill="#fff" opacity=".7"/></svg>';
 const MARKE_SVG = '<svg class="coal" viewBox="0 0 32 32"><defs><radialGradient id="mg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e9b83a"/><stop offset="1" stop-color="#9a6a12"/></radialGradient></defs><circle cx="16" cy="16" r="13" fill="url(#mg)" stroke="#6b4a0a" stroke-width="1.5"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#7a5512" stroke-width="1"/><circle cx="16" cy="6.5" r="1.6" fill="#6b4a0a"/><text x="16" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#6b4a0a" font-family="sans-serif">GA</text></svg>';
+
+function drawDozerCol(c, x, y, ang, t, col, sc) {
+  c.save(); c.translate(x, y); c.scale(sc, sc); c.rotate(ang - Math.PI / 2);
+  ell(c, 3, 4, 26, 30, 'rgba(0,0,0,.25)');
+  box(c, -22, -20, 9, 40, 3, '#2d2d33', OUT, 1); box(c, 13, -20, 9, 40, 3, '#2d2d33', OUT, 1);
+  c.fillStyle = '#55555d'; for (let i = 0; i < 8; i++) { const yy = -20 + ((i * 5 + t * 30) % 40); c.fillRect(-22, yy, 9, 1.5); c.fillRect(13, yy, 9, 1.5); }
+  box(c, -14, -18, 28, 34, 4, lg(c, -14, 0, 14, 0, [shade(col, .3), col, shade(col, -.3)]), OUT, 1.2);
+  box(c, -9, -6, 18, 15, 3, lg(c, 0, -6, 0, 9, ['#3a3a44', '#1c1c22']), OUT, 1); box(c, -6, -3, 12, 5, 1.5, '#8fd3ff');
+  box(c, -26, 19, 52, 7, 2, lg(c, 0, 19, 0, 26, ['#c8ccd3', '#7a7f88']), OUT, 1.2);
+  c.restore();
+}
