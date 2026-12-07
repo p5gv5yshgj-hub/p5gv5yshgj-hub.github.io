@@ -138,7 +138,7 @@ nav.tabs.n4{grid-template-columns:repeat(4,1fr)}
 .utstb{font:italic 800 13px 'Barlow Condensed';letter-spacing:.12em;background:linear-gradient(90deg,#f5c542,#ffe9a0);color:#1a1200;padding:2px 8px;border-radius:6px}
 .utsth{font:italic 800 44px/1 'Barlow Condensed';background:linear-gradient(180deg,#fff,#f5c542);-webkit-background-clip:text;background-clip:text;color:transparent}
 .utstr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bd)}.utstr.cur{background:rgba(245,197,66,.1);border-radius:8px}.utstr.ms{background:rgba(42,63,184,.18);border-radius:8px}.utstr b{min-width:76px}.utstr small{color:var(--mu)}
-.sp-pass{--ki:#f2efff;background:radial-gradient(110% 55% at 50% 0,rgba(160,140,255,.55),transparent 60%),conic-gradient(from 200deg at 50% 60%,#3b2ca8,#7d6bff,#20b8ff,#7d6bff,#3b2ca8)}.utc.sp-pass .utc-in{box-shadow:inset 0 0 0 1.5px #c9c0ff}
+.utc.sp-pass{--ki:#f2efff;background:radial-gradient(110% 55% at 50% 0,rgba(160,140,255,.55),transparent 60%),conic-gradient(from 200deg at 50% 60%,#3b2ca8,#7d6bff,#20b8ff,#7d6bff,#3b2ca8)}.utc.sp-pass .utc-in{box-shadow:inset 0 0 0 1.5px #c9c0ff}
 .utc.sp-fs .utc-lg,.utc.sp-hd .utc-lg,.utc.sp-sh .utc-lg,.utc.sp-pass .utc-lg,.utc.sp-fs .utc-lgc,.utc.sp-hd .utc-lgc,.utc.sp-sh .utc-lgc,.utc.sp-pass .utc-lgc{background:rgba(255,255,255,.1)}
 
 .uthub{display:grid;grid-template-columns:1fr 1fr;gap:10px}.uttile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(150deg,var(--pn2),var(--pn));border:1px solid var(--bd);color:var(--ink);min-height:118px}.uttile b{font-family:'Barlow Condensed';font-size:20px;text-transform:uppercase;line-height:1.05}.uttile small{color:var(--mu);font-size:12.5px}.uttile em{font-style:normal;font-size:12px;color:var(--ac);margin-top:auto}.uttile-ic{font-size:28px}
@@ -1051,7 +1051,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 88</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 89</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
