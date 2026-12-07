@@ -200,6 +200,7 @@ nav.tabs.n4{grid-template-columns:repeat(4,1fr)}
 @keyframes pxin{from{opacity:0}to{opacity:1}}@keyframes pofin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}@keyframes pxl{to{opacity:.6}}
 #main.noanim,#main.noanim .card,#main.noanim li{animation:none!important}#main{animation-duration:.22s!important}.card{animation-duration:.26s!important}
 .utpitch::before,.utpitch::after{pointer-events:none;z-index:0}.utslot{z-index:1}
+.mclose{position:sticky;top:-8px;float:right;margin:-8px -6px 4px 8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35)}.mclose:active{transform:scale(.92)}
 </style>
 </head>
 <body>
@@ -1061,7 +1062,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 95</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 96</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4232,7 +4233,7 @@ function cLife(){const kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,nw=S.cash+
   <div class="grp">Anschaffungen</div><div class="card">${IM.map(([k,n,pr,r])=>{const c=S.im[k]||0,p=Math.round(pr*S.imx);return `<div class="cr"><span>${n}${c?` <b>×${c}</b>`:''} <small class="lbl"><br>+${eur(r)} Miete pro Spiel</small></span><button class="chip" data-a="imb" data-v="${k}" ${S.cash<p?'disabled':''}>${eur(p)}</button></div>`}).join('')}</div>
   ${lsView()}`}
 /* ---------- UI ---------- */
-function modal(html,btns){MB=btns;const m=$('#mod');m.innerHTML=`<div class="sheet" role="dialog">${html}<div class="mbt">${btns.map((b,i)=>`<button data-a="mb" data-v="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div></div>`;m.hidden=false;m.firstChild.scrollTop=0}
+function modal(html,btns){MB=btns;const m=$('#mod'),cx=btns.findIndex(b=>!b[1]);m.innerHTML=`<div class="sheet" role="dialog">${cx>=0?`<button class="mclose" data-a="mb" data-v="${cx}" aria-label="Schließen">✕</button>`:''}${html}<div class="mbt">${btns.map((b,i)=>`<button data-a="mb" data-v="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div></div>`;m.hidden=false;m.firstChild.scrollTop=0}
 function act(a,v){
   if(/^ut[a-z0-9]+$/.test(a))return utAct(a,v);if(/^mg[a-z0-9]+$/.test(a))return utMg(a,v);
   if(a==='mb'){$('#mod').hidden=true;const f=MB[+v]&&MB[+v][1];MB=[];f&&f();return}
