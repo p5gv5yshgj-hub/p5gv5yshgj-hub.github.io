@@ -199,6 +199,7 @@ nav.tabs.n4{grid-template-columns:repeat(4,1fr)}
 .utpx.out{opacity:0;transition:opacity .4s}.utpo.fin{animation:pofin .3s ease-out}
 @keyframes pxin{from{opacity:0}to{opacity:1}}@keyframes pofin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}@keyframes pxl{to{opacity:.6}}
 #main.noanim,#main.noanim .card,#main.noanim li{animation:none!important}#main{animation-duration:.22s!important}.card{animation-duration:.26s!important}
+.utpitch::before,.utpitch::after{pointer-events:none;z-index:0}.utslot{z-index:1}
 </style>
 </head>
 <body>
@@ -1060,7 +1061,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 92</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 93</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -2887,7 +2888,7 @@ function utDupVal(){const u=S.ut;return Object.entries(u.dup).reduce((a,[id,n])=
 function utTeam(){const u=S.ut,F=UTF[u.f][1],c=utChem(u.f,u.xi);
   return `<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><label class="lbl" for="utfs">Formation</label><select id="utfs" class="inp" style="width:auto;flex:1;margin-left:10px" data-ut="f">${UTF.map((x,i)=>`<option value="${i}" ${i===u.f?'selected':''}>${x[0]}</option>`).join('')}</select></div>
    <div class="row2" style="justify-content:space-between;margin-top:10px"><span>Wertung <b>${utRating(u.xi)}</b></span><span>Chemie <b>${c.tot}/33</b></span><button class="chip on" data-a="utauto">Automatisch</button></div></div>
-  <div class="utpitch">${F.map((s,i)=>{const id=u.xi[i],st=`left:${s[1]}%;top:${s[2]}%`;return id!=null?`<div class="utslot" data-drg="x|${i}" style="${st}">${utCard(utP(id),'s',{a:'utslot',v:i,pos:s[0],chem:c.ch[i],cls:c.ok[i]?'':'oop'})}</div>`:`<div class="utslot" data-drg="x|${i}" style="${st}"><button class="utempty" data-a="utslot" data-v="${i}">+<small>${s[0]}</small></button></div>`}).join('')}</div>
+  <div class="utpitch">${F.map((s,i)=>{const id=u.xi[i],st=`left:${s[1]}%;top:${Math.min(s[2],89)}%`;return id!=null?`<div class="utslot" data-drg="x|${i}" style="${st}">${utCard(utP(id),'s',{a:'utslot',v:i,pos:s[0],chem:c.ch[i],cls:c.ok[i]?'':'oop'})}</div>`:`<div class="utslot" data-drg="x|${i}" style="${st}"><button class="utempty" data-a="utslot" data-v="${i}">+<small>${s[0]}</small></button></div>`}).join('')}</div>
   <div class="card"><h2>Bank</h2><div class="utgrid4">${Array.from({length:7},(_,i)=>{const id=u.bench[i];return `<div data-drg="b|${i}">${id!=null?utCard(utP(id),'s',{a:'utbslot',v:i}):`<button class="utempty sm" data-a="utbslot" data-v="${i}">+</button>`}</div>`}).join('')}</div></div>
   <p class="lbl" style="text-align:center;margin:-4px 0 12px">Tipp: Karte gedrückt halten und auf eine andere Position oder die Bank ziehen, um zu tauschen.</p><div class="card"><h2>So funktioniert Chemie</h2><p class="lbl" style="margin:0">Jeder Spieler bekommt 0–3 ◆, wenn er auf einer seiner Positionen steht. Punkte gibt es für Mitspieler aus <b>demselben Verein</b> (2/5/7), <b>derselben Liga</b> (3/5/8) und <b>derselben Nation</b> (2/5/8). Rot umrandet = falsche Position, keine Chemie.</p></div>`}
 let UTPKV=null;function utNews(){return `${utDailyCard()}${utTotwCard()}<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">✨ Sonderkarten</h2><small class="lbl">Zukunftsstars ab Div 25 · Helden ab Div 15 · Saison-Highlights nach jeder Saison</small></div><button class="chip on" data-a="tab" data-v="utser">Ansehen</button></div></div>`}
