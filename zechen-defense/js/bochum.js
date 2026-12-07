@@ -154,8 +154,8 @@ function paintBg(c, L, slots) {
   if (th === 'rails') for (let i = 0; i < 6; i++) { const y = 40 + R() * 620; if (pathDist(paths, W / 2, y) > 30) { line(c, [[0, y], [W, y]], 'rgba(90,80,70,.35)', 9); line(c, [[0, y - 3], [W, y - 3]], 'rgba(220,225,230,.5)', 1.2); line(c, [[0, y + 3], [W, y + 3]], 'rgba(220,225,230,.5)', 1.2); } }
   // Wahrzeichen
   let best = null, bd = 0;
-  for (let y = 120; y <= 590; y += 10) for (let x = 70; x <= 330; x += 10) { const d = Math.min(pathDist(paths, x, y) - 22, pathDist(paths, x, y - 30) - 22, ...slots.map(s => Math.min(Math.hypot(s[0] - x, s[1] - y), Math.hypot(s[0] - x, s[1] - y + 30)) - 18), Math.hypot(L.base.x - x, L.base.y - y) - 55, Math.hypot(L.base.x - x, L.base.y - 50 - y) - 40); if (d > bd) { bd = d; best = [x, y]; } }
-  const lmBox = best && bd > 14 ? { x: best[0], y: best[1], s: Math.max(.6, Math.min(1.3, bd / 34)) } : null;
+  for (let y = 150; y <= 600; y += 10) for (let x = 60; x <= 340; x += 10) { const d = Math.min(pathDist(paths, x, y) - 22, pathDist(paths, x, y - 30) - 22, pathDist(paths, x, y - 60) - 16, ...slots.map(s => Math.min(Math.hypot(s[0] - x, s[1] - y), Math.hypot(s[0] - x, s[1] - y + 30)) - 18), Math.hypot(L.base.x - x, L.base.y - y) - 55, Math.hypot(L.base.x - x, L.base.y - 50 - y) - 40); if (d > bd) { bd = d; best = [x, y]; } }
+  const lmBox = best && bd > 14 ? { x: best[0], y: best[1], s: Math.max(.6, Math.min(1.45, bd / 28, (best[0] - 4) / 54, (W - best[0] - 4) / 54, (best[1] - 6) / 128)) } : null;
   // Deko
   const deco = [];
   for (let i = 0; i < 300 && deco.length < 60; i++) {
@@ -241,6 +241,7 @@ function drawLandmark(c, t, x, y, s, th) {
   const brick = ['#d3634a', '#9c3b28'], stone = ['#e2d6c4', '#a8987f'], conc = ['#d9d6cf', '#a9a59c'], glass = ['#9fd8ff', '#4f8fc0'];
   const bx = (x0, y0, w, h, cols, r = 2) => box(c, x0, y0, w, h, r, lg(c, 0, y0, 0, y0 + h, cols), OUT, 1.1);
   const win = (x0, y0, w, h, col = '#fff3b0') => box(c, x0, y0, w, h, 1, col);
+  if (typeof LMR === 'function' && LMR(c, t)) { c.restore(); return; }
   if (lmPro(c, t)) { c.restore(); return; }
   const roofT = (x0, y0, w, h, col) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + w / 2, y0 - h); c.lineTo(x0 + w, y0); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); };
   switch (t) {
