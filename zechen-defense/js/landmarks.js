@@ -423,5 +423,330 @@ const LMR = (() => {
     line(c, [[-19, 17], [19, 17]], 'rgba(0,0,0,.25)', 1);
   };
 
+
+  // ======================= v3.2: weitere Orte & Stadtteile =======================
+  const brick = (c, y0, y1) => lg(c, 0, y0, 0, y1, ['#b9553d', '#7e3322']);
+  const sandst = (c, y0, y1) => lg(c, 0, y0, 0, y1, ['#cdbf9e', '#9a8c6c']);
+  const greyst = (c, y0, y1) => lg(c, 0, y0, 0, y1, ['#a7a49c', '#6f6c66']);
+  const copper = (c, x0, x1) => lg(c, x0, 0, x1, 0, ['#4aa58a', '#8fd6bd', '#2f7a64']);
+  const arch = (c, x, y, w, h, f = '#2a2a30') => { c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w / 2); c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.closePath(); c.fillStyle = f; c.fill(); };
+  const gwin = (c, x, y, w, h, f = '#3b4656') => { c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w * .6); c.quadraticCurveTo(x + w / 2, y - w * .4, x + w, y + w * .6); c.lineTo(x + w, y + h); c.closePath(); c.fillStyle = f; c.fill(); };
+  const gnd = (c, w = 52) => ell(c, 0, 27, w, 7, 'rgba(0,0,0,.22)');
+  // Kirche: Langhaus + Turm mit Helm (Variante über Optionen)
+  const church = (c, o) => {
+    gnd(c);
+    const W = o.wall, tx = o.tx ?? -22, tw = o.tw ?? 16, th = o.th ?? 70, sh = o.sh ?? 50;
+    // Langhaus
+    R(c, -36, -18, 76, 44, W(c, -18, 26), OUT, 1);
+    P(c, [[-38, -18], [-30, -34], [40, -34], [42, -18]], o.roof || lg(c, 0, -34, 0, -18, ['#5c636e', '#363b44']), OUT, 1);
+    for (let i = 0; i < 5; i++) (o.round ? arch : gwin)(c, -24 + i * 12, -10, 6, 20);
+    if (o.rose) { circ(c, 34, -6, 5, '#3b4656', '#e6d6c0', .8); for (let k = 0; k < 8; k++) line(c, [[34, -6], [34 + Math.cos(k * TAU / 8) * 5, -6 + Math.sin(k * TAU / 8) * 5]], '#e6d6c0', .4); }
+    // Turm
+    R(c, tx - tw / 2, 26 - th, tw, th, W(c, 26 - th, 26), OUT, 1.1);
+    (o.round ? arch : gwin)(c, tx - 3, 26 - th + 10, 6, 12, '#2a2a30');
+    arch(c, tx - 4, 12, 8, 14, '#2a241f');
+    if (o.clock) { circ(c, tx, 26 - th + 30, 3.6, '#f2efe8', OUT, .6); line(c, [[tx, 26 - th + 30], [tx, 26 - th + 27.6]], OUT, .6); line(c, [[tx, 26 - th + 30], [tx + 2, 26 - th + 30]], OUT, .6); }
+    const top = 26 - th;
+    if (o.helm === 'onion') {
+      R(c, tx - tw / 2 - 1, top - 3, tw + 2, 3, '#5a5f66');
+      c.beginPath(); c.moveTo(tx - tw / 2 + 1, top - 3); c.bezierCurveTo(tx - tw / 2 - 3, top - 14, tx - 2, top - 16, tx - 1.5, top - 22); c.lineTo(tx + 1.5, top - 22); c.bezierCurveTo(tx + 2, top - 16, tx + tw / 2 + 3, top - 14, tx + tw / 2 - 1, top - 3); c.closePath(); c.fillStyle = lg(c, tx - tw / 2, 0, tx + tw / 2, 0, ['#3a3f46', '#6a717b', '#2a2e34']); c.fill(); c.strokeStyle = OUT; c.lineWidth = .9; c.stroke();
+      R(c, tx - 2, top - 28, 4, 6, '#4a5058', OUT, .6); c.beginPath(); c.arc(tx, top - 30, 2.5, Math.PI, 0); c.fillStyle = '#4a5058'; c.fill(); line(c, [[tx, top - 32], [tx, top - 37]], '#c9a84a', .9);
+    } else if (o.helm === 'flat') {
+      R(c, tx - tw / 2 - 1.5, top - 3, tw + 3, 3, '#5a3a2e', OUT, .6);
+      for (let i = 0; i < 3; i++) R(c, tx - tw / 2 + 2 + i * (tw - 4) / 3, top + 4, (tw - 4) / 3 - 1.4, 9, 'rgba(30,20,15,.7)');
+      line(c, [[tx, top - 3], [tx, top - 13]], '#3a3a3a', 1); line(c, [[tx - 3, top - 10], [tx + 3, top - 10]], '#3a3a3a', 1);
+    } else {
+      if (o.turrets) for (const s of [-1, 1]) P(c, [[tx + s * tw / 2 - 2, top], [tx + s * tw / 2, top - 10], [tx + s * tw / 2 + 2, top]], o.spireCol ? o.spireCol(c, tx - 10, tx + 10) : copper(c, tx - 10, tx + 10), OUT, .6);
+      P(c, [[tx - tw / 2, top], [tx, top - sh], [tx + tw / 2, top]], o.spireCol ? o.spireCol(c, tx - tw / 2, tx + tw / 2) : copper(c, tx - tw / 2, tx + tw / 2), OUT, 1);
+      line(c, [[tx, top - sh], [tx, top - sh - 6]], '#c9a84a', 1); line(c, [[tx - 2, top - sh - 4], [tx + 2, top - sh - 4]], '#c9a84a', 1);
+    }
+  };
+
+  // Liebfrauenkirche Altenbochum: Backstein-Neugotik, schlanker grüner Kupferhelm mit Ecktürmchen
+  D.lf_alten = c => church(c, { wall: brick, tx: -24, tw: 16, th: 66, sh: 54, turrets: true, clock: true });
+  // Liebfrauenkirche Linden: Backstein, gedrungener Turm mit grünem Helm, großes Maßwerkfenster
+  D.lf_linden = c => { church(c, { wall: brick, tx: 26, tw: 18, th: 58, sh: 36, rose: false, turrets: true }); gwin(c, -6, -14, 14, 30, '#3b4656'); };
+  // St. Franziskus Riemke: Backstein-Basilika mit sehr hoher, spitzer Turmnadel
+  D.franziskus = c => church(c, { wall: brick, tx: -20, tw: 14, th: 60, sh: 70, spireCol: (c, a, b) => lg(c, a, 0, b, 0, ['#5a8f80', '#a5d3c3', '#3c6f60']) });
+  // Propsteikirche St. Peter und Paul: grauer Sandsteinturm, schlanker grüner Helm
+  D.propstei = c => church(c, { wall: greyst, tx: -20, tw: 18, th: 70, sh: 46, clock: true });
+  // Propsteikirche St. Gertrud Wattenscheid: Sandstein, Turm mit grünem Helm, Rosette
+  D.gertrud = c => church(c, { wall: sandst, tx: -22, tw: 18, th: 62, sh: 44, rose: true, turrets: true, roof: lg(c, 0, -34, 0, -18, ['#4a7a6c', '#2f5a4c']) });
+  // St. Vinzentius Harpen: romanische Bruchsteinkirche, rote Dächer, Turm mit Spitzhelm
+  D.vinzentius = c => church(c, { wall: (c, a, b) => lg(c, 0, a, 0, b, ['#b9a888', '#857655']), tx: -22, tw: 18, th: 56, sh: 30, round: true, roof: lg(c, 0, -34, 0, -18, ['#c4553e', '#8e3523']), spireCol: (c, a, b) => lg(c, a, 0, b, 0, ['#3a3f46', '#6a717b', '#2a2e34']) });
+  // Kirche Westenfeld: verputzter Turm mit barocker Zwiebelhaube
+  D.westenfeld = c => church(c, { wall: (c, a, b) => lg(c, 0, a, 0, b, ['#efe8da', '#c9bfa8']), tx: 0, tw: 18, th: 60, helm: 'onion', round: true, roof: lg(c, 0, -34, 0, -18, ['#5c636e', '#363b44']) });
+  // Günnigfeld: große graue Steinkirche mit hohem Spitzturm
+  D.guennigfeld = c => church(c, { wall: greyst, tx: -22, tw: 16, th: 72, sh: 56, spireCol: (c, a, b) => lg(c, a, 0, b, 0, ['#4a5058', '#7a828c', '#2a2e34']) });
+  // Bergen: Backsteinkirche, romanischer Turm mit Rundbögen
+  D.bergen = c => church(c, { wall: brick, tx: 24, tw: 18, th: 58, sh: 26, round: true, roof: lg(c, 0, -34, 0, -18, ['#c4553e', '#8e3523']), spireCol: (c, a, b) => lg(c, a, 0, b, 0, ['#c4553e', '#8e3523']) });
+  // Hiltrop: Dorfkern mit Bruchsteinkirche und Fachwerkhaus
+  D.hiltrop = c => { church(c, { wall: (c, a, b) => lg(c, 0, a, 0, b, ['#a99a80', '#766a55']), tx: 22, tw: 16, th: 56, sh: 34, round: true, spireCol: (c, a, b) => lg(c, a, 0, b, 0, ['#3a3f46', '#6a717b']) }); fwHouse(c, -34, 26, 30, 26); };
+
+  // Autobahnkirche RUHR (Epiphaniaskirche, Hamme): hoher kantiger Backsteinturm, Kreuz
+  D.autobahnkirche = c => {
+    gnd(c);
+    R(c, -46, 0, 96, 6, '#8a8f96'); for (let i = -44; i < 50; i += 8) R(c, i, 2.5, 4, 1, '#f2f2f2'); // A40
+    R(c, -36, -8, 50, 34, brick(c, -8, 26), OUT, 1);
+    P(c, [[-38, -8], [-34, -14], [12, -14], [16, -8]], '#5a3a2e', OUT, .8);
+    for (let i = 0; i < 4; i++) R(c, -30 + i * 11, -2, 3, 18, '#2a2a30');
+    R(c, 14, -86, 22, 112, brick(c, -86, 26), OUT, 1.1);
+    c.fillStyle = 'rgba(60,20,10,.2)'; for (let y = -84; y < 26; y += 3) c.fillRect(14, y, 22, .5);
+    for (const x of [17, 23, 29]) R(c, x, -80, 3.5, 16, 'rgba(25,15,10,.8)');
+    R(c, 12, -90, 26, 4, '#6e3020', OUT, .7);
+    line(c, [[25, -90], [25, -104]], '#2a2a2a', 1.6); line(c, [[20, -99], [30, -99]], '#2a2a2a', 1.6);
+    R(c, 18, -40, 14, 7, '#f6f7f9', OUT, .5); txt(c, 'RUHR', 25, -36.5, 4.2, '#1f4fa8');
+  };
+
+  // Fernmeldeturm Grumme: schlanker weißer Betonschaft, zwei Körbe, rot-weiße Antenne
+  D.tvtower = c => {
+    ell(c, 0, 27, 30, 6, 'rgba(0,0,0,.22)');
+    R(c, -20, 14, 40, 12, lg(c, 0, 14, 0, 26, ['#c9c3b4', '#9a9482']), OUT, .8); grid(c, -18, 16, 36, 8, 6, 1, 3.6, 4, '#3a4656');
+    P(c, [[-5, 14], [-3.5, -70], [3.5, -70], [5, 14]], lg(c, -5, 0, 5, 0, ['#c9cdd2', '#ffffff', '#aab0b7']), OUT, 1);
+    const korb = (y, r, h) => { cylPath(c, 0, r, 2.4, y, y + h); c.fillStyle = lg(c, -r, 0, r, 0, ['#c4c9cf', '#ffffff', '#9aa1aa']); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke(); ell(c, 0, y, r, 2.4, '#e9ecef', OUT, .6); band(c, 0, r, 2.4, y + h * .35, y + h * .7, 'rgba(60,80,100,.55)'); };
+    korb(-52, 9, 6); korb(-64, 12, 7);
+    R(c, -2.5, -96, 5, 26, '#e9ecef', OUT, .7);
+    for (let i = 0; i < 4; i++) R(c, -1.5, -118 + i * 6, 3, 6, i % 2 ? '#ffffff' : '#e0332e', OUT, .4);
+    line(c, [[0, -118], [0, -124]], '#e0332e', 1);
+  };
+
+  // Ehrenfeld: Gründerzeit-Altbauzeile mit bunten Fassaden
+  D.altbau = c => {
+    gnd(c, 54);
+    const cols = ['#e9c46a', '#f4a261', '#9fc5e8', '#e76f51', '#b8d8a8'];
+    for (let i = 0; i < 5; i++) {
+      const x = -50 + i * 20, h = 58 + (i % 2) * 8;
+      R(c, x, 26 - h, 20, h, lg(c, 0, 26 - h, 0, 26, [shade(cols[i], .15), shade(cols[i], -.15)]), OUT, .9);
+      P(c, [[x - 1, 26 - h], [x + 10, 26 - h - 10], [x + 21, 26 - h]], '#5c3a30', OUT, .7);
+      for (let j = 0; j < 4; j++) for (let k = 0; k < 2; k++) { R(c, x + 4 + k * 8, 26 - h + 8 + j * 12, 4, 7, '#3a4656', '#fff', .5); }
+      R(c, x, 26 - h + 4, 20, 1.6, 'rgba(255,255,255,.6)');
+      if (i % 2) R(c, x + 3, 26 - h + 30, 14, 2, '#5a5a5a');
+      arch(c, x + 7, 14, 6, 12, '#3a2a1a');
+    }
+  };
+
+  // Halde Lothringen (Gerthe): grüner Haldenrücken, drei Gitterzylinder, gelbe Rohrskulptur
+  D.halde_lothringen = c => {
+    c.beginPath(); c.moveTo(-56, 26); c.quadraticCurveTo(-20, -24, 10, -22); c.quadraticCurveTo(36, -20, 56, 26); c.closePath(); c.fillStyle = lg(c, 0, -24, 0, 26, ['#8cc46a', '#5a8f3e']); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke();
+    const cage = (x, y, h, r) => { for (let k = 0; k < 7; k++) { const a = Math.PI * k / 6, xx = x - Math.cos(a) * r; line(c, [[xx, y], [xx, y - h]], '#2e3238', .7); } for (let yy = y; yy >= y - h; yy -= 4) { c.beginPath(); c.ellipse(x, yy, r, r * .3, 0, 0, TAU); c.strokeStyle = '#2e3238'; c.lineWidth = .6; c.stroke(); } };
+    cage(-22, -6, 52, 5); cage(4, -14, 40, 4); cage(26, -6, 30, 3.5);
+    c.beginPath(); c.moveTo(-50, 24); c.lineTo(-40, 6); c.lineTo(-30, 6); c.lineTo(-18, -12); c.strokeStyle = '#f2c214'; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = '#b08a00'; c.lineWidth = .8; c.stroke();
+    for (const x of [-46, -38, -26]) line(c, [[x, 24], [x, x < -40 ? 14 : 6]], '#f2c214', 1.6);
+  };
+
+  // Hofstede: Trinitatiskirche (1961) – freistehender schlanker Glockenturm
+  D.hofstede = c => {
+    gnd(c);
+    R(c, -40, -6, 52, 32, lg(c, 0, -6, 0, 26, ['#d9d4c8', '#aaa395']), OUT, 1);
+    P(c, [[-42, -6], [-14, -24], [14, -6]], lg(c, 0, -24, 0, -6, ['#4a5058', '#2a2e34']), OUT, 1);
+    for (let i = 0; i < 6; i++) R(c, -36 + i * 8, 2, 3, 18, lg(c, 0, 2, 0, 20, ['#e05a7a', '#4a6ad6', '#f2c214']));
+    R(c, 22, -78, 12, 104, lg(c, 22, 0, 34, 0, ['#b9b4a6', '#e6e1d4', '#9a9584']), OUT, 1);
+    R(c, 23.5, -74, 9, 14, '#2a2a30'); for (let y = -72; y < -60; y += 3) line(c, [[23.5, y], [32.5, y]], '#9a9584', .6);
+    line(c, [[28, -78], [28, -92]], '#3a3a3a', 1.4); line(c, [[24, -87], [32, -87]], '#3a3a3a', 1.4);
+  };
+
+  // Fachwerkhaus (Kotten Bodde, Eppendorf; Helfs Hof)
+  function fwHouse(c, x0, yb, w, h, red) {
+    const x1 = x0 + w, yt = yb - h;
+    R(c, x0, yt, w, h, '#f6f1e4', OUT, 1);
+    const beam = red ? '#9a2a1f' : '#2a201a';
+    for (let i = 0; i <= 4; i++) line(c, [[x0 + i * w / 4, yt], [x0 + i * w / 4, yb]], beam, 1.4);
+    line(c, [[x0, yt + h / 2], [x1, yt + h / 2]], beam, 1.4);
+    for (let i = 0; i < 4; i++) line(c, [[x0 + i * w / 4, yt + h / 2], [x0 + (i + 1) * w / 4, yt]], beam, .9);
+    P(c, [[x0 - 3, yt], [x0 + w / 2, yt - h * .9], [x1 + 3, yt]], lg(c, 0, yt - h, 0, yt, ['#c4553e', '#8e3523']), OUT, 1);
+    for (let i = 0; i < 3; i++) R(c, x0 + 2 + i * w / 4 + w / 8, yt + h / 2 + 3, 3.4, 5, '#3a4656');
+    arch(c, x0 + w / 2 - 3, yb - 11, 6, 11, '#5a3a1a');
+  }
+  D.kotten = c => { gnd(c); fwHouse(c, -44, 26, 62, 34); tree(c, 34, 24, 9); R(c, 22, 18, 10, 6, '#2a3a2a', OUT, .5); txt(c, 'KOTTEN', -13, -24, 4.6, '#fff', 'rgba(0,0,0,.5)'); };
+  D.helfshof = c => { gnd(c); fwHouse(c, -50, 26, 70, 38, true); tree(c, 36, 24, 10, '#3f8a34'); };
+
+  // Haus Leithe: weißes Rittergut mit Treppengiebel
+  D.leithe = c => {
+    gnd(c);
+    R(c, -10, -6, 52, 32, lg(c, 0, -6, 0, 26, ['#f6f3ec', '#d8d2c4']), OUT, 1);
+    P(c, [[-12, -6], [-4, -18], [42, -18], [44, -6]], lg(c, 0, -18, 0, -6, ['#c4553e', '#8e3523']), OUT, 1);
+    R(c, -44, -14, 34, 40, lg(c, 0, -14, 0, 26, ['#ffffff', '#ddd7c8']), OUT, 1);
+    const st = [[-44, -14], [-44, -20], [-40, -20], [-40, -28], [-36, -28], [-36, -36], [-31, -36], [-31, -42], [-23, -42], [-23, -36], [-18, -36], [-18, -28], [-14, -28], [-14, -20], [-10, -20], [-10, -14]];
+    P(c, st, '#ffffff', OUT, 1);
+    for (const [x, y] of [[-36, -6], [-24, -6], [-36, 8], [-24, 8], [-29, -30]]) R(c, x, y, 5, 7, '#3a4656', '#c9c2b0', .5);
+    for (let i = 0; i < 4; i++) R(c, -4 + i * 11, 2, 5, 7, '#3a4656');
+    arch(c, 26, 10, 12, 16, '#3a2a1a');
+  };
+
+  // Situation Kunst / Schlosspark Weitmar: Schlossruine aus Bruchstein mit modernem Kubus
+  D.ruinkunst = c => {
+    gnd(c, 56);
+    const s = lg(c, 0, -40, 0, 26, ['#c9c0ac', '#8f8670']);
+    P(c, [[-50, 26], [-50, -24], [-44, -24], [-44, -34], [-36, -30], [-30, -40], [-22, -32], [-14, -36], [-8, -20], [-4, 26]], s, OUT, 1);
+    c.fillStyle = 'rgba(40,30,20,.25)'; for (let y = -30; y < 26; y += 4) for (let x = -50 + (y / 4 % 2) * 3; x < -6; x += 6) c.fillRect(x, y, 4.5, .5);
+    for (const [x, y] of [[-44, -14], [-32, -16], [-20, -14], [-44, 4], [-32, 4], [-20, 4]]) R(c, x, y, 6, 9, '#2a2a30');
+    R(c, 0, -24, 46, 50, lg(c, 0, -24, 0, 26, ['#c9e2ec', '#8fb6c7']), OUT, 1);
+    grid(c, 2, -20, 42, 30, 4, 3, 7, 6, 'rgba(255,255,255,.55)');
+    R(c, 14, 10, 12, 16, '#2a3238');
+    R(c, -2, 18, 6, 8, '#6a4a2a'); // Skulptur
+    P(c, [[44, 26], [50, 6], [54, 26]], '#7a3a20', OUT, .7);
+  };
+
+  // Gleisdreieck: Gleise, Signal, Stellwerk
+  D.gleise = c => {
+    gnd(c, 56);
+    const rail = (pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = '#6b5a4a'; c.lineWidth = 6; c.stroke(); c.strokeStyle = '#c9ced6'; c.lineWidth = 1; c.stroke(); };
+    rail([[-56, 22], [56, 22]]); rail([[-50, 22], [0, -18], [50, 22]]);
+    R(c, -16, -30, 32, 22, lg(c, 0, -30, 0, -8, ['#c4553e', '#8e3523']), OUT, 1); R(c, -14, -26, 28, 8, '#8fd3ff', OUT, .6); P(c, [[-18, -30], [0, -40], [18, -30]], '#3a3f46', OUT, .8);
+    txt(c, 'Stw', 0, -13, 4, '#fff');
+    line(c, [[40, 22], [40, -30]], '#3a3f46', 2); R(c, 36, -40, 8, 14, '#1f2733', OUT, .7); circ(c, 40, -36, 2.2, '#ff3b30'); circ(c, 40, -30, 2.2, '#3a4a3a');
+  };
+
+  // Werk Höntrop (Bochumer Verein): Backsteinhallen mit Sheddach und Schornsteinen
+  D.werkhoentrop = c => {
+    gnd(c, 56);
+    R(c, -50, -10, 100, 36, brick(c, -10, 26), OUT, 1);
+    for (let i = 0; i < 6; i++) { const x = -50 + i * 16.6; P(c, [[x, -10], [x + 12, -22], [x + 12, -10]], '#5a3a2e', OUT, .7); R(c, x + 10.5, -21, 1.4, 11, '#8fd3ff'); }
+    for (let i = 0; i < 8; i++) arch(c, -46 + i * 12, 2, 7, 18, '#2a2a30');
+    for (const [x, h] of [[-36, 60], [30, 72]]) { P(c, [[x - 4, -10], [x - 2.5, -10 - h], [x + 2.5, -10 - h], [x + 4, -10]], brick(c, -10 - h, -10), OUT, .9); R(c, x - 3, -10 - h, 6, 2, '#5a2618'); }
+    txt(c, 'WERK HÖNTROP', 0, 22.5, 3.6, '#f2e6d0');
+  };
+
+  // Zechensiedlung: Doppelhäuser in Reihe mit Gärten
+  D.siedlung = c => {
+    gnd(c, 56);
+    for (let i = 0; i < 4; i++) {
+      const x = -50 + i * 26;
+      R(c, x, -4, 22, 26, lg(c, 0, -4, 0, 22, ['#c4553e', '#8e3523']), OUT, .9);
+      P(c, [[x - 2, -4], [x + 11, -18], [x + 24, -4]], '#3a3f46', OUT, .8);
+      R(c, x + 3, 2, 5, 6, '#f2efe8', OUT, .4); R(c, x + 14, 2, 5, 6, '#f2efe8', OUT, .4); R(c, x + 8.5, 12, 5, 10, '#2a5a3a');
+      R(c, x, 22, 22, 4, '#6fae4f'); for (let k = 0; k < 4; k++) circ(c, x + 3 + k * 5, 23, 1.3, ['#ff5a8a', '#ffe14d', '#ffffff', '#ff8a3a'][k]);
+    }
+    line(c, [[-52, 26], [52, 26]], '#8a6a4a', 1);
+  };
+
+  // Rosenberg: Rosengarten mit Pergola und Bänken
+  D.rosen = c => {
+    gnd(c, 54);
+    R(c, -50, 16, 100, 10, '#6fae4f');
+    for (let i = 0; i < 5; i++) { const x = -40 + i * 20; line(c, [[x, 22], [x, -14]], '#f2efe8', 2.2); }
+    c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-40 + i * 20, -14); c.quadraticCurveTo(-30 + i * 20, -28, -20 + i * 20, -14); } c.strokeStyle = '#f2efe8'; c.lineWidth = 2.2; c.stroke();
+    for (let i = 0; i < 40; i++) { const t = i / 39, x = -42 + t * 84, y = -14 - Math.abs(Math.sin(t * Math.PI * 4)) * 11 + (i % 3) * 2; circ(c, x, y, 2.2, i % 4 ? '#e0335a' : '#ff9ab2'); circ(c, x + 1, y + 2, 1.6, '#3f8a34'); }
+    for (const x of [-30, 10]) { R(c, x, 14, 14, 2.4, '#8a5a30'); R(c, x, 10, 14, 1.6, '#8a5a30'); }
+  };
+
+  // Schrebergärten (Brenschede)
+  D.schreber = c => {
+    gnd(c, 56);
+    for (let i = 0; i < 3; i++) {
+      const x = -50 + i * 34;
+      R(c, x, 4, 32, 22, '#7cb85a', '#5a8f3e', .7);
+      for (let k = 0; k < 4; k++) line(c, [[x + 16 + k * 4, 8], [x + 16 + k * 4, 24]], '#5a3a1a', .6);
+      for (let k = 0; k < 6; k++) circ(c, x + 17 + (k % 3) * 5, 10 + Math.floor(k / 3) * 8, 1.6, k % 2 ? '#e0332e' : '#ffd34d');
+      R(c, x + 2, -10, 14, 14, ['#3fa3d6', '#e0a83a', '#d6453f'][i], OUT, .8); P(c, [[x, -10], [x + 9, -18], [x + 18, -10]], '#5a3a2e', OUT, .7); R(c, x + 6, -4, 5, 8, '#f2efe8');
+      line(c, [[x + 12, -18], [x + 12, -32]], '#9a9a9a', .8); P(c, [[x + 12, -32], [x + 20, -29], [x + 12, -26]], ['#e0332e', '#1f4fa8', '#ffd34d'][i]);
+    }
+    for (let x = -50; x <= 52; x += 4) line(c, [[x, 26], [x, 20]], '#f2efe8', .8);
+  };
+
+  // Kornharpen: Halde mit Gipfelkreuz und Windrad
+  D.halde = c => {
+    c.beginPath(); c.moveTo(-56, 26); c.lineTo(-30, -16); c.lineTo(20, -22); c.lineTo(56, 26); c.closePath(); c.fillStyle = lg(c, 0, -22, 0, 26, ['#6f8a5a', '#3a4a30']); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke();
+    for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-46 + i * 10, 26 - i * 9); c.lineTo(46 - i * 6, 26 - i * 9); c.strokeStyle = 'rgba(30,30,20,.25)'; c.lineWidth = .8; c.stroke(); }
+    line(c, [[-6, -20], [-6, -40]], '#5a3a1a', 1.6); line(c, [[-11, -34], [-1, -34]], '#5a3a1a', 1.6);
+    line(c, [[30, -10], [30, -80]], '#e9ecef', 2); circ(c, 30, -80, 2, '#ccc');
+    for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + .3; line(c, [[30, -80], [30 + Math.cos(a) * 22, -80 + Math.sin(a) * 22]], '#f6f7f9', 1.8); }
+  };
+
+  // Mensa der RUB: lange zweigeschossige Glas-/Betonhalle, gefaltete Dachkante
+  D.mensa = c => {
+    gnd(c, 56);
+    R(c, -54, 16, 108, 10, '#bdb8ac', OUT, .8);
+    R(c, -50, -16, 100, 32, lg(c, 0, -16, 0, 16, ['#bcd8ea', '#5f7f98']), OUT, 1);
+    for (let i = -48; i < 50; i += 5) line(c, [[i, -16], [i, 16]], 'rgba(40,50,60,.55)', .6);
+    line(c, [[-50, 0], [50, 0]], '#e9e6de', 2);
+    for (let i = 0; i < 8; i++) { const x0 = -52 + i * 13, x1 = x0 + 13; P(c, [[x0, -16], [x0 + 6.5, -26], [x1, -16]], lg(c, x0, 0, x1, 0, ['#f2f0ea', '#cfcbc1']), OUT, .8); }
+    for (let i = -46; i < 50; i += 13) line(c, [[i, 0], [i - 3, 16]], '#e9e6de', 1.6);
+    txt(c, 'MENSA', 0, 8, 4.6, '#ffffff');
+  };
+
+  // Sternwarte (Institut für Umwelt- und Zukunftsforschung): weiße Radarkuppel, Parabolantenne
+  D.observatory = c => {
+    gnd(c, 50);
+    R(c, -40, 8, 60, 18, lg(c, 0, 8, 0, 26, ['#f2f2ee', '#c9c6bc']), OUT, 1); grid(c, -38, 12, 56, 10, 7, 1, 4, 5, '#3a4656');
+    circ(c, -10, -22, 30, rg(c, -20, -36, 3, 34, ['#ffffff', '#ebe7dc', '#bdb7a6']), OUT, 1.1);
+    for (let k = -2; k <= 2; k++) { c.beginPath(); c.ellipse(-10, -22, Math.abs(k) * 7 + .1, 30, 0, -Math.PI / 2, Math.PI / 2); c.strokeStyle = 'rgba(150,140,120,.35)'; c.lineWidth = .5; c.stroke(); }
+    for (const y of [-38, -22, -6]) { c.beginPath(); c.ellipse(-10, y, Math.sqrt(Math.max(1, 900 - (y + 22) ** 2)), 4, 0, 0, Math.PI); c.strokeStyle = 'rgba(150,140,120,.35)'; c.lineWidth = .5; c.stroke(); }
+    line(c, [[36, 26], [36, -6]], '#4a5058', 2.4); line(c, [[30, 26], [36, -2]], '#4a5058', 1.4); line(c, [[42, 26], [36, -2]], '#4a5058', 1.4);
+    c.save(); c.translate(36, -12); c.rotate(-.6); ell(c, 0, 0, 14, 5, lg(c, 0, -5, 0, 5, ['#e9ecef', '#9aa1aa']), OUT, .9); line(c, [[0, 0], [0, -9]], '#4a5058', 1); c.restore();
+  };
+
+  // Ruhrpark: Mall mit weißen Membran-Segeln und Masten
+  D.mall = c => {
+    gnd(c, 56);
+    R(c, -52, -6, 104, 32, lg(c, 0, -6, 0, 26, ['#e6e2da', '#b8b2a6']), OUT, 1);
+    R(c, -40, 4, 80, 22, lg(c, 0, 4, 0, 26, ['#bcd8ea', '#5f7f98']));
+    for (let i = -38; i < 40; i += 6) line(c, [[i, 4], [i, 26]], 'rgba(40,50,60,.5)', .6);
+    R(c, -52, -10, 104, 4, '#d6453f', OUT, .7);
+    for (const [x, h] of [[-30, 40], [10, 52], [40, 36]]) { line(c, [[x, -10], [x, -10 - h]], '#9aa1aa', 1.6); c.beginPath(); c.moveTo(x, -10 - h); c.quadraticCurveTo(x - 18, -18, x - 30, -10); c.lineTo(x + 26, -10); c.quadraticCurveTo(x + 12, -20, x, -10 - h); c.closePath(); c.fillStyle = lg(c, x - 30, 0, x + 26, 0, ['#e9ecef', '#ffffff', '#cfd4da']); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke(); }
+    txt(c, 'RUHR PARK', 0, -3.5, 5, '#ffffff', 'rgba(0,0,0,.4)');
+  };
+
+  // Lohrheidestadion: Leichtathletik-Stadion, blaue Sitze, überdachte Haupttribüne, Flutlicht
+  D.lohrheide = c => {
+    ell(c, 0, 14, 56, 18, lg(c, 0, -4, 0, 32, ['#8aa0b8', '#4a6080']), OUT, 1);
+    ell(c, 0, 14, 48, 13, '#c4553e'); ell(c, 0, 14, 40, 9.5, lg(c, 0, 4, 0, 24, ['#5fbf4a', '#3f9a34']));
+    for (let r = 42; r < 48; r += 2.2) { c.beginPath(); c.ellipse(0, 14, r, r * .27, 0, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .4; c.stroke(); }
+    R(c, -12, 9, 24, 10, null, '#ffffff', .6); line(c, [[0, 5], [0, 23]], '#ffffff', .5);
+    P(c, [[-40, -6], [40, -6], [44, 4], [-44, 4]], lg(c, 0, -6, 0, 4, ['#2f6fd6', '#1f4fa8']), OUT, .9);
+    P(c, [[-46, -16], [46, -16], [42, -6], [-42, -6]], lg(c, 0, -16, 0, -6, ['#e9ecef', '#aab0b7']), OUT, .9);
+    for (let i = -40; i <= 40; i += 10) line(c, [[i, -16], [i, -6]], '#7a8089', .8);
+    for (const x of [-52, 52]) { line(c, [[x, 20], [x, -50]], '#c9ced6', 2); R(c, x - 6, -58, 12, 8, '#e9edf2', OUT, .7); grid(c, x - 5.5, -57, 11, 6, 4, 2, 1.8, 1.6, '#fff9c8'); }
+  };
+
+  // Kloster Stiepel: Wallfahrtskirche aus Bruchstein mit grünem Turmhelm, Klosterflügel
+  D.monastery = c => {
+    gnd(c, 56);
+    const st = (c, a, b) => lg(c, 0, a, 0, b, ['#b3a68a', '#7c6f55']);
+    R(c, 16, -10, 38, 36, lg(c, 0, -10, 0, 26, ['#f2eee4', '#cfc8b6']), OUT, 1); P(c, [[14, -10], [20, -20], [50, -20], [56, -10]], '#5c636e', OUT, .8); grid(c, 18, -6, 34, 28, 5, 3, 3, 5, '#3a4656');
+    church(c, { wall: st, tx: -26, tw: 16, th: 62, sh: 30, round: false, roof: lg(c, 0, -34, 0, -18, ['#5c636e', '#363b44']) });
+  };
+
+  // Freilichtbühne Wattenscheid: Amphitheater mit Stufen, weiße Bühnenmuschel, Bäume
+  D.stage = c => {
+    tree(c, -50, 4, 9); tree(c, 50, 4, 10, '#3f8a34');
+    for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(0, 30, 54 - i * 7, 26 - i * 3.6, 0, Math.PI, TAU); c.strokeStyle = i % 2 ? '#b9b4a6' : '#d6d1c2'; c.lineWidth = 5; c.stroke(); }
+    ell(c, 0, 24, 20, 5, '#c9a86a', OUT, .7);
+    c.beginPath(); c.moveTo(-18, 22); c.quadraticCurveTo(-16, -6, 0, -10); c.quadraticCurveTo(16, -6, 18, 22); c.closePath(); c.fillStyle = rg(c, 0, 10, 2, 22, ['#3a3a5a', '#ffffff']); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
+    for (const [x, col] of [[-8, '#ff3b8a'], [0, '#3bd6ff'], [8, '#ffe14d']]) circ(c, x, 4, 1.8, col);
+  };
+
+  // Zeche Neu-Iserlohn: überwucherte Backstein-Bogenruinen im Wald
+  D.coke = c => {
+    gnd(c, 56);
+    tree(c, -48, 0, 10, '#3f7a2e'); tree(c, 48, 2, 11, '#3f7a2e');
+    R(c, -44, -18, 88, 44, lg(c, 0, -18, 0, 26, ['#8a4a34', '#5a2c1e']), OUT, 1);
+    for (let i = 0; i < 5; i++) arch(c, -38 + i * 16, -6, 12, 32, '#1f1a16');
+    c.fillStyle = 'rgba(60,140,50,.75)'; for (let i = 0; i < 26; i++) { const x = -44 + (i * 37 % 88), y = -18 + (i * 13 % 18); circ(c, x, y, 2.4 + (i % 3), '#4f9a3a'); }
+    for (let i = 0; i < 8; i++) line(c, [[-40 + i * 11, -18], [-40 + i * 11 + 2, 4 + (i % 3) * 6]], '#3f8a34', 1);
+  };
+
+  // Hustadt / Querenburg: Terrassen-Hochhäuser der 70er mit Balkonbändern
+  D.highrise = c => {
+    gnd(c, 56);
+    const tb = (x, w, h, col) => { R(c, x, 26 - h, w, h, lg(c, x, 0, x + w, 0, [shade(col, .1), shade(col, -.15)]), OUT, 1); for (let y = 26 - h + 4; y < 24; y += 5) { R(c, x - 1, y, w + 2, 1.8, '#f2efe8'); R(c, x + 2, y + 1.8, w - 4, 2.4, 'rgba(60,70,80,.5)'); } };
+    tb(-50, 24, 70, '#e0c48a'); tb(-22, 28, 96, '#d9b77a');
+    for (let i = 0; i < 5; i++) { const x = 10 + i * 8, h = 60 - i * 10; R(c, x, 26 - h, 10, h, lg(c, 0, 26 - h, 0, 26, ['#e6d0a0', '#b89a66']), OUT, .9); for (let y = 26 - h + 4; y < 24; y += 5) R(c, x, y, 10, 1.6, '#f2efe8'); circ(c, x + 5, 26 - h - 1, 2.4, '#4f9a3a'); }
+  };
+
+  // Zeche Holland (Wattenscheid): schwarzes Stahl-Fördergerüst mit HOLLAND-Schild, Backsteinbau
+  D.holland = c => {
+    gnd(c, 50);
+    R(c, -50, -10, 30, 36, brick(c, -10, 26), OUT, 1); P(c, [[-52, -10], [-35, -20], [-18, -10]], '#5a2618', OUT, .8); for (let i = 0; i < 3; i++) arch(c, -46 + i * 9, 0, 5, 14, '#2a2a30');
+    const k = '#26292e', kk = '#45494f';
+    const L = (a, b, w) => { line(c, [a, b], k, w + 1); line(c, [a, b], kk, w * .5); };
+    L([-12, 26], [-10, -72], 2.4); L([12, 26], [10, -72], 2.4);
+    for (let y = 16; y > -70; y -= 11) { L([-11.5 + (26 - y) * .02, y], [11.5 - (26 - y) * .02, y], 1); L([-11, y], [11, y - 11], .7); }
+    L([12, 26], [40, 26], 2); L([40, 26], [14, -60], 2.2); L([30, 26], [13, -40], 1.4);
+    R(c, -14, -80, 28, 8, k, OUT, .7); circ(c, -4, -84, 6, null, kk, 1.8); circ(c, 6, -84, 6, null, kk, 1.8);
+    R(c, -20, -104, 40, 12, '#f6f7f9', OUT, 1); txt(c, 'HOLLAND', 0, -97.6, 7.4, '#1a1a1a');
+    line(c, [[0, -104], [0, -110]], '#555', .8);
+  };
+
   return (c, t) => { const f = D[t]; if (!f) return false; f(c); return true; };
 })();

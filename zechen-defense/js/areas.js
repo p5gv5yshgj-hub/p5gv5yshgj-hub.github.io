@@ -21,7 +21,7 @@ A('Bermuda3eck', 'Kneipenviertel mitten in der Innenstadt', 'night', 'bar',
 A('Stadtpark', 'Bochums alter Park mit Teich und Wiesen', 'park', 'parkpond',
   ['Jogger', '#3fc24a', 'headphones', 'none', 'fast', ['Bestzeit!', 'Links vorbei!', 'Noch drei Runden!']],
   ['Die Entenmama', 'chibi', '#f2e6c8', 'none', 'flowers', ['summon'], ['Quak! Kinder, hinterher!', 'Brot her!']]);
-A('Altenbochum', 'Bochumer Stadtteil', 'city', 'houses',
+A('Altenbochum', 'Bochumer Stadtteil', 'city', 'lf_alten',
   ['Gartenzwerg-Sammler', '#c74b3a', 'beanie', 'shovel', 'tank', ['Mein Vorgarten!', 'Rasen betreten verboten!']],
   ['Der Hecken-Hannes', 'chibi', '#4f9a3c', 'bucket', 'broom', ['regen'], ['Die Hecke muss gerade sein!', 'Ich schneid dich zurecht!']]);
 A('Rathaus & Glocke', 'Rathaus mit der großen Gussstahlglocke davor', 'city', 'townhall',
@@ -36,7 +36,7 @@ A('Wiemelhausen', 'Stadtteil mit dem Malakowturm Julius Philipp', 'zeche', 'mala
 A('Schauspielhaus', 'Bochums berühmtes Theater', 'city', 'theater',
   ['Statist', '#8e5bd6', 'hair', 'none', 'hide', ['Ich hab nur einen Satz!', 'Sein oder nicht sein?']],
   ['Der Intendant', 'chibi', '#2c2c36', 'tophat', 'book', ['stun', 'shield'], ['Noch mal von vorn!', 'Vorhang auf!']]);
-A('Hamme', 'Stadtteil mit der Zeche Carolinenglück', 'zeche', 'houses',
+A('Hamme', 'Stadtteil mit der Zeche Carolinenglück', 'zeche', 'autobahnkirche',
   ['Taubenvatter', '#7b8794', 'cap', 'none', 'fly', ['Meine Tauben!', 'Die fliegen bis Hamme!']],
   ['Der Brieftauben-Baron', 'chibi', '#4a5a6b', 'tophat', 'flag', ['fly', 'summon'], ['Gurr gurr, Angriff!', 'Ausflug für alle!']]);
 A('Musikforum', 'Konzerthaus in der Innenstadt', 'city', 'concert',
@@ -45,13 +45,13 @@ A('Musikforum', 'Konzerthaus in der Innenstadt', 'city', 'concert',
 A('Kortumpark', 'Ehemaliger Friedhof, heute ein Park', 'park', 'cemetery',
   ['Spukgestalt', '#d6dde5', 'none', 'lantern', 'hide', ['Buh!', 'Is dat kalt hier!']],
   ['Der Graf von Kortum', 'chibi', '#3a2a4a', 'tophat', 'lantern', ['hide', 'regen'], ['Ruhe in Frieden? Nö!', 'Mitternacht!']]);
-A('Ehrenfeld', 'Stadtteil rund ums Schauspielhaus', 'city', 'houses',
+A('Ehrenfeld', 'Stadtteil rund ums Schauspielhaus', 'city', 'altbau',
   ['Lastenrad-Fahrer', '#4fd1c5', 'helmet2', 'box', 'fast', ['Platz da, Lastenrad!', 'Is nachhaltig!']],
   ['Die Anwohner-Initiative', 'chibi', '#7a5aa6', 'beanie', 'sign', ['shield', 'summon'], ['Wir sind dagegen!', 'Unterschreiben Se hier!']]);
 A('Christuskirche', 'Alter Turm, moderner Kirchenbau von 1959', 'city', 'christus',
   ['Glöckner', '#7a5230', 'none', 'bell', 'stun', ['Ding! Dong!', 'Zu laut? Nee!']],
   ['Der Glockenturm', 'chibi', '#9a7b4a', 'none', 'bell', ['stun', 'tank'], ['BONG!', 'Jetzt schlägt\'s dreizehn!']]);
-A('Grumme', 'Bochumer Stadtteil', 'park', 'houses',
+A('Grumme', 'Bochumer Stadtteil', 'park', 'tvtower',
   ['Kleingärtner', '#6aa84f', 'bucket', 'shovel', 'regen', ['Meine Tomaten!', 'Tor zu, Hund raus!']],
   ['Der Vereinsvorsitzende', 'chibi', '#3f6b2e', 'cap', 'sign', ['shield', 'regen'], ['Satzung Paragraf 4!', 'Hecke zu hoch!']]);
 A('Kunstmuseum', 'Moderne Kunst am Stadtpark', 'park', 'museum',
@@ -63,25 +63,25 @@ A('Stadtpark-Tierpark', 'Tierpark mit Fossilium im Stadtpark', 'park', 'zoo',
 A('Bismarckturm', 'Aussichtsturm im Stadtpark', 'park', 'stonetower',
   ['Wanderer', '#7a6a4a', 'bucket', 'map', 'tank', ['Nur noch 100 Stufen!', 'Schöne Aussicht!']],
   ['Der Turmwächter', 'chibi', '#6b6f7a', 'helmet3', 'key', ['tank', 'shield'], ['Turm geschlossen!', 'Nur mit Ticket!']]);
-A('Hofstede', 'Bochumer Stadtteil', 'city', 'houses',
+A('Hofstede', 'Bochumer Stadtteil', 'city', 'hofstede',
   ['Laubbläser', '#e09a00', 'headphones', 'leafblower', 'stun', ['BRRRRRR!', 'Sonntag? Egal!']],
   ['Der Hausverwalter', 'chibi', '#5d6475', 'hair', 'clipboard', ['shield', 'stun'], ['Mieterhöhung!', 'Kehrwoche!']]);
 A('Zeiss Planetarium', 'Kuppelbau von 1964 an der Castroper Straße', 'night', 'dome',
   ['Sternengucker', '#3a4a9a', 'none', 'telescope', 'hide', ['Da, ein Komet!', 'Licht aus!']],
   ['Das Ufo', 'ufo', '#8fd3ff', '', '', ['fly', 'stun', 'summon'], ['Nehmt uns zu eurem Kumpel!', 'Wir kommen in Frieden. Nicht.']]);
-A('Riemke', 'Stadtteil im Bochumer Norden', 'city', 'houses',
+A('Riemke', 'Stadtteil im Bochumer Norden', 'city', 'franziskus',
   ['Paketbote', '#ffcc00', 'cap', 'box', 'fast', ['Bei Nachbarn abgegeben!', 'Klingel kaputt?']],
   ['Der Paketberg', 'chibi', '#b5874a', 'cap', 'box', ['tank', 'split'], ['Sendung zugestellt!', 'Unterschrift hier!']]);
 A('Tippelsberg', 'Höchster Hügel im Bochumer Norden', 'dusk', 'hill',
   ['Drachensteiger', '#ff7a3d', 'cap', 'kite', 'fly', ['Der Wind is gut!', 'Hoch hinaus!']],
   ['Der Riese Tippel', 'chibi', '#7a5a3a', 'hair', 'club', ['tank', 'stun'], ['Ich klopf mir die Stiefel ab!', 'BUMM!']]);
-A('Hiltrop', 'Bochumer Stadtteil', 'park', 'houses',
+A('Hiltrop', 'Bochumer Stadtteil', 'park', 'hiltrop',
   ['Hobbyimker', '#ffd400', 'beekeeper', 'none', 'fly', ['Summ summ!', 'Honig gefällig?']],
   ['Die Bienenkönigin', 'chibi', '#ffb703', 'crown', 'none', ['fly', 'summon'], ['Schwärmt aus!', 'Summmm!']]);
 A('Zeche Lothringen', 'Alte Zeche in Gerthe', 'zeche', 'foerder',
   ['Grubenpony', '#8a6a4a', 'ears', 'none', 'tank', ['Wieher!', 'Ich will Möhren!']],
   ['Der Steiger von Lothringen', 'chibi', '#2c2c36', 'helmet', 'lantern', ['shield', 'tank'], ['Glück Auf, aber nich für dich!', 'Schicht im Schacht!']]);
-A('Gerthe', 'Stadtteil im Bochumer Norden', 'city', 'houses',
+A('Gerthe', 'Stadtteil im Bochumer Norden', 'city', 'halde_lothringen',
   ['Rasenmäher-Rentner', '#c9a77c', 'bucket', 'mower', 'noslow', ['Samstag is Mähtag!', 'Hömma, Ruhe!']],
   ['Der Aufsitzmäher', 'dozer', '#3fc24a', '', '', ['tank', 'noslow'], ['RATTATATA!', 'Englischer Rasen!']]);
 A('Ruhr-Universität', 'Eine der größten Unis Deutschlands', 'campus', 'uni',
@@ -126,10 +126,10 @@ A('Zeltfestival Ruhr', 'Festival-Zelte am Kemnader See', 'lake', 'tents',
 A('Sternwarte', 'Die weiße Radom-Kugel in Sundern', 'night', 'observatory',
   ['Satelliten-Funker', '#5a7aa6', 'headphones', 'antenna', 'stun', ['Piep piep!', 'Signal empfangen!']],
   ['Der Satellit', 'ufo', '#c8ccd3', '', '', ['fly', 'shield'], ['Umlaufbahn erreicht!', 'Funkkontakt!']]);
-A('Weitmar', 'Schlosspark mit Situation Kunst', 'park', 'museum',
+A('Weitmar', 'Schlosspark mit Situation Kunst', 'park', 'ruinkunst',
   ['Schlossgespenst', '#e6e8ec', 'none', 'none', 'hide', ['Huhu!', 'Mein Schloss!']],
   ['Die Skulptur', 'chibi', '#9aa3ad', 'none', 'none', ['armor', 'tank'], ['Ich bin Kunst!', 'Nich berühren!']]);
-A('Linden', 'Stadtteil im Bochumer Südwesten', 'city', 'houses',
+A('Linden', 'Stadtteil im Bochumer Südwesten', 'city', 'lf_linden',
   ['Rentnerin mit Hackenporsche', '#c96a8a', 'hair', 'cart', 'tank', ['Junger Mann!', 'Ich war zuerst dran!']],
   ['Die Kaffeeklatsch-Runde', 'chibi', '#d98aa8', 'hair', 'cup', ['heal', 'summon'], ['Noch ein Stück Kuchen!', 'Habt ihr schon gehört?']]);
 A('Eisenbahnmuseum', 'Dampfloks in Dahlhausen an der Ruhr', 'rails', 'train',
@@ -162,13 +162,13 @@ A('Ölbachtal', 'Grünzug im Bochumer Osten', 'park', 'forest',
 A('Ruhrpark', 'Großes Einkaufszentrum in Harpen', 'city', 'mall',
   ['Shopping-Queen', '#ff6ab0', 'hair', 'bag', 'fast', ['Nur kurz gucken!', 'Parkplatz voll!']],
   ['Der Black-Friday-Mob', 'chibi', '#1c1c24', 'cap', 'bag', ['summon', 'dash'], ['Alles muss raus!', 'Meins!']]);
-A('Harpen', 'Stadtteil mit der Vinzentiuskirche', 'city', 'church',
+A('Harpen', 'Stadtteil mit der Vinzentiuskirche', 'city', 'vinzentius',
   ['Nachbar mit Grill', '#c74b3a', 'chef', 'tongs', 'heal', ['Würstchen sind fertig!', 'Bier is kalt!']],
   ['Der Grillmeister', 'chibi', '#a83a2a', 'chef', 'tongs', ['heal', 'tank'], ['Fleisch is mein Gemüse!', 'Nich wenden!']]);
-A('Kornharpen', 'Bochumer Stadtteil', 'tagebau', 'houses',
+A('Kornharpen', 'Bochumer Stadtteil', 'tagebau', 'halde',
   ['Treckerfahrer', '#3fc24a', 'cap', 'none', 'tank', ['Ernte!', 'Feldweg!']],
   ['Der Mähdrescher', 'dozer', '#2a9a36', '', '', ['tank', 'noslow'], ['Ich mäh alles!', 'Ernte-Zeit!']]);
-A('Rosenberg', 'Bochumer Stadtteil', 'park', 'houses',
+A('Rosenberg', 'Bochumer Stadtteil', 'park', 'rosen',
   ['Rosenzüchterin', '#e8457f', 'hair', 'flowers', 'armor', ['Dornen!', 'Meine Prachtrosen!']],
   ['Die Dornenhecke', 'chibi', '#2f6b28', 'leaf', 'flowers', ['armor', 'regen'], ['Stech!', 'Pieks!']]);
 A('Jahrhunderthalle', 'Einstige Gaskraftzentrale im Westpark', 'dusk', 'hall',
@@ -186,7 +186,7 @@ A('Starlight-Express-Theater', 'Rollschuh-Musical seit 1988', 'night', 'rollerha
 A('Exzenterhaus', 'Bochums höchstes Haus, gebaut auf einem Bunker', 'city', 'exzenter',
   ['Fensterputzer', '#4fc3f7', 'cap', 'bucket2', 'fly', ['Durchblick!', 'Ganz oben!']],
   ['Der Bunker-Koloss', 'chibi', '#6b6f7a', 'helmet3', 'none', ['armor', 'tank'], ['Ich bin Beton!', 'Unzerstörbar!']]);
-A('Propsteikirche', 'Kirche in der Bochumer Altstadt', 'city', 'church',
+A('Propsteikirche', 'Kirche in der Bochumer Altstadt', 'city', 'propstei',
   ['Messdiener', '#e6e8ec', 'hair', 'candle', 'heal', ['Halleluja!', 'Kerze aus!']],
   ['Der Kirchenchor', 'chibi', '#7a1f2a', 'hair', 'book', ['heal', 'stun'], ['Laaaa!', 'Alle Strophen!']]);
 A('Husemannplatz', 'Platz in der Innenstadt', 'city', 'fountain',
@@ -210,13 +210,13 @@ A('Ruhr Congress', 'Veranstaltungszentrum am Stadion', 'city', 'hall',
 A('Hauptfriedhof', 'Großer Friedhof am Freigrafendamm', 'night', 'cemetery',
   ['Irrlicht', '#8fd3ff', 'none', 'none', 'hide', ['Folge mir!', 'Flacker!']],
   ['Der Nebelgeist', 'ufo', '#d6dde5', '', '', ['hide', 'fly', 'regen'], ['Huuuuh!', 'Nebel zieht auf!']]);
-A('Eppendorf', 'Bochumer Stadtteil', 'city', 'houses',
+A('Eppendorf', 'Bochumer Stadtteil', 'city', 'kotten',
   ['Pommesbuden-Chef', '#ffc21a', 'chef', 'fries', 'heal', ['Rot-weiß?', 'Mayo extra!']],
   ['Die Currywurst-Bude', 'bus', '#ffc21a', '', '', ['heal', 'tank'], ['Pommes Schranke!', 'Mit Darm oder ohne?']]);
-A('Höntrop', 'Stadtteil im Bochumer Westen', 'city', 'houses',
+A('Höntrop', 'Stadtteil im Bochumer Westen', 'city', 'werkhoentrop',
   ['Fahrschüler', '#4fd1c5', 'hair', 'none', 'dash', ['Kupplung!', 'Wo is die Bremse?']],
   ['Der Fahrlehrer', 'chibi', '#5d6475', 'hair', 'clipboard', ['stun', 'shield'], ['Durchgefallen!', 'Schulterblick!']]);
-A('Wattenscheid', 'Alter Markt und Propsteikirche St. Gertrud', 'city', 'church',
+A('Wattenscheid', 'Alter Markt und Propsteikirche St. Gertrud', 'city', 'gertrud',
   ['Marktfrau', '#e04848', 'hair', 'basket', 'heal', ['Frische Erdbeeren!', 'Drei Kilo für fünf!']],
   ['Der Markthändler', 'chibi', '#2a9a36', 'cap', 'basket', ['heal', 'summon'], ['Alles frisch!', 'Ein Kilo extra!']]);
 A('Lohrheidestadion', 'Stadion in Wattenscheid', 'city', 'lohrheide',
@@ -228,19 +228,19 @@ A('Freilichtbühne', 'Theater unter freiem Himmel in Wattenscheid', 'park', 'sta
 A('Zeche Holland', 'Zeche in Wattenscheid mit erhaltenem Fördergerüst', 'zeche', 'holland',
   ['Kumpel-Rentner', '#5b6b8a', 'cap', 'cup', 'tank', ['Damals unter Tage...', 'Glück Auf, Jung!']],
   ['Der Förderkorb', 'crane', '#c4482f', '', '', ['tank', 'summon'], ['Seilfahrt!', 'Abwärts!']]);
-A('Günnigfeld', 'Stadtteil in Wattenscheid', 'park', 'houses',
+A('Günnigfeld', 'Stadtteil in Wattenscheid', 'park', 'guennigfeld',
   ['Fußballmama', '#ff8a1f', 'hair', 'ball', 'dash', ['Schieß doch!', 'Mein Junge!']],
   ['Die E-Jugend', 'chibi', '#e04848', 'hair', 'ball', ['summon', 'fast'], ['Toooor!', 'Alle auf den Ball!']]);
-A('Leithe', 'Stadtteil in Wattenscheid', 'city', 'houses',
+A('Leithe', 'Stadtteil in Wattenscheid', 'city', 'leithe',
   ['Taxifahrer', '#ffd400', 'cap', 'none', 'fast', ['Wo soll et hingehn?', 'Kenn ne Abkürzung!']],
   ['Das Großraumtaxi', 'bus', '#ffd400', '', '', ['dash', 'summon'], ['Alle einsteigen!', 'Taxameter läuft!']]);
-A('Westenfeld', 'Stadtteil in Wattenscheid', 'city', 'houses',
+A('Westenfeld', 'Stadtteil in Wattenscheid', 'city', 'westenfeld',
   ['Hundebesitzer', '#a8783a', 'cap', 'leash', 'dash', ['Der will nur spielen!', 'Bello, aus!']],
   ['Der Riesenhund', 'chibi', '#c99a62', 'ears', 'none', ['dash', 'tank'], ['WUFF!', 'Leckerli!']]);
-A('Sevinghausen', 'Ländlicher Stadtteil in Wattenscheid', 'tagebau', 'farm',
+A('Sevinghausen', 'Ländlicher Stadtteil in Wattenscheid', 'tagebau', 'helfshof',
   ['Hofhuhn', '#f2f2f2', 'comb', 'none', 'fast', ['Gack gack!', 'Ein Ei!']],
   ['Der Bauer mit Trecker', 'dozer', '#e04848', '', '', ['tank', 'summon'], ['Raus aus meinem Feld!', 'Mistgabel!']]);
-A('Hordel', 'Stadtteil mit der Zeche Hannover', 'zeche', 'malakow',
+A('Hordel', 'Stadtteil mit der Zeche Hannover', 'zeche', 'siedlung',
   ['Industrie-Fotograf', '#4a4a5a', 'beanie', 'camera', 'stun', ['Blitz!', 'Nochmal lächeln!']],
   ['Die Dampfmaschine', 'train', '#6b3a2a', '', '', ['armor', 'tank'], ['Zisch!', 'Kolben voraus!']]);
 A('Zeche Hannover', 'Malakowturm und Maschinenhaus', 'zeche', 'malakow',
@@ -255,10 +255,10 @@ A('Zeche Pfingstblume', 'Kleine alte Zeche in Stiepel', 'park', 'forest',
 A('Zeche Robert Müser', 'Zeche in Werne', 'zeche', 'foerder',
   ['Grubenwehrmann', '#ff6a1f', 'helmet', 'mask', 'armor', ['Wetter prüfen!', 'Atemschutz!']],
   ['Das Schlagwetter', 'ufo', '#ff9a3c', '', '', ['fly', 'split'], ['KAWUMM!', 'Gas!']]);
-A('Bergen', 'Bochumer Stadtteil im Norden', 'park', 'houses',
+A('Bergen', 'Bochumer Stadtteil im Norden', 'park', 'bergen',
   ['Schützenbruder', '#2a6a3a', 'feather', 'flag', 'shield', ['Schützenfest!', 'Ich werd König!']],
   ['Der Schützenkönig', 'chibi', '#2a6a3a', 'crown', 'flag', ['shield', 'summon'], ['Hoch soll er leben!', 'Antreten!']]);
-A('Brenschede', 'Bochumer Stadtteil im Süden', 'park', 'houses',
+A('Brenschede', 'Bochumer Stadtteil im Süden', 'park', 'schreber',
   ['Golfer', '#e6e8ec', 'cap', 'club2', 'dash', ['Fore!', 'Loch in eins!']],
   ['Der Golfcart', 'bus', '#f2f2f2', '', '', ['dash', 'tank'], ['Grün frei!', 'Abschlag!']]);
 A('Uni-Center', 'Einkaufszentrum an der Ruhr-Uni', 'campus', 'mall',
@@ -273,7 +273,7 @@ A('Kalwes', 'Waldgebiet in Querenburg', 'park', 'forest',
 A('Weihnachtsmarkt', 'Der Bochumer Weihnachtsmarkt in der City', 'winter', 'market',
   ['Glühwein-Tourist', '#c74b3a', 'santa', 'cup', 'dash', ['Mit Schuss!', 'Noch ne Tasse!']],
   ['Der Weihnachtsmann im Stress', 'chibi', '#d7263d', 'santa', 'bag', ['summon', 'fast'], ['Ho ho hömma!', 'Geschenke verteilen!']]);
-A('Gleisdreieck', 'Die Bochumer Innenstadt im Gleisdreieck', 'rails', 'station',
+A('Gleisdreieck', 'Die Bochumer Innenstadt im Gleisdreieck', 'rails', 'gleise',
   ['Ampelfußgänger', '#3fc24a', 'hair', 'none', 'fast', ['Is doch grün!', 'Bei Rot? Egal!']],
   ['Die Straßenbahn', 'train', '#ffc21a', '', '', ['tank', 'noslow'], ['Bimmel bimmel!', 'Linie 308!']]);
 A('Bochumer Glocke', 'Die Gussstahlglocke am Rathaus', 'city', 'bell',
