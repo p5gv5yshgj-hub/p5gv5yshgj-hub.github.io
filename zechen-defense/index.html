@@ -61,6 +61,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .mbtns{position:relative;z-index:2;margin-top:auto;margin-bottom:clamp(16px,5vh,40px);display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92%,360px)}
 .mbtns .wide{grid-column:1/-1;min-height:64px;font-size:24px}
 .lock{font-size:12px;opacity:.85;display:block;font-weight:800}
+#mSet{grid-column:1/-1;min-height:46px}
 #mRuns,#mEndl{flex-direction:column;gap:0;line-height:1.1}
 </style>
 <section id="sMenu" class="scr show">
@@ -72,6 +73,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
     <button class="btn pink" id="mRuns">🎲 Runs</button>
     <button class="btn blue" id="mEndl">♾️ Endlos</button>
     <button class="btn green" id="mShop">🔧 Werkstatt</button>
+    <button class="btn pink" id="mSkill">🌳 Skillbaum</button>
     <button class="btn gray" id="mSet">⚙️ Optionen</button>
   </div>
 </section>
@@ -137,11 +139,18 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .lnode.cur{animation:bob 1s ease-in-out infinite alternate}
 .lnode .st{position:absolute;bottom:-15px;font-size:11px;letter-spacing:-1px;color:#ffd34d;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .lnode .bossTag{top:-10px;font-size:9px}
+.lnode .med{position:absolute;top:-6px;right:-4px;font-size:14px}
 .pips{flex-wrap:wrap}.pips i{width:12px!important;height:6px!important}
 </style>
 <section id="sArea" class="scr">
   <div class="top"><button class="ibtn" data-back="sMap">‹</button><h2 class="lil" id="areaTitle"></h2><div class="pill" id="areaMarken"></div></div>
   <div id="areaBody"></div>
+</section>
+
+<section id="sSkill" class="scr">
+  <div class="top"><button class="ibtn" data-back="sMenu">‹</button><h2 class="lil">Knappen-Wissen</h2><div class="pill" id="skillPts"></div></div>
+  <p class="shopHint">Skillpunkte: 1 pro Spieler-Level und 1 pro geschafftem Ort (25 Level). Jeder Ast wird von oben nach unten freigeschaltet.</p>
+  <div id="skillList"></div>
 </section>
 
 <!-- ================= WERKSTATT ================= -->
@@ -176,7 +185,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 canvas#cv{display:block;touch-action:none;border-radius:4px}
 #bar{display:flex;gap:8px;padding:8px 10px 10px;background:linear-gradient(#221338,#2a1846);box-shadow:0 -3px 10px rgba(0,0,0,.35);z-index:3}
 .ab{flex:1;height:72px;position:relative;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;overflow:hidden;background:linear-gradient(#5a3a8a,#3a2160);box-shadow:0 4px 0 #1d0f33,inset 0 2px 0 rgba(255,255,255,.2);transition:transform .08s}
-.ab small{font-size:10px;font-weight:900;margin-top:1px;opacity:.95;white-space:nowrap}
+.ab small{font-size:9px;letter-spacing:-.3px;font-weight:900;margin-top:1px;opacity:.95;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(10,5,20,.72) calc(var(--p,0)*1turn),transparent 0);pointer-events:none}
 .ab .cdt{position:absolute;top:4px;right:8px;font-size:13px;font-weight:900;pointer-events:none}
 .ab.ready{background:linear-gradient(#ffd34d,#ff8a1f);box-shadow:0 4px 0 #a34d00,0 0 16px rgba(255,190,60,.5),inset 0 2px 0 rgba(255,255,255,.5);color:#4a1f00}
@@ -236,6 +245,34 @@ canvas#cv{display:block;touch-action:none;border-radius:4px}
 .tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
 .tog.on .sw{background:#3fc24a}.tog.on .sw::after{left:25px}
 .note{font-size:12px;opacity:.65;margin-top:6px;text-align:left}
+#pop.sheet{display:flex;position:absolute;left:6px;right:6px;bottom:6px;width:auto;max-height:72%;overflow-y:auto;touch-action:pan-y;border-radius:22px;animation:pop .18s ease-out}
+.sh{display:flex;flex-direction:column;align-items:flex-start;padding:2px 6px}.sh b{font-size:20px;color:#5a1f00}.sh span{font-size:12px;opacity:.7}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e0cfa9;font-size:11px;line-height:1.15}
+.tcard img{width:46px;height:46px}.tcard b{font-size:11.5px;text-align:center}.tcard span{display:flex;align-items:center;gap:2px;font-weight:900;color:#7a4a00}
+.tcard span svg,.path .c svg,#pop .row .c svg{width:15px;height:15px}
+.tcard:disabled{opacity:.42}
+#pop .th small{font-size:12px;opacity:.6;font-weight:800}#pop .th span{font-size:11.5px;opacity:.7;line-height:1.2;display:block}
+.tgt{flex:none;padding:6px 9px;border-radius:12px;background:#ffe9c2;font-size:12px;font-weight:900}
+.path{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:14px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08);text-align:left;width:100%}
+.path:disabled{opacity:.5}
+.pp{display:flex;flex-direction:column-reverse;gap:2px;flex:none}.pp i{display:block;width:16px;height:6px;border-radius:3px;background:rgba(42,27,16,.15)}.pp i.on{background:linear-gradient(#7df08a,#3fc24a)}
+.pn{flex:1;min-width:0}.pn b{display:block;font-size:14px}.pn span{display:block;font-size:11px;opacity:.7;line-height:1.2}
+.path .c{margin-left:auto;font-size:15px;font-weight:900;white-space:nowrap;display:flex;align-items:center;gap:3px;color:#7a4a00}
+.ab.shopb{flex:1.15;background:linear-gradient(#3fc24a,#23852c);box-shadow:0 4px 0 #14561a,inset 0 2px 0 rgba(255,255,255,.3)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.mode{padding:8px 6px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e0cfa9;font-size:12px;line-height:1.15;text-align:center}
+.mode b{display:block;font-size:14px}.mode.sel{background:linear-gradient(#fff3a8,#ffd34d);box-shadow:0 3px 0 #a86a00}.mode:disabled{opacity:.4}
+.mode .md{font-size:11px;opacity:.7}.mode .ok{color:#2a8a36;font-weight:900}
+.chal{margin-top:10px;padding:8px 10px;border-radius:14px;background:#e7f6ff;font-size:13px;text-align:left}
+#sSkill{background:linear-gradient(#45246e,#2a1846)}
+#skillList{flex:1;overflow-y:auto;touch-action:pan-y;padding:10px 12px 30px;display:flex;flex-direction:column;gap:12px}
+.br{padding:10px;border-radius:20px}.br h3{font-size:17px;margin-bottom:6px;color:#5a1f00}
+.sknode{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:0;color:var(--ink);padding:8px 10px;border-radius:14px;background:#fff;margin-top:6px;text-align:left;box-shadow:0 2px 0 rgba(0,0,0,.08);position:relative}
+.sknode b{display:block;font-size:14px}.sknode span{font-size:12px;opacity:.75}
+.sknode .c{margin-left:auto;font-weight:900;white-space:nowrap}
+.sknode.have{background:linear-gradient(#dffbe2,#b8f0c0)}.sknode:disabled{opacity:.5}
+.sknode+.sknode::before{content:"";position:absolute;left:22px;top:-7px;width:3px;height:7px;background:rgba(90,31,0,.25)}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:50;padding:10px 16px;border-radius:16px;background:rgba(42,24,70,.95);box-shadow:0 0 0 2px #ffc21a,0 8px 20px rgba(0,0,0,.4);font-size:14px;display:none;text-align:center}
 #toast.show{display:block;animation:pop .25s}
 </style>
@@ -276,11 +313,12 @@ canvas#cv{display:block;touch-action:none;border-radius:4px}
 <div id="toast"></div>
 </div>
 
-<script src="js/data.js"></script>
-<script src="js/areas.js"></script>
-<script src="js/art.js"></script>
-<script src="js/bochum.js"></script>
-<script src="js/game.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/towers.js?v=3"></script>
+<script src="js/areas.js?v=3"></script>
+<script src="js/art.js?v=3"></script>
+<script src="js/bochum.js?v=3"></script>
+<script src="js/game.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
 </body>
 </html>

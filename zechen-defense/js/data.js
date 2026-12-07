@@ -39,16 +39,6 @@ function pathDist(paths, x, y) {
   let m = 1e9; for (const p of paths) for (const s of p.segs) m = Math.min(m, segDist(x, y, s.a, s.b)); return m;
 }
 
-// ================= Türme =================
-const TOWERS = {
-  kumpel: { n: 'Kumpel', cost: 45, range: 80, dmg: 5, rate: .45, unlock: 1, col: '#f2a531', d: 'Schnelle Hiebe auf ein Ziel', meister: 'Jeder 4. Hieb betäubt kurz' },
-  lampe:  { n: 'Grubenlampe', cost: 50, range: 82, dmg: 3, rate: .5, slow: .38, unlock: 1, col: '#ffd84a', d: 'Bremst alle im Lichtkegel', meister: 'Gegner im Licht nehmen +25 % Schaden' },
-  lore:   { n: 'Lore-Kanone', cost: 70, range: 100, dmg: 11, rate: 1.4, splash: 36, unlock: 2, col: '#b4744a', d: 'Kohlebrocken mit Flächenschaden', meister: 'Hinterlässt brennende Glut' },
-  tauben: { n: 'Taubenschlag', cost: 85, range: 150, dmg: 9, rate: 1.1, unlock: 4, col: '#8fb6d9', d: 'Brieftauben, große Reichweite, doppelt gegen Drohnen', meister: 'Schickt 3 Tauben gleichzeitig' },
-  bagger: { n: 'Schaufelradbagger', cost: 110, range: 95, dmg: 22, rate: 1.6, unlock: 7, col: '#ffc21a', d: 'Trifft alles in einer Linie', meister: 'Schiebt Gegner zurück' }
-};
-const TORDER = ['kumpel', 'lampe', 'lore', 'tauben', 'bagger'];
-
 // ================= Gegner =================
 const ENEMIES = {
   fan:      { n: 'Schalke-Fan', hp: 20, sp: 66, rw: 3, dmg: 1, r: 10, cost: 1, iv: .7, d: 'Schnell und kommt in Gruppen.', q: ['Blau-Weiß!', 'Derby-Zeit!', 'Wo is dat Stadion?', 'Wir sind wieder da!'] },
@@ -58,6 +48,8 @@ const ENEMIES = {
   hipster:  { ab: ['stun'], n: 'Hipster-Investor', hp: 46, sp: 46, rw: 6, dmg: 1, r: 11, cost: 3, iv: 1.8, d: 'Macht Selfies und legt dabei Türme kurz lahm.', q: ['Loft-Potenzial!', 'So industrial!', 'Hafermilch?', 'Content!'] },
   drohne:   { ab: ['fly'], n: 'Drohne vom Amt', hp: 26, sp: 58, rw: 5, dmg: 1, r: 10, cost: 2, iv: 1.1, fly: true, d: 'Fliegt direkt zum Ziel. Tauben machen doppelten Schaden.', q: ['Bzzz…', 'Luftaufnahme!'] },
   gutachter:{ ab: ['shield'], n: 'Gutachter', hp: 60, sp: 38, rw: 7, dmg: 1, r: 11, cost: 4, iv: 2, aura: true, d: 'Schützt Gegner in seiner Nähe (−35 % Schaden).', q: ['Das prüfen wir!', 'Mängel festgestellt!', 'Gutachten folgt.'] },
+  ultra:    { look: { col: '#1d4fc9', hat: 'beanie', acc: 'ball' }, n: 'Ultra mit Trommel', hp: 150, sp: 40, rw: 6, dmg: 3, r: 13, cost: 6, iv: 1.6, child: 'fan', childN: 2, d: 'Zäh. Wenn er fällt, rennen 2 Fans weiter.', q: ['TROMMEL!', 'Steht auf, wenn ihr …', 'Ultras!'] },
+  fanbus:   { n: 'Fanbus', hp: 900, sp: 17, rw: 30, dmg: 8, r: 22, cost: 22, iv: 4, child: 'ultra', childN: 3, shape: 'bus', look: { col: '#1d4fc9' }, d: 'Riesig. Platzt auf und entlässt 3 Ultras.', q: ['Auswärtsfahrt!', 'Alle aussteigen!'] },
   birne:    { ab: [], shape: 'ball', n: 'Die Abrissbirne', hp: 900, sp: 20, rw: 60, dmg: 10, r: 22, boss: true, d: 'Boss: will die Zeche plattmachen.', q: ['RÜCKBAU!', 'Hier kommt ein Parkplatz hin!'] },
   investor: { ab: ['summon'], sumType: 'hipster', shape: 'chibi', n: 'Der Großinvestor', hp: 1400, sp: 24, rw: 80, dmg: 10, r: 20, boss: true, d: 'Boss: ruft ständig Hipster zur Verstärkung.', q: ['Alles wird Loft!', 'Ich kauf den ganzen Pott!'] },
   raupe:    { ab: ['pulse'], shape: 'dozer', n: 'Die Planierraupe', hp: 2600, sp: 17, rw: 120, dmg: 15, r: 24, boss: true, d: 'Endboss: walzt Türme in der Nähe kurz platt.', q: ['ALLES PLATT!', 'Hier kommt ein Outlet-Center hin!'] }
@@ -77,16 +69,11 @@ function rankOf(l) { let r = RANKS[0][1]; for (const [x, n] of RANKS) if (l >= x
 function xpNeed(l) { return 60 + l * 40; }
 function xpBonus(l) { return Math.min(3, Math.max(0, l - 10) * .01); }
 const UNLOCKS = {
-  2: { t: 'tower', id: 'lore', txt: 'Neuer Turm: Lore-Kanone' },
-  3: { t: 'abil', id: 'gas', txt: 'Neue Fähigkeit: Grubengas' },
-  4: { t: 'tower', id: 'tauben', txt: 'Neuer Turm: Taubenschlag' },
-  5: { t: 'abil', id: 'shift', txt: 'Neue Fähigkeit: Schichtwechsel' },
-  6: { t: 'max', id: 4, txt: 'Türme bis Stufe 4 ausbaubar' },
-  7: { t: 'tower', id: 'bagger', txt: 'Neuer Turm: Schaufelradbagger' },
-  8: { t: 'abil', id: 'curry', txt: 'Neue Fähigkeit: Currywurst-Pause' },
-  10: { t: 'max', id: 5, txt: 'Meister-Stufe 5 freigeschaltet' }
+  2: { txt: 'Neuer Turm: Lore-Kanone' }, 3: { txt: 'Neuer Turm: Trinkhalle · Neue Fähigkeit: Grubengas' }, 4: { txt: 'Neuer Turm: Taubenschlag' },
+  5: { txt: 'Neuer Turm: Bergmannskapelle · Neue Fähigkeit: Schichtwechsel' }, 6: { txt: 'Neuer Turm: Kokerei · Upgrade-Stufe 4 frei' }, 7: { txt: 'Neuer Turm: Schaufelradbagger' },
+  8: { txt: 'Neuer Turm: Dampfhammer · Neue Fähigkeit: Currywurst-Pause' }, 9: { txt: 'Neuer Turm: Steiger mit Fernglas' }, 10: { txt: 'Upgrade-Stufe 5 (Legende) frei' }
 };
-function maxTowerLvl(pl) { return pl >= 10 ? 5 : pl >= 6 ? 4 : 3; }
+function maxTier(pl) { return pl >= 10 ? 5 : pl >= 6 ? 4 : 3; }
 
 // ================= Werkstatt (dauerhaft) =================
 const PERM = [
@@ -241,6 +228,7 @@ function levelPool(a) {
   const base = ['fan'];
   if (a >= 1) base.push('buero'); if (a >= 2) base.push('radler'); if (a >= 3) base.push('hipster');
   if (a >= 5) base.push('drohne'); if (a >= 7) base.push('rentner'); if (a >= 9) base.push('gutachter');
+  if (a >= 4) base.push('ultra'); if (a >= 12) base.push('fanbus');
   const loc = ['A' + a, 'A' + a];
   if (a >= 1) loc.push('A' + (a - 1)); if (a >= 3) loc.push('A' + Math.floor(a * .6));
   return [...loc, ...base];
@@ -258,7 +246,8 @@ function levelWaves(n) {
       let cnt = Math.max(1, Math.round((2 + R() * 4) / Math.sqrt(e.cost)));
       cnt = Math.min(cnt, Math.ceil(budget / e.cost));
       const path = Math.floor(R() * 99);
-      for (let i = 0; i < cnt; i++) list.push({ t: t + i * e.iv, type, path });
+      const camo = a >= 10 && !e.boss && R() < Math.min(.25, (a - 8) * .01) ? 1 : 0;
+      for (let i = 0; i < cnt; i++) list.push({ t: t + i * e.iv, type, path, camo });
       budget -= cnt * e.cost; t += cnt * e.iv * (.45 + R() * .35) + .6;
     }
     if (last && L.boss) list.push({ t: t * .5 + 3, type: 'B' + a, path: 0, hpm: 1 });
@@ -270,7 +259,7 @@ function levelWaves(n) {
 }
 function levelHpMul(n, w) {
   const a = Math.floor(n / PER_AREA), k = n % PER_AREA;
-  const f = a <= 20 ? 1 + .45 * a : 10 + .075 * (a - 20);
+  const f = a <= 20 ? 1 + .3 * a : 7 + .09 * (a - 20);
   let m = (1 + w * .34) * (1 + .035 * k) * (1 + (f - 1) * Math.min(1, (w + 1) / 5)) * (window.HP_TUNE || 1);
   if (a === 0 && k < 6) m *= .7 + k * .05;
   return m;

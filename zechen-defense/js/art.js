@@ -213,6 +213,58 @@ function drawTowerTop(c, t, x, y, now, curry) {
     const wr = 6.5; circ(c, 19, 0, wr, lg(c, 19, -wr, 19, wr, ['#c8ccd3', '#7a7f88']), OUT, 1);
     for (let i = 0; i < 6; i++) { const a = now * (t.fire > 0 ? 14 : 3) + i * TAU / 6; box(c, 19 + Math.cos(a) * wr - 1.5, Math.sin(a) * wr - 1.5, 3, 3, .8, '#5b5f66'); }
     c.restore();
+  } else if (k === 'budchen') {
+    // Trinkhalle: kleines Büdchen mit Markise und Theke
+    c.save(); c.translate(x, y - 1);
+    box(c, -11, -6, 22, 15, 2, lg(c, 0, -6, 0, 9, ['#fff6e0', '#e8d6b0']), OUT, 1);
+    box(c, -8, -2, 16, 6, 1, '#8fd3ff', OUT, .7);
+    for (let i = 0; i < 5; i++) box(c, -13 + i * 5.2, -12, 5.2, 6, 0, i % 2 ? '#ffffff' : '#e0452c');
+    line(c, [[-13, -6], [13, -6]], OUT, 1); line(c, [[-13, -12], [13, -12]], OUT, .8);
+    box(c, -11, 5, 22, 4, 1, '#a86a3a', OUT, .8);
+    for (const [bx, cl] of [[-6, '#3fa34a'], [-2, '#c7341f'], [3, '#ffc21a']]) box(c, bx, 0, 2.5, 4.5, .8, cl);
+    if (t.fire > 0) { c.globalAlpha = Math.min(1, t.fire * 3); circ(c, 9, -16, 4.5, '#ffd447', OUT, .8); c.globalAlpha = 1; }
+    c.restore();
+  } else if (k === 'kapelle') {
+    // Bergmannskapelle: Musiker mit Tuba
+    const bob = Math.sin(now * 6) * (t.fire > 0 ? 1.4 : .5);
+    circ(c, x, y + bob - 4, 7, lg(c, x, y - 11, x, y + 3, ['#2c2f3a', '#14161c']), OUT, 1);
+    box(c, x - 4.5, y + bob - 15, 9, 6, 1.5, '#1c1e26', OUT, .8); box(c, x - 6, y + bob - 10, 12, 2, 1, '#1c1e26');
+    circ(c, x, y + bob - 12.5, 1.4, '#ffe066');
+    c.save(); c.translate(x + 5, y + bob); c.rotate(-.3);
+    circ(c, 4, -6, 6.5, lg(c, 0, -12, 0, 0, ['#fff3a8', '#e0a800']), '#8a5a00', 1.1); circ(c, 4, -6, 3.5, '#b8860b');
+    line(c, [[0, 0], [-2, 6]], '#e0a800', 3);
+    c.restore();
+    if (t.fire > 0 || Math.sin(now * 2) > .7) { c.fillStyle = '#fff'; c.font = '900 9px sans-serif'; c.fillText('♪', x + 10, y - 16 - (now * 8 % 6)); }
+  } else if (k === 'kokerei') {
+    // Kokerei: Ofenbatterie mit Schornstein und Flamme
+    c.save(); c.translate(x, y); c.rotate(t.ang || 0);
+    box(c, -10, -9, 18, 18, 3, lg(c, 0, -9, 0, 9, ['#8a4a3a', '#4a2018']), OUT, 1.1);
+    for (const yy of [-5, 0, 5]) line(c, [[-9, yy], [7, yy]], 'rgba(0,0,0,.35)', .8);
+    box(c, 6, -3.5, 10, 7, 2, lg(c, 0, -3, 0, 3, ['#6b707b', '#2c2f36']), OUT, .9);
+    if (t.fire > 0) { circ(c, 20, 0, 5, rg(c, 20, 0, 1, 5, ['#fff3a8', '#ff8a1f', 'rgba(255,60,0,0)'])); }
+    c.restore();
+    box(c, x - 9, y - 18, 5, 11, 1, '#5a3a2e', OUT, .8);
+    const sm = (now * .7) % 1; c.globalAlpha = .55 * (1 - sm); circ(c, x - 6.5, y - 20 - sm * 10, 3 + sm * 3, '#9aa0aa'); c.globalAlpha = 1;
+  } else if (k === 'hammer') {
+    // Dampfhammer: Gestell mit fallendem Hammerkopf
+    const h = t.fire > 0 ? 0 : -6 - Math.sin(now * 2) * 1.5;
+    box(c, x - 11, y + 2, 22, 6, 1.5, lg(c, 0, y + 2, 0, y + 8, ['#7a7f88', '#3b3e45']), OUT, 1);
+    line(c, [[x - 9, y + 3], [x - 9, y - 18]], '#3b3e45', 3.2); line(c, [[x + 9, y + 3], [x + 9, y - 18]], '#3b3e45', 3.2);
+    box(c, x - 11, y - 21, 22, 4, 1.2, '#c7341f', OUT, .9);
+    line(c, [[x, y - 17], [x, y + h - 4]], '#c8ccd3', 2);
+    box(c, x - 7, y + h - 5, 14, 8, 2, lg(c, 0, y + h - 5, 0, y + h + 3, ['#c8ccd3', '#5b5f66']), OUT, 1);
+    if (t.fire > 0) { c.globalAlpha = .6; circ(c, x - 12, y + 4, 3, '#fff'); circ(c, x + 12, y + 4, 3, '#fff'); c.globalAlpha = 1; }
+  } else if (k === 'steiger') {
+    // Steiger mit Fernglas
+    const r = 8;
+    c.save(); c.translate(x, y - 2);
+    circ(c, 0, 0, r, lg(c, 0, -r, 0, r, ['#ffe0c4', '#f0b88a']), OUT, 1);
+    c.beginPath(); c.arc(0, -r * .35, r * .65, Math.PI, 0); c.closePath(); c.fillStyle = lg(c, 0, -r, 0, -r * .3, ['#ffffff', '#cfd6df']); c.fill(); c.strokeStyle = OUT; c.lineWidth = .9; c.stroke();
+    c.rotate((t.ang || 0)); 
+    box(c, 3, -4.5, 9, 4, 1.5, '#2c2f36', OUT, .7); box(c, 3, .5, 9, 4, 1.5, '#2c2f36', OUT, .7);
+    circ(c, 12.5, -2.5, 1.6, '#8fd3ff'); circ(c, 12.5, 2.5, 1.6, '#8fd3ff');
+    c.restore();
+    if (t.fire > 0) { c.globalAlpha = Math.min(1, t.fire * 5); circ(c, x + Math.cos(t.ang || 0) * 22, y - 2 + Math.sin(t.ang || 0) * 22, 3, '#fff3a8'); c.globalAlpha = 1; }
   }
 }
 
