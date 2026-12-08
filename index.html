@@ -324,6 +324,23 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .utwrc{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border-radius:14px;min-height:0;font:inherit;text-transform:none;letter-spacing:0;color:var(--tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);text-align:left}
 .utwrc .bar{display:block;margin-top:6px}.utwrc .bar i{background:linear-gradient(90deg,#1f8a5a,#d4ff3a)}.utwrc-f{font-size:30px}.utwrc-s{font:italic 800 20px/1 'Barlow Condensed';color:var(--ac,#d4ff3a)}
 .utwrc.done{border-color:#f5c542;background:rgba(245,197,66,.1)}.utwrc.lk{opacity:.45}
+
+/* v105 Legenden im Ikonen-Stil (hell, Gold, WM-Blau) */
+.utc.utc.leg{--ki:#2e2209;background:repeating-linear-gradient(120deg,rgba(170,135,60,.09) 0 2px,transparent 2px 13px),radial-gradient(120% 55% at 50% 0,#fffdf6,transparent 62%),linear-gradient(165deg,#fbf4e0 0%,#ecd9a8 48%,#c7a45c 100%)}
+.utc.utc.leg .utc-in{box-shadow:inset 0 0 0 2px #fff9e6,inset 0 0 0 4px #b8913a,inset 0 0 0 6px rgba(255,255,255,.55)}
+.utc.utc.leg.r0{background:repeating-linear-gradient(120deg,rgba(150,105,20,.1) 0 2px,transparent 2px 13px),radial-gradient(120% 55% at 50% 0,#fffbe8,transparent 60%),linear-gradient(165deg,#fff3cf 0%,#f0cc66 46%,#b8860b 100%)}
+.utc.utc.leg.r0 .utc-in{box-shadow:inset 0 0 0 2px #fffbe6,inset 0 0 0 5px #a87a0a,inset 0 0 0 7px #ffe58a,0 0 18px rgba(255,205,70,.55)}
+.utc.utc.leg.r1{background:repeating-linear-gradient(120deg,rgba(110,120,135,.1) 0 2px,transparent 2px 13px),radial-gradient(120% 55% at 50% 0,#ffffff,transparent 60%),linear-gradient(165deg,#fbfcfe 0%,#dde2ea 48%,#9aa4b3 100%)}
+.utc.utc.leg.r1 .utc-in{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #8d97a6,inset 0 0 0 6px rgba(255,255,255,.6)}
+.utc.utc.leg.r2{background:repeating-linear-gradient(120deg,rgba(140,80,30,.1) 0 2px,transparent 2px 13px),radial-gradient(120% 55% at 50% 0,#fffaf3,transparent 60%),linear-gradient(165deg,#fcf1e4 0%,#e5c29c 48%,#a8703e 100%)}
+.utc.utc.leg.r2 .utc-in{box-shadow:inset 0 0 0 2px #fff6ea,inset 0 0 0 4px #9a6332,inset 0 0 0 6px rgba(255,255,255,.55)}
+.utc.utc.leg .utrib{background:linear-gradient(90deg,#14307a,#2a55c0);color:#ffe9a8;box-shadow:0 0 0 1px #d9b45a}
+.utc.utc.leg .utc-lgc{background:#14307a;color:#ffe9a8;border-radius:4px;padding:0 5px}
+.utc.leg .utlgwm{position:absolute;right:4%;top:6%;width:62%;color:rgba(120,88,20,.16);pointer-events:none;z-index:-1}
+.utc.leg.r1 .utlgwm{color:rgba(70,80,100,.16)}.utc.leg.r2 .utlgwm{color:rgba(120,70,30,.16)}
+.utc.leg.utc-s .utlgwm{width:70%;top:10%;right:0}
+.utc.leg .utc-in{isolation:isolate}
+.utc.leg::after{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);background-size:260% 100%;mix-blend-mode:soft-light}
 </style>
 </head>
 <body>
@@ -1193,7 +1210,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 104</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 105</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3662,9 +3679,10 @@ function utLegs(){if(UTLEGS)return UTLEGS;const D=utDB(),NI={};D.N.forEach((n,i)
 function utLegP(id){return utLegs()[id-UTLEGB]||null}
 const utLegLeft=()=>{const u=utU();return utLegs().filter(p=>!(u&&u.own&&u.own[p.id])).length};
 function utLegCb(p){const c=UTLEGC[utDB().N[p.nat].c]||['#c9a23a','#fff'];return{c:c[0],c2:c[1]}}
+const UTLGWM='<svg class="utlgwm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="50" cy="46" r="19"/><ellipse cx="50" cy="46" rx="8.5" ry="19"/><path d="M31 46h38M34 36h32M34 56h32"/></g><g fill="currentColor"><ellipse cx="36.1" cy="79.9" rx="6.5" ry="2.6" transform="rotate(205 36.1 79.9)"/><ellipse cx="63.9" cy="79.9" rx="6.5" ry="2.6" transform="rotate(155 63.9 79.9)"/><ellipse cx="26.7" cy="73.3" rx="6.5" ry="2.6" transform="rotate(225 26.7 73.3)"/><ellipse cx="73.3" cy="73.3" rx="6.5" ry="2.6" transform="rotate(135 73.3 73.3)"/><ellipse cx="20.1" cy="63.9" rx="6.5" ry="2.6" transform="rotate(245 20.1 63.9)"/><ellipse cx="79.9" cy="63.9" rx="6.5" ry="2.6" transform="rotate(115 79.9 63.9)"/><ellipse cx="17.1" cy="52.9" rx="6.5" ry="2.6" transform="rotate(265 17.1 52.9)"/><ellipse cx="82.9" cy="52.9" rx="6.5" ry="2.6" transform="rotate(95 82.9 52.9)"/><ellipse cx="18.1" cy="41.5" rx="6.5" ry="2.6" transform="rotate(285 18.1 41.5)"/><ellipse cx="81.9" cy="41.5" rx="6.5" ry="2.6" transform="rotate(75 81.9 41.5)"/><ellipse cx="23.0" cy="31.1" rx="6.5" ry="2.6" transform="rotate(305 23.0 31.1)"/><ellipse cx="77.0" cy="31.1" rx="6.5" ry="2.6" transform="rotate(55 77.0 31.1)"/><ellipse cx="31.1" cy="23.0" rx="6.5" ry="2.6" transform="rotate(325 31.1 23.0)"/><ellipse cx="68.9" cy="23.0" rx="6.5" ry="2.6" transform="rotate(35 68.9 23.0)"/></g></svg>';
 function utCardLeg(p,sz,o){const nt=utNat(p),cb=utLegCb(p),ab=p.ps==='TW'?['REF','ABS','AUF','BAL','STE','SPR']:['TEM','SCH','PAS','DRI','DEF','PHY'],cls=`utc utc-${sz} leg r${p.rk}${o.cls?' '+o.cls:''}`,da=o.a?` data-a="${o.a}" data-v="${o.v??p.id}"`:'',yr="'"+String(p.wm).slice(2);
-  if(sz==='s')return `<div class="${cls}"${da}><div class="utc-in s2"><span class="utrib">WM${yr}</span><div class="s2l"><b>${o.hide?'?':p.r}</b><span>${o.pos||p.ps}</span><div class="s2fc"><i class="fl">${nt.f}</i><i class="fl">${UTLEGI[p.rk]}</i></div></div>${o.chem!=null?`<div class="utc-ch c3">◆◆◆</div>`:''}<div class="s2p">${utPortrait(p,cb,54)}</div><div class="s2n">${esc(utShort(p.n,0))}</div><div class="s2st">${p.at.map(v=>`<b>${v}</b>`).join('')}</div></div></div>`;
-  return `<div class="${cls}"${da}><div class="utc-in"><span class="utrib">LEGENDE</span><div class="utc-sh"></div><div class="utc-head"><div class="utc-ovr"><b>${o.hide?'?':p.r}</b><span>${p.ps}</span></div><div class="utc-kit utc-por">${utPortrait(p,cb,sz==='l'?116:84)}</div></div>
+  if(sz==='s')return `<div class="${cls}"${da}><div class="utc-in s2"><span class="utrib">WM${yr}</span>${UTLGWM}<div class="s2l"><b>${o.hide?'?':p.r}</b><span>${o.pos||p.ps}</span><div class="s2fc"><i class="fl">${nt.f}</i><i class="fl">${UTLEGI[p.rk]}</i></div></div>${o.chem!=null?`<div class="utc-ch c3">◆◆◆</div>`:''}<div class="s2p">${utPortrait(p,cb,54)}</div><div class="s2n">${esc(utShort(p.n,0))}</div><div class="s2st">${p.at.map(v=>`<b>${v}</b>`).join('')}</div></div></div>`;
+  return `<div class="${cls}"${da}><div class="utc-in"><span class="utrib">LEGENDE</span>${UTLGWM}<div class="utc-sh"></div><div class="utc-head"><div class="utc-ovr"><b>${o.hide?'?':p.r}</b><span>${p.ps}</span></div><div class="utc-kit utc-por">${utPortrait(p,cb,sz==='l'?116:84)}</div></div>
   <div class="utc-name">${esc(utShort(p.n,14))}</div><div class="utc-st">${p.at.map((v,i)=>`<div><b>${v}</b><small>${ab[i]}</small></div>`).join('')}</div>
   <div class="utc-ft"><span class="utc-fl">${nt.f}</span><span>${nt.c}</span><i>·</i><span class="utc-lgc" style="white-space:nowrap">WM${yr}</span><i>·</i><span>${UTLEGI[p.rk]}</span></div></div></div>`}
 function utLegDetail(p,ctx){const u=S.ut,nt=utNat(p),kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,own=!!u.own[p.id];
