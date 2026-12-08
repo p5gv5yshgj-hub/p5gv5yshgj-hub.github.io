@@ -1193,7 +1193,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 103</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 104</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3374,12 +3374,12 @@ function utZEv(k,ctx){const u=S.ut;utZFill();let done=[];u.zi.forEach(z=>{const 
   done.forEach(z=>{u.zi=u.zi.filter(x=>x!==z);const lv=(u.lv||{l:1}).l,c=Math.round((600+lv*30)/10)*10*(z.g?2:1);u.coins+=c;let pk='';if(z.g){pk='gd'}else if(Math.random()<.25){pk=lv>=40?'gd':'sv'}if(pk)(u.inv=u.inv||[]).push(pk);utXP(z.g?300:120,'ziel');const st=z.g?3:1;
     u.zc=(u.zc||0)+1;const ms=u.zc%25===0;setTimeout(()=>toast(`${z.g?'🌟 Goldenes Ziel':'🎯 Ziel'} erreicht: ${UTZ[z.i][0]} · +${c} 🪙${pk?' + Pack':''} · +${st} ⭐`),700);utStarAdd(st);
     if(ms){u.coins+=10000;utStarAdd(10);setTimeout(()=>celebrate({trophy:1,kick:'ZIEL-MEILENSTEIN',t:`${u.zc} Ziele erledigt!`,s:'+10 ⭐ für den Sternenpass · +10.000 Münzen',col:'#f5c542'}),1600)}});utZFill()}
-function utZSwapLeft(){const u=S.ut,d=utDayKey();if(!u.zsw||u.zsw.d!==d)u.zsw={d,n:0};return 5-u.zsw.n}
-function utZSwap(i){const u=S.ut;i=+i;if(utZSwapLeft()<=0)return toast('Heute keine Tausche mehr – morgen wieder 5');const z=u.zi[i];if(!z)return;const nz=utZNew(u);u.zi[i]=nz;u.zsw.n++;save();render();toast(`🔄 Neues Ziel: ${UTZ[nz.i][0]}${nz.g?' (golden!)':''}`)}
+function utZSwapLeft(){const u=S.ut,d=utDayKey();if(!u.zsw||u.zsw.d!==d)u.zsw={d,n:0};return 999}
+function utZSwap(i){const u=S.ut;i=+i;if(utZSwapLeft()<=0)return toast('Heute keine Tausche mehr – morgen wieder 5');const z=u.zi[i];if(!z)return;const nz=utZNew(u);nz.g=0;u.zi[i]=nz;u.zsw.n++;save();render();toast(`🔄 Neues Ziel: ${UTZ[nz.i][0]}${nz.g?' (golden!)':''}`)}
 function utZCard(){const u=S.ut;utZFill();const zc=u.zc||0,m=zc%25,l=(u.lv||{l:1}).l,sw=utZSwapLeft();
   return `<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Ziele</h2><div class="utzms" title="Meilenstein"><small>Meilenstein ${m}/25</small><div class="bar"><i style="width:${m/25*100}%;background:linear-gradient(90deg,#2a3fb8,#f5c542)"></i></div><small class="lbl">+10 ⭐</small></div></div>
   ${u.zi.map((z,i)=>{const d=UTZ[z.i],t=utZT(z);return `<div class="utz ${z.g?'gold':''}"><div class="row2" style="justify-content:space-between;align-items:center;gap:8px"><span style="flex:1">${z.g?'🌟 ':''}${esc(d[0])}${z.g&&d[3]!==t?` <small class="lbl">(×${t})</small>`:''}</span><small class="lbl">${Math.min(z.p,t)}/${t}</small><button class="utzsw" data-a="utzsw" data-v="${i}" ${sw?'':'disabled'} aria-label="Ziel tauschen">🔄</button></div><div class="bar"><i style="width:${Math.min(100,z.p/t*100)}%;background:${z.g?'#f5c542':'var(--ok)'}"></i></div></div>`}).join('')}
-  <p class="lbl" style="margin:6px 0 0">Jedes Ziel: <b>1 ⭐</b> + Münzen · 🌟 Goldene Ziele: <b>3 ⭐</b> + Gold-Pack · 🔄 Tauschen: noch ${sw}/5 heute${l<25?` · ${l<10?'4. Platz ab Club-Level 10':'5. Platz ab Club-Level 25'}`:''}</p></div>`}
+  <p class="lbl" style="margin:6px 0 0">Jedes Ziel: <b>1 ⭐</b> + Münzen · 🌟 Goldene Ziele: <b>3 ⭐</b> + Gold-Pack${l<25?` · ${l<10?'4. Platz ab Club-Level 10':'5. Platz ab Club-Level 25'}`:''}</p></div>`}
 /* ---------- Sammel-Statistik & Album ---------- */
 const utUniq=()=>Object.keys(S.ut.own).filter(k=>+k<UTICO).length;
 let UTALS=null;
