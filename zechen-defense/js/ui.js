@@ -58,6 +58,7 @@ function renderMenu() {
   const done = campaignDone();
   $('mRuns').innerHTML = done ? '🎲 Runs' : '🔒 Runs<br><span class="lock">ab Level ' + MODES_AT + '</span>';
   $('mEndl').innerHTML = done ? '♾️ Endlos' : '🔒 Endlos<br><span class="lock">ab Level ' + MODES_AT + '</span>';
+  const sp = skillPoints(); $('skBadge').textContent = sp; $('skBadge').classList.toggle('on', sp > 0);
   paintMenuArt();
 }
 function paintMenuArt() {
@@ -84,9 +85,28 @@ $('mShop').onclick = () => show('sShop');
 $('mSkill').onclick = () => show('sSkill');
 $('mRuns').onclick = () => { if (!campaignDone()) return toast('🔒 Runs schaltest du mit Level ' + MODES_AT + ' frei.'); startRuns(); };
 $('mEndl').onclick = () => { if (!campaignDone()) return toast('🔒 Endlos schaltest du mit Level ' + MODES_AT + ' frei.'); startMatch('endless', endlessIdx()); };
-$('mSet').onclick = () => { $('tHapt').classList.toggle('on', SAVE.hapt); $('ovSet').classList.add('show'); };
+function openSettings() { $('tHapt').classList.toggle('on', SAVE.hapt); $('tAuto').classList.toggle('on', SAVE.autoStart !== false); $('sCode').style.display = 'none'; $('ovSet').classList.add('show'); }
+$('mSet').onclick = openSettings;
+$('mHelp').onclick = () => $('ovHelp').classList.add('show');
+$('hClose').onclick = () => $('ovHelp').classList.remove('show');
+$('tAuto').onclick = () => { SAVE.autoStart = SAVE.autoStart === false; saveGame(); $('tAuto').classList.toggle('on', SAVE.autoStart !== false); haptic(10); };
+$('sExport').onclick = async () => {
+  const code = 'ZD3-' + btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));
+  const ta = $('sCode'); ta.style.display = 'block'; ta.value = code; ta.select();
+  try { await navigator.clipboard.writeText(code); toast('📋 Spielstand-Code kopiert. Heb ihn gut auf!'); } catch (e) { try { document.execCommand('copy'); toast('📋 Code markiert – kopieren und aufheben.'); } catch (e2) { toast('Code steht im Feld – bitte selbst kopieren.'); } }
+};
+$('sImport').onclick = () => {
+  const ta = $('sCode');
+  if (ta.style.display === 'none' || !ta.value.trim().startsWith('ZD3-')) { ta.style.display = 'block'; ta.value = ''; ta.focus(); toast('Code ins Feld einfügen und nochmal auf „Code laden“ tippen.'); return; }
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim().slice(4)))));
+    if (typeof d !== 'object' || typeof d.lvl !== 'number' || typeof d.stars !== 'object') throw 0;
+    localStorage.setItem('zd_save_v2', JSON.stringify(d)); loadSave(); ta.value = ''; ta.style.display = 'none';
+    $('ovSet').classList.remove('show'); renderMenu(); toast('✅ Spielstand geladen – Level ' + SAVE.lvl + '.');
+  } catch (e) { toast('❌ Der Code ist ungültig.'); }
+};
 $('tHapt').onclick = () => { SAVE.hapt = !SAVE.hapt; saveGame(); $('tHapt').classList.toggle('on', SAVE.hapt); haptic(20); };
-$('sClose').onclick = () => $('ovSet').classList.remove('show');
+$('sClose').onclick = () => { $('ovSet').classList.remove('show'); };
 $('sReset').onclick = () => {
   const b = $('sReset');
   if (b.dataset.sure) { localStorage.removeItem('zd_save_v2'); localStorage.removeItem('zd_save_v1'); loadSave(); b.dataset.sure = ''; b.textContent = 'Spielstand löschen'; $('ovSet').classList.remove('show'); renderMenu(); toast('Spielstand gelöscht. Glück Auf, neuer Kumpel!'); }
@@ -104,16 +124,20 @@ function renderMap() {
   $('mapMarken').innerHTML = marke(SAVE.marken);
   const curLv = Math.min(TOTAL_LEVELS - 1, SAVE.maxLevel || 0), ca = Math.floor(curLv / PER_AREA);
   let h = '<div class="mapHead"><b class="lil">Bochum-Kampagne</b><span>100 Orte · 2500 Levels · Level ' + (curLv + 1) + ' wartet</span></div>';
+  h += '<div class="mgrid">';
   for (let a = 0; a < AREAS.length; a++) {
     const A = AREAS[a], un = unlockedLevel(a * PER_AREA), done = areaDone(a), st = areaStars(a);
-    h += '<button class="acard th-' + A.th + (un ? '' : ' locked') + (a === ca ? ' cur' : '') + '" data-a="' + a + '">' +
-      '<div class="lm" data-th="' + a + '"></div><div class="tx"><small>Ort ' + (a + 1) + ' · Level ' + (a * PER_AREA + 1) + '–' + ((a + 1) * PER_AREA) + '</small><b class="lil">' + (un ? A.n : '🔒 ' + A.n) + '</b><span>' + A.s + '</span>' +
-      '<div class="ab2"><div class="pb"><i style="width:' + (done / PER_AREA * 100) + '%"></i></div><em>★ ' + st + '/75</em></div></div></button>';
+    let med = 0; for (let k = 0; k < PER_AREA; k++) if ((SAVE.medals[a * PER_AREA + k] || 0) & 15) med++;
+    h += '<button class="mtile' + (un ? '' : ' locked') + (a === ca ? ' cur' : '') + (done >= PER_AREA ? ' full' : '') + '" data-a="' + a + '">' +
+      '<div class="lm" data-th="' + a + '">' + (un ? '' : '<i>🔒</i>') + (a === ca ? '<em class="now">JETZT</em>' : '') + '</div>' +
+      '<b class="lil">' + A.n + '</b><div class="mrow"><span>' + (done >= PER_AREA ? '✅' : done + '/25') + '</span><span>★ ' + st + '</span>' + (med ? '<span>🏅 ' + med + '</span>' : '') + '</div>' +
+      '<div class="pb"><i style="width:' + (done / PER_AREA * 100) + '%"></i></div></button>';
   }
+  h += '</div>';
   $('mapScroll').innerHTML = h;
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const d = en.target; d.style.backgroundImage = 'url(' + lmThumb(+d.dataset.th) + ')'; io.unobserve(d); } }), { root: $('mapScroll'), rootMargin: '300px' });
   $('mapScroll').querySelectorAll('.lm').forEach(d => io.observe(d));
-  $('mapScroll').querySelectorAll('.acard').forEach(b => b.onclick = () => {
+  $('mapScroll').querySelectorAll('.mtile').forEach(b => b.onclick = () => {
     const a = +b.dataset.a; if (!unlockedLevel(a * PER_AREA)) return toast('🔒 Schaff erst alle Levels von ' + AREAS[a - 1].n + '.');
     curArea = a; show('sArea');
   });
@@ -196,11 +220,11 @@ function showIntro() {
     return '<button class="mode' + (pick === m.id ? ' sel' : '') + '" data-m="' + m.id + '"' + (lock ? ' disabled' : '') + '><b>' + m.n + (done ? ' <span class="ok">✔</span>' : '') + '</b><span class="md">' + (lock ? '🔒 erst Standard schaffen' : m.d) + '</span></button>';
   }).join('') + '</div>' + '<div class="chal">🎯 <b>Bonus-Aufgabe:</b> ' + levelChallenge(G.idx).n + ((md & 16) ? ' <span class="ok">✔</span>' : ' · +8 Grubenmarken') + '</div>';
   const paint = () => {
-    $('introBox').innerHTML = '<h2 class="lil">' + title + '</h2><p class="sub">' + sub + '</p>' + extra + modesHTML() +
-      '<p class="sub" style="margin-top:10px">Tipp: Tippe auf 🏗️ Türme, wähle einen Turm und setz ihn frei aufs Feld – nur nicht auf den Weg.</p>' +
+    $('introBox').innerHTML = (G.mode === 'campaign' ? '<div class="ihero" style="background-image:url(' + lmThumb(L.a) + ')"></div>' : '') + '<h2 class="lil">' + title + '</h2><p class="sub">' + sub + '</p>' + extra + modesHTML() +
+      (SAVE.tut ? '' : '<p class="sub" style="margin-top:10px">Tipp: Zieh Türme aus der Leiste unten aufs Feld – nur nicht auf den Weg.</p>') +
       '<div class="acts"><button class="btn green lil" id="iGo" style="font-size:22px">Schicht beginnen</button><button class="btn gray" id="iBack">Zurück</button></div>';
     $('introBox').querySelectorAll('.mode').forEach(b => b.onclick = () => { if (b.disabled) return; const m = b.dataset.m; if (m === (G.modeKey || 'std')) { pick = m; paint(); return; } const ov = $('ovIntro'); startMatch(G.mode, G.idx, null, m); });
-    $('iGo').onclick = () => { $('ovIntro').classList.remove('show'); G.state = 'build'; showNext('▶ Erste Welle starten'); haptic(15); };
+    $('iGo').onclick = () => { $('ovIntro').classList.remove('show'); G.state = 'build'; haptic(15); coachStart(); };
     $('iBack').onclick = () => { const m = G.mode; if (m === 'campaign') curArea = G.L.a; G = null; show(m === 'campaign' ? 'sArea' : 'sMenu'); };
   };
   paint();
@@ -209,42 +233,116 @@ function showIntro() {
 function screenAfter() { return 'sMap'; }
 function showNext(label) { const n = $('next'); n.innerHTML = label; n.classList.add('show'); }
 
-// ================= Fähigkeiten-Leiste =================
-let abEls = [];
+// ================= Turm-Leiste & Fähigkeiten (BTD6-Stil) =================
+let abEls = [], tcEls = {};
+const SHORT = { lampe: 'Lampe', lore: 'Lore', tauben: 'Tauben', bagger: 'Bagger', budchen: 'Büdchen', kapelle: 'Kapelle', hammer: 'Hammer', steiger: 'Steiger' };
 function buildBar() {
-  const bar = $('bar'); bar.innerHTML = '';
-  const sb = document.createElement('button'); sb.className = 'ab shopb'; sb.innerHTML = '🏗️<small>Türme</small>'; sb.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!G || G.paused) return; if (pop.classList.contains('show') && !G.sel) { closePop(); G.placing = null; return; } G.armed = null; openShop(); haptic(8); }); bar.appendChild(sb);
+  const tray = $('tray'); tray.innerHTML = ''; tcEls = {};
+  for (const k of TORDER) {
+    const d = TOWERS[k], b = document.createElement('div'); b.className = 'tc'; b.dataset.t = k;
+    b.innerHTML = '<img src="' + TTHUMB[k] + '" alt="" draggable="false"><b>' + (SHORT[k] || d.n) + '</b><span></span>';
+    tray.appendChild(b); tcEls[k] = b;
+    b.addEventListener('pointerdown', ev => trayDown(ev, k));
+  }
+  refreshTray(true);
+  const ab = $('abil'); ab.innerHTML = '';
   abEls = ABIL.map((a, i) => {
     const b = document.createElement('button'); b.className = 'ab';
-    const un = abilUnlocked(i);
-    const off = G && G.modeKey === 'chimps';
-    b.innerHTML = un && !off ? a.ico + '<small>' + a.n + '</small><div class="cd"></div><div class="cdt"></div>' : off ? '🚫<small>aus</small>' : '🔒<small>ab Lv ' + a.unlock + '</small>';
-    if (!un || off) b.classList.add('locked');
+    const un = abilUnlocked(i), off = G && G.modeKey === 'chimps';
+    b.innerHTML = un && !off ? a.ico + '<div class="cd"></div><div class="cdt"></div>' : '🔒';
+    if (!un || off) { b.classList.add('locked'); b.style.display = 'none'; }
     b.addEventListener('pointerdown', ev => {
-      ev.preventDefault();
+      ev.preventDefault(); ev.stopPropagation();
       if (!abilUnlocked(i)) return toast('🔒 ' + a.n + ' schaltest du mit Spieler-Level ' + a.unlock + ' frei.');
       if (G && G.modeKey === 'chimps') return toast('In „Schicht im Schacht“ gibt es keine Fähigkeiten.');
-      if (!G || G.state !== 'play' || G.paused) return;
-      if (G.abT[i] > 0) return;
+      if (!G || G.paused) return;
+      if (G.state !== 'play') return toast(a.ico + ' ' + a.n + ' geht nur während einer Welle.', 1400);
+      if (G.abT[i] > 0) return toast(a.ico + ' ' + a.n + ': noch ' + Math.ceil(G.abT[i]) + ' s', 1200);
       closePop(); haptic(10);
-      if (a.target) G.armed = G.armed === i ? null : i; else cast(i);
+      if (a.target) { G.armed = G.armed === i ? null : i; if (G.armed !== null) toast(a.ico + ' ' + a.n + ': ' + a.d, 1800); } else { cast(i); toast(a.ico + ' ' + a.n + '!', 1000); }
     });
-    bar.appendChild(b); return b;
+    ab.appendChild(b); return b;
   });
 }
+let trayKey = '';
+function refreshTray(force) {
+  if (!G) return;
+  const key = G.coal + '|' + (G.placing || '') + '|' + G.modeKey;
+  if (!force && key === trayKey) return; trayKey = key;
+  for (const k of TORDER) {
+    const b = tcEls[k]; if (!b) continue;
+    const d = TOWERS[k], c = tcost(k), lock = SAVE.lvl < d.unlock, ban = G.modeKey === 'primary' && !PRIMARY.includes(k);
+    b.classList.toggle('lock', lock || ban); b.classList.toggle('poor', !lock && !ban && G.coal < c); b.classList.toggle('on', G.placing === k);
+    b.querySelector('span').innerHTML = lock ? '🔒 Lv ' + d.unlock : ban ? 'gesperrt' : COAL_SVG + c;
+  }
+}
+
+// ---------- Ziehen & Platzieren ----------
+let drag = null; // {k, sx, sy, id, active, fromTap}
+const TOUCH_OFF = 34; // Vorschau sitzt über dem Finger
+function trayDown(ev, k) {
+  if (!G || G.paused || !['play', 'between', 'build'].includes(G.state)) return;
+  const d = TOWERS[k];
+  if (SAVE.lvl < d.unlock) return toast('🔒 ' + d.n + ' schaltest du mit Spieler-Level ' + d.unlock + ' frei.');
+  if (G.modeKey === 'primary' && !PRIMARY.includes(k)) return toast('In „Nur Grundtürme“ ist der ' + d.n + ' gesperrt.');
+  closePop(); G.armed = null;
+  drag = { k, sx: ev.clientX, sy: ev.clientY, id: ev.pointerId, active: false, touch: ev.pointerType !== 'mouse' };
+  G.placing = k; G.ghost = null; refreshTray(true); haptic(8);
+}
+function ghostFrom(ev) {
+  const p = evXY(ev); if (drag && drag.touch) p.y -= TOUCH_OFF; return p;
+}
+function setTip(txt, bad) { const t = $('dragTip'); if (!txt) { t.classList.remove('show'); return; } t.textContent = txt; t.classList.add('show'); t.classList.toggle('bad', !!bad); }
+function placeReason(x, y, k) {
+  if (G.coal < tcost(k)) return 'Nicht genug Kohle (' + tcost(k) + ')';
+  if (!canPlace(x, y)) return pathDist(G.L.paths, x, y) < 27 ? 'Nicht auf den Weg' : 'Zu dicht an etwas anderem';
+  return '';
+}
+document.addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.id || !G) return;
+  if (!drag.active && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 10) drag.active = true;
+  if (!drag.active) return;
+  const r = cv.getBoundingClientRect();
+  if (ev.clientY < r.bottom && ev.clientY > r.top) {
+    G.ghost = ghostFrom(ev);
+    const why = placeReason(G.ghost.x, G.ghost.y, drag.k);
+    setTip(why ? '✖ ' + why : TOWERS[drag.k].n + ' – loslassen zum Bauen', !!why);
+  } else { G.ghost = null; setTip('Zurück in die Leiste = abbrechen'); }
+}, { passive: true });
+function endDrag(ev, cancel) {
+  if (!drag || (ev && ev.pointerId !== drag.id)) return;
+  const d = drag; drag = null; setTip('');
+  if (!G) return;
+  if (!d.active) { // nur angetippt: Tipp-Modus
+    if (cancel) { G.placing = null; G.ghost = null; refreshTray(true); return; }
+    G.tapMode = true; $('hint').innerHTML = 'Tippe aufs Feld oder <b>zieh</b> den Turm hin'; $('hint').classList.add('show');
+    return;
+  }
+  if (!cancel && G.ghost) {
+    const why = placeReason(G.ghost.x, G.ghost.y, d.k);
+    if (!why && build(G.ghost.x, G.ghost.y, d.k)) { haptic(15); coachEvent('built'); }
+    else { toast('✖ ' + why, 1300); haptic([10, 40, 10]); }
+  }
+  G.placing = null; G.ghost = null; G.tapMode = false; $('hint').classList.remove('show'); refreshTray(true);
+}
+document.addEventListener('pointerup', ev => endDrag(ev, false));
+document.addEventListener('pointercancel', ev => endDrag(ev, true));
 
 // ================= HUD =================
-let lastHud = '';
+let lastHud = '', lastHp = -1;
 function hud() {
   if (!G) return;
   const s = G.base.hp + '|' + G.base.max + '|' + G.coal + '|' + G.wave;
   if (s !== lastHud) {
     lastHud = s;
-    $('hHp').innerHTML = '❤️ ' + G.base.hp + '<small>/' + G.base.max + '</small>';
-    $('hCoal').innerHTML = COAL_SVG + '<b>' + G.coal + '</b><small>Kohle</small>';
-    $('hWave').innerHTML = '🌊 ' + G.wave + (G.maxWaves < 1e9 ? '<small>/' + G.maxWaves + '</small>' : '');
-    if (G.sel) openPop(G.sel, true);
+    $('hHp').innerHTML = '❤️ ' + G.base.hp;
+    if (lastHp > G.base.hp) { const h = $('hHp'); h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
+    lastHp = G.base.hp;
+    $('hCoal').innerHTML = COAL_SVG + '<b>' + G.coal + '</b>';
+    $('hWave').innerHTML = 'Welle <b>' + Math.max(1, G.wave) + '</b>' + (G.maxWaves < 1e9 ? '<small>/' + G.maxWaves + '</small>' : '');
+    if (G.sel && G.sel.x !== undefined) openPop(G.sel, true);
   }
+  refreshTray();
   ABIL.forEach((a, i) => {
     const el = abEls[i]; if (!el || !abilUnlocked(i) || G.modeKey === 'chimps') return;
     const t = G.abT[i], full = a.cd * G.M.cdMul;
@@ -253,67 +351,101 @@ function hud() {
     el.classList.toggle('ready', t <= 0 && G.state === 'play');
     el.classList.toggle('armed', G.armed === i);
   });
-  if (G.armed !== null) { $('hint').textContent = 'Tippe aufs Spielfeld zum Zielen'; $('hint').classList.add('show'); } else if (!G.placing) $('hint').classList.remove('show');
+  // Start/Vorspul-Knopf
+  const go = $('go'), ico = $('goIco');
+  if (G.state === 'play') { go.className = G.speed >= 3 ? 'ff2' : G.speed === 2 ? 'ff' : ''; ico.textContent = G.speed === 1 ? '⏩' : G.speed + '×'; go.querySelector('.ring circle').style.setProperty('--o', 182); }
+  else if (G.state === 'between' || G.state === 'build') {
+    go.className = 'pulse'; ico.textContent = '▶';
+    const frac = G.state === 'between' && SAVE.autoStart !== false ? Math.max(0, G.betweenT) / 9 : 1;
+    go.querySelector('.ring circle').style.setProperty('--o', 182 * frac);
+  }
+  if (G.armed !== null) { $('hint').textContent = ABIL[G.armed].ico + ' Tippe aufs Feld zum Zielen'; $('hint').classList.add('show'); }
+  else if (!G.tapMode) $('hint').classList.remove('show');
 }
+$('go').addEventListener('click', () => {
+  if (!G || G.paused) return;
+  if (G.state === 'between' || G.state === 'build') { haptic(15); startWave(); coachEvent('wave'); return; }
+  if (G.state === 'play') { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; haptic(8); }
+});
 
-// ================= Bau-Menü & Upgrade-Blatt =================
+// ================= Upgrade-Fenster =================
 const pop = $('pop');
 const TGT = { first: 'Erste', last: 'Letzte', strong: 'Stärkste', close: 'Nächste' };
-function openShop() {
-  if (!G) return; G.sel = null; G.placing = null;
-  let h = '<div class="sh"><b class="lil">Turm bauen</b><span>Wählen, dann auf einen freien Platz tippen</span></div><div class="tgrid">';
-  for (const k of TORDER) {
-    const d = TOWERS[k], c = tcost(k), lock = SAVE.lvl < d.unlock, ban = G.modeKey === 'primary' && !PRIMARY.includes(k);
-    h += '<button class="tcard" data-a="pick" data-t="' + k + '"' + (lock || ban || G.coal < c ? ' disabled' : '') + '><img src="' + TTHUMB[k] + '" alt=""><b>' + d.n + '</b><span>' + (lock ? '🔒 Lv ' + d.unlock : ban ? 'gesperrt' : COAL_SVG + c) + '</span></button>';
-  }
-  pop.innerHTML = h + '</div>'; pop.className = 'sheet show';
-}
+function openShop() { /* ersetzt durch die Turm-Leiste */ }
 function openPop(t, refresh) {
   if (!t || !G.towers.includes(t)) return closePop();
   G.sel = t; G.placing = null;
   const d = TOWERS[t.type], st = tStats(t);
-  let h = '<div class="th"><img src="' + TTHUMB[t.type] + '" alt=""><div style="flex:1"><b>' + d.n + ' <small>' + towerLabel(t) + '</small></b><span>' + d.d + '</span></div>' +
-    (d.kind === 'income' || d.kind === 'support' ? '' : '<button class="tgt" data-a="tgt">🎯 ' + TGT[t.target] + '</button>') + '</div>';
-  h += '<div class="stats">' + (d.dmg ? '<div>Schaden<br><b>' + st.dmg.toFixed(1).replace('.', ',') + '</b></div><div>Tempo<br><b>' + (1 / st.rate).toFixed(1).replace('.', ',') + '/s</b></div>' : '') + '<div>Reichweite<br><b>' + (st.range > 2000 ? '∞' : Math.round(st.range)) + '</b></div>' + (d.kind === 'income' ? '<div>Kohle/Welle<br><b>' + Math.round(t.E.income) + '</b></div>' : '') + '<div>Tarnung<br><b>' + (st.detect ? '👁️ ja' : '–') + '</b></div></div>';
+  let h = '<div class="th"><img src="' + TTHUMB[t.type] + '" alt=""><div style="flex:1;min-width:0"><b>' + d.n + ' <small>' + towerLabel(t) + '</small></b><span>' + d.d + '</span></div><button class="x" data-a="x">✕</button></div>';
+  if (!(d.kind === 'income' || d.kind === 'support')) h += '<div class="tgts"><button data-a="tgtL">◀</button><b>🎯 ' + TGT[t.target] + '</b><button data-a="tgt">▶</button></div>';
+  h += '<div class="stats">' + (d.dmg ? '<div>Schaden<br><b>' + st.dmg.toFixed(1).replace('.', ',') + '</b></div><div>Tempo<br><b>' + (1 / st.rate).toFixed(1).replace('.', ',') + '/s</b></div>' : '') + '<div>Reichweite<br><b>' + (st.range > 2000 ? '∞' : Math.round(st.range)) + '</b></div>' + (d.kind === 'income' ? '<div>Kohle/Welle<br><b>' + Math.round(t.E.income) + '</b></div>' : '') + '<div>Tarnung<br><b>' + (st.detect ? '👁️ ja' : '–') + '</b></div></div><div class="up3">';
   for (let p = 0; p < 3; p++) {
     const tier = t.tiers[p], path = d.paths[p];
-    const pips = path.map((u, i) => '<i class="' + (i < tier ? 'on' : '') + '"></i>').join('');
-    if (tier >= 5) { h += '<div class="path"><div class="pp">' + pips + '</div><div class="pn"><b>⭐ ' + path[4].n + '</b><span>Pfad voll ausgebaut</span></div></div>'; continue; }
-    const u = path[tier], ok = canUpgrade(t.tiers, p), lk = tierLocked(t, p), c = upcost(t, p);
-    h += '<button class="path" data-a="up" data-p="' + p + '"' + (!ok || lk || G.coal < c ? ' disabled' : '') + '><div class="pp">' + pips + '</div><div class="pn"><b>' + u.n + '</b><span>' + (!ok ? '🔒 Pfad gesperrt (nur 2 Pfade, einer max. Stufe 2)' : lk ? '🔒 Stufe ' + (tier + 1) + ' ab Spieler-Level ' + lk : u.d) + '</span></div><div class="c">' + (!ok || lk ? '' : COAL_SVG + c) + '</div></button>';
+    const pips = '<div class="pip5">' + path.map((u, i) => '<i class="' + (i < tier ? 'on' : '') + '"></i>').join('') + '</div>';
+    const cur = '<div class="cur">' + pips + '<b>' + (tier ? path[tier - 1].n : 'Pfad ' + (p + 1)) + '</b></div>';
+    if (tier >= 5) { h += '<div class="uprow">' + cur + '<div class="nx max"><div class="t"><b>⭐ Voll ausgebaut</b><span>' + path[4].d + '</span></div></div></div>'; continue; }
+    const u = path[tier], ok = canUpgrade(t.tiers, p), lk = tierLocked(t, p), c = upcost(t, p), poor = G.coal < c;
+    const cls = !ok || lk ? 'lk' : poor ? 'poor' : '';
+    h += '<div class="uprow">' + cur + '<button class="nx ' + cls + '" data-a="up" data-p="' + p + '"><div class="t"><b>' + u.n + '</b><span>' + (!ok ? '🔒 Pfad gesperrt – nur 2 Pfade, davon einer über Stufe 2' : lk ? '🔒 Stufe ' + (tier + 1) + ' ab Spieler-Level ' + lk : u.d) + '</span></div><div class="pr">' + (!ok || lk ? '🔒' : COAL_SVG + c) + '</div></button></div>';
   }
-  h += G.modeKey === 'chimps' ? '<div class="ms">Verkaufen ist in „Schicht im Schacht“ verboten.</div>' : '<button class="row" data-a="sell"><span style="font-size:22px">💸</span><div><b>Verkaufen</b></div><div class="c">+' + COAL_SVG + sellValue(t) + '</div></button>';
-  pop.innerHTML = h; pop.className = 'sheet show';
+  h += '</div>';
+  h += G.modeKey === 'chimps' ? '<div class="ms">Verkaufen ist in „Schicht im Schacht“ verboten.</div>' : '<div class="sellrow"><button class="sell" data-a="sell">Verkaufen +' + COAL_SVG + sellValue(t) + '</button></div>';
+  pop.innerHTML = h; pop.className = 'show ' + (t.y > H * .52 ? 'top' : 'bot');
 }
 function closePop() { if (G) { G.sel = null; } pop.className = ''; }
 pop.addEventListener('click', ev => {
-  const b = ev.target.closest('button'); if (!b || b.disabled || !G) return;
+  const b = ev.target.closest('button'); if (!b || !G) return;
   const a = b.dataset.a;
-  if (a === 'pick') { G.placing = b.dataset.t; G.ghost = null; pop.className = ''; $('hint').textContent = 'Tippe auf einen freien Platz für: ' + TOWERS[G.placing].n; $('hint').classList.add('show'); haptic(10); return; }
+  if (a === 'x') { closePop(); return; }
   const t = G.sel; if (!t) return;
-  if (a === 'up') { if (upgrade(t, +b.dataset.p)) { haptic(20); openPop(t, true); } }
-  else if (a === 'tgt') { const ks = Object.keys(TGT); t.target = ks[(ks.indexOf(t.target) + 1) % ks.length]; openPop(t, true); }
-  else if (a === 'sell') { sell(t); haptic(10); closePop(); }
+  if (a === 'up') {
+    const p = +b.dataset.p;
+    if (!canUpgrade(t.tiers, p)) return toast('Dieser Pfad ist gesperrt: Pro Turm gehen nur 2 Pfade, und nur einer davon über Stufe 2.', 2600);
+    const lk = tierLocked(t, p); if (lk) return toast('🔒 Diese Stufe gibt es ab Spieler-Level ' + lk + '.');
+    if (G.coal < upcost(t, p)) { haptic([10, 40, 10]); return toast('Dir fehlen ' + (upcost(t, p) - G.coal) + ' Kohle.', 1300); }
+    if (upgrade(t, p)) { haptic(20); openPop(t, true); coachEvent('upgraded'); }
+  }
+  else if (a === 'tgt' || a === 'tgtL') { const ks = Object.keys(TGT); t.target = ks[(ks.indexOf(t.target) + (a === 'tgt' ? 1 : ks.length - 1)) % ks.length]; openPop(t, true); }
+  else if (a === 'sell') { if (b.dataset.sure) { sell(t); haptic(10); closePop(); } else { b.dataset.sure = 1; b.innerHTML = 'Wirklich verkaufen?'; } }
 });
 function evXY(ev) { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / scale, y: (ev.clientY - r.top) / scale }; }
-cv.addEventListener('pointermove', ev => { if (G && G.placing) G.ghost = evXY(ev); });
+cv.addEventListener('pointermove', ev => { if (G && G.tapMode && G.placing && !drag) G.ghost = evXY(ev); });
 cv.addEventListener('pointerdown', ev => {
   ev.preventDefault();
   if (!G || G.paused || !['play', 'between', 'build'].includes(G.state)) return;
   const { x, y } = evXY(ev);
   if (G.armed !== null) { cast(G.armed, x, y); G.armed = null; haptic(30); return; }
-  if (G.placing) {
-    G.ghost = { x, y };
-    const t = build(x, y, G.placing);
-    if (t) { haptic(15); G.placing = null; $('hint').classList.remove('show'); }
-    else toast(G.coal < tcost(G.placing) ? 'Nicht genug Kohle.' : 'Hier ist kein Platz – nicht auf den Weg und nicht zu dicht an andere Türme.', 1600);
+  if (G.placing && G.tapMode) {
+    const why = placeReason(x, y, G.placing);
+    if (!why && build(x, y, G.placing)) { haptic(15); G.placing = null; G.tapMode = false; G.ghost = null; $('hint').classList.remove('show'); refreshTray(true); coachEvent('built'); }
+    else { G.ghost = { x, y }; toast('✖ ' + why, 1300); }
     return;
   }
-  let best = null, bd = 22;
+  let best = null, bd = 24;
   for (const t of G.towers) { const d = Math.hypot(t.x - x, t.y - y); if (d < bd) { bd = d; best = t; } }
-  if (best) { if (G.sel === best) closePop(); else { openPop(best); haptic(8); } return; }
+  if (best) { if (G.sel === best) closePop(); else { openPop(best); haptic(8); coachEvent('select'); } return; }
   closePop();
 });
+
+// ================= Kurz-Tutorial (erstes Level) =================
+let coach = null;
+const COACH = [
+  { id: 'drag', txt: '<b>Zieh</b> den <b>Kumpel</b> aus der Leiste unten aufs Feld. Der graue Kreis zeigt seine Reichweite. Rot heißt: hier geht es nicht.', at: 'tray', until: 'built' },
+  { id: 'go', txt: 'Stark! Drück jetzt den grünen <b>▶</b>-Knopf, um die erste Welle zu starten. Während der Welle spult er vor.', at: 'go', until: 'wave' },
+  { id: 'sel', txt: 'Tippe auf deinen <b>Turm</b>, um ihn aufzurüsten. Jeder Turm hat <b>3 Upgrade-Pfade</b>.', at: 'mid', until: 'select', delay: 6 },
+  { id: 'up', txt: 'Kauf ein Upgrade, wenn die Kohle reicht. Fähigkeiten links unten kannst du während der Welle antippen.', at: 'mid', until: 'upgraded', ok: true }
+];
+function coachStart() { if (SAVE.tut || !G || G.mode !== 'campaign' || G.idx !== 0) return; coach = { i: 0 }; coachShow(); }
+function coachShow() {
+  const el = $('coach'); if (!coach || coach.i >= COACH.length) { el.classList.remove('show'); if (coach) { SAVE.tut = 1; saveGame(); } coach = null; return; }
+  const s = COACH[coach.i];
+  const top = s.at === 'mid' ? '30%' : s.at === 'go' ? 'auto' : 'auto';
+  el.innerHTML = '<div class="cb" id="coachTxt" style="' + (s.at === 'mid' ? 'top:22%' : 'bottom:' + (s.at === 'go' ? 90 : 70) + 'px') + '">' + s.txt + (s.ok ? '<br><button class="cbtn" id="coachOk">Alles klar</button>' : '') + '</div>' +
+    (s.at === 'tray' ? '<div class="arr" style="left:64px;bottom:-2px">👇</div>' : s.at === 'go' ? '<div class="arr" style="right:24px;bottom:70px">👇</div>' : '');
+  el.classList.add('show');
+  const ok = $('coachOk'); if (ok) ok.onclick = () => { coach.i++; coachShow(); };
+}
+function coachEvent(e) { if (!coach) return; const s = COACH[coach.i]; if (s && s.until === e) { coach.i++; coachShow(); } }
 
 // ================= Spielfluss-Hooks =================
 const UI = {
@@ -342,13 +474,13 @@ const UI = {
   },
   matchEnd(win) { showEnd(win); }
 };
-function updNext() { showNext('▶ Welle ' + (G.wave + 1) + ' starten <span style="opacity:.6">(' + Math.ceil(G.betweenT) + ')</span>'); }
+function updNext() { }
 $('next').onclick = () => { if (G && (G.state === 'between' || G.state === 'build')) { haptic(15); startWave(); } };
 $('bPause').onclick = () => { if (!G || G.state === 'over') return; G.paused = true; $('ovPause').classList.add('show'); };
+$('pSet').onclick = () => openSettings();
 $('pResume').onclick = () => { G.paused = false; $('ovPause').classList.remove('show'); };
 $('pRestart').onclick = () => { $('ovPause').classList.remove('show'); if (G.mode === 'runs') startRuns(); else startMatch(G.mode, G.idx); };
 $('pQuit').onclick = () => { $('ovPause').classList.remove('show'); const m = G.mode; G.paused = false; endMatch(false); if (m) { } };
-$('bSpeed').onclick = () => { if (!G) return; G.speed = G.speed === 1 ? 2 : 1; $('bSpeed').classList.toggle('on', G.speed === 2); $('bSpeed').textContent = G.speed === 2 ? '2×' : '⏩'; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.state !== 'over' && screen === 'sGame' && !G.paused) { G.paused = true; $('ovPause').classList.add('show'); } });
 
 // ================= Ergebnis =================
@@ -440,7 +572,7 @@ function loop(now) {
     if (!G.paused) {
       const sdt = dt * G.speed;
       if (G.state === 'play') update(sdt);
-      else if (G.state === 'between') { fx(dt); G.betweenT -= dt; if (G.betweenT <= 0) startWave(); else updNext(); }
+      else if (G.state === 'between') { fx(dt); if (SAVE.autoStart !== false) { G.betweenT -= dt; if (G.betweenT <= 0) startWave(); } }
       else fx(dt);
     }
     render(now / 1000); hud();

@@ -306,7 +306,7 @@ function landmarkThumb(a) {
   const c = cv.getContext('2d'); c.scale(180 / 120, 140 / 94);
   const th = AREAS[a].th, bgc = { zeche: '#7cc45a', park: '#8ad66a', lake: '#6fbbd9', city: '#b9bec8', campus: '#d2cfc8', night: '#2d2752', winter: '#e3edf6', rails: '#9f927c', tagebau: '#e9b066', dusk: '#4a3f6b' }[th] || '#9ac46a';
   c.fillStyle = bgc; c.fillRect(0, 0, 120, 94);
-  drawLandmark(c, AREAS[a].lm, 60, 62, .6, th);
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, 80, 120, 14); drawLandmark(c, AREAS[a].lm, 60, 74, .52, th);
   return cv.toDataURL();
 }
 

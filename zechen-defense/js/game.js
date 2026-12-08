@@ -453,14 +453,19 @@ function render(now) {
   }
   for (const z of G.patches) { circ(c, z.x, z.y, z.r, rg(c, z.x, z.y, 2, z.r, ['rgba(255,170,60,' + .5 * Math.min(1, z.t) + ')', 'rgba(255,80,20,0)'])); }
 
-  // Platzieren: Vorschau
+  // Platzieren: Vorschau (ausgegraut wie bei BTD6)
   if (G.placing && G.ghost) {
-    const ok = canPlace(G.ghost.x, G.ghost.y), r = TOWERS[G.placing].range > 2000 ? 40 : TOWERS[G.placing].range * G.M.towerRange;
-    circ(c, G.ghost.x, G.ghost.y, r, ok ? 'rgba(120,255,140,.12)' : 'rgba(255,80,80,.12)', ok ? 'rgba(120,255,140,.8)' : 'rgba(255,80,80,.8)', 1.5);
-    circ(c, G.ghost.x, G.ghost.y, 16, ok ? 'rgba(120,255,140,.5)' : 'rgba(255,80,80,.5)');
+    const gx = G.ghost.x, gy = G.ghost.y, ok = canPlace(gx, gy) && G.coal >= tcost(G.placing);
+    const rr = TOWERS[G.placing].range, r = rr > 2000 ? 60 : rr * G.M.towerRange;
+    circ(c, gx, gy, r, ok ? 'rgba(255,255,255,.16)' : 'rgba(255,60,60,.2)', ok ? 'rgba(255,255,255,.75)' : 'rgba(255,70,70,.85)', 1.6);
+    c.save(); c.globalAlpha = .6;
+    dSpr(c, TSPR[G.placing + '_base'], gx, gy);
+    drawTowerTop(c, { type: G.placing, tiers: [0, 0, 0], fire: 0, ang: -1.57, stun: 0, E: {} }, gx, gy, now, false);
+    c.restore();
+    if (!ok) { line(c, [[gx - 9, gy - 9], [gx + 9, gy + 9]], '#ff3b3b', 3); line(c, [[gx + 9, gy - 9], [gx - 9, gy + 9]], '#ff3b3b', 3); }
   }
   const selT = G.sel && G.sel.x !== undefined ? G.sel : null;
-  if (selT) { const st = tStats(selT); circ(c, selT.x, selT.y, Math.min(st.range, 900), 'rgba(255,211,77,.1)', 'rgba(255,211,77,.7)', 1.5); }
+  if (selT) { const st = tStats(selT); circ(c, selT.x, selT.y, Math.min(st.range, 900), 'rgba(255,255,255,.14)', 'rgba(255,255,255,.8)', 1.6); circ(c, selT.x, selT.y, 19, null, '#ffd34d', 2.4); }
   drawBase(c, (THEMES[G.L.th] || THEMES.city).base, G.L.base, now, G.base.flash, G.base.hp / G.base.max);
 
   // Türme
