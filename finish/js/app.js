@@ -43,15 +43,17 @@ const I = {
   list: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h2v2H4Zm4 0h12v2H8Zm-4 6h2v2H4Zm4 0h12v2H8Zm-4 6h2v2H4Zm4 0h12v2H8Z"/></svg>',
 };
 const icon = (name, color) => `<span class="ico" style="background:${color}">${I[name] || ''}</span>`;
+const HUES = [211, 145, 28, 0, 265, 190, 330, 48, 230, 100];
+const hue = (p) => { let h = 0; for (const ch of String(p && p.id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return HUES[h % HUES.length]; };
 const initials = (p) => p ? ((p.first[0] || '') + (p.last[0] || '')).toUpperCase() : '?';
 const avatar = (p, size = 300, extra = '') => p && p.img
   ? `<div class="avatar face ${extra}" style="background-image:url('${IMG_URL(p.img, size)}')"></div>`
-  : `<div class="avatar ${extra}">${esc(initials(p))}</div>`;
+  : `<div class="avatar ini ${extra}" style="--h:${hue(p)}">${esc(initials(p))}</div>`;
 // Kleines Porträt (Gesicht) mit Flaggen-Plakette – für Listen
 const mini = (p, cls = '') => {
   if (!p) return `<span class="mav ${cls}"><span class="mface empty"></span></span>`;
   const img = p.img ? ` style="background-image:url('${IMG_URL(p.img, 300)}')"` : '';
-  return `<span class="mav ${cls}"><span class="mface${p.img ? ' face' : ''}"${img}>${p.img ? '' : esc(initials(p))}</span><span class="mflag">${flag(p.cc)}</span></span>`;
+  return `<span class="mav ${cls}"><span class="mface${p.img ? ' face' : ' ini'}"${img || ` style="--h:${hue(p)}"`}>${p.img ? '' : esc(initials(p))}</span><span class="mflag">${flag(p.cc)}</span></span>`;
 };
 
 /* ================= Zustand ================= */
