@@ -342,7 +342,7 @@ pages.player = (id) => {
   if (!p) return nav({ title: '', back: 'Zurück' }) + loadingOrError();
   const st = playerStatus(p);
   const fav = S.favs.has(p.id);
-  const path = playerSlots(S.bracket, p.id).filter(s => s.fixture && s.fixture.p1 && s.fixture.p2);
+  const path = playerSlots(S.bracket, p.id).filter(s => s.fixture && s.fixture.p1 && s.fixture.p2 && (s.fixture.done || s.fixture.live));
   const nx = !st.out && !st.champion ? nextInfo(S.t, S.bracket, p.id) : null;
   const age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
   const badge = st.champion ? '<span class="badge in">Weltmeister</span>' : st.live ? '<span class="badge live">● Live</span>' : st.out ? '<span class="badge out">Ausgeschieden</span>' : '<span class="badge in">Noch im Turnier</span>';
