@@ -1,1 +1,14 @@
-{}
+{
+  "initialized": true,
+  "matches": {},
+  "sessions": {},
+  "stories": {
+    "2026-12-10-vorschau": "skip"
+  },
+  "health": {
+    "lastRun": "2026-12-10T20:38:55.902Z",
+    "lastFetchOk": "2026-12-10T20:38:56.624Z",
+    "lastError": null,
+    "lastSave": "2026-12-10T20:38:56.625Z"
+  }
+}
