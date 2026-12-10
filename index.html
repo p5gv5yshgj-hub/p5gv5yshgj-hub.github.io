@@ -461,6 +461,15 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 @keyframes rsIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .rsc-top{display:flex;align-items:center;gap:12px}.rsc-av{width:54px;height:54px;border-radius:14px;background:rgba(255,210,63,.15);display:flex;align-items:center;justify-content:center;font-size:30px}.rsc-st{margin-left:auto;font:italic 800 28px 'Barlow Condensed';color:#ffd23f;text-align:right}.rsc-st small{font-size:13px;color:var(--ink);opacity:.7}
 .rsc-road{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--bd);opacity:.5}.rsc-road.on{opacity:1}.rsc-road span{font-size:22px}.rsc-road div{flex:1}.rsc-road small{display:block;opacity:.7;font-size:12px}.rsc-road em{font-style:normal;font-size:12px;color:#d4ff3a}
+.utc.rsc .utc-in{background:linear-gradient(160deg,#1a1033 0%,#3a1c6e 45%,#0c3b4f 100%)!important;color:#fff;border-color:#7c4dff!important;position:relative;overflow:hidden}
+.utc.rsc .utc-in::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.05) 14px 15px);pointer-events:none}
+.utc.rsc.t0 .utc-in{filter:saturate(.55)}.utc.rsc.t2 .utc-in{border-color:#ffd23f!important}.utc.rsc.t3 .utc-in{background:linear-gradient(160deg,#2a0f3d,#8e24aa 50%,#ffd23f 130%)!important;border-color:#ffd23f!important}
+.utc.rsc.t4 .utc-in{background:linear-gradient(160deg,#0f0f1f,#6a1b9a 35%,#00bcd4 70%,#ffd23f 110%)!important;border-color:#fff!important;box-shadow:0 0 18px rgba(255,210,63,.6)}
+.utc.rsc .utc-ovr b,.utc.rsc .s2l b{color:#ffd23f}.utc.rsc .utc-name,.utc.rsc .utc-st b,.utc.rsc .utc-st small,.utc.rsc .utc-ft{color:#fff}
+.rsc-rib{position:absolute;top:6px;right:-26px;transform:rotate(35deg);background:#ffd23f;color:#1a1033;font:900 8px/1 'Barlow Condensed',system-ui;letter-spacing:.08em;padding:3px 26px;z-index:2}
+.rsc-tg{font:800 7px/1 'Barlow Condensed';letter-spacing:.05em;color:#ffd23f}
+.rsc-top2{display:flex;gap:12px;align-items:center}.rsc-cd{flex:0 0 auto}.rsc-big{font:italic 800 30px 'Barlow Condensed';color:#ffd23f;margin-top:4px}.rsc-big small{font-size:14px}
+.rsc-road{cursor:pointer}.rsc-road.sel{background:rgba(255,210,63,.08);border-radius:10px}.rsc-lv{padding:4px 0 10px 6px;border-bottom:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -1330,7 +1339,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 117</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 118</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3247,7 +3256,7 @@ function utAct(a,v){const u=S&&S.ut;
   if(a==='utic'){const [k,x]=v.split('|');UTICN[k]=k==='ps'?x:+x;return render()}
   if(a==='utico'){const n=(($('#uicn')||{}).value||'').trim();if(!n)return toast('Bitte gib deiner Ikone einen Namen');if(u.ico)return;u.ico={...UTICN,n,lv:60,ti:0,prog:0,lock:0,num:10};u.own[UTICO]=1;utXP(100,'ikone');save();render();return celebrate({trophy:1,kick:'IKONE',t:n,s:'Deine Legende ist geboren – Start bei 60.',col:'#d8c08a'})}
   if(a==='utal'){const [k,x]=v.split('|');if(k==='root'){UTAL.lv='root';UTAL.x=null}else if(k==='flt')UTAL.flt=x;else{UTAL.lv=k;UTAL.x=k==='land'?x:+x;UTAL.flt='all'}UTAL.q='';render();$('#main').scrollTop=0;return}
-  if(a==='utzsw')return utZSwap(v);if(a==='utlzsw')return utLZSwap(v);if(a==='utwmgp')return utWmgPlay();if(a==='utllp')return utLlPlay();if(a==='utwrp')return utWrPlay(v);if(a==='utwr1p')return utWr1Play(v);if(a==='utrsp')return rsStart(+v);if(a==='utr3')return r3Start();if(a==='utr3p')return r3Play(+v);if(a==='utrsh'){rsS().h=+v;save();render();return}if(a==='utwr3p')return utWr3Play(v);if(a==='utwr1c'){UTWR1I=+v;UTSPL='wr1c';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utbkp'){utBkGo(+v,+v>UTBKP?1:-1);return}if(a==='utbkc')return utBkClaim(v);if(a==='utwrl'){UTWRL=+v;UTSPL='wrl';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utadvo')return utAdvOpen(v);if(a==='utadvall')return utAdvAll();if(a==='utwmc')return utWmClaim(v);if(a==='utwmy'){UTWMY=+v;tab='utwm';render();$('#main').scrollTop=0;return}if(a==='utds'||a==='utdcol'||a==='utdkr')return utDsAct(a,v);if(a==='utdtp')return utDtPlay();if(a==='utdtc')return utDtClaim();if(a==='utstw'){UTSTW=v==='cur'?null:+v;render();$('#main').scrollTop=0;return}if(a==='utpkv'){UTPKV=v;tab='utpacks';return render()}if(a==='utalc')return utAlbClaim(v);if(a==='utspl'){if(v==='hub'||v==='mg'){MG=null;clearInterval(UTTRT)}UTSPL=v;render();$('#main').scrollTop=0;return}if(a==='utcups')return utCupStart();if(a==='utcupp')return utPlay(false,1);if(a==='utcupq')return utPlay(false,1);if(a==='utdaily')return utDailyClaim();
+  if(a==='utzsw')return utZSwap(v);if(a==='utlzsw')return utLZSwap(v);if(a==='utwmgp')return utWmgPlay();if(a==='utllp')return utLlPlay();if(a==='utwrp')return utWrPlay(v);if(a==='utwr1p')return utWr1Play(v);if(a==='utrsp')return rsStart(+v);if(a==='utr3')return r3Start();if(a==='utr3p')return r3Play(...String(v).split('-').map(Number));if(a==='utrss'){RSSEL=+v;render();return}if(a==='utrsh'){rsS().h=+v;save();render();return}if(a==='utwr3p')return utWr3Play(v);if(a==='utwr1c'){UTWR1I=+v;UTSPL='wr1c';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utbkp'){utBkGo(+v,+v>UTBKP?1:-1);return}if(a==='utbkc')return utBkClaim(v);if(a==='utwrl'){UTWRL=+v;UTSPL='wrl';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utadvo')return utAdvOpen(v);if(a==='utadvall')return utAdvAll();if(a==='utwmc')return utWmClaim(v);if(a==='utwmy'){UTWMY=+v;tab='utwm';render();$('#main').scrollTop=0;return}if(a==='utds'||a==='utdcol'||a==='utdkr')return utDsAct(a,v);if(a==='utdtp')return utDtPlay();if(a==='utdtc')return utDtClaim();if(a==='utstw'){UTSTW=v==='cur'?null:+v;render();$('#main').scrollTop=0;return}if(a==='utpkv'){UTPKV=v;tab='utpacks';return render()}if(a==='utalc')return utAlbClaim(v);if(a==='utspl'){if(v==='hub'||v==='mg'){MG=null;clearInterval(UTTRT)}UTSPL=v;render();$('#main').scrollTop=0;return}if(a==='utcups')return utCupStart();if(a==='utcupp')return utPlay(false,1);if(a==='utcupq')return utPlay(false,1);if(a==='utdaily')return utDailyClaim();
   if(a==='utsbo'){UTSBS={id:v,ids:[]};tab='utsbb';return render()}if(a==='utsbx'){UTSBS=null;tab='utsbc';return render()}
   if(a==='utsba'){const s_=utSbList().find(x=>x.id===UTSBS.id);if(UTSBS.ids.length>=s_.c)return toast('Auswahl ist voll');UTSBS.ids.push(+v);const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='utsbr'){UTSBS.ids=UTSBS.ids.filter(x=>x!==+v);const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
@@ -4506,7 +4515,7 @@ function r3Player(col,num,hero,gk){const T=THREE,M=(c,r)=>new T.MeshStandardMate
 /* ---------- Start ---------- */
 function r3Init(){if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;const T=THREE,u=S.ut,k=R3L.kit?{c:R3L.kit[0],c2:R3L.kit[1]}:utKit(u),h=rsS().h,oc=R3L.okit||rsOcol(k.c);
   const o=document.createElement('div');o.id='rs';o.className='rs r3';
-  o.innerHTML=`<canvas id="r3c"></canvas><canvas id="r3ui"></canvas><div class="rs-top"><button class="rs-x" data-rsx="1">✕</button><div><b>${R3L.m?R3L.m+'\' · '+R3L.sc:esc(R3L.top||'')}</b><small>${R3L.idx!=null?'Saison 1 · '+esc(R3L.v||''):'Rising Star · '+esc(R3L.t)}</small></div></div><div class="r3-msg" id="r3msg"></div><div class="r3-hint" id="r3hint"></div><div class="rs-ov" id="rsov"></div>`;
+  o.innerHTML=`<canvas id="r3c"></canvas><canvas id="r3ui"></canvas><div class="rs-top"><button class="rs-x" data-rsx="1">✕</button><div><b>${R3L.m?R3L.m+'\' · '+R3L.sc:esc(R3L.top||'')}</b><small>${R3L.idx!=null?'Saison '+((R3L.si||0)+1)+' · '+esc(R3L.v||''):'Rising Star · '+esc(R3L.t)}</small></div></div><div class="r3-msg" id="r3msg"></div><div class="r3-hint" id="r3hint"></div><div class="rs-ov" id="rsov"></div>`;
   document.body.appendChild(o);o.querySelector('[data-rsx]').onclick=()=>r3Quit();
   const cv=o.querySelector('#r3c'),ui=o.querySelector('#r3ui');let ren;
   try{ren=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){o.remove();return toast('Dein Gerät unterstützt kein WebGL.')}
@@ -4793,9 +4802,9 @@ function r3GoalM(sc){const T=THREE,wm=new T.MeshStandardMaterial({color:0xffffff
   [-R3PX,R3PX].forEach(x=>{const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(-D,0);sh.lineTo(-TD,R3PH);sh.lineTo(0,R3PH);const g=new T.ShapeGeometry(sh),uv=g.attributes.uv,ps=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,-ps.getX(i)/.14,ps.getY(i)/.14);
     const m=mk(1,1);m.map.repeat.set(1,1);const s=new T.Mesh(g,m);s.rotation.y=-Math.PI/2;s.position.set(x,0,0);sc.add(s)});
   return{back,base:Float32Array.from(bg.attributes.position.array)}}
-function r3Stadium(sc){const T=THREE,k=S&&S.ut?utKit(S.ut):{c:'#d22b2b',c2:'#fff'};
+function r3Stadium(sc){const T=THREE,k=R3L.ckit?{c:R3L.ckit[0],c2:R3L.ckit[1]}:R3L.kit?{c:R3L.kit[0],c2:R3L.kit[1]}:S&&S.ut?utKit(S.ut):{c:'#d22b2b',c2:'#fff'};
   const conc=new T.MeshStandardMaterial({color:0x5d636e,roughness:.95}),dark=new T.MeshStandardMaterial({color:0x22262e,roughness:.9}),seatM=new T.MeshStandardMaterial({color:new T.Color(k.c).multiplyScalar(.55),roughness:.8});
-  const ROWS=22,SD=.85,SH=.5;const people=[];
+  const ROWS=R3L.rows||22,SD=.85,SH=.5;const people=[];
   const stand=(x0,z0,len,dirx,dirz,ox,oz)=>{const g=new T.Group();for(let r=0;r<ROWS;r++){const st=new T.Mesh(new T.BoxGeometry(len,SH,SD),r%2?conc:seatM);st.position.set(0,1.4+r*SH,-(r*SD));st.receiveShadow=false;g.add(st)}
     const wall=new T.Mesh(new T.BoxGeometry(len,1.4,.3),dark);wall.position.set(0,.7,.45);g.add(wall);
     const back=new T.Mesh(new T.BoxGeometry(len,6,.4),dark);back.position.set(0,1.4+ROWS*SH+2.5,-(ROWS*SD)-.2);g.add(back);
@@ -4803,8 +4812,8 @@ function r3Stadium(sc){const T=THREE,k=S&&S.ut?utKit(S.ut):{c:'#d22b2b',c2:'#fff
     const lip=new T.Mesh(new T.BoxGeometry(len+2,.25,.25),new T.MeshBasicMaterial({color:0xfff6d8}));lip.position.set(0,1.4+ROWS*SH+5.3,-(ROWS*SD)*.25);g.add(lip);
     for(let s=-len/2+6;s<len/2;s+=14){const c=new T.Mesh(new T.CylinderGeometry(.18,.22,6,8),dark);c.position.set(s,1.4+ROWS*SH+2.4,-(ROWS*SD)*.3);g.add(c)}
     g.position.set(ox,0,oz);g.rotation.y=Math.atan2(dirx,dirz);sc.add(g);g.updateMatrixWorld(true);
-    for(let r=0;r<ROWS;r++)for(let s=-len/2+.4;s<len/2-.3;s+=.62){if(Math.random()<.1)continue;const v=new T.Vector3(s+(Math.random()-.5)*.12,1.4+r*SH+SH/2,-(r*SD)-.1);v.applyMatrix4(g.matrixWorld);people.push([v.x,v.y,v.z,g.rotation.y])}};
-  stand(0,0,96,0,1,0,-9);stand(0,0,110,1,0,-40,46);stand(0,0,110,-1,0,40,46);
+    for(let r=0;r<ROWS;r++)for(let s=-len/2+.4;s<len/2-.3;s+=.62){if(Math.random()>(R3L.fill||.9))continue;const v=new T.Vector3(s+(Math.random()-.5)*.12,1.4+r*SH+SH/2,-(r*SD)-.1);v.applyMatrix4(g.matrixWorld);people.push([v.x,v.y,v.z,g.rotation.y])}};
+  stand(0,0,96,0,1,0,-9);if((R3L.sides??2)>0)stand(0,0,110,1,0,-40,46);if((R3L.sides??2)>1)stand(0,0,110,-1,0,40,46);
   const n=people.length,bg=new T.BoxGeometry(.44,.62,.3);bg.translate(0,.31,0);const hg=new T.SphereGeometry(.13,8,6);hg.translate(0,.78,0);
   const bm=new T.InstancedMesh(bg,new T.MeshStandardMaterial({roughness:.85}),n),hm=new T.InstancedMesh(hg,new T.MeshStandardMaterial({roughness:.8}),n);
   const C=[k.c,k.c,k.c,k.c2,'#1e5bd8','#f2f2f2','#2b2b2b','#ffd23f','#3a7bd5','#c0392b','#16a085'].map(c=>new T.Color(c)),SK=R3SKIN.map(c=>new T.Color(c)),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),Sc=new T.Vector3(1,1,1);
@@ -4851,7 +4860,7 @@ function r3CamHold(f){return[new THREE.Vector3(f.x*.62,5.9+Math.min(2.2,f.z*.08)
 r3Cam=function(dt,snap){const R=R3,F=R.fly;if((F&&F.shot&&R.so&&R.st!=='end')||R.st==='goal'||(R.st==='end'&&R.so))return _r3CamV112(dt,snap);
   const b=R.ball.p,[cp,cl]=r3CamHold({x:b.x,z:b.z}),k=snap?1:1-Math.exp(-dt*2.6);R.cp.lerp(cp,k);R.cl.lerp(cl,k);R.cam.position.copy(R.cp);
   if(R.shake>0){R.shake=Math.max(0,R.shake-dt*1.4);const s=R.shake*.35;R.cam.position.x+=(Math.random()-.5)*s;R.cam.position.y+=(Math.random()-.5)*s}
-  R.cam.lookAt(R.cl);R.fovK=Math.max(0,(R.fovK||0)-dt*1.6);const fv=R.cam.fov0-7*Math.sin(Math.min(1,R.fovK)*Math.PI);if(Math.abs(R.cam.fov-fv)>.01){R.cam.fov=fv;R.cam.updateProjectionMatrix()}
+  R.cam.lookAt(R.cl);R.fovK=Math.max(0,(R.fovK||0)-dt*1.6);const fv=R.cam.fov0*(R.cornerCam?1.22:1)-7*Math.sin(Math.min(1,R.fovK)*Math.PI);if(Math.abs(R.cam.fov-fv)>.01){R.cam.fov=fv;R.cam.updateProjectionMatrix()}
   R.sun.position.set(R.cl.x-18,38,R.cl.z+26);R.sun.target.position.set(R.cl.x,0,R.cl.z)};
 /* Jubel: Zuschauer springen */
 const _r3FxV112=r3Fx;
@@ -5019,7 +5028,7 @@ function rs1Open(i){return i===0||(rsCar().s1[i-1]||0)>=1}
 function r3Award(st){const r=rsS(),c=rsCar(),i=R3L.idx;if(i==null){return 3}const old=c.s1[i]||0;if(st>old)c.s1[i]=st;r.g1=r.g1||{};const g=r.g1[i]||0;let gain=0;if(st>g){gain=st-g;r.g1[i]=st;utStarAdd(gain);S.ut.coins+=gain*2000}save();R3.gain=gain;R3.oldH=old;return old}
 function r3Play(i){if(!rs1Open(i))return;const L=RS1[i];for(const k in R3L)delete R3L[k];Object.assign(R3L,L,{idx:i,kit:RSCLUB.kit,skip:0});r3Start()}
 /* Story vor dem Spiel, dann Ziele */
-r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON 1 · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · vom Spieler ziehen = Dribbeln</p><button class="big" id="rsgo">Anstoß</button></div>`);
+r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · vom Spieler ziehen = Dribbeln</p><button class="big" id="rsgo">Anstoß</button></div>`);
    document.getElementById('rsgo').onclick=()=>{rsOv('');R.st='hold';R.ht=0}};
   if(!L.story||L.skip)return go();r3Story(L.story,go)};
 function r3Story(lines,done){let i=0;const show=()=>{if(i>=lines.length)return done();const [k,t]=lines[i],s=RSPK[k]||['💬',''],nm=k==='me'?esc(RSH[rsS().h][0]):esc(s[1]);
@@ -5047,22 +5056,22 @@ function r3Platz(sc){const T=THREE,L=R3L,dark=new T.MeshStandardMaterial({color:
   const adt=r3Cv(1024,64,(x,W,H)=>{x.fillStyle='#f4f1e8';x.fillRect(0,0,W,H);x.font='italic 800 30px system-ui';x.textBaseline='middle';const T2=[['BÄCKEREI KOWALSKI','#b71c1c'],['GETRÄNKE RUHRPOTT','#0d47a1'],['AUTOHAUS GLÜCKAUF','#1b5e20'],['FRISEUR SCHNITTIG','#4a148c']];let px=16;T2.forEach(([s,c])=>{x.fillStyle=c;x.fillText(s,px,H/2+2);px+=x.measureText(s).width+40})});adt.wrapS=T.RepeatWrapping;
   [[0,-4.6,0,60],[-36.5,30,Math.PI/2,60],[36.5,30,-Math.PI/2,60]].forEach(([x,z,ry,w])=>{const t=adt.clone();t.needsUpdate=true;t.repeat.set(w/40,1);const m=new T.Mesh(new T.BoxGeometry(w,.8,.12),[dark,dark,dark,dark,new T.MeshStandardMaterial({map:t,roughness:.8}),dark]);m.position.set(x,.4,z);m.rotation.y=ry;sc.add(m)});
   const club=new T.Group(),hw=new T.Mesh(new T.BoxGeometry(16,4,8),new T.MeshStandardMaterial({color:0xd8cfc0,roughness:.9}));hw.position.y=2;club.add(hw);const rf=new T.Mesh(new T.ConeGeometry(10.5,3,4),new T.MeshStandardMaterial({color:0x7a2e22,roughness:.8}));rf.rotation.y=Math.PI/4;rf.scale.set(1,1,.55);rf.position.y=5.5;club.add(rf);
-  const sg=r3Cv(512,96,(x,W,H)=>{x.fillStyle='#1b5fbf';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='800 44px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('SpVgg Ruhrtal 09',W/2,H/2+2)});const sm=new T.Mesh(new T.PlaneGeometry(9,1.7),new T.MeshBasicMaterial({map:sg}));sm.position.set(0,3.1,4.02);club.add(sm);
+  const sg=r3Cv(512,96,(x,W,H)=>{const kk=R3L.kit||['#1b5fbf','#ffffff'];x.fillStyle=kk[0];x.fillRect(0,0,W,H);x.fillStyle=kk[1];x.font='800 40px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(R3L.sign||'SpVgg Ruhrtal 09',W/2,H/2+2)});const sm=new T.Mesh(new T.PlaneGeometry(9,1.7),new T.MeshBasicMaterial({map:sg}));sm.position.set(0,3.1,4.02);club.add(sm);
   for(let i=-1;i<=1;i+=2){const wnd=new T.Mesh(new T.PlaneGeometry(2.4,1.4),new T.MeshStandardMaterial({color:0x8fb3d1,roughness:.2,metalness:.3}));wnd.position.set(i*5,1.6,4.02);club.add(wnd)}
-  club.position.set(-26,0,-18);club.rotation.y=.35;sc.add(club);
+  club.position.set(-26,0,-18);club.rotation.y=.35;if(L.venue!=='klein')sc.add(club);
   const trunk=new T.MeshStandardMaterial({color:0x5b4030,roughness:1}),leaf=[0x2f6b2a,0x3c7d33,0x2a5c26].map(c=>new T.MeshStandardMaterial({color:c,roughness:1}));
   const tree=(x,z,s)=>{const t=new T.Mesh(new T.CylinderGeometry(.25*s,.35*s,3*s,6),trunk);t.position.set(x,1.5*s,z);sc.add(t);const c=new T.Mesh(new T.IcosahedronGeometry(2.6*s,1),leaf[Math.random()*3|0]);c.position.set(x,4.2*s,z);c.scale.y=1.2;sc.add(c)};
-  for(let x=-60;x<=60;x+=5.5)tree(x+(Math.random()-.5)*2,-14-Math.random()*8,.9+Math.random()*.6);for(let z=-6;z<=90;z+=6){tree(-47-Math.random()*6,z,.9+Math.random()*.5);tree(47+Math.random()*6,z,.9+Math.random()*.5)}
+  if(L.venue!=='klein')for(let x=-60;x<=60;x+=5.5)tree(x+(Math.random()-.5)*2,-14-Math.random()*8,.9+Math.random()*.6);for(let z=-6;z<=90;z+=6){tree(-47-Math.random()*6,z,.9+Math.random()*.5);tree(47+Math.random()*6,z,.9+Math.random()*.5)}
   [[-38,-6],[38,-6],[-38,60],[38,60]].forEach(([x,z])=>{const p=new T.Mesh(new T.CylinderGeometry(.15,.2,16,6),dark);p.position.set(x,8,z);sc.add(p);const l=new T.Mesh(new T.BoxGeometry(2.4,1.2,.4),new T.MeshBasicMaterial({color:0xfffbe8}));l.position.set(x,16,z);l.lookAt(0,0,25);sc.add(l)});
   if(L.venue==='training'){const cm=new T.MeshStandardMaterial({color:0xff6d00,roughness:.6});[[-6,30],[-3,30],[0,30],[3,30],[6,30],[-12,8],[12,8],[-14,14],[14,14]].forEach(([x,z])=>{const c=new T.Mesh(new T.ConeGeometry(.16,.35,12),cm);c.position.set(x,.175,z);c.castShadow=true;sc.add(c)});
     const coach=r3Player(['#455a64','#263238'],'',0,0);coach.g.position.set(-11,0,14);coach.g.rotation.y=Math.PI/2+.4;coach.arms[0].sd.rotation.set(-.3,0,.5);coach.arms[1].sd.rotation.set(-.3,0,-.5);sc.add(coach.g);R3TMP.coach=coach}
   const n=L.venue==='training'?0:Math.min(400,L.fans||60),people=[];
   for(let i=0;i<n;i++){const side=Math.random();let x,z,ry;if(side<.5){x=(Math.random()-.5)*70;z=-7.7-Math.random()*1.6;ry=0}else if(side<.75){x=-40.8-Math.random()*1.5;z=-2+Math.random()*50;ry=Math.PI/2}else{x=40.8+Math.random()*1.5;z=-2+Math.random()*50;ry=-Math.PI/2}people.push([x,0,z,ry])}
   if(n){const bg=new T.BoxGeometry(.46,1.15,.3);bg.translate(0,.6,0);const hg=new T.SphereGeometry(.13,8,6);hg.translate(0,1.36,0);const bm=new T.InstancedMesh(bg,new T.MeshStandardMaterial({roughness:.85}),n),hm=new T.InstancedMesh(hg,new T.MeshStandardMaterial({roughness:.8}),n);
-    const C=['#1b5fbf','#1b5fbf','#ffffff','#2b2b2b','#6d4c41','#455a64','#c62828','#ffd23f','#2e7d32'].map(c=>new T.Color(c)),SK=R3SKIN.map(c=>new T.Color(c)),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),Sc=new T.Vector3();
+    const C=[(R3L.ckit||R3L.kit||['#1b5fbf'])[0],(R3L.ckit||R3L.kit||['#1b5fbf'])[0],'#ffffff','#2b2b2b','#6d4c41','#455a64','#c62828','#ffd23f','#2e7d32'].map(c=>new T.Color(c)),SK=R3SKIN.map(c=>new T.Color(c)),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),Sc=new T.Vector3();
     people.forEach((p,i)=>{E.set(0,p[3]+(Math.random()-.5)*.5,0);Q.setFromEuler(E);V.set(p[0],0,p[2]);const s=.85+Math.random()*.25;Sc.set(s,s,s);M.compose(V,Q,Sc);bm.setMatrixAt(i,M);hm.setMatrixAt(i,M);bm.setColorAt(i,C[Math.random()*C.length|0]);hm.setColorAt(i,SK[Math.random()*4|0])});
     bm.castShadow=true;sc.add(bm,hm);R3TMP.crowd={bm,hm,people,n}}else R3TMP.crowd=null}
-r3Stadium=(f=>function(sc){if(R3L.venue)return r3Platz(sc);return f(sc)})(r3Stadium);
+r3Stadium=(f=>function(sc){if(['platz','training','nlz'].includes(R3L.venue))return r3Platz(sc);return f(sc)})(r3Stadium);
 /* Karriere-Übersicht */
 rsTile=function(){const r=rsS(),n=rsCarStars();return `<button class="uttile uthc rstile" data-a="utspl" data-v="rs"><span class="uttile-ic">🌟</span><div><b>Rising Star</b><small>Deine Karriere – vom Bolzplatz zum Weltstar</small><em>Saison 1 · ${n}/${RS1.length*3} ⭐ · ${esc(RSH[r.h][0])}</em></div></button>`};
 rsView=function(){const r=rsS(),c=rsCar(),n=rsCarStars(),h=RSH[r.h];const age=16,club=RSCLUB.n;
@@ -5100,6 +5109,360 @@ function r3AimLob(p0,v,w,P){let vv={...v},best={e:1e9,v};for(let i=0;i<8;i++){co
 /* Linienfarbe: außerhalb der Schussreichweite orange */
 r3UI=(f=>function(){f();const R=R3;if(!R||R.st!=='draw'||R.drawMode==='run'||!R.pts.length)return;const b=R.ball.p;if(Math.hypot(b.x,b.z)<=R3SR||R.air>0)return;const E=R.pts[R.pts.length-1],gp=r3GP(r3Ray(E[0],E[1]));
   if(gp&&gp.y>-.05&&gp.y<R3PH+1.6&&Math.abs(gp.x)<R3PX+2.6){const x=R.ui.getContext('2d');x.font='800 13px system-ui';x.textAlign='center';x.fillStyle='#ffb74d';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=4;x.fillText('Zu weit für einen Schuss',E[0],E[1]-22);x.shadowBlur=0}})(r3UI);
+
+/* ===== v118: Karriere-Engine für 20 Saisons, Freistoß/Elfmeter, Flutlicht/Regen, Rising-Star-Karte ===== */
+const RSLAND={GER:'Deutschland',ESP:'Spanien',GHA:'Ghana',ENG:'England',ITA:'Italien'},RSNKIT={GER:['#f4f4f4','#111111'],ESP:['#c8102e','#ffd23f'],GHA:['#f4f4f4','#006b3f'],ENG:['#f4f4f4','#1d3c8f'],ITA:['#1f5fbf','#ffffff']};
+const RSG_EU=['Frankreich','Niederlande','Portugal','Kroatien','Dänemark','Belgien'],RSG_AF=['Senegal','Nigeria','Ägypten','Kamerun','Elfenbeinküste','Marokko'];
+Object.assign(RSPK,{lq:['👩‍🏫','Coach Lindqvist'],mv:['😤','Marvin'],oh:['🧔','Olli Hackmann'],br:['💼','Herr Brenner'],sv:['🧑‍💼','Trainer Svensson'],kb:['🎤','Reporterin Kim Becker'],nt:['🎖️','Nationaltrainer'],u2:['📋','U21-Trainer'],dr:['🩺','Dr. Aydin'],ha:['🎩','Coach Harrington'],jw:['🦁','Jack Whitmore'],no:['🧒','Noah'],pa:['👨','Papa'],rv:['🧥','Trainer Valdés'],fa:['📣','Die Fans']});
+const rsHero=()=>RSH[rsS().h],rsNat=()=>rsHero()[1];
+function rsTx(s){const n=rsNat(),G=n==='GHA'?RSG_AF:RSG_EU;return String(s).replace(/\{N\}/g,rsHero()[0].split(' ')[0]).replace(/\{LAND\}/g,RSLAND[n]).replace(/\{TURNIER\}/g,n==='GHA'?'Afrika-Cup':'Europameisterschaft').replace(/\{G(\d)\}/g,(_,i)=>G[(+i-1)%G.length])}
+/* ---------- Szenario-Bausteine ---------- */
+const RSOBJ={hg:['Tor deines Rising Stars',S=>S.hg],ha:['Vorlage deines Rising Stars',S=>S.ha],hgha:['Tor oder Vorlage deines Rising Stars',S=>S.hg||S.ha],curve:['Tor mit Effet',S=>S.curve],chg:['Effet-Tor deines Rising Stars',S=>S.hg&&S.curve],
+ drib:['Tor nach Dribbling deines Rising Stars',S=>S.hg&&S.drib],p1:['Höchstens 1 Pass',S=>S.p<=1],p2:['Höchstens 2 Pässe',S=>S.p<=2],p3:['Höchstens 3 Pässe',S=>S.p<=3],one:['Doppelpass vor dem Tor',S=>S.one],
+ d18:['Tor aus über 18 Metern',S=>S.hg&&S.dist>=18],d20:['Tor aus über 20 Metern',S=>S.hg&&S.dist>=20],d22:['Tor aus über 22 Metern',S=>S.hg&&S.dist>=22],d25:['Tor aus über 25 Metern',S=>S.hg&&S.dist>=25],
+ vol:['Direktabnahme',S=>S.vol],head:['Kopfball-Tor',S=>S.head],vh:['Tor nach Flanke (Kopf oder direkt)',S=>S.vol||S.head],fkd:['Freistoß direkt verwandelt',S=>S.hg&&S.p===0],top:['Tor ins obere Drittel',S=>(S.gy||0)>1.6],
+ eck:['Tor in die Ecke',S=>Math.abs(S.gx||0)>2.4],eckh:['Hoch in die Ecke',S=>Math.abs(S.gx||0)>2.4&&(S.gy||0)>1.4],flat:['Flach ins Eck',S=>Math.abs(S.gx||0)>2.4&&(S.gy||0)<.6]};
+const RSTPL={
+ solo:{d:'Allein vor dem Keeper – mach ihn rein.',o:['curve','d18']},duo:{d:'Zu zweit gegen die Abwehr. Spielt euch frei!',o:['ha','p2']},konter:{d:'Ballgewinn! Konter – jetzt muss es schnell gehen.',o:['hg','p2']},
+ fluegel:{d:'Außen frei. Flanke in die Mitte oder selbst rein.',o:['vh','head']},flanke:{d:'Der Flügelspieler hat den Ball – lauf in den Strafraum ein.',o:['hg','vh']},ecke:{d:'Ecke! Bring den Ball auf den Kopf.',o:['hg','head']},
+ box:{d:'Der Strafraum ist dicht. Finde die Lücke!',o:['hg','curve']},doppel:{d:'Die Abwehr steht eng. Ein Doppelpass öffnet die Tür.',o:['one','hg']},distanz:{d:'Die Abwehr steht tief. Probier es aus der Distanz!',o:['d20','chg']},
+ press:{d:'Hohes Pressing. Dribbel dich frei!',o:['drib','p3']},fk:{d:'Freistoß! Über die Mauer oder um sie herum.',o:['fkd','top']},pen:{d:'Elfmeter. Du gegen den Keeper.',o:['eck','eckh']}};
+function rsRng(s){let x=s%2147483647;if(x<=0)x+=2147483646;return()=>(x=x*16807%2147483647)/2147483647}
+function rsScen(tpl,df,seed,M){const r=rsRng(seed),j=a=>(r()-.5)*a,H=(x,z,o)=>Object.assign({x,z,hero:1,num:8},o||{}),m=(i,x,z,run,o)=>Object.assign({x,z,run,num:[9,11,10,7][i],n:M[i]||''},o||{}),D=(x,z,role)=>({x,z,role}),hard=df>.5,vh=df>.75;let tm,op,ex={};
+ switch(tpl){
+ case'solo':tm=[H(j(10),19+r()*5)];op=df>.3?[D(j(4),tm[0].z+6,'press')]:[];break;
+ case'duo':tm=[H(-4+j(2),24),m(0,7+j(2),22,[4,10])];op=[D(1,17,'mark')];if(hard)op.push(D(0,10,'zone'));if(vh)op.push(D(-3,20,'press'));break;
+ case'konter':tm=[H(j(4),40),m(1,-14,36,[-9,12]),m(0,14,36,[9,12])];op=[D(-5,22,'zone'),D(5,22,'zone'),D(0,46,'press')];if(hard)op.push(D(0,13,'zone'));break;
+ case'fluegel':{const s=r()<.5?1:-1;tm=[H(15*s,20),m(0,-3*s,14,[0,6]),m(2,4*s,22,[3*s,11])];op=[D(-1*s,12,'mark'),D(12*s,17,'press'),D(4*s,8,'zone')];if(hard)op.push(D(3*s,18,'mark'));break}
+ case'flanke':{const s=r()<.5?1:-1;tm=[m(1,16*s,18,null,{hero:0}),H(-2*s,17,{run:{x:0,z:7}}),m(0,-8*s,14,[-5*s,8])];tm[1].run=[0,7];op=[D(-1*s,13,'mark'),D(-6*s,12,'mark'),D(2*s,6,'zone'),D(13*s,15,'press')];if(hard)op.push(D(0,10,'zone'));break}
+ case'ecke':{const s=r()<.5?1:-1;tm=[m(1,33.4*s,.7,null),H(2,13,{run:[0,6]}),m(0,-3,12,[-2,5]),m(2,6,11,[4,4])];op=[D(1,10,'mark'),D(-2,9,'mark'),D(5,9,'mark'),D(0,3,'zone')];if(hard)op.push(D(-4,5,'zone'));ex.corner=1;break}
+ case'box':tm=[H(j(4),24),m(1,-8,16,[-6,9]),m(0,8,16,[6,9]),m(2,0,18,[1,11])];op=[D(-5,13,'mark'),D(5,13,'mark'),D(0,20,'press'),D(0,9,'zone')];if(hard)op.push(D(3,6,'zone'));break;
+ case'doppel':tm=[H(-3+j(2),26),m(2,4,22,null),m(1,-10,18,[-6,10])];op=[D(-2,22,'press'),D(4,18,'mark'),D(0,12,'zone')];if(hard)op.push(D(-6,13,'mark'));break;
+ case'distanz':tm=[H(j(6),26+r()*2),m(1,-10,20,[-7,12]),m(0,10,20,[7,12])];op=[D(-3,16,'zone'),D(3,16,'zone'),D(8,18,'mark'),D(-8,18,'mark')];if(vh)op.push(D(0,21,'press'));break;
+ case'press':tm=[H(j(4),32),m(1,-9,24,[-6,10]),m(0,9,24,[6,10]),m(2,0,22,[1,12])];op=[D(1,29,'press'),D(-3,27,'press'),D(-7,18,'mark'),D(7,18,'mark'),D(0,12,'zone')];break;
+ case'fk':{const fx=j(16),fz=19+r()*6,dl=Math.hypot(fx,fz),ux=-fx/dl,uz=-fz/dl,cx=fx+ux*9.15,cz=fz+uz*9.15,n=3+Math.round(df*2);tm=[H(fx,fz),m(0,-4+j(2),9,[-3,6]),m(2,4+j(2),9,[3,6])];op=[];
+   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.62+(fx>0?-.3:.3);op.push(D(cx+(-uz)*o,cz+ux*o,'wall'))}op.push(D(-3,8,'mark'),D(4,8,'mark'));ex.fk=1;break}
+ case'pen':tm=[H(0,11.3)];op=[];ex.pen=1;break}
+ return{tm,op,...ex}}
+/* Vereinsfarben aus dem Namen */
+const RSKITS={'Trainingsleibchen':['#ffd23f','#1b1b1b'],'TSV Isarstadt':['#c8102e','#ffffff'],'Borussia Emschertal':['#1b7a3e','#ffffff'],'Hansa Nordküste':['#0d47a1','#ffffff'],'FC Elbhafen':['#ffffff','#c8102e'],'VfB Neckartal':['#ffffff','#c8102e'],'Hertha Spreeufer':['#1e5bd8','#ffffff'],'Eintracht Mainau':['#111111','#c8102e'],'Fortuna Rheinufer':['#c8102e','#ffffff'],'SV Westfalenhort':['#ff8f00','#1b1b1b'],'1. FC Rheinhafen':['#8e1b1b','#ffffff'],
+ 'London Royals':['#14234b','#ffffff'],'CF Real Valmar':['#f4f4f4','#5b2c83'],'Inter Lumbardia':['#1f3fbf','#111111'],'Paris Étoile':['#1a2b5f','#d22b2b'],'AFC Amstel':['#d22b2b','#ffffff'],'Sporting Tejo':['#1b7a3e','#ffffff'],'Galata Bosporus':['#ffb300','#c62828'],'Atlètic Marina':['#1a3d8f','#b71c1c'],
+ 'Mersey Rovers':['#c62828','#ffffff'],'Northbridge United':['#6a1b9a','#ffd23f'],'Thames Athletic':['#7b1fa2','#90caf9'],'Midland Wolves':['#ff8f00','#111111'],'Manchester Crowns':['#64b5f6','#ffffff'],'FC Glückauf Ruhrstadt':['#f2c200','#111111'],'SpVgg Ruhrtal 09':['#1b5fbf','#ffffff']};
+function rsOKit(name,own){let k=null;Object.keys(RSKITS).forEach(n=>{if(name.includes(n))k=RSKITS[n]});if(!k){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))>>>0;const P=[['#2e7d32','#ffffff'],['#c62828','#111111'],['#ff8f00','#1b1b1b'],['#6a1b9a','#ffffff'],['#111111','#ffffff'],['#00838f','#ffffff'],['#d84315','#ffffff'],['#f9a825','#1b1b1b'],['#455a64','#ffffff']];k=P[h%P.length]}
+  if(own&&Math.hypot(...[0,1,2].map(i=>parseInt(k[0].substr(1+2*i,2),16)-parseInt(own[0].substr(1+2*i,2),16)))<150)k=[k[1]==='#ffffff'?'#ffffff':k[1],k[0]];return k}
+/* Level aus kompakter Beschreibung bauen: [Titel, Gegner/Ort, Minute, Stand, Vorlage, Optionen, Story, Nachsatz] */
+const RSB={};
+function rsBuild(si){if(RSB[si])return RSB[si];const SZ=RSSEAS[si];if(si===0){RSB[0]=RS1.map(L=>Object.assign({},L,{si:0}));return RSB[0]}
+  const out=SZ.lv.map((a,li)=>{const [t,v,mn,sc,tpl,o,st,af]=a,O=o||{},df=Math.min(1,(SZ.df||0)+li*.015),T=RSTPL[tpl],sce=rsScen(tpl,df,si*1000+li*37+7,SZ.mates||[]),fl=O.f||'',nat=O.nat||SZ.nat;
+   let venue=fl.includes('t')?'training':fl.includes('p')?'platz':fl.includes('k')?'klein':O.venue||SZ.venue;const kit=nat?null:(O.kit||SZ.kit),opp=String(v).replace(/^vs\.\s*/,'');
+   const ob=(O.o||T.o).map(k=>RSOBJ[k]);
+   return Object.assign({t,v:rsTx(v),m:mn,sc,top:mn?null:(venue==='training'?'Training':'Spiel'),venue,night:fl.includes('n'),rain:fl.includes('r'),natKit:!!nat,kit,okit:fl.includes('t')?rsOKit('Trainingsleibchen',kit||['#ffffff']):rsOKit(opp,kit||['#ffffff']),
+     rows:O.rows||SZ.rows,fill:O.fill||SZ.fill,sides:O.sides??SZ.sides,fans:O.fans||SZ.fans,sign:O.sign||SZ.sign,ckit:O.home?null:(fl.includes('w')?rsOKit(opp):null),
+     gkr:1.3-df*.45,gks:.85+df*.3,sp:4.3+df*1.4,d:O.d||T.d,story:st||[],after:af,s2:ob[0],s3:ob[1],si},sce)});RSB[si]=out;return out}
+function rsLevel(si,li){return rsBuild(si)[li]}
+/* ---------- Fortschritt (pro Rising Star) ---------- */
+rsCar=function(h){const r=rsS();r.car=r.car||{};h=h==null?r.h:h;const c=r.car[h]=r.car[h]||{};if(c.s1&&!c.s){c.s={0:c.s1}}delete c.s1;c.s=c.s||{};c.fin=c.fin||{};if(r.g1&&!r.g){r.g={0:r.g1}}delete r.g1;r.g=r.g||{};return c};
+const rsLvSt=(si,li,h)=>((rsCar(h).s[si]||{})[li]||0);
+function rsSeasonDone(si,h){return RSSEAS[si]&&rsBuild(si).every((_,li)=>rsLvSt(si,li,h)>=1)}
+function rsSeasonOpen(si,h){return si===0||rsSeasonDone(si-1,h)}
+function rsLvOpen(si,li,h){return rsSeasonOpen(si,h)&&(li===0||rsLvSt(si,li-1,h)>=1)}
+rsCarStars=function(h){const c=rsCar(h);let n=0;Object.values(c.s).forEach(o=>Object.values(o).forEach(v=>n+=v));return n};
+rs1Open=i=>rsLvOpen(0,i);
+r3Award=function(st){const r=rsS(),c=rsCar(),si=R3L.si||0,i=R3L.idx;if(i==null)return 3;c.s[si]=c.s[si]||{};const old=c.s[si][i]||0;if(st>old)c.s[si][i]=st;r.g=r.g||{};r.g[si]=r.g[si]||{};const g=r.g[si][i]||0;let gain=0;
+  if(st>g){gain=st-g;r.g[si][i]=st;utStarAdd(gain);S.ut.coins+=gain*2000}const u=S.ut;const had=!!u.own[UTRSC];u.own[UTRSC]=1;if(!had)setTimeout(()=>toast('🌟 Deine Rising-Star-Karte ist jetzt in deinem Verein!'),2500);save();R3.gain=gain;R3.oldH=old;return old};
+r3Play=function(si,li){if(li==null){li=si;si=0}if(!rsLvOpen(si,li))return;const L=rsLevel(si,li),h=rsS().h,nat=RSH[h][1];for(const k in R3L)delete R3L[k];
+  Object.assign(R3L,L,{idx:li,si,skip:0,kit:L.natKit?RSNKIT[nat]:(L.kit||RSCLUB.kit)});if(L.natKit)R3L.okit=rsOKit(L.v,R3L.kit);r3Start()};
+/* ---------- Story mit Platzhaltern ---------- */
+r3Story=(f=>function(lines,done){return f(lines.map(([k,t])=>[k,rsTx(t)]),done)})(r3Story);
+/* ---------- Ergebnis / Weiter ---------- */
+r3Result=function(){const R=R3,L=R3L,z=R.res;R.st='end';const si=L.si||0,lv=rsBuild(si),last=L.idx===lv.length-1,af=L.after,sp=af&&(RSPK[af[0]]||['💬','']),p=utRsP(),nr=p?p.r:1;
+  rsOv(`<div class="rs-card rs-win"><span class="badge">TOR! ${esc(z.sc)}</span><h2>${last?'Saisonfinale gewonnen!':'Sieg!'}</h2><div class="rs-stars">${[1,2,3].map(i=>`<i class="${i<=z.st?'on':''}" style="animation-delay:${i*.25}s">★</i>`).join('')}</div>
+   ${af?`<div class="rs-sp sm"><span class="rs-av">${sp[0]}</span><div><b>${esc(af[0]==='me'?RSH[rsS().h][0]:sp[1])}</b><p>${esc(rsTx(af[1]))}</p></div></div>`:''}
+   <div class="rs-obj"><div class="ok">✓ Tor erzielt</div><div class="${z.a?'ok':''}">${z.a?'✓':'✗'} ${esc(L.s2[0])}</div><div class="${z.c?'ok':''}">${z.c?'✓':'✗'} ${esc(L.s3[0])}</div></div>
+   <p class="lbl">${R.gain?`+${R.gain} ⭐ für den Sternenpass · +${(R.gain*2000).toLocaleString('de-DE')} 🪙`:z.st>(R.oldH||0)?'Neuer Bestwert! (Diese Sterne gab es schon mit einem anderen Rising Star.)':'Keine neuen Sterne – dein Bestwert bleibt.'}</p>
+   <p class="lbl" style="margin-top:0">🌟 Rising-Star-Karte: <b style="color:#ffd23f">${String(nr).padStart(2,'0')}</b></p>
+   <div class="row2" style="gap:8px"><button class="chip" id="r3re">Nochmal</button>${L.idx!=null?`<button class="chip on" id="r3nx">${last?'Saisonfinale ›':'Nächstes Spiel ›'}</button>`:''}<button class="chip" id="r3q">Übersicht</button></div></div>`);r3Btns()};
+r3Btns=function(){const a=document.getElementById('r3re'),q=document.getElementById('r3q'),n=document.getElementById('r3nx');if(a)a.onclick=()=>{R3L.skip=1;r3Quit(1);r3Start()};if(q)q.onclick=()=>r3Quit();
+  if(n)n.onclick=()=>{const si=R3L.si||0,i=R3L.idx,lv=rsBuild(si);if(i===lv.length-1){const end=si===0?RS1END:RSSEAS[si].end||[];r3Story(end,()=>{rsCar().fin[si]=1;save();r3Quit()})}else{r3Quit(1);r3Play(si,i+1)}}};
+r3Goal=(f=>function(){const R=R3;if(R&&!R.done&&R.inNet){R.S.gx=R.inNet.x;R.S.gy=R.inNet.y}f()})(r3Goal);
+/* ---------- Freistoß-Mauer & Elfmeter ---------- */
+r3Kick=(f=>function(k){f(k);const R=R3;if(R.fly&&R.fly.shot)R.P.forEach(p=>{if(p.role==='wall')p.jump=.6})})(r3Kick);
+r3GkPlan=(f=>function(g,c){if(!R3L.pen)return f(g,c);const s=Math.sign(c.x)||1,r=Math.random();let gx;if(Math.abs(c.x)<1.1&&r<.35)gx=0;else gx=r<.5?s*2.3:-s*2.3;f(g,{x:gx,y:Math.max(.4,Math.min(1.6,c.y)),t:c.t});if(g.dive)g.dive.d=.03})(r3GkPlan);
+r3Anim=(f=>function(dt){f(dt);R3.P.forEach(p=>{if(p.jump>0){p.jump-=dt;p.jy=Math.max(0,Math.sin((.6-p.jump)/.6*Math.PI))*.5;p.g.position.y=p.jy;p.arms[0].sd.rotation.z=-.4-1.6*p.jy*2;p.arms[1].sd.rotation.z=.4+1.6*p.jy*2}else if(p.jy){p.jy=0;p.g.position.y=0}})})(r3Anim);
+/* ---------- Flutlicht & Regen ---------- */
+r3Init=(f=>function(){f();const R=R3;if(!R)return;const T=THREE,L=R3L;
+  if(L.night){R.sc.background=r3Cv(16,512,(x,W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03060f');g.addColorStop(.55,'#0d1a33');g.addColorStop(1,'#1d2f4f');x.fillStyle=g;x.fillRect(0,0,W,H)});
+    R.sun.intensity=1.25;R.sun.color.set(0xe8f0ff);R.ren.toneMappingExposure=.95;R.sc.children.forEach(o=>{if(o.isHemisphereLight){o.intensity=.55;o.color.set(0x9fb4d8);o.groundColor.set(0x1c3320)}});
+    const fl=new T.DirectionalLight(0xdfe8ff,.55);fl.position.set(30,30,-10);R.sc.add(fl)}
+  if(L.rain){if(!L.night){R.sc.background=r3Cv(16,512,(x,W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5b6573');g.addColorStop(1,'#a9b2bd');x.fillStyle=g;x.fillRect(0,0,W,H)});R.sun.intensity=.9;R.ren.toneMappingExposure=.88}
+    const n=2200,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*40;pos[i*3+1]=Math.random()*20;pos[i*3+2]=(Math.random()-.5)*40}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
+    R.rain=new T.Points(g,new T.PointsMaterial({color:0xcfd8e6,size:.07,transparent:true,opacity:.6,depthWrite:false}));R.rain.frustumCulled=false;R.sc.add(R.rain)}
+  r3Size();r3Cam(1,1)})(r3Init);
+r3Fx=(f=>function(dt,rdt){f(dt,rdt);const R=R3;if(!R.rain)return;const p=R.rain.geometry.attributes.position,c=R.cl;R.rain.position.set(c.x,0,c.z);for(let i=0;i<p.count;i++){let y=p.getY(i)-rdt*16;if(y<0)y+=20;p.setY(i,y)}p.needsUpdate=true})(r3Fx);
+/* ---------- Spielorte ---------- */
+r3Stadium=(f=>function(sc){const v=R3L.venue;if(v==='klein'){r3Platz(sc);return f(sc)}return f(sc)})(r3Stadium);
+/* ---------- Rising-Star-Karte (01 bis 99) ---------- */
+const UTRSC=UTLEGB+4998;
+function rsRating(s){if(s<=0)return 1;if(s<=240)return Math.min(80,1+Math.floor(79*s/240));return Math.min(99,80+Math.floor(19*Math.pow((s-240)/360,1.5)))}
+function rsNextR(s){const r=rsRating(s);if(r>=99)return null;let k=s;while(rsRating(k)<=r&&k<700)k++;return{r:rsRating(k),need:k-s}}
+function rsClubNow(h){const c=rsCar(h);let si=0;for(let i=0;i<RSSEAS.length;i++){if(rsSeasonOpen(i,h))si=i}return RSSEAS[si]}
+function utRsP(){const u=utU();if(!u)return null;const h=(u.rs&&u.rs.h)||0,hero=RSH[h],s=rsCarStars(h),r=rsRating(s),sz=rsClubNow(h),base=utIcoAt('ZM',Math.max(r,20)).map(v=>Math.max(1,Math.round(v*r/Math.max(r,20))));
+  return{id:UTRSC,ico:1,rsc:1,n:hero[0],r,ps:'ZM',alt:UTALT.ZM||[],at:base,ar:'Rising Star',nat:utNI(hero[1]),cl:-1,lg:-1,age:16+Object.keys(rsCar(h).fin||{}).length,rare:1,num:8,sub:sz?sz.t:'',stars:s}}
+utLegP=(f=>function(id){if(+id===UTRSC)return utRsP();return f(id)})(utLegP);
+function utCardRs(p,sz,o){const nt=utNat(p),ab=['TEM','SCH','PAS','DRI','DEF','PHY'],tier=p.r>=90?'t4':p.r>=80?'t3':p.r>=60?'t2':p.r>=30?'t1':'t0',cls=`utc utc-${sz} rsc ${tier}${o.cls?' '+o.cls:''}`,da=o.a?` data-a="${o.a}" data-v="${o.v??p.id}"`:'',cb={c:'#5b2c83',c2:'#ffd23f'},rr=String(p.r).padStart(2,'0');
+  if(sz==='s')return `<div class="${cls}"${da}><div class="utc-in s2"><div class="s2l"><b>${o.hide?'?':rr}</b><span>${o.pos||p.ps}</span><i class="fl">${nt.f}</i><small class="rsc-tg">RISING</small></div>${o.chem!=null?`<div class="utc-ch c3">◆◆◆</div>`:''}<div class="s2p">${utPortrait(p,cb,54)}</div><div class="s2n">${esc(utShort(p.n,0))}</div><div class="s2st">${p.at.map(v=>`<b>${v}</b>`).join('')}</div></div></div>`;
+  return `<div class="${cls}"${da}><div class="utc-in"><div class="utc-sh"></div><span class="rsc-rib">RISING STAR</span><div class="utc-head"><div class="utc-ovr"><b>${o.hide?'?':rr}</b><span>${p.ps}</span></div><div class="utc-kit utc-por">${utPortrait(p,cb,sz==='l'?116:84)}</div></div><div class="utc-name">${esc(utShort(p.n,14))}</div><div class="utc-st">${p.at.map((v,i)=>`<div><b>${v}</b><small>${ab[i]}</small></div>`).join('')}</div><div class="utc-ft"><span class="utc-fl">${nt.f}</span><span>${nt.c}</span><i>·</i><span class="utc-lgc">★ ${p.stars||0}</span></div></div></div>`}
+utCard=(f=>function(p,sz='m',o={}){if(p&&p.rsc)return utCardRs(p,sz,o||{});return f(p,sz,o)})(utCard);
+/* ---------- Übersicht ---------- */
+rsTile=function(){const r=rsS(),n=rsCarStars(),p=utRsP();let si=0;RSSEAS.forEach((_,i)=>{if(rsSeasonOpen(i))si=i});return `<button class="uttile uthc rstile" data-a="utspl" data-v="rs"><span class="uttile-ic">🌟</span><div><b>Rising Star</b><small>Deine Karriere – vom Bolzplatz zum Weltstar</small><em>Saison ${si+1}/${RSSEAS.length} · ${n} ⭐ · Karte ${String(p?p.r:1).padStart(2,'0')}</em></div></button>`};
+let RSSEL=null;
+rsView=function(){if(S.ut&&!S.ut.own[UTRSC]&&RSH.some((_,i)=>rsCarStars(i)>0)){S.ut.own[UTRSC]=1;save()}const r=rsS(),c=rsCar(),n=rsCarStars(),h=RSH[r.h],p=utRsP(),nx=rsNextR(n);let cur=0;RSSEAS.forEach((_,i)=>{if(rsSeasonOpen(i))cur=i});const sel=RSSEL==null?cur:RSSEL,club=rsClubNow();
+  const seas=RSSEAS.map((S2,si)=>{const op=rsSeasonOpen(si),lv=op?rsBuild(si):null,st=op?lv.reduce((a,_,li)=>a+rsLvSt(si,li),0):0,done=op&&rsSeasonDone(si);
+    const head=`<div class="rsc-road ${op?'on':''} ${sel===si?'sel':''}" ${op?`data-a="utrss" data-v="${si}"`:''}><span>${S2.ic}</span><div><b>Saison ${si+1} · ${esc(S2.t)}</b><small>${esc(rsTx(S2.d))}</small></div><em>${!op?'🔒':done?'✓ '+st+'⭐':st+'/30 ⭐'}</em></div>`;
+    if(!op||sel!==si)return head;
+    return head+`<div class="rsc-lv">${lv.map((L,li)=>{const s=rsLvSt(si,li),o2=rsLvOpen(si,li);return `<div class="utrec ${o2?'':'utmiss'}"><span class="utrec-i" style="font:italic 800 20px 'Barlow Condensed'">${li+1}</span><span style="flex:1"><b>${esc(L.t)}</b><br><small class="lbl">${esc(L.v)}${L.m?' · '+L.m+'′ · '+L.sc:''}${L.night?' · 🌙':''}${L.rain?' · 🌧️':''} · <span style="color:#ffd23f">${'★'.repeat(s)}</span><span style="opacity:.3">${'★'.repeat(3-s)}</span></small></span>${o2?`<button class="chip on" data-a="utr3p" data-v="${si}-${li}">${s?'Nochmal':'Spielen'}</button>`:'<span class="lbl">🔒</span>'}</div>`}).join('')}${c.fin[si]?'<p class="lbl" style="margin:6px 0 0;color:#d4ff3a">✓ Saison abgeschlossen</p>':''}</div>`}).join('');
+  return `<button class="quick" data-a="utspl" data-v="hub">← Zur Übersicht</button>
+  <div class="card rscard rsc-hero"><div class="rsc-top2"><div class="rsc-cd">${p?utCard(p,'m'):''}</div><div style="flex:1;min-width:0"><small class="lbl">RISING STAR · KARRIERE</small><h2 style="margin:2px 0">${esc(h[0])}</h2><p class="lbl" style="margin:0">${16+Object.keys(c.fin).length} Jahre · ZM · ${esc(club?rsTx(club.club):'')}</p>
+   <div class="rsc-big">${n}<small> ⭐</small></div><p class="lbl" style="margin:0;font-size:12px">${nx?`Noch ${nx.need} ⭐ bis Wertung ${String(nx.r).padStart(2,'0')}`:'Maximale Wertung erreicht!'}</p></div></div>
+   <div class="rs-heroes">${RSH.map(([nm,cc],i)=>{const N=utDB().N[utNI(cc)],s=rsCarStars(i);return `<button class="rs-h ${r.h===i?'on':''}" data-a="utrsh" data-v="${i}"><span>${N.f}</span><b>${esc(nm.split(' ')[1])}</b><small>${s?s+'⭐':'neu'}</small></button>`}).join('')}</div>
+   <p class="lbl" style="margin:8px 0 0;font-size:12px">Jeder Rising Star hat seine eigene Karriere. Die Karte zeigt immer den gewählten Spieler – ihre Wertung steigt mit deinen Sternen (ab 80 wird es richtig schwer).</p></div>
+  <div class="card"><h3 style="margin:0 0 8px">🗺️ Deine Karriere · ${RSSEAS.length} Saisons</h3>${seas}</div>`};
+
+r3CamHold=(f=>function(F){const c=F.z<4&&Math.abs(F.x)>18;if(R3)R3.cornerCam=c;if(c){const mx=F.x*.42,mz=(F.z+6)/2;return[new THREE.Vector3(mx,18,mz+16),new THREE.Vector3(mx,0,mz-1.5)]}return f(F)})(r3CamHold);
+
+/* ===== Rising Star: 20 Saisons ===== */
+(function(){const GA='FC Glückauf Ruhrstadt',GK=['#f2c200','#111111'],LR='London Royals',LK=['#14234b','#ffffff'],RV='CF Real Valmar',RK=['#f4f4f4','#5b2c83'];
+const S=[
+{t:'Der Bolzplatz-Junge',d:'16 Jahre · U17 SpVgg Ruhrtal 09 · Kreisliga',ic:'🌱',club:'SpVgg Ruhrtal 09'},
+{t:'Talent unter Talenten',d:'17 Jahre · U19 im Nachwuchsleistungszentrum',ic:'🏫',club:GA+' U19',kit:GK,venue:'nlz',fans:60,sign:'Glückauf · Leistungszentrum',mates:['Marvin','Tobi','Elias'],df:.08,
+ lv:[['Erster Tag im NLZ','Training',0,'','solo',{f:'t'},[['me','Neue Stadt. Ein Zimmer im Internat. Mama hat beim Abschied geweint. Ich auch, ein bisschen.'],['lq','Willkommen im Leistungszentrum. Hier ist jeder ein Talent. Zeig mir, warum ausgerechnet du besonders bist.']],['mv','Netter Schuss, Kreisliga. Mal sehen, wie lange du hier bleibst.']],
+  ['Marvin','Training',0,'','duo',{f:'t'},[['mv','Ich bin Marvin. Kapitän der U19. Und auf deiner Position spiele ICH.'],['lq','Ihr zwei in einem Team. Ich will sehen, ob ihr zusammen könnt.']],['lq','Geht doch. Talent ist nichts ohne Teamgeist.']],
+  ['Standards entscheiden','Freistoß-Training',0,'','fk',{f:'t'},[['lq','Wer bei uns die Freistöße schießen will, muss die Mauer überwinden. Jeden Tag.']],['mv','...okay. Der war gut.']],
+  ['Debüt in der U19-Bundesliga','vs. VfB Neckartal U19',30,'0:0','box',{},[['ko','Erstes Ligaspiel der U19! Und der Neue aus der Kreisliga steht in der Startelf!'],['ma','Wir sitzen auf der Tribüne! Papa hat ein Schild gebastelt!']],['pa','DAS IST UNSER JUNGE!!']],
+  ['Bei den Giganten','vs. TSV Isarstadt U19',67,'0:1','konter',{f:'w'},[['lq','Isarstadt verliert hier nie. Die stehen hoch – wir kontern.']],['lq','So schlägt man Giganten.']],
+  ['Flutlicht-Derby','vs. Borussia Emschertal U19',85,'1:1','fluegel',{f:'n'},[['mv','Derby. Wenn wir verlieren, redet die ganze Stadt drüber.'],['me','Dann sorgen wir dafür, dass sie über was anderes reden.']],['mv','Okay, Ruhrtal. Du bist in Ordnung.']],
+  ['Wer schießt?','vs. Hansa Nordküste U19',93,'1:1','pen',{},[['ko','Elfmeter in der Nachspielzeit!'],['mv','Gib her, ich schieß.'],['lq','Nein. {N} schießt.']],['mv','Eiskalt. Respekt.']],
+  ['Die Binde','vs. SV Westfalenhort U19',60,'0:0','doppel',{f:'r'},[['lq','Marvin ist verletzt. Du trägst heute die Binde.'],['me','Kapitän. Mit 17. Im Regen. Was kann schon schiefgehen?']],['mv','*per Sprachnachricht* Hab’s im Stream gesehen. Guter Kapitän.']],
+  ['Halbfinale','vs. FC Elbhafen U19',88,'2:2','press',{},[['ko','Halbfinale der Deutschen U19-Meisterschaft! 88. Minute!'],['lq','Die pressen wie wild. Geh durch!']],['lq','Finale. Ihr habt es euch verdient.']],
+  ['Das Endspiel','vs. TSV Isarstadt U19',89,'1:1','ecke',{f:'n',fans:900},[['ko','Finale um die Deutsche U19-Meisterschaft! Isarstadt gegen Glückauf!'],['mv','Ich bin wieder fit. Ecke von links, du gehst rein. Wie im Training.']],['ko','DEUTSCHER U19-MEISTER: FC GLÜCKAUF RUHRSTADT!']]],
+ end:[['sv','Ich bin Svensson, Trainer der Zweiten Mannschaft. Ich hab mir dein Finale angeschaut.'],['sv','Ab Sommer trainierst du bei uns. Bei den Männern.'],['mv','Respekt, Ruhrtal. Wir sehen uns oben.'],['de','BRUDER! Ich hab im Livestream geschrien, die Nachbarn haben geklopft!']]},
+{t:'Unter Männern',d:'18 Jahre · Zweite Mannschaft · Regionalliga',ic:'💪',club:GA+' II',kit:GK,venue:'klein',rows:9,fill:.55,sides:0,fans:120,sign:'Glückauf II · Regionalliga',mates:['Olli','Kemal','Sascha'],df:.16,
+ lv:[['Erstes Training','Training',0,'','solo',{f:'t'},[['oh','Olli Hackmann. 34 Jahre, Kapitän, zwei kaputte Knie. Hier wird nicht gezaubert, Kleiner. Hier wird gegrätscht.']],['oh','...gut, ein bisschen zaubern darfst du.']],
+  ['Debüt bei den Männern','vs. Rot-Weiß Kohlenpott',75,'0:0','konter',{},[['sv','Die sind müde. Du bist frisch. Geh rein und lauf.']],['oh','Willkommen im Männerfußball.']],
+  ['Flutlicht in Schwebebahnstadt','vs. SV Schwebebahn',41,'0:1','box',{f:'nw'},[['oh','Auswärts unter Flutlicht. Die Fans hier pfeifen dich aus, bevor du den Ball hast.']],['oh','Hörst du? Die pfeifen nicht mehr.']],
+  ['Ollis Ecke','vs. Preußen Domstadt',70,'1:1','ecke',{},[['oh','Ich bring die Ecke. Du gehst zum ersten Pfosten. Vertrau mir.']],['oh','Hab ich doch gesagt.']],
+  ['Mauer aus Beton','vs. SC Zechenhaus',82,'0:0','fk',{},[['oh','Freistoß. Die Mauer da besteht aus Bergleuten. Schieß drüber, nicht durch.']],['oh','Über die Bergleute. Herrlich.']],
+  ['Schlammschlacht','vs. Sportfreunde Sauerland',55,'1:1','doppel',{f:'r'},[['me','Der Platz ist ein Acker. Kurz spielen, schnell spielen.']],['sv','Auch im Schlamm hast du Ideen. Gut.']],
+  ['Abstiegsangst','vs. Alemannia Grenzland',89,'1:2','press',{},[['sv','Wenn wir heute verlieren, stehen wir unten drin. Gib alles.']],['oh','Ausgleich! Das ist Charakter, Kleiner!']],
+  ['Der Mann mit der Kappe','vs. FC Kalkhügel',63,'0:0','distanz',{},[['br','Erinnerst du dich? Brenner. Ich war damals der Scout am Ruhrtaler Zaun.'],['br','Ich bin jetzt Spielerberater. Zeig mir heute was – dann reden wir.']],['br','Wir reden. Morgen. Ich bring Kuchen mit.']],
+  ['Elfer-Krimi','vs. Rot-Weiß Kohlenpott',90,'0:0','pen',{f:'n'},[['ko','90. Minute, Elfmeter für Glückauf II!'],['oh','Ganz ruhig. Nimm dir Zeit.']],['oh','Ich hätte ihn verschossen. Ehrlich.']],
+  ['Letzter Spieltag','vs. Viktoria Rheinkamp',87,'1:1','box',{fans:600},[['sv','Gewinnen wir, bleiben wir drin. Ganz einfach.'],['oh','Mein letztes Spiel, Kleiner. Mach es zu einem schönen.']],['ko','KLASSENERHALT! Und Olli Hackmann verabschiedet sich unter Tränen!']]],
+ end:[['oh','Weißt du was? Du gehörst nicht hierhin. Du gehörst nach oben.'],['sv','Montag, 10 Uhr. Profitraining. Ich übernehme die erste Mannschaft – und du kommst mit.'],['br','Profivertrag. Drei Jahre. Unterschreib, bevor es sich jemand anders überlegt.'],['ma','Mein Sohn ist Profi... Ich muss mich setzen.']]},
+{t:'Der Sprung',d:'19 Jahre · Profis · 2. Liga',ic:'🚀',club:GA,kit:GK,venue:'stadion',rows:16,fill:.72,sides:2,mates:['Ruben','Kai','Svenni'],df:.25,
+ lv:[['Profitraining','Training',0,'','solo',{f:'t'},[['sv','Bei mir zählt nur eins: Leistung. Wie alt du bist, ist mir egal.']],['sv','Morgen spielst du.']],
+  ['Das Debüt','vs. 1. FC Rheinhafen',84,'0:0','konter',{},[['ko','Einwechslung bei Glückauf: Die Nummer 8, {N}! Erstes Profispiel!'],['sv','Sechs Minuten. Mach was draus.']],['kb','Kim Becker, Sportreport: {N}, wie fühlt sich das an? – Ich... äh... gut?']],
+  ['Das erste Profitor','vs. Fortuna Rheinufer',23,'0:0','duo',{},[['me','Startelf. 25.000 Zuschauer. Mein Puls ist irgendwo bei 200.']],['ko','DAS ERSTE PROFITOR VON {N}!']],
+  ['Wiedersehen mit Marvin','vs. Hansa Nordküste',70,'1:1','fluegel',{f:'nw'},[['mv','Na, Ruhrtal? Ich spiel jetzt für Hansa. Heute keine Geschenke.']],['mv','Okay. Das Bier danach geht auf mich.']],
+  ['Freistoß-Spezialist','vs. SV Westfalenhort',78,'0:1','fk',{},[['sv','Der Standard gehört dir. Die halbe Liga redet schon über deinen Schuss.']],['kb','Was für ein Freistoß! Die Zeitungen werden voll sein.']],
+  ['Formkrise','vs. Eintracht Mainau',33,'0:0','doppel',{f:'r'},[['kb','{N}, drei Spiele ohne Tor. Ist der Hype vorbei?'],['me','Nicht hinhören. Einfach spielen.']],['sv','Siehst du. Kopf frei, Ball rein.']],
+  ['Die Ecke','vs. FC Elbhafen',88,'1:1','ecke',{},[['sv','Letzte Ecke. Alle nach vorne!']],['ko','Kopfballtor in der 88.!']],
+  ['Pokalnacht','vs. TSV Isarstadt',91,'0:0','distanz',{f:'n',venue:'arena',rows:24,fill:.95},[['ko','Pokal! Zweitligist gegen den Rekordmeister! Nachspielzeit!'],['sv','Die stehen tief. Probier es von draußen.']],['kb','SENSATION! Glückauf wirft Isarstadt aus dem Pokal!']],
+  ['Topspiel','vs. Hertha Spreeufer',85,'2:2','press',{f:'w'},[['sv','Platz zwei gegen Platz drei. Wer gewinnt, steigt fast sicher auf.']],['br','Die ersten Bundesligisten rufen an. Ich sag allen: nein, danke.']],
+  ['Aufstieg!','vs. VfB Neckartal',89,'1:1','box',{fill:1,rows:20},[['ko','Letzter Spieltag. Ein Tor und Glückauf ist in der Bundesliga!'],['de','Ich bin im Block! Ganz Ruhrtal ist hier!']],['ko','AUFSTIEG! GLÜCKAUF IST ERSTKLASSIG!']]],
+ end:[['de','BUNDESLIGA, BRUDER!!! Ich hab mir ein Trikot mit deinem Namen gekauft. Für 90 Euro. Ich bin pleite.'],['sv','Genieß den Abend. Ab Montag wird es eine andere Welt.'],['kb','{N} – Aufsteiger, Toptalent, Zukunft. Die Bundesliga wartet.']]},
+{t:'Die große Bühne',d:'20 Jahre · Bundesliga',ic:'🏟️',club:GA,kit:GK,venue:'arena',rows:24,fill:.95,sides:2,mates:['Ruben','Kai','Svenni'],df:.34,
+ lv:[['Bundesliga-Auftakt','vs. TSV Isarstadt',12,'0:0','duo',{f:'w'},[['ko','Erster Spieltag in der Bundesliga – und es geht direkt zum Rekordmeister!'],['me','60.000 Menschen. Und keiner davon glaubt an uns.']],['kb','Der Aufsteiger trifft beim Rekordmeister!']],
+  ['Das Revierderby','vs. Borussia Emschertal',88,'1:1','box',{f:'n'},[['fa','*Der ganze Block singt deinen Namen*'],['sv','Derby. Hier wirst du zur Legende oder zum Witz.']],['fa','{N}! {N}! {N}!']],
+  ['Strafstoß','vs. Eintracht Mainau',61,'0:0','pen',{},[['ko','Elfmeter für Glückauf! Wer schießt? Der Junge!']],['sv','Nerven wie Drahtseile.']],
+  ['Tor des Monats?','vs. VfB Neckartal',40,'0:0','distanz',{o:['d25','chg']},[['kb','Man sagt, du kannst aus 25 Metern treffen. Beweis es.']],['kb','DAS ist das Tor des Monats!']],
+  ['Heimspiel in Ruhrtal','vs. SpVgg Ruhrtal 09 (Benefiz)',30,'0:0','duo',{f:'p',fans:400,sign:'SpVgg Ruhrtal 09',home:1},[['de','Benefizspiel! Ich spiel heute GEGEN dich, Bruder. Keine Freundschaft!'],['tr','Kowalski hier. Schön, dass du nicht vergessen hast, wo du herkommst.']],['de','...okay, das war gemein. Aber schön.']],
+  ['Winterkonter','vs. Hertha Spreeufer',77,'0:1','konter',{f:'nrw'},[['sv','Kalt, nass, 0:1. Genau das Spiel, das man gewinnen muss.']],['sv','Mentalität. Das kann man nicht trainieren.']],
+  ['Freistoß im Derby-Rückspiel','vs. SV Westfalenhort',85,'1:1','fk',{},[['fa','Freistoß! Die ganze Kurve steht!']],['kb','Über die Mauer, unter die Latte. Lehrbuch.']],
+  ['Marvin, schon wieder','vs. FC Elbhafen',70,'1:1','fluegel',{f:'w'},[['mv','Ich spiel jetzt in Elbhafen. Bundesliga. Wie du. Heute hol ich mir die Punkte.']],['mv','Ich krieg dich noch, Ruhrtal!']],
+  ['Pokal-Halbfinale','vs. TSV Isarstadt',118,'1:1','press',{f:'n'},[['ko','118. Minute. Verlängerung. Gleich gibt es Elfmeterschießen – oder?']],['sv','Wir fahren in die Hauptstadt!']],
+  ['Pokalfinale in der Hauptstadt','vs. Fortuna Rheinufer',89,'1:1','ecke',{rows:30,fill:1},[['ko','Pokalfinale! 75.000 im Hauptstadt-Stadion! Letzte Ecke!'],['pa','Ich hab mir extra einen Anzug gekauft. Mama sagt, er ist zu klein.']],['ko','POKALSIEGER! GLÜCKAUF HOLT DEN POKAL!']]],
+ end:[['nt','Hallo {N}. Ich bin der U21-Trainer von {LAND}. Du stehst im Kader für die Europameisterschaft.'],['me','Für mein Land spielen. Ich krieg Gänsehaut.'],['br','Und nebenbei: Glückauf spielt nächste Saison international. Europapokal!']]},
+{t:'Für dein Land',d:'21 Jahre · U21 & Europapokal',ic:'🌍',club:GA,kit:GK,venue:'arena',rows:24,fill:.9,sides:2,mates:['Ruben','Kai','Svenni'],df:.42,
+ lv:[['Lehrgang','Training der U21',0,'','solo',{f:'t',nat:1},[['u2','Hier sind die besten Spieler deines Jahrgangs aus ganz {LAND}. Zeig, dass du dazugehörst.']],['u2','Du bist dabei.']],
+  ['EM-Auftakt','vs. Frankreich U21',30,'0:0','doppel',{nat:1},[['u2','Frankreich. Technisch die Besten im Turnier. Spielt schnell.']],['u2','Guter Start!']],
+  ['Flutlicht in der Gruppe','vs. Niederlande U21',80,'1:1','fluegel',{f:'n',nat:1},[['u2','Ein Tor und wir sind weiter.']],['ko','Viertelfinale!']],
+  ['Elfmeterschießen','vs. Portugal U21',120,'4:4 i.E.','pen',{nat:1},[['ko','Elfmeterschießen! Der letzte Schütze: {N}!']],['u2','HALBFINALE!']],
+  ['Halbfinale','vs. Kroatien U21',88,'1:1','box',{nat:1},[['me','Noch ein Tor bis zum Finale.']],['u2','Finale. Für {LAND}.']],
+  ['U21-Finale','vs. Frankreich U21',89,'1:1','ecke',{f:'n',nat:1},[['ko','U21-EM-Finale! Revanche gegen Frankreich!']],['ko','U21-EUROPAMEISTER: {LAND}!']],
+  ['Europapokal in Lissabon','vs. Sporting Tejo',70,'0:0','konter',{f:'nw'},[['sv','Unsere erste Europapokal-Reise. Genießt es – und gewinnt.']],['kb','Glückauf erobert Lissabon!']],
+  ['Hexenkessel','vs. Galata Bosporus',85,'1:1','press',{f:'nw'},[['me','Ich versteh mein eigenes Wort nicht. 50.000 pfeifen.']],['sv','Im Hexenkessel bestanden.']],
+  ['Freistoß in Amsterdam','vs. AFC Amstel',60,'0:0','fk',{f:'w'},[['sv','Standard. Du weißt, was zu tun ist.']],['kb','Der Freistoß-König aus dem Ruhrpott!']],
+  ['Achtelfinale','vs. Paris Étoile',88,'1:1','distanz',{f:'n'},[['ko','Achtelfinale gegen Paris! Die Abwehr steht wie eine Wand!']],['ko','GLÜCKAUF IM VIERTELFINALE!']]],
+ end:[['nt','Ich bin der Nationaltrainer von {LAND}. Nicht U21. Die A-Mannschaft.'],['nt','Nächsten Monat. Länderspiel. Du bist dabei.'],['ma','Ich hab die Oma angerufen. Sie hat aufgelegt, weil sie es nicht geglaubt hat.']]},
+{t:'Das Nationaltrikot',d:'22 Jahre · A-Nationalteam & Meisterrennen',ic:'🎖️',club:GA,kit:GK,venue:'arena',rows:26,fill:.95,sides:2,mates:['Ruben','Kai','Svenni'],df:.5,
+ lv:[['Bei den Besten','Training der Nationalelf',0,'','duo',{f:'t',nat:1},[['nt','Hier spielen die Besten aus {LAND}. Keiner schenkt dir hier etwas.']],['nt','Gut. Du spielst.']],
+  ['Länderspieldebüt','vs. Schweiz',78,'0:0','konter',{nat:1},[['ko','Einwechslung für {LAND}: Länderspieldebüt für {N}!']],['ma','*weint vor dem Fernseher*']],
+  ['Gipfeltreffen','vs. TSV Isarstadt',35,'0:1','fluegel',{f:'n'},[['sv','Erster gegen Zweiter. Wer heute gewinnt, ist Favorit auf die Schale.']],['kb','Glückauf ist Tabellenführer!']],
+  ['Druck vom Punkt','vs. Hertha Spreeufer',54,'0:0','pen',{},[['me','Elfmeter. Die Kurve hinter dem Tor ist von Hertha. Alle schreien.']],['sv','Unbeeindruckt.']],
+  ['Qualifikation im Regen','vs. Dänemark',88,'0:0','box',{f:'rw',nat:1},[['nt','Ein Tor, und wir fahren zum Turnier.']],['nt','Qualifiziert!']],
+  ['Der Anruf','vs. Eintracht Mainau',60,'1:1','duo',{},[['mv','*Anruf* Ich wechsle nach Spanien, zu Real Valmar. Wollte, dass du es zuerst weißt.'],['me','Spanien?! Und ich spiel hier gegen Mainau...']],['mv','Glückwunsch zum Tor. Hab’s im Hotel gesehen.']],
+  ['Freistoß gegen Belgien','vs. Belgien',80,'1:1','fk',{nat:1},[['nt','Der Freistoß gehört dir.']],['ko','Traumfreistoß für {LAND}!']],
+  ['Derby um die Spitze','vs. Borussia Emschertal',90,'2:2','press',{f:'n'},[['fa','*Pyroshow, Gesänge, das ganze Stadion bebt*']],['fa','DERBYSIEGER! DERBYSIEGER!']],
+  ['Ecke zur Meisterschaft','vs. VfB Neckartal',86,'1:1','ecke',{},[['sv','Noch zwei Spiele. Jedes Tor kann die Meisterschaft sein.']],['kb','Glückauf ist nicht mehr aufzuhalten!']],
+  ['Die Schale','vs. FC Elbhafen',89,'0:0','distanz',{fill:1,rows:28},[['ko','Letzter Spieltag! Ein Tor fehlt zur ersten Meisterschaft der Vereinsgeschichte!']],['ko','DEUTSCHER MEISTER! FC GLÜCKAUF RUHRSTADT!']]],
+ end:[['br','Die halbe Welt ruft an. London, Madrid, Paris...'],['me','Erst mal genieße ich das hier. Nächste Saison noch eine mit Glückauf.'],['sv','Kluger Junge.']]},
+{t:'Der Rückschlag',d:'23 Jahre · Verletzung & Comeback',ic:'🩹',club:GA,kit:GK,venue:'arena',rows:24,fill:.9,sides:2,mates:['Ruben','Kai','Svenni'],df:.55,
+ lv:[['Saisonauftakt','vs. Hansa Nordküste',15,'0:0','duo',{},[['kb','Der Meister startet in die neue Saison. Alle Augen auf {N}.']],['dr','Kreuzband. Gerissen. Es tut mir leid, {N}. Sechs Monate.']],
+  ['Die erste Ballberührung','Reha-Training',0,'','solo',{f:'t',d:'Ganz vorsichtig. Nur den Ball ins Tor schieben.'},[['dr','Drei Monate nach der OP. Ganz locker. Kein Sprint, kein Risiko.'],['me','Ich hab vergessen, wie sich ein Ball anfühlt.']],['dr','Das Knie hält. Sehr gut.']],
+  ['Laufwege','Reha-Training',0,'','duo',{f:'t'},[['dr','Jetzt mit Gegenspieler. Wenn es zieht, sofort aufhören.']],['me','Es zieht nicht. Es fühlt sich gut an.']],
+  ['Der Schuss','Reha-Training',0,'','fk',{f:'t'},[['sv','Ich will sehen, ob der Schuss noch da ist.']],['sv','Er ist noch da.']],
+  ['Comeback bei der Zweiten','vs. Rot-Weiß Kohlenpott',60,'0:0','konter',{venue:'klein',rows:9,fill:.6,sides:0,fans:150},[['oh','Na, Kleiner? Ich bin jetzt Co-Trainer der Zweiten. Zeig mir, ob du wieder laufen kannst.']],['oh','Du bist zurück.']],
+  ['Bundesliga-Comeback','vs. Eintracht Mainau',80,'0:1','box',{},[['ko','Nach sieben Monaten: {N} ist wieder da!'],['fa','*Stehende Ovationen bei der Einwechslung*']],['kb','Das Comeback des Jahres!']],
+  ['Die Zweifel','vs. Fortuna Rheinufer',70,'0:0','doppel',{f:'r'},[['me','Jeder Zweikampf. Jedes Mal denke ich ans Knie.'],['de','*SMS* Bruder. Du warst immer der Mutigste von uns. Hör auf zu denken.']],['me','Danke, Deniz.']],
+  ['Europa-Nacht','vs. Inter Lumbardia',88,'1:1','fluegel',{f:'nw'},[['sv','San Siro... äh, Lumbardia-Stadion. Ihr wisst, was hier auf dem Spiel steht.']],['kb','Comeback-Held in Italien!']],
+  ['Der Elfmeter','vs. TSV Isarstadt',72,'0:0','pen',{f:'n'},[['me','Gegen Isarstadt. Elfmeter. Vor sieben Monaten konnte ich nicht gehen.']],['sv','Unglaublich.']],
+  ['Zurück','vs. Borussia Emschertal',89,'1:1','ecke',{f:'n',fill:1},[['fa','*Die Kurve hat eine Choreo gemacht: „Willkommen zurück, {N}“*']],['ko','DERBYSIEG! UND {N} IST ZURÜCK!']]],
+ end:[['kb','Comeback-Spieler des Jahres: {N}!'],['br','Ich muss dir was sagen. London Royals. Rekordablöse. Die wollen dich – jetzt.'],['sv','Geh. Du hast es dir verdient. Und vergiss uns nicht.'],['fa','*Ein Banner im Stadion: „Einmal Glückauf, immer Glückauf“*']]},
+{t:'Der Rekordtransfer',d:'24 Jahre · London Royals · Premier League',ic:'💰',club:LR,kit:LK,venue:'arena',rows:26,fill:.97,sides:2,mates:['Jack','Theo','Kwame'],df:.6,
+ lv:[['Welcome to London','Training',0,'','solo',{f:'tr'},[['ha','Welcome to London, son. Hier regnet es, und hier wird gewonnen. Beides jeden Tag.']],['jw','Jack Whitmore, Kapitän. Nice to meet you, mate.']],
+  ['Premier-League-Debüt','vs. Mersey Rovers',30,'0:0','duo',{f:'r'},[['kb','Kim Becker, live aus London: Der Rekordeinkauf gibt sein Debüt!']],['jw','Brilliant, mate!']],
+  ['Boxing Day','vs. Northbridge United',88,'1:1','box',{f:'n'},[['jw','Boxing Day. Ganz England schaut zu. Fußball zu Weihnachten, du wirst es lieben.']],['ha','Merry Christmas, son.']],
+  ['London-Derby','vs. Thames Athletic',75,'0:1','fluegel',{f:'nw'},[['ha','Die hassen uns. Wir hassen die. So ist das in London.']],['fa','*Die Royals-Fans singen ein Lied über dich*']],
+  ['Freistoß in den Midlands','vs. Midland Wolves',80,'1:1','fk',{f:'w'},[['jw','Your free kick, mate. Show them what Germans... äh, what you can do.']],['kb','Englands Zeitungen: „Free-kick King“!']],
+  ['Flop des Jahres?','vs. Mersey Rovers',60,'0:0','distanz',{f:'rw'},[['kb','Die Boulevardpresse nennt dich den „teuersten Fehlkauf Englands“.'],['me','Dann schreib ich ihnen eine neue Schlagzeile.']],['ha','Neue Schlagzeile geschrieben, son.']],
+  ['Pokal beim Underdog','vs. Cornwall Town',70,'0:0','konter',{f:'pw',fans:300,sign:'Cornwall Town FC'},[['jw','Fünfte Liga. Kleiner Platz. Die träumen von der Sensation.']],['jw','No fairy tale today.']],
+  ['Elfer gegen die Crowns','vs. Manchester Crowns',82,'0:0','pen',{f:'nw'},[['ha','Elfmeter im Titelduell. Kein Druck, son.']],['ha','Ice cold.']],
+  ['Titelrennen','vs. Northbridge United',89,'2:2','press',{},[['jw','Wir oder die. Heute entscheidet sich die Saison.']],['kb','Die Royals übernehmen die Tabellenspitze!']],
+  ['Englischer Meister','vs. Thames Athletic',88,'1:1','ecke',{f:'n',fill:1},[['ko','Letzter Spieltag in London! Ein Tor zum Titel!']],['ko','CHAMPIONS! LONDON ROYALS SIND ENGLISCHER MEISTER!']]],
+ end:[['jw','Mate, you did it. Englischer Meister im ersten Jahr.'],['ha','Nächste Saison: Champions League. Und ich will den Pokal mit den großen Ohren.'],['ma','Wir kommen dich besuchen! Papa hat schon Regenschirme gekauft.']]},
+{t:'Königsklasse',d:'25 Jahre · Champions League',ic:'⭐',club:LR,kit:LK,venue:'arena',rows:28,fill:.98,sides:2,mates:['Jack','Theo','Kwame'],df:.66,
+ lv:[['Die Hymne','vs. Galata Bosporus',30,'0:0','duo',{f:'n'},[['me','Die Champions-League-Hymne. Ich hab sie mit 10 im Kinderzimmer mitgesungen.']],['ha','Welcome to the Champions League.']],
+  ['Nacht in Paris','vs. Paris Étoile',85,'1:1','fluegel',{f:'nw'},[['jw','Paris bei Nacht. Wunderschön. Und gleich ganz leise.']],['kb','Paris ist verstummt!']],
+  ['Totaalvoetbal','vs. AFC Amstel',60,'0:0','doppel',{},[['ha','Die spielen den Ball in den eigenen Reihen, bis du schwindlig wirst. Sei schneller.']],['ha','Quick and clinical.']],
+  ['Heimkehr nach Deutschland','vs. TSV Isarstadt',88,'1:2','box',{f:'nw'},[['kb','Rückkehr nach Deutschland – gegen den Rekordmeister!'],['de','Ganz Ruhrtal sitzt beim Public Viewing!']],['de','RUHRTAL IST AUSGERASTET!']],
+  ['Mailänder Mauer','vs. Inter Lumbardia',75,'0:0','fk',{f:'n'},[['jw','Italienische Abwehr. Mauer wie aus Marmor.']],['kb','Durch die Marmormauer!']],
+  ['Achtelfinale in Lissabon','vs. Sporting Tejo',70,'0:0','konter',{f:'w'},[['ha','Kontern. Immer wieder kontern.']],['ha','Viertelfinale.']],
+  ['Viertelfinale gegen Valmar','vs. CF Real Valmar',89,'1:1','distanz',{f:'nw'},[['mv','Heute spielen wir gegeneinander, Ruhrtal. Champions League. Wer hätte das gedacht?']],['mv','Glückwunsch. Ehrlich.']],
+  ['Elfmeterschießen','vs. Atlètic Marina',120,'3:3 i.E.','pen',{f:'n'},[['ko','Halbfinale! Elfmeterschießen! Der letzte Schütze...']],['ko','DIE ROYALS STEHEN IM FINALE!']],
+  ['Pflicht im Regen','vs. Midland Wolves',80,'0:0','press',{f:'r'},[['ha','Champions-League-Finale in zehn Tagen. Heute trotzdem gewinnen.']],['jw','Focus. Good.']],
+  ['Das Finale','vs. CF Real Valmar',88,'1:1','ecke',{f:'n',fill:1,rows:32},[['ko','Champions-League-Finale! 88. Minute! Ecke für die Royals!'],['pa','Ich hab mein altes Ruhrtal-Trikot an. Bringt Glück.']],['ko','CHAMPIONS-LEAGUE-SIEGER! {N} KÖPFT DIE ROYALS ZUM TITEL!']]],
+ end:[['jw','Wir haben die Champions League gewonnen, mate. Ich kann nicht aufhören zu weinen.'],['nt','Und jetzt: Weltmeisterschaft. {LAND} braucht dich.'],['de','Bruder. Weltmeisterschaft. Mach uns stolz.']]},
+{t:'Die Weltmeisterschaft',d:'26 Jahre · WM mit {LAND}',ic:'🏆',club:'Nationalteam {LAND}',venue:'arena',rows:28,fill:.98,sides:2,mates:['','',''],df:.7,nat:1,
+ lv:[['WM-Camp','Training',0,'','solo',{f:'t'},[['nt','Sechs Wochen. Sieben Spiele. Ein Traum. Ab heute zählt nur noch das.']],['nt','Du bist bereit.']],
+  ['WM-Auftakt','vs. Japan',20,'0:0','duo',{},[['ko','Die Weltmeisterschaft beginnt! {LAND} gegen Japan!']],['nt','Guter Anfang.']],
+  ['Nacht gegen Mexiko','vs. Mexiko',88,'1:1','box',{f:'nw'},[['me','100.000 Mexikaner. Ich spür die Hitze noch um Mitternacht.']],['ko','Achtelfinale so gut wie sicher!']],
+  ['Gruppenfinale','vs. Marokko',60,'0:0','fluegel',{},[['nt','Marokko steht kompakt. Über die Flügel.']],['nt','Gruppensieger!']],
+  ['Achtelfinale','vs. USA',75,'0:1','konter',{f:'n'},[['ko','Rückstand im Achtelfinale! {LAND} wackelt!']],['ko','AUSGLEICH! UND WIR SIND NOCH DA!']],
+  ['Elfmeterschießen','vs. Kroatien',120,'4:4 i.E.','pen',{},[['nt','Elfmeterschießen. Du schießt den letzten.']],['ko','HALBFINALE!']],
+  ['Halbfinale','vs. Frankreich',85,'1:1','fk',{f:'n'},[['ko','WM-Halbfinale! Freistoß in der 85. Minute!']],['ko','{LAND} STEHT IM WM-FINALE!']],
+  ['Finale · Erste Halbzeit','vs. Argentinien',40,'0:1','doppel',{f:'n',fill:1},[['ko','WM-Finale! Argentinien führt!'],['ma','Wir sind im Stadion! Ich kann nicht hinsehen!']],['nt','Ausgleich vor der Pause! Weiter so!']],
+  ['Finale · Zweite Halbzeit','vs. Argentinien',85,'1:1','press',{f:'n',fill:1},[['nt','Die pressen wie verrückt. Behalte die Nerven.']],['ko','Führung! Aber Argentinien gleicht noch aus... Verlängerung!']],
+  ['Finale · Verlängerung','vs. Argentinien',118,'2:2','distanz',{f:'n',fill:1,rows:32},[['ko','118. Minute. Das WM-Finale steht vor dem Elfmeterschießen...'],['de','*in der Kneipe in Ruhrtal, 300 Leute, absolute Stille*']],['ko','WELTMEISTER! {LAND} IST WELTMEISTER! UND {N} SCHIESST DAS SIEGTOR!']]],
+ end:[['de','BRUDER! WELTMEISTER! Die Kneipe ist kaputt! Ich bezahl das!'],['tr','Kowalski. Ich hab immer gewusst, dass aus dir was wird. Na gut – fast immer.'],['jw','World champion, mate. Komm zurück nach London. Die Binde wartet.']]},
+{t:'Der Kapitän',d:'27 Jahre · Kapitän der London Royals',ic:'©️',club:LR,kit:LK,venue:'arena',rows:26,fill:.97,sides:2,mates:['Theo','Kwame','Liam'],df:.74,
+ lv:[['Die Binde','Training',0,'','duo',{f:'tr'},[['jw','Ich höre auf, mate. Und ich will, dass du die Binde trägst.'],['ha','Der Kapitän geht voran. Auch im Training.']],['jw','Perfect choice.']],
+  ['Vorbild','vs. Mersey Rovers',30,'0:0','doppel',{},[['ha','Der Junge Liam (18) spielt heute neben dir. Nimm ihn mit.']],['ha','So führt ein Kapitän.']],
+  ['Rivalen-Gipfel','vs. Manchester Crowns',85,'1:1','box',{f:'nw'},[['ko','Topspiel in Manchester! Der Weltmeister gegen den Tabellenführer!']],['kb','Der Kapitän liefert!']],
+  ['Der Junge mit dem Ball','vs. Midland Wolves',70,'0:0','flanke',{},[['ha','Liam bringt die Flanke. Du gehst rein.']],['ha','Gute Vorlage, Liam. Guter Abschluss, Kapitän.']],
+  ['Freistoß des Kapitäns','vs. Northbridge United',80,'0:1','fk',{f:'n'},[['fa','*„Captain! Captain!“*']],['kb','Der Kapitän trifft per Freistoß!']],
+  ['Elfmeter-Verantwortung','vs. Thames Athletic',60,'0:0','pen',{f:'w'},[['me','Als Kapitän schießt man die Elfer. Auch die wichtigen.']],['ha','Responsibility.']],
+  ['Derby im Schnee','vs. Thames Athletic',75,'1:1','konter',{f:'rn'},[['ko','Schneeregen in London! Das Derby wird zur Rutschpartie!']],['fa','*Schneebälle fliegen vor Freude aufs Feld*']],
+  ['Pokalfinale im Nationalstadion','vs. Northbridge United',89,'1:1','ecke',{fill:1,rows:32},[['ko','Pokalfinale vor 90.000!']],['ko','POKALSIEGER!']],
+  ['Titelkampf','vs. Manchester Crowns',88,'2:2','press',{},[['ha','Punktgleich. Wer gewinnt, wird Meister.']],['kb','Die Royals sind wieder vorne!']],
+  ['Das Double','vs. Mersey Rovers',89,'0:0','distanz',{f:'n',fill:1},[['ko','Letzter Spieltag. Ein Tor zum Double!']],['ko','DAS DOUBLE! KAPITÄN {N} STEMMT DIE TROPHÄE!']]],
+ end:[['kb','Man redet nur noch über eine Frage: Wird {N} Weltfußballer?'],['ha','Nächstes Jahr holen wir uns die Champions League zurück. Und dann reden wir über Preise.']]},
+{t:'Der Weltfußballer',d:'28 Jahre · Champions League & Goldener Ball',ic:'🥇',club:LR,kit:LK,venue:'arena',rows:28,fill:.98,sides:2,mates:['Theo','Kwame','Liam'],df:.78,
+ lv:[['Titelverteidigung','vs. Sporting Tejo',25,'0:0','duo',{f:'n'},[['ha','Alle wollen uns schlagen. Gut so.']],['kb','Souverän!']],
+  ['Auswärts in Istanbul','vs. Galata Bosporus',88,'1:1','press',{f:'nw'},[['me','Wieder dieser Hexenkessel. Diesmal bin ich vorbereitet.']],['kb','Hexenkessel bezwungen!']],
+  ['Pariser Revanche','vs. Paris Étoile',70,'0:1','fluegel',{f:'n'},[['ko','Paris will Revanche für das letzte Jahr!']],['ha','No revenge today.']],
+  ['Mailänder Freistoß','vs. Inter Lumbardia',82,'1:1','fk',{f:'nw'},[['kb','Freistoß-Duell: {N} gegen den besten Torwart Italiens.']],['kb','Gewonnen.']],
+  ['Viertelfinale','vs. TSV Isarstadt',89,'2:2','box',{f:'n'},[['de','Ich bin in München... äh, Isarstadt! Mit Fahne! Im falschen Block!']],['de','Ich musste fliehen, aber es war es wert!']],
+  ['Halbfinale Hinspiel','vs. Atlètic Marina',75,'0:0','doppel',{f:'w'},[['ha','Marina spielt wie ein Uhrwerk. Unterbrich es.']],['ha','Gutes Ergebnis.']],
+  ['Halbfinale Rückspiel','vs. Atlètic Marina',90,'1:1','pen',{f:'n'},[['ko','Nachspielzeit, Elfmeter! Das ist das Finale!']],['ko','FINALE!']],
+  ['Liga-Alltag','vs. Cornwall Town',60,'0:0','solo',{f:'pw',fans:300,sign:'Cornwall Town FC',o:['chg','d18']},[['jw','*als Zuschauer* Ich hab Pommes mitgebracht. Mach schnell, die werden kalt.']],['jw','Lecker. Und das Tor auch.']],
+  ['Generalprobe','vs. Northbridge United',85,'1:1','konter',{f:'r'},[['ha','Noch eine Woche bis zum Finale. Keine Verletzung, bitte.']],['ha','Bereit.']],
+  ['Finale in Madrid','vs. CF Real Valmar',88,'1:1','distanz',{f:'nw',fill:1,rows:32},[['mv','Marvin hier. Diesmal gewinne ich, Ruhrtal.'],['ko','Champions-League-Finale! Royals gegen Valmar – schon wieder!']],['ko','ZWEITER CHAMPIONS-LEAGUE-TITEL!']]],
+ end:[['kb','Gala in Paris. Der Goldene Ball geht an...'],['kb','...{N}!'],['me','Ich dank meiner Familie. Kowalski. Deniz. Und einem Mann mit Kappe am Zaun eines Kreisligaplatzes.'],['br','*wischt sich eine Träne weg*'],['mv','Glückwunsch, Weltfußballer. Und jetzt: Komm nach Valmar. Ich hab mit dem Präsidenten geredet.']]},
+{t:'Neue Herausforderung',d:'29 Jahre · CF Real Valmar · Spanien',ic:'🇪🇸',club:RV,kit:RK,venue:'arena',rows:28,fill:.97,sides:2,mates:['Marvin','Iker','Lucas'],df:.82,
+ lv:[['Präsentation','Training vor 50.000',0,'','solo',{f:'t'},[['rv','Valdés, Trainer. Hier zählt nur der Titel. Und Schönheit. In dieser Reihenfolge.'],['mv','Endlich zusammen in einem Team, Ruhrtal.']],['mv','Wie früher im NLZ.']],
+  ['Liga-Debüt','vs. Sevilla Verde',30,'0:0','doppel',{f:'n'},[['rv','Kurze Pässe. Wir spielen hier Fußball, kein Rugby.']],['rv','Bonito.']],
+  ['Hitze in Andalusien','vs. Córdoba Azul',60,'0:0','duo',{},[['me','38 Grad. Selbst der Ball schwitzt.']],['mv','Gut gemacht. Wasser?']],
+  ['El Clásico','vs. Atlètic Marina',88,'1:1','box',{f:'nw',fill:1},[['ko','EL CLÁSICO! Valmar gegen Marina!'],['mv','Das ist größer als jedes Derby, das du kennst.']],['fa','*Das ganze Stadion singt*']],
+  ['Freistoß in Bilbao','vs. Athletic Norte',80,'1:1','fk',{f:'rw'},[['rv','Im Regen von Bilbao trifft man nur mit Gefühl.']],['rv','Precioso.']],
+  ['Copa','vs. CD Islas',70,'0:0','konter',{f:'pw',fans:400,sign:'CD Islas'},[['me','Kleiner Platz auf einer Insel. Erinnert mich an Ruhrtal.']],['mv','Weiter!']],
+  ['Champions-League-Nacht','vs. London Royals',85,'1:1','fluegel',{f:'n'},[['jw','*Kommentator bei der BBC* Mein alter Kapitän gegen meinen Verein. Mein Herz ist zerrissen, mate.']],['jw','Okay. Das war Weltklasse.']],
+  ['Elfmeter im Bernabé... Valmar-Stadion','vs. Real Sociedad Costa',70,'0:0','pen',{},[['ko','Elfmeter für Valmar!']],['rv','Sí, señor.']],
+  ['Clásico-Rückspiel','vs. Atlètic Marina',90,'2:2','press',{f:'nw',fill:1},[['fa','*Pfeifkonzert, 98.000 gegen dich*']],['ko','SIEG IM CLÁSICO! VALMAR IST MEISTER!']],
+  ['Copa-Finale','vs. Sevilla Verde',89,'1:1','ecke',{f:'n',fill:1},[['mv','Ecke. Wie im U19-Finale. Weißt du noch?']],['mv','GENAU WIE DAMALS!']]],
+ end:[['mv','Meister. Pokal. Zusammen. Wenn mir das einer mit 17 erzählt hätte...'],['nt','{N}. Die {TURNIER} steht an. Ich brauche meinen Kapitän.']]},
+{t:'Das Turnier',d:'30 Jahre · {TURNIER} mit {LAND}',ic:'🏅',club:'Nationalteam {LAND}',venue:'arena',rows:28,fill:.97,sides:2,mates:['','',''],df:.86,nat:1,
+ lv:[['Kapitän der Nation','Training',0,'','duo',{f:'t'},[['nt','Du bist jetzt der Kapitän von {LAND}. Die Jungen schauen zu dir auf.']],['nt','Führe sie.']],
+  ['Eröffnungsspiel','vs. {G1}',25,'0:0','doppel',{f:'n'},[['ko','Eröffnungsspiel der {TURNIER}!']],['ko','Traumstart!']],
+  ['Gruppe der Hölle','vs. {G2}',85,'1:1','box',{},[['nt','Ein Punkt reicht nicht. Wir brauchen den Sieg.']],['nt','Sieg!']],
+  ['Gruppenfinale','vs. {G3}',60,'0:1','fluegel',{f:'n'},[['me','Rückstand. Jetzt zählt der Kapitän.']],['ko','Gedreht! Gruppensieger!']],
+  ['Achtelfinale','vs. {G4}',80,'0:0','konter',{f:'w'},[['nt','K.o.-Spiel. Kein Morgen, wenn wir verlieren.']],['nt','Weiter!']],
+  ['Viertelfinale','vs. {G5}',120,'3:3 i.E.','pen',{f:'n'},[['ko','Elfmeterschießen! Der Kapitän läuft an!']],['ko','HALBFINALE!']],
+  ['Halbfinale','vs. {G6}',88,'1:1','fk',{f:'n'},[['ko','Freistoß! 88. Minute! Halbfinale!']],['ko','FINALE!']],
+  ['Das Wiedersehen','Training vor dem Finale',0,'','solo',{f:'t'},[['de','Überraschung! Ich bin mit 40 Leuten aus Ruhrtal angereist. Wir haben ein Banner!']],['de','Morgen gewinnst du. Ich hab das im Gefühl.']],
+  ['Finale · Rückstand','vs. {G1}',70,'0:1','distanz',{f:'n',fill:1},[['ko','{TURNIER}-Finale! Wieder gegen {G1}! Und {LAND} liegt hinten!']],['nt','Ausgleich! Weiter!']],
+  ['Finale · Entscheidung','vs. {G1}',89,'1:1','ecke',{f:'n',fill:1,rows:32},[['ko','89. Minute. Letzte Ecke. Alles oder nichts.']],['ko','{LAND} GEWINNT DIE {TURNIER}! KAPITÄN {N} KÖPFT ZUM SIEG!']]],
+ end:[['nt','Weltmeister. {TURNIER}-Sieger. Du hast alles gewonnen.'],['me','Nicht alles. Ich will noch was zurückgeben.'],['no','*Brief* Hallo, ich bin Noah, 17. Ich spiel in der Jugend von Valmar. Du bist mein Vorbild.']]},
+{t:'Der alte Hase',d:'31 Jahre · Real Valmar · Mentor',ic:'🦉',club:RV,kit:RK,venue:'arena',rows:28,fill:.96,sides:2,mates:['Noah','Iker','Lucas'],df:.88,
+ lv:[['Der Neue','Training mit Noah',0,'','duo',{f:'t'},[['no','Ich bin Noah! Ich hab ALLE deine Tore auf dem Handy. Sogar das gegen Cornwall!'],['me','Das erinnert mich an jemanden. Mit großer Klappe.']],['me','Guter Pass, Kleiner.']],
+  ['Formtief','vs. Córdoba Azul',60,'0:0','distanz',{f:'r'},[['kb','Ist {N} mit 31 schon zu alt? Drei Spiele ohne Tor.']],['me','Alt? Ich zeig euch alt.']],
+  ['Noahs Debüt','vs. Sevilla Verde',75,'0:0','flanke',{},[['rv','Noah spielt heute. Er bringt die Flanken. Du machst sie rein.']],['no','MEINE ERSTE VORLAGE!!!']],
+  ['Clásico ohne Marvin','vs. Atlètic Marina',88,'1:1','box',{f:'nw',fill:1},[['mv','*verletzt auf der Tribüne* Ich kann nicht spielen. Mach es für uns beide.']],['mv','Danke, Ruhrtal.']],
+  ['Freistoß-Unterricht','vs. Athletic Norte',80,'0:0','fk',{f:'r'},[['no','Wie machst du das mit dem Effet? Zeig es mir!'],['me','Pass auf.']],['no','Wahnsinn...']],
+  ['Champions League gegen Glückauf','vs. FC Glückauf Ruhrstadt',85,'1:1','fluegel',{f:'nw'},[['sv','Svensson hier. Heute bist du unser Gegner. Seltsames Gefühl.'],['fa','*Die Glückauf-Fans applaudieren dir beim Aufwärmen*']],['sv','Wir sind trotzdem stolz auf dich.']],
+  ['Elfmeter für Noah?','vs. Real Sociedad Costa',70,'0:0','pen',{},[['no','Darf ich schießen?'],['me','Heute noch ich. Nächstes Mal du. Versprochen.']],['no','Nächstes Mal ich!']],
+  ['Die Antwort','vs. Atlètic Marina',90,'2:2','press',{f:'nw',fill:1},[['kb','Die Kritiker haben ihre Antwort bekommen!']],['rv','Viejo pero genial.']],
+  ['Halbfinale','vs. Inter Lumbardia',89,'1:1','doppel',{f:'n'},[['no','Doppelpass mit mir. Bitte!']],['ko','FINALE! Und der Junge legt auf!']],
+  ['Das Erbe','vs. Paris Étoile',88,'1:1','ecke',{f:'n',fill:1,rows:32},[['ko','Champions-League-Finale! Noah bringt die Ecke...']],['ko','DRITTER CHAMPIONS-LEAGUE-TITEL! VORLAGE NOAH, TOR {N}!']]],
+ end:[['no','Ich werd nie vergessen, was du für mich getan hast.'],['sv','Glückauf hier. Wir sind wieder im Abstiegskampf. Die Stadt braucht dich. Komm nach Hause.'],['me','Nach Hause...']]},
+{t:'Heimweh',d:'32 Jahre · Rückkehr zu Glückauf',ic:'🏠',club:GA,kit:GK,venue:'arena',rows:24,fill:.98,sides:2,mates:['Ruben','Kai','Tim'],df:.9,
+ lv:[['Rückkehr','Training',0,'','solo',{f:'t'},[['fa','*20.000 Fans beim ersten Training*'],['sv','Willkommen zu Hause, Weltfußballer.']],['fa','Einmal Glückauf, immer Glückauf!']],
+  ['Abstiegskampf','vs. Hansa Nordküste',70,'0:1','box',{f:'r'},[['sv','Platz 17. Wir brauchen jeden Punkt.']],['kb','Der Heimkehrer rettet den Punkt!']],
+  ['Das Derby','vs. Borussia Emschertal',88,'1:1','press',{f:'n',fill:1},[['fa','*Die Kurve hat ein riesiges Bild von dir als 16-Jährigem gemalt*']],['fa','DERBYSIEGER!']],
+  ['Freistoß zum Klassenerhalt','vs. Eintracht Mainau',85,'0:0','fk',{},[['sv','Ein Freistoß, drei Punkte.']],['sv','Wir sind über dem Strich.']],
+  ['Der Pokal-Lauf','vs. Fortuna Rheinufer',60,'0:0','duo',{f:'n'},[['kb','Glückauf im Pokal-Viertelfinale. Wer hätte das gedacht?']],['kb','Halbfinale!']],
+  ['Elfmeter in Isarstadt','vs. TSV Isarstadt',90,'1:1','pen',{f:'nw'},[['ko','Pokal-Halbfinale! Elfmeter in der Nachspielzeit!']],['ko','GLÜCKAUF IM FINALE!']],
+  ['Klassenerhalt','vs. VfB Neckartal',88,'1:1','konter',{fill:1},[['sv','Wenn wir heute gewinnen, bleiben wir drin.']],['ko','KLASSENERHALT!']],
+  ['Ein Besuch','Training mit den Kids',0,'','duo',{f:'t'},[['tr','Kowalski. 80 Jahre alt. Ich hab dir die Ruhrtaler U17 mitgebracht. Zeig ihnen was.']],['tr','Die Jungs werden das nie vergessen.']],
+  ['Pokalfinale · Rückstand','vs. Hertha Spreeufer',70,'0:1','fluegel',{fill:1,rows:30},[['ko','Pokalfinale! Glückauf liegt hinten!']],['ko','Ausgleich!']],
+  ['Pokalfinale · Der Moment','vs. Hertha Spreeufer',89,'1:1','distanz',{fill:1,rows:32},[['de','Ich steh im Block. Neben deiner Mama. Wir halten uns an den Händen.']],['ko','POKALSIEGER! DER HEIMKEHRER HOLT DEN POKAL!']]],
+ end:[['nt','{N}, eine letzte Weltmeisterschaft. Bist du dabei?'],['me','Eine letzte.']]},
+{t:'Die letzte WM',d:'33 Jahre · Letzte Weltmeisterschaft',ic:'🌐',club:'Nationalteam {LAND}',venue:'arena',rows:30,fill:.98,sides:2,mates:['','',''],df:.94,nat:1,
+ lv:[['Letztes WM-Camp','Training',0,'','solo',{f:'t'},[['nt','Deine letzte WM. Ich will, dass du sie genießt. Und gewinnst.']],['nt','Bereit.']],
+  ['Auftakt','vs. Brasilien',25,'0:0','doppel',{f:'n'},[['ko','Zum Auftakt gleich Brasilien!']],['ko','Sieg gegen Brasilien!']],
+  ['Hitzeschlacht','vs. Uruguay',80,'1:1','box',{},[['me','Die Beine sind nicht mehr 20. Aber der Kopf ist schneller.']],['nt','Erfahrung.']],
+  ['Gruppensieg','vs. Südkorea',60,'0:0','fluegel',{f:'n'},[['nt','Ein Sieg und wir sind Gruppenerster.']],['nt','Erster!']],
+  ['Achtelfinale','vs. Kolumbien',75,'0:1','konter',{f:'n'},[['ko','Kolumbien führt! Die Uhr läuft!']],['ko','AUSGLEICH!']],
+  ['Viertelfinale','vs. Senegal',88,'1:1','press',{},[['nt','Senegal ist schnell. Wir sind schlau.']],['nt','Halbfinale!']],
+  ['Halbfinale','vs. Argentinien',120,'4:4 i.E.','pen',{f:'n'},[['ko','Revanche! Elfmeterschießen gegen Argentinien!']],['ko','FINALE!']],
+  ['Finale · Anpfiff','vs. Frankreich',30,'0:0','duo',{f:'n',fill:1},[['ma','Papa und ich sind da. Und ganz Ruhrtal schaut zu.']],['nt','Führung!']],
+  ['Finale · Freistoß','vs. Frankreich',85,'1:1','fk',{f:'n',fill:1},[['ko','Freistoß, 85. Minute. Der letzte große Moment einer großen Karriere?']],['ko','Führung! Aber Frankreich drängt auf den Ausgleich...']],
+  ['Finale · Abschied','vs. Frankreich',120,'2:2','ecke',{f:'n',fill:1,rows:32},[['ko','120. Minute. Letzte Ecke im letzten WM-Spiel von {N}.']],['ko','ZWEITER WM-TITEL! {N} VERABSCHIEDET SICH ALS WELTMEISTER!']]],
+ end:[['nt','Danke für alles. Du bist der Größte, der je für {LAND} gespielt hat.'],['me','Eine Saison noch. Dann ist Schluss.']]},
+{t:'Abschiedstour',d:'34 Jahre · Letzte Profisaison',ic:'👋',club:GA,kit:GK,venue:'arena',rows:26,fill:1,sides:2,mates:['Ruben','Tim','Ole'],df:1,
+ lv:[['Die Ankündigung','Pressekonferenz & Training',0,'','solo',{f:'t'},[['kb','{N}, stimmt es? Ist das Ihre letzte Saison?'],['me','Ja. Und ich will sie genießen.']],['fa','*Ein Banner: „Danke für alles“*']],
+  ['Letztes Mal in Isarstadt','vs. TSV Isarstadt',70,'0:1','box',{f:'nw'},[['fa','*Sogar die Isarstädter Fans applaudieren*']],['kb','Respekt von allen Seiten.']],
+  ['Letztes Derby','vs. Borussia Emschertal',88,'1:1','press',{f:'n'},[['fa','*Choreo über die ganze Kurve: „Unser Weltstar“*']],['fa','DERBYSIEGER! EIN LETZTES MAL!']],
+  ['Besuch aus London','vs. London Royals (Testspiel)',60,'0:0','duo',{f:'w'},[['jw','Jack hier! Wir sind extra gekommen. Abschiedsspiel für den Kapitän!']],['jw','Legend, mate.']],
+  ['Marvins Abschied','vs. CF Real Valmar (Testspiel)',75,'1:1','doppel',{f:'n'},[['mv','Ich höre auch auf, Ruhrtal. Ein letzter Doppelpass?']],['mv','Vom NLZ bis hierhin. Danke, Bruder.']],
+  ['Letzter Freistoß','vs. SV Westfalenhort',85,'0:0','fk',{},[['sv','Den letzten Freistoß. Du weißt, wie es geht.']],['sv','Natürlich.']],
+  ['Letzter Elfmeter','vs. Hansa Nordküste',80,'1:1','pen',{},[['no','Noah hier, live aus Valmar. Schieß ihn rein, Meister!']],['no','JAAA!']],
+  ['Kowalski','vs. Eintracht Mainau',70,'1:1','flanke',{},[['de','Kowalski liegt im Krankenhaus. Er schaut das Spiel. Für ihn.']],['tr','*per Videoanruf* ...das war... gut... Junge.']],
+  ['Vorletzter Spieltag','vs. Fortuna Rheinufer',89,'1:1','konter',{f:'r'},[['me','Noch zwei Spiele. Ich will nicht, dass es aufhört.']],['sv','Noch eins.']],
+  ['Das letzte Spiel','vs. VfB Neckartal',89,'1:1','distanz',{fill:1,rows:32},[['ko','Das letzte Profispiel von {N}. 70.000 Menschen stehen.'],['ma','Wir sind hier. Wie beim ersten Spiel.']],['ko','MIT DEM LETZTEN SCHUSS DER KARRIERE! DANKE, {N}!']]],
+ end:[['de','Bruder. Ich trainiere jetzt die Erste von Ruhrtal. Kreisliga. Uns fehlt ein Zehner. Nur so eine Idee...'],['me','Deniz... Du meinst das ernst?'],['de','Todernst. Samstag, 15 Uhr. Kunstrasen an der Ruhr.']]},
+{t:'Heimkehr',d:'35 Jahre · SpVgg Ruhrtal 09 · Kreisliga',ic:'💙',club:'SpVgg Ruhrtal 09',kit:['#1b5fbf','#ffffff'],venue:'platz',fans:300,sign:'SpVgg Ruhrtal 09',mates:['Deniz','Malik','Jonas'],df:.72,
+ lv:[['Wieder da','Training an der Ruhr',0,'','solo',{f:'t'},[['de','Trainer Deniz begrüßt den Neuzugang! Weltmeister, Weltfußballer, ein bisschen langsam geworden.'],['me','Selber langsam.']],['de','Okay, du kannst es noch.']],
+  ['Das erste Kreisligaspiel','vs. TuS Hiltrop',23,'0:0','duo',{fans:800},[['ko','Rekordkulisse am Sportplatz Ruhrtal! 800 Zuschauer!'],['ma','Ich steh am Zaun. Mit Thermoskanne. Wie damals.']],['ma','DAS IST MEIN SOHN!!! – Mama, ich bin 35...']],
+  ['Ascheplatz-Romantik','vs. SG Linden',70,'0:1','konter',{fans:600,f:'r'},[['me','Regen, Matsch, Bratwurstgeruch. Ich hab das vermisst.']],['de','Der Weltstar im Schlamm!']],
+  ['Der Rentner-Freistoß','vs. Rot-Weiß Stiepel',80,'1:1','fk',{fans:700},[['de','Freistoß. Zeig den Jungs, wie es geht.']],['fa','*Kinder am Zaun jubeln und machen Fotos*']],
+  ['Revanche','vs. Westfalia Langendreer',88,'1:1','box',{fans:1200},[['de','Langendreer. Die haben uns letzte Saison 5:0 abgeschossen. Schon wieder.'],['me','Manche Dinge ändern sich nie.']],['ko','DERBYSIEG!']],
+  ['Kowalskis Platz','vs. SV Höntrop',34,'0:0','doppel',{fans:600},[['de','Kowalski ist letzte Woche gestorben. Der Verein hat die Tribüne nach ihm benannt.'],['me','Das hier ist für dich, Trainer.']],['me','*zeigt in den Himmel*']],
+  ['Der Mann mit dem Block','vs. DJK Wattenscheid',70,'0:0','distanz',{fans:700},[['br','Brenner hier. Ich bin in Rente. Aber ich steh trotzdem an der Eckfahne. Mit Block.']],['br','*notiert: „Talent: immer noch da“*']],
+  ['Pokal-Halbfinale','vs. FC Kemnade',92,'2:2','press',{fans:900},[['de','Wie vor 19 Jahren. Kemnade, Nachspielzeit, 2:2.']],['de','FINALE! WIE DAMALS!']],
+  ['Ein Junge am Zaun','Training vor dem Finale',0,'','solo',{f:'t'},[['me','Am Zaun steht ein Junge. 16 vielleicht. Große Klappe, sagt Deniz.'],['me','Ich geb ihm meinen Ball. Er schießt ihn ins Kreuzeck.']],['me','Da ist er. Der Nächste.']],
+  ['Das letzte Finale','vs. Westfalia Langendreer',89,'1:1','ecke',{fans:2000},[['ko','Kreispokal-Finale! 2.000 Zuschauer! Ruhrtal gegen Langendreer – wie vor 19 Jahren!'],['de','Letzte Ecke. Ich bring sie. Du gehst rein. Wie früher.'],['ma','Papa, Mama, Oma, ganz Ruhrtal – alle sind hier.']],['ko','KREISPOKALSIEGER! SPVGG RUHRTAL 09! UND {N} BEENDET SEINE KARRIERE DORT, WO ALLES BEGANN!']]],
+ end:[['me','16 Jahre alt, große Klappe, Kunstrasen an der Ruhr. So hat alles angefangen.'],['me','Kreisliga. NLZ. Bundesliga. London. Valmar. Zwei WM-Titel. Und jetzt wieder hier.'],['de','Bruder. Danke, dass du nie vergessen hast, wo du herkommst.'],['br','*am Zaun, mit Block*: Der Junge mit der großen Klappe. Name notiert.'],['ko','ENDE DER KARRIERE. Aber jede Legende beginnt irgendwo neu...']]}];
+RSSEAS.length=0;S.forEach(x=>RSSEAS.push(x))})();
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
