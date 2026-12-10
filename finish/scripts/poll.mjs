@@ -131,7 +131,18 @@ async function tick() {
   }
 
   if (!state.initialized) { state.initialized = true; changed = true; log('Erststart: bestehende Ergebnisse übernommen, keine Pushes.'); }
-  if (changed) saveState('Ergebnisse aktualisiert');
+  if (changed || !fs.existsSync(path.join(STATE_DIR, 'results.json'))) {
+    // Kompakte Ergebnisliste für die Tageszusammenfassung (Zeiten in deutscher Zeit)
+    const results = all.map(f => ({
+      id: f.id, round: t.rounds[f.round].name, dayBerlin: berlinDay(f.start), timeBerlin: fmtTime(f.start),
+      p1: f.p1.name, p1Rank: f.p1.rank, p1Country: f.p1.cc, s1: f.s1,
+      p2: f.p2.name, p2Rank: f.p2.rank, p2Country: f.p2.cc, s2: f.s2,
+      done: f.done, winner: f.win ? f.win.name : null,
+      next: f.done ? (nextInfo(t, bracket, f.win.id) || {}).text || null : null,
+    })).sort((a, b) => (a.dayBerlin + a.timeBerlin).localeCompare(b.dayBerlin + b.timeBerlin));
+    fs.writeFileSync(path.join(STATE_DIR, 'results.json'), JSON.stringify({ updated: new Date().toISOString(), results }, null, 1));
+    saveState('Ergebnisse aktualisiert');
+  }
 
   const now = Date.now();
   const active = all.some(f => f.live || (!f.done && f.start.getTime() - now < LEAD_MS && now - f.start.getTime() < 8 * 3600 * 1000));
