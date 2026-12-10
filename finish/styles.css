@@ -103,8 +103,8 @@ a.hero { color: #fff; }
 .row { position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 18px; width: 100%; text-align: left; background: var(--cell); transition: background .15s; }
 .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--sep-l, 18px); border-top: .5px solid var(--sep); }
 .row.has-icon { --sep-l: 60px; }
-.row.has-flag { --sep-l: 56px; }
-.row.match { --sep-l: 78px; }
+.row.has-flag { --sep-l: 106px; }
+.row.match { --sep-l: 82px; }
 button.row:active, a.row:active, .row.tap:active { background: var(--cell-press); }
 .row .main { flex: 1; min-width: 0; }
 .row .title { font-size: 17px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -226,3 +226,20 @@ button.row:active, a.row:active, .row.tap:active { background: var(--cell-press)
 .code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; color: var(--label2); word-break: break-all; line-height: 16px; }
 .mini-bracket { font-size: 13px; color: var(--label2); }
 .updated { text-align: center; font-size: 12px; color: var(--label3); margin: -6px 0 20px; }
+
+/* ---------- Porträts ---------- */
+.face { background-size: 300% auto !important; background-position: 50% 2% !important; background-repeat: no-repeat; background-color: #d9d9de; }
+.avatar.face.portrait { background-size: 175% auto !important; background-position: 50% 0% !important; }
+.mav { position: relative; flex: none; width: 34px; height: 34px; }
+.mav.big { width: 44px; height: 44px; }
+.mface { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-family: var(--font-r); font-weight: 600; font-size: 13px; color: #fff; background: linear-gradient(180deg, #a5abb8, #858994); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); }
+.mav.big .mface { font-size: 16px; }
+.mface.face { background-color: #d9d9de; }
+.mface.empty { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--sep); }
+.mflag { position: absolute; right: -4px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; line-height: 1; background: var(--cell); box-shadow: 0 0 0 1.5px var(--cell); overflow: hidden; }
+.mav.big .mflag { width: 20px; height: 20px; font-size: 14px; }
+.pl { gap: 10px; }
+.mrow .players { gap: 8px; }
+.row .subtitle.nick { font-size: 13px; line-height: 17px; color: var(--label3); }
+.row.dim .mav { opacity: .45; filter: grayscale(1); }
+.hero .avatar.face { background-color: rgba(255,255,255,.85); }

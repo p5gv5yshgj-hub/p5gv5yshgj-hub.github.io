@@ -44,9 +44,15 @@ const I = {
 };
 const icon = (name, color) => `<span class="ico" style="background:${color}">${I[name] || ''}</span>`;
 const initials = (p) => p ? ((p.first[0] || '') + (p.last[0] || '')).toUpperCase() : '?';
-const avatar = (p, size = 300) => p && p.img
-  ? `<div class="avatar" style="background-image:url('${IMG_URL(p.img, size)}')"></div>`
-  : `<div class="avatar">${esc(initials(p))}</div>`;
+const avatar = (p, size = 300, extra = '') => p && p.img
+  ? `<div class="avatar face ${extra}" style="background-image:url('${IMG_URL(p.img, size)}')"></div>`
+  : `<div class="avatar ${extra}">${esc(initials(p))}</div>`;
+// Kleines Porträt (Gesicht) mit Flaggen-Plakette – für Listen
+const mini = (p, cls = '') => {
+  if (!p) return `<span class="mav ${cls}"><span class="mface empty"></span></span>`;
+  const img = p.img ? ` style="background-image:url('${IMG_URL(p.img, 300)}')"` : '';
+  return `<span class="mav ${cls}"><span class="mface${p.img ? ' face' : ''}"${img}>${p.img ? '' : esc(initials(p))}</span><span class="mflag">${flag(p.cc)}</span></span>`;
+};
 
 /* ================= Zustand ================= */
 const S = {
@@ -152,9 +158,9 @@ const wmName = () => { const m = S.t && S.t.name.match(/\d{4}\/\d{2}/); return m
 
 /* ================= Bausteine ================= */
 function plLine(p, score, cls) {
-  if (!p) return `<div class="pl tbd"><span class="flag">·</span><span class="n">${esc(cls || 'offen')}</span><span class="s"></span></div>`;
+  if (!p) return `<div class="pl tbd">${mini(null)}<span class="n">${esc(cls || 'offen')}</span><span class="s"></span></div>`;
   const fav = S.favs.has(p.id) ? ' fav' : '';
-  return `<div class="pl ${cls || ''}${fav}"><span class="flag">${flag(p.cc)}</span><span class="n">${esc(p.name)}${p.rank && p.rank <= 32 ? `<small>(${p.rank})</small>` : ''}</span><span class="s">${score ?? ''}</span></div>`;
+  return `<div class="pl ${cls || ''}${fav}">${mini(p)}<span class="n">${esc(p.name)}${p.rank && p.rank <= 32 ? `<small>(${p.rank})</small>` : ''}</span><span class="s">${score ?? ''}</span></div>`;
 }
 
 function matchRow(f, { showDate } = {}) {
@@ -308,8 +314,8 @@ function playerList() {
   const out = withSt.filter(x => x.st.out).sort((a, b) => (b.st.round ?? 0) - (a.st.round ?? 0) || byRank(a, b));
   const favs = withSt.filter(x => S.favs.has(x.p.id)).sort(byRank);
   const row = ({ p, st }) => `<a class="row has-flag tap${st.out ? ' dim' : ''}" href="#/spieler/${p.id}">
-      <span class="rank">${p.rank ?? '–'}</span><span class="flag">${flag(p.cc)}</span>
-      <div class="main"><div class="title">${esc(p.name)}</div><div class="subtitle">${st.live ? '<span style="color:var(--red)">● </span>' : ''}${esc(st.text || p.nick || '')}</div></div>
+      <span class="rank">${p.rank ?? '–'}</span>${mini(p, 'big')}
+      <div class="main"><div class="title">${esc(p.name)}</div><div class="subtitle">${st.live ? '<span style="color:var(--red)">● </span>' : ''}${esc(st.text || '')}</div>${p.nick ? `<div class="subtitle nick">„${esc(p.nick)}“ · ${esc(countryName(p.cc))}</div>` : `<div class="subtitle nick">${esc(countryName(p.cc))}</div>`}</div>
       ${S.favs.has(p.id) ? `<span class="star">${I.star}</span>` : ''}${I.chev}</a>`;
   let html = '';
   if (favs.length && !q) html += `<div class="section"><div class="section-h"><span>Favoriten</span></div><div class="group">${favs.map(row).join('')}</div></div>`;
@@ -337,7 +343,7 @@ pages.player = (id) => {
       ${nx.slot.fixture && nx.opponent && nx.slot.fixture.p1 && nx.slot.fixture.p2 ? matchRow(nx.slot.fixture, { showDate: true }) : `<div class="row has-icon">${icon('arrow', '#007aff')}<div class="main"><div class="title">${esc(nx.oppText)}</div><div class="subtitle">${esc(nx.round)}${nx.when ? ' · ' + esc(nx.when) : ''}</div></div></div>`}
     </div></div>` : '';
   return nav({ title: p.name, back: backLabel(), right: `<button class="glass-btn icon" data-fav="${p.id}" aria-label="Favorit" style="color:${fav ? 'var(--yellow)' : 'var(--label)'}">${fav ? I.star : I.starO}</button>` })
-    + `<div class="phead">${avatar(p, 400)}<h1>${esc(p.name)}</h1><div class="sub">${esc(p.nick ? `„${p.nick}“` : '')}</div>${badge}</div>`
+    + `<div class="phead">${avatar(p, 400, 'portrait')}<h1>${esc(p.name)}</h1><div class="sub">${esc(p.nick ? `„${p.nick}“` : '')}</div>${badge}</div>`
     + nextBlock
     + (path.length ? `<div class="section"><div class="section-h"><span>Turnierweg</span></div><div class="group">${path.map(s => matchRow(s.fixture, { showDate: true })).join('')}</div></div>` : '')
     + `<div class="section"><div class="section-h"><span>Profil</span></div><div class="group">${info.map(([ic, c, l, v]) => `<div class="row has-icon">${icon(ic, c)}<div class="main"><div class="title">${esc(l)}</div></div><div class="value">${v}</div></div>`).join('')}</div></div>`
@@ -356,7 +362,7 @@ pages.match = (id) => {
     ['clock', '#007aff', 'Beginn', `${fmtDay(f.start)}, ${fmtTime(f.start)} Uhr`],
     ['globe', '#30b0c7', 'Ort', S.t.venue || ''],
   ];
-  const prow = (p) => `<a class="row has-flag tap" href="#/spieler/${p.id}"><span class="rank">${p.rank ?? '–'}</span><span class="flag">${flag(p.cc)}</span><div class="main"><div class="title">${esc(p.name)}</div><div class="subtitle">${esc(p.nick || countryName(p.cc))}</div></div>${I.chev}</a>`;
+  const prow = (p) => `<a class="row has-flag tap" href="#/spieler/${p.id}"><span class="rank">${p.rank ?? '–'}</span>${mini(p, 'big')}<div class="main"><div class="title">${esc(p.name)}</div><div class="subtitle">${esc(p.nick ? `„${p.nick}“ · ${countryName(p.cc)}` : countryName(p.cc))}</div></div>${I.chev}</a>`;
   return nav({ title: `${f.p1.last} – ${f.p2.last}`, back: backLabel(), alwaysTitle: false })
     + `<div style="height:6px"></div>` + hero(f, label)
     + (nx && !nx.out ? `<div class="section"><div class="section-h"><span>Wie geht's weiter für ${esc(f.win.last)}?</span></div><div class="group"><div class="row has-icon">${icon(nx.champion ? 'trophy' : 'arrow', nx.champion ? '#ff9500' : '#34c759')}<div class="main"><div class="title">${esc(nx.champion ? 'Weltmeister!' : nx.oppText)}</div><div class="subtitle">${esc(nx.champion ? S.t.name : `${nx.round}${nx.when ? ' · ' + nx.when : ''}`)}</div></div></div></div></div>` : '')
