@@ -77,20 +77,17 @@ async function fetchTournament() {
 }
 
 function matchPayload(t, bracket, f) {
+  // Kurz: Titel = Ergebnis, darunter nur der nächste Gegner (falls sinnvoll)
   const nx = nextInfo(t, bracket, f.win.id);
-  let body = t.rounds[f.round].name;
-  if (nx && nx.champion) body += ' · Weltmeister! 🏆';
-  else if (nx && !nx.out) body += ` · Nächster Gegner: ${nx.oppText}${nx.when ? ` (${nx.when})` : ''}`;
+  let body = '';
+  if (nx && nx.champion) body = 'Weltmeister 🏆';
+  else if (nx && !nx.out && nx.oppText && nx.oppText !== 'noch offen') body = `Nächster Gegner: ${nx.oppText}`;
   return { title: scoreLine(f), body, tag: `m-${f.id}`, url: `./#/match/${f.id}` };
 }
 
-function sessionPayload(key, list, all) {
-  const day = key.slice(0, 10);
+function sessionPayload(key, list) {
   const lines = list.sort((a, b) => a.start - b.start).map(scoreLine);
-  const upcoming = all.filter(f => !f.done && f.start > new Date()).sort((a, b) => a.start - b.start)[0];
-  let body = lines.join(' · ');
-  if (upcoming) body += `\nWeiter geht's ${fmtDayDate(berlinDay(upcoming.start))} um ${fmtTime(upcoming.start)} Uhr.`;
-  return { title: `${sessionLabel(key)}session beendet · ${fmtDayDate(day)}`, body, tag: `s-${key}`, url: './#/heute' };
+  return { title: `${sessionLabel(key)}session beendet`, body: lines.join('\n'), tag: `s-${key}`, url: './#/heute' };
 }
 
 async function checkStories() {
@@ -99,7 +96,7 @@ async function checkStories() {
     if (state.stories[s.id]) continue;
     if (!state.initialized) { state.stories[s.id] = 'skip'; continue; }
     if (s.push === false) { state.stories[s.id] = 'nopush'; continue; }
-    await send({ title: s.pushTitle || `Tageszusammenfassung · ${fmtDayDate(s.date)}`, body: s.teaser || s.title, tag: `story-${s.id}`, url: `./#/story/${s.id}` });
+    await send({ title: 'Tageszusammenfassung', body: s.teaser || s.title, tag: `story-${s.id}`, url: `./#/story/${s.id}` });
     state.stories[s.id] = new Date().toISOString();
     saveState(`Story-Push ${s.id}`);
   }
@@ -125,7 +122,7 @@ async function tick() {
   for (const f of all) { const k = sessionKey(f); if (!k) continue; if (!bySession.has(k)) bySession.set(k, []); bySession.get(k).push(f); }
   for (const [k, list] of bySession) {
     if (state.sessions[k] || !list.every(f => f.done)) continue;
-    if (state.initialized) await send(sessionPayload(k, list, all));
+    if (state.initialized) await send(sessionPayload(k, list));
     state.sessions[k] = new Date().toISOString();
     changed = true;
   }

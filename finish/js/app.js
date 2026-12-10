@@ -632,7 +632,7 @@ async function copyCode() {
 }
 async function testNotification() {
   const reg = await navigator.serviceWorker.ready;
-  reg.showNotification('Littler 3:1 Kist', { body: 'Runde 1 · Nächster Gegner: Kuivenhoven oder Sevada (ab So., 20.12.)\n(Beispiel)', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'test' });
+  reg.showNotification('Littler 3:1 Kist', { body: 'Nächster Gegner: Kuivenhoven oder Sevada', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'test' });
 }
 
 /* ================= Start ================= */
