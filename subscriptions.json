@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "name": "Marlons iPhone",
+    "device": "iPhone",
+    "created": "2026-12-10T21:01:16.769Z",
+    "subscription": {
+      "endpoint": "https://web.push.apple.com/QIZqNpu3I2maMsC21SgJ0UWMjMNuqbW4pxgOVkTar31XTYRCnb6f0Zvy2CfsXNBSfVSS-j5SzR2v0L8JMB2_smLuwH0Vmw0gNR3konz0_C7cddZ5FbQHxdxbv_QXO4pUJgg_J8uVvJwIXgi4cgpxbVwyuaDutL5OlLIKvj17N-g",
+      "expirationTime": null,
+      "keys": {
+        "p256dh": "BO8gTNBBkkKcVXQ5afOF8-aXbq2ya9QmsBPK03M8O_mIDjEZUDOOgSnjULtjP7E2WqD3hV99EiInJch_Zu41jtM",
+        "auth": "UBLt_VDEk6-TTP9VawKg1g"
+      }
+    }
+  }
+]
