@@ -1,0 +1,53 @@
+# Finish (Darts-WM-App): Push-Nachrichten bei Spielende, Session-Ende und Tageszusammenfassung.
+# Läuft alle 15 Minuten zwischen 11 und 23 Uhr UTC (Dezember/Januar). Ist ein Spiel aktiv
+# oder steht kurz bevor, bleibt der Job an und fragt jede Minute bei PDC nach.
+name: finish-push
+
+on:
+  schedule:
+    - cron: '*/15 11-23 * 12,1 *'
+  push:
+    branches: [main]
+    paths: ['finish/data/stories.json']
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Testnachricht an alle Geräte senden'
+        type: boolean
+        default: false
+
+concurrency:
+  group: finish-push
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: State-Branch holen
+        uses: actions/checkout@v4
+        with:
+          ref: finish-state
+          path: state
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Abhängigkeiten
+        working-directory: finish/scripts
+        run: npm install --no-audit --no-fund
+
+      - name: Ergebnisse prüfen und Push senden
+        env:
+          VAPID_PRIVATE: ${{ secrets.FINISH_VAPID_PRIVATE }}
+          MODE: ${{ github.event_name }}
+          TEST: ${{ github.event.inputs.test }}
+          STATE_DIR: ${{ github.workspace }}/state
+        run: node finish/scripts/poll.mjs

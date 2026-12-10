@@ -1,0 +1,20 @@
+[
+  {
+    "id": "2026-12-10-vorschau",
+    "date": "2026-12-10",
+    "kind": "Vorschau",
+    "title": "Die WM 2026/27 startet",
+    "teaser": "128 Spieler, 5 Mio. Pfund Preisgeld, erstmals in der Great Hall. Littler jagt den dritten Titel in Folge.",
+    "push": false,
+    "highlights": [
+      { "icon": "calendar", "title": "11. Dezember bis 3. Januar", "text": "Erster Pfeil am Freitag um 20:15 Uhr deutscher Zeit mit Joe Cullen gegen Tommy Morris." },
+      { "icon": "trophy", "title": "Littler eröffnet am Freitag", "text": "Der Titelverteidiger spielt um 22:15 Uhr gegen Christian Kist. In Runde 2 wartet der Sieger aus Kuivenhoven gegen Sevada." },
+      { "icon": "sparkles", "title": "Neue Bühne", "text": "Die WM zieht im Alexandra Palace erstmals in die Great Hall mit über 5.200 Plätzen pro Session." }
+    ],
+    "body": [
+      "Die Weltmeisterschaft läuft vom 11. Dezember 2026 bis zum 3. Januar 2027 im Alexandra Palace in London. 128 Spieler sind dabei, die 32 besten der Order of Merit sind gesetzt.",
+      "Runde 1 und 2 werden im Modus Best of 5 Sätze gespielt, danach wird es von Runde zu Runde länger bis zum Finale über Best of 13 Sätze. Vom 24. bis 27. Dezember ist Weihnachtspause.",
+      "Luke Littler kann als erster Spieler seit Phil Taylor drei WM-Titel in Folge gewinnen. Gesetzte Spieler treffen frühestens in Runde 3 aufeinander."
+    ]
+  }
+]
