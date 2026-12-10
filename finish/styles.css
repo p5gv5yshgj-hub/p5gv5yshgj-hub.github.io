@@ -60,7 +60,7 @@ a.hero { color: #fff; }
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* ---------- Seiten-Stack ---------- */
-#app { position: fixed; inset: 0; }
+#app { position: fixed; top: 0; bottom: 0; left: 50%; width: min(100%, 640px); transform: translateX(-50%); overflow: hidden; }
 .page { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); padding-bottom: calc(110px + var(--safe-b)); will-change: transform; }
 .page.push-in { animation: pushIn .42s cubic-bezier(.32, .72, 0, 1) both; }
 .page.push-out { animation: pushOut .42s cubic-bezier(.32, .72, 0, 1) both; }
