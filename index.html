@@ -445,6 +445,9 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .r3-msg.on{opacity:1;transform:scale(1)}.r3-msg.sm{font-size:40px;text-shadow:0 3px 0 #0b1a0f,0 0 18px rgba(255,255,255,.5)}
 .r3-hint{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:3;pointer-events:none;text-align:center;color:#fff;font:600 14px system-ui;background:rgba(0,0,0,.5);border-radius:12px;padding:10px;transition:opacity .2s}
 .rs3card{background:linear-gradient(150deg,#13324a,#0b1a2c)!important;border-color:rgba(95,208,255,.45)!important}.rs3card .badge{display:inline-block;background:#5fd0ff;color:#04121d;font-weight:800;font-size:11px;padding:3px 9px;border-radius:99px}
+.r3-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(212,255,58,.25) 60%,transparent);animation:r3fl .9s ease-out forwards}@keyframes r3fl{from{opacity:1}to{opacity:0}}
+.r3-rp{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 70px) 16px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.08);background:linear-gradient(rgba(0,0,0,.35),transparent 20%,transparent 80%,rgba(0,0,0,.35))}
+.r3-rp b{background:#d22b2b;color:#fff;font:italic 800 18px 'Barlow Condensed',system-ui;padding:4px 10px;border-radius:4px;letter-spacing:1px;animation:r3bl 1s infinite}.r3-rp small{color:#fff;opacity:.7;margin-top:6px;font-size:12px}@keyframes r3bl{50%{opacity:.6}}
 </style>
 </head>
 <body>
@@ -1314,7 +1317,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 111</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 112</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4622,7 +4625,7 @@ function r3Cam(dt,snap){const R=R3,b=R.ball.p,o=R.so;let f={x:b.x,z:b.z};if(o){f
   R.cp.lerp(cp,k);R.cl.lerp(cl,k);R.cam.position.copy(R.cp);R.cam.lookAt(R.cl);R.sun.position.set(R.cl.x-16,40,R.cl.z+24);R.sun.target.position.set(R.cl.x,0,R.cl.z)}
 function r3UI(){const R=R3,c=R.ui,x=c.getContext('2d'),d=R.dpr;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,R.W,R.H);
   R.P.forEach(p=>{if(p.hero){const s=r3Proj(p.x,2.15,p.z);if(s[2]<1){x.font='700 18px system-ui';x.textAlign='center';x.fillStyle='#ffd23f';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;x.fillText('★',s[0],s[1]);x.shadowBlur=0}}});
-  R.P.forEach(p=>{if(p.tm||p===R.hold)return;const s=r3Proj(p.x,1,p.z);if(s[0]>8&&s[0]<R.W-8&&s[1]>60&&s[1]<R.H-70&&s[2]<1)return;const cx=Math.max(22,Math.min(R.W-22,s[0])),cy=Math.max(90,Math.min(R.H-90,s[1]));
+  if(R.st==='hold'||R.st==='draw')R.P.forEach(p=>{if(p.tm||p===R.hold)return;const s=r3Proj(p.x,1,p.z);if(s[0]>8&&s[0]<R.W-8&&s[1]>60&&s[1]<R.H-70&&s[2]<1)return;const cx=Math.max(22,Math.min(R.W-22,s[0])),cy=Math.max(90,Math.min(R.H-90,s[1]));
     x.fillStyle='rgba(210,43,43,.92)';x.beginPath();x.arc(cx,cy,14,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle='#fff';x.font='800 12px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(p.num,cx,cy+1);x.textBaseline='alphabetic';
     const a=Math.atan2(s[1]-cy,s[0]-cx);if(Math.hypot(s[1]-cy,s[0]-cx)>2){x.beginPath();x.moveTo(cx+Math.cos(a)*22,cy+Math.sin(a)*22);x.lineTo(cx+Math.cos(a+.5)*15,cy+Math.sin(a+.5)*15);x.lineTo(cx+Math.cos(a-.5)*15,cy+Math.sin(a-.5)*15);x.fillStyle='#fff';x.fill()}});
   if(R.hold){const s=r3Proj(R.hold.x,0,R.hold.z);x.font='700 13px system-ui';x.textAlign='center';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=4;x.fillText(R.hold.n||('Nr. '+R.hold.num),s[0],s[1]+24);x.shadowBlur=0}
@@ -4641,6 +4644,101 @@ function r3Btns(){const a=document.getElementById('r3re'),q=document.getElementB
 function r3Quit(keep){if(!R3)return;cancelAnimationFrame(R3.raf);window.removeEventListener('resize',r3Size);try{R3.ren.dispose();R3.ren.forceContextLoss()}catch(_){}R3.o.remove();R3=null;if(!keep){UTSPL='rs';tab='utdiv';render()}}
 /* ---------- Übersicht ---------- */
 rsView=(f=>()=>{const h=f(),s=rsS().d3||0;return h.replace('<div class="card">',`<div class="card rs3card"><span class="badge">NEU · 3D-TEST</span><h2 style="margin:6px 0 2px">🎮 ${esc(R3L.t)} in echtem 3D</h2><p class="lbl" style="margin:0 0 10px">Erstes Level mit 3D-Grafik und neuer Ballphysik (Effet, Aufsetzer, Pfosten, Direktabnahme). ${s?`<span style="color:#ffd23f">${'★'.repeat(s)}</span><span style="opacity:.3">${'★'.repeat(3-s)}</span>`:''}</p><button class="big" data-a="utr3">3D spielen</button></div><div class="card">`)})(rsView);
+
+/* ===== v112: 3D – linientreue Ballphysik, flachere Kamera, mehr Drama ===== */
+function r3Phys(b,dt){const p=b.p,v=b.v;const vx=v.x,vz=v.z;
+  if(p.y>R3BR+.002||v.y>.01){v.y-=R3G*dt;const s=Math.hypot(v.x,v.y,v.z),kd=.011*s;v.x-=kd*v.x*dt;v.y-=kd*v.y*dt;v.z-=kd*v.z*dt;const cm=.019;v.x+=cm*b.w*vz*dt;v.z-=cm*b.w*vx*dt}
+  else{p.y=R3BR;v.y=0;const s=Math.hypot(v.x,v.z);if(s>0){const ns=Math.max(0,s-(1.6+s*.06)*dt);v.x*=ns/s;v.z*=ns/s}const cm=.007;v.x+=cm*b.w*vz*dt;v.z-=cm*b.w*vx*dt}
+  p.x+=v.x*dt;p.y+=v.y*dt;p.z+=v.z*dt;
+  if(p.y<R3BR){p.y=R3BR;if(v.y<-1.4){v.y=-v.y*.5;v.x*=.84;v.z*=.84;b.w*=.6;b.bn=(b.bn||0)+1}else v.y=0}
+  b.w*=1-.18*dt}
+/* gezeichnete Linie → Bodenpunkte, gleichmäßig nach Bogenlänge */
+function r3Resample(P,N){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));const T=L[L.length-1],o=[];
+  for(let k=1;k<=N;k++){const d=T*k/N;let i=1;while(i<L.length-1&&L[i]<d)i++;const s=L[i]-L[i-1]||1,f=Math.max(0,Math.min(1,(d-L[i-1])/s));o.push({x:P[i-1].x+(P[i].x-P[i-1].x)*f,z:P[i-1].z+(P[i].z-P[i-1].z)*f})}return{pts:o,len:T}}
+function r3PathW(pts,b){const W=[{x:b.x,z:b.z}];pts.forEach(p=>{const r=r3Ray(p[0],p[1]),g=r3Gr(r),gp=r3GP(r);let q=null;if(g&&g.z>=.3)q=g;else if(gp&&Math.abs(gp.x)<14)q={x:gp.x,z:0};else if(g)q={x:g.x,z:Math.max(0,g.z)};
+  if(q){const l=W[W.length-1];if(Math.hypot(q.x-l.x,q.z-l.z)>.15)W.push(q)}});return W}
+/* Flugbahn simulieren und wie die Linie nach Bogenlänge abtasten */
+function r3Track(b0,N,len,shot){const s=r3Clone(b0),dt=1/60,tr=[{x:s.p.x,z:s.p.z}];let t=0,d=0;while(t<4&&d<len*1.25){const ox=s.p.x,oz=s.p.z;r3Phys(s,dt);t+=dt;d+=Math.hypot(s.p.x-ox,s.p.z-oz);tr.push({x:s.p.x,z:s.p.z});if(shot&&s.p.z<-.5)break;if(Math.hypot(s.v.x,s.v.z)<.2&&s.p.y<=R3BR+.01)break}
+  const L=[0];for(let i=1;i<tr.length;i++)L.push(L[i-1]+Math.hypot(tr[i].x-tr[i-1].x,tr[i].z-tr[i-1].z));const o=[];
+  for(let k=1;k<=N;k++){const dd=len*k/N;let i=1;while(i<L.length-1&&L[i]<dd)i++;const sg=L[i]-L[i-1]||1,f=Math.max(0,Math.min(1,(dd-L[i-1])/sg));o.push({x:tr[i-1].x+(tr[i].x-tr[i-1].x)*f,z:tr[i-1].z+(tr[i].z-tr[i-1].z)*f})}return o}
+/* Richtung + Drall so wählen, dass die Flugbahn der gezeichneten Form folgt (nicht nur dem Endpunkt) */
+function r3Fit(p0,W,v0,pit,shot,ty){const N=10,R=r3Resample(W,N),D=R.pts,len=R.len,e=D[N-1],yaw0=Math.atan2(e.x-p0.x,-(e.z-p0.z));
+  const mk=(yaw,w,pp)=>({p:{...p0},v:{x:v0*Math.cos(pp)*Math.sin(yaw),y:v0*Math.sin(pp),z:-v0*Math.cos(pp)*Math.cos(yaw)},w});
+  const err=(yaw,w,pp)=>{const T=r3Track(mk(yaw,w,pp),N,len,shot);let s=0;for(let i=0;i<N;i++){const q=(i===N-1?3.2:1)*(.6+i/N);s+=q*((T[i].x-D[i].x)**2+(T[i].z-D[i].z)**2)}return s};
+  let best={yaw:yaw0,w:0,e:1e9};const grid=(cy,cw,sy,sw,n)=>{for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const y=cy+i*sy,w=Math.max(-60,Math.min(60,cw+j*sw)),ee=err(y,w,pit);if(ee<best.e)best={yaw:y,w,e:ee}}};
+  grid(yaw0,0,.07,12,5);grid(best.yaw,best.w,.03,4,2);grid(best.yaw,best.w,.012,1.5,2);
+  if(shot){for(let k=0;k<6;k++){const c=r3Cross(mk(best.yaw,best.w,pit),4);const ey=c.short?1.5:ty-c.y;pit=Math.max(-.06,Math.min(1.1,pit+ey/Math.max(5,Math.hypot(p0.x,p0.z))*.9))}best.e=1e9;grid(best.yaw,best.w,.012,1.5,2);for(let k=0;k<5;k++){const c=r3Cross(mk(best.yaw,best.w,pit),4);const ey=c.short?1.5:ty-c.y;pit=Math.max(-.06,Math.min(1.1,pit+ey/Math.max(5,Math.hypot(p0.x,p0.z))*.9))}}
+  const bb=mk(best.yaw,best.w,pit);return{v:bb.v,w:best.w}}
+function r3Up(){if(!R3||R3.st!=='draw')return;const pts=R3.pts;R3.pts=[];R3.st='hold';if(pts.length<3)return;
+  const b=R3.ball.p,bs=r3Proj(b.x,b.y,b.z),dur=Math.max(.06,(pts[pts.length-1][2]-pts[0][2])/1000);let sl=Math.hypot(pts[0][0]-bs[0],pts[0][1]-bs[1]);for(let i=1;i<pts.length;i++)sl+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(sl<30)return;
+  const pxs=sl/dur,E=pts[pts.length-1],rE=r3Ray(E[0],E[1]),gp=r3GP(rE),ge=r3Gr(rE);
+  let shot=null;if(gp&&gp.y>-.05&&gp.y<R3PH+1.6&&Math.abs(gp.x)<R3PX+2.6)shot={x:gp.x,y:Math.max(.15,gp.y)};else if(ge&&ge.z<1.6&&Math.abs(ge.x)<R3PX+1.5)shot={x:ge.x,y:.2};
+  if(!shot&&!ge)return;const end=shot?{x:shot.x,z:0}:ge,W=r3PathW(pts,b);if(shot)W.push({x:shot.x,z:0});if(W.length<2)return;
+  r3Kick({shot,end,W,lob:pxs<430,pxs})}
+function r3Kick(k){const R=R3,b=R.ball,fr=R.hold,p0={x:b.p.x,y:b.p.y,z:b.p.z};let v,w;
+  const W=k.W||[{x:p0.x,z:p0.z},{x:k.end.x,z:k.end.z}],D=Math.hypot(k.end.x-p0.x,k.end.z-p0.z);
+  if(k.shot){const v0=Math.max(16,Math.min(32,11+k.pxs*.011))*(k.lob?.78:1),pit=k.lob?.5:Math.atan2(k.shot.y-p0.y,Math.max(4,D))+.04;const f=r3Fit(p0,W,v0,pit,1,k.shot.y);v=f.v;w=f.w}
+  else if(k.lob){const lv=r3SolvePass(p0,k.end,1,0,0),vh=Math.hypot(lv.x,lv.z),pit=Math.atan2(lv.y,vh),f=r3Fit(p0,W,Math.hypot(vh,lv.y),pit,0);v=f.v;w=f.w}
+  else{const va=Math.max(4.5,Math.min(12,2+k.pxs*.005)),v0=Math.sqrt(va*va+2*2.2*D),f=r3Fit(p0,W,v0,0,0);v=f.v;w=f.w}
+  b.v={...v};b.w=w;b.bn=0;R.so=k.shot?{x:p0.x,z:p0.z}:null;R.fly={shot:!!k.shot,lob:k.lob,from:fr,t:0,curve:Math.abs(w)>10,vol:R.air>0,P:k.end};R.air=0;
+  R.last2=R.last;R.last=fr;R.hold=null;R.ht=0;fr.kick=.35;R.st='fly';R.recv=null;R.trail=[];
+  if(!k.shot){R.S.p++;if(k.lob)R.S.lob=1;fr.run=fr.run&&Math.hypot(fr.run.x-fr.x,fr.run.z-fr.z)>2?fr.run:{x:fr.x+(0-fr.x)*.3,z:Math.max(9,fr.z-10)};r3PickRecv(k.end)}
+  else{const c=r3Cross(b,4),g=R.gk,reach=.8+Math.min(2.0,Math.max(0,c.t-.32)*3.0)-(c.y>1.8?.3:0)-(Math.abs(w)>14?.35:0),inG=Math.abs(c.x)<R3PX-R3BR&&c.y<R3PH-R3BR&&c.y>0;
+    R.fly.save=inG&&Math.abs(c.x-g.x)<=reach&&c.y<2.3+(reach>2?.15:0)&&Math.random()>.05;R.fly.cx=c.x;R.fly.cy=c.y;R.fly.tc=c.t;
+    g.dive={tx:R.fly.save?c.x:g.x+Math.sign(c.x-g.x)*Math.min(Math.abs(c.x-g.x),reach-.5),ty:c.y,t:0,d:.22};R.S.dist=Math.hypot(p0.x,p0.z);R.fovK=1;R.shake=.25}}
+/* ---------- Drama: Kamera, Zeitlupe, Wackeln, Spur, Konfetti, Wiederholung ---------- */
+function r3Size(){if(!R3)return;const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1);R3.W=w;R3.H=h;R3.ren.setSize(w,h);const c=R3.ui;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';R3.dpr=d;
+  const a=w/h,FH=1.18;R3.cam.aspect=a;R3.cam.fov0=Math.min(105,2*Math.atan(Math.tan(27*Math.PI/180)/(w/(h*FH)))*180/Math.PI);R3.cam.fov=R3.cam.fov0;R3.cam.setViewOffset(w,h*FH,0,h*(FH-1),w,h);R3.cam.updateProjectionMatrix()}
+function r3Msg(t,small){const e=document.getElementById('r3msg');if(!e)return;e.textContent=t;e.className='r3-msg on'+(small?' sm':'');clearTimeout(R3.mt);R3.mt=setTimeout(()=>{e.className='r3-msg'},small?1000:1500);if(/PFOSTEN|LATTE/.test(t))R3.shake=Math.max(R3.shake||0,.6)}
+function r3Cam(dt,snap){const R=R3,b=R.ball.p,F=R.fly,T=THREE;let cp,cl,sp=2.6;
+  if(F&&F.shot&&R.so&&R.st!=='end'){const o=R.so,dx=-o.x,dz=-o.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl,bz=Math.max(b.z,1.5);
+    cp=new T.Vector3(b.x-ux*9.5,3.6+Math.min(2.5,bz*.1),Math.max(bz,1)-uz*9.5);cl=new T.Vector3(b.x*.5,1,Math.min(b.z,4)-2);sp=4.5}
+  else if(R.st==='goal'||R.st==='end'&&R.so){const k=R.so||{x:0,z:12};cp=new T.Vector3(k.x*.4+(b.x<0?3:-3),3.2,Math.min(12,k.z*.5)+5);cl=new T.Vector3(b.x*.7,1,-1);sp=2}
+  else{const f={x:b.x,z:b.z};cp=new T.Vector3(f.x*.6,8.2+Math.min(3,f.z*.1),f.z+11);cl=new T.Vector3(f.x*.42,.6,Math.max(-1,f.z-12))}
+  const k=snap?1:1-Math.exp(-dt*sp);R.cp.lerp(cp,k);R.cl.lerp(cl,k);R.cam.position.copy(R.cp);
+  if(R.shake>0){R.shake=Math.max(0,R.shake-dt*1.4);const s=R.shake*.35;R.cam.position.x+=(Math.random()-.5)*s;R.cam.position.y+=(Math.random()-.5)*s}
+  R.cam.lookAt(R.cl);R.fovK=Math.max(0,(R.fovK||0)-dt*1.6);const fv=R.cam.fov0-7*Math.sin(Math.min(1,R.fovK)*Math.PI);if(Math.abs(R.cam.fov-fv)>.01){R.cam.fov=fv;R.cam.updateProjectionMatrix()}
+  R.sun.position.set(R.cl.x-16,40,R.cl.z+24);R.sun.target.position.set(R.cl.x,0,R.cl.z)}
+function r3Fx(dt,rdt){const R=R3,T=THREE,b=R.ball;
+  if(!R.trl){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(28*3),3));R.trl=new T.Line(g,new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));R.trl.frustumCulled=false;R.sc.add(R.trl);R.trail=[]}
+  const sp=Math.hypot(b.v.x,b.v.y,b.v.z);if(!R.hold&&sp>9){R.trail.push([b.p.x,b.p.y,b.p.z]);if(R.trail.length>28)R.trail.shift()}else if(R.trail.length)R.trail.shift();
+  const pa=R.trl.geometry.attributes.position;for(let i=0;i<28;i++){const q=R.trail[Math.max(0,Math.min(R.trail.length-1,i))]||[b.p.x,b.p.y,b.p.z];pa.setXYZ(i,q[0],q[1],q[2])}pa.needsUpdate=true;R.trl.visible=R.trail.length>2;
+  if(R.cf){const c=R.cf,p=c.geometry.attributes.position;for(let i=0;i<c.n;i++){c.v[i*3+1]-=6*rdt;p.array[i*3]+=c.v[i*3]*rdt;p.array[i*3+1]=Math.max(.02,p.array[i*3+1]+c.v[i*3+1]*rdt);p.array[i*3+2]+=c.v[i*3+2]*rdt;c.v[i*3]*=1-rdt*.8;c.v[i*3+2]*=1-rdt*.8}p.needsUpdate=true}}
+function r3Confetti(x,y,z){const T=THREE,R=R3,n=420,pos=new Float32Array(n*3),col=new Float32Array(n*3),v=new Float32Array(n*3),C=[[1,.82,.25],[.83,1,.23],[1,1,1],[.37,.82,1],[1,.35,.35]];
+  for(let i=0;i<n;i++){pos[i*3]=x+(Math.random()-.5)*4;pos[i*3+1]=y+Math.random()*1.5;pos[i*3+2]=z+1;const a=Math.random()*Math.PI*2,s=3+Math.random()*7;v[i*3]=Math.cos(a)*s;v[i*3+1]=5+Math.random()*8;v[i*3+2]=Math.abs(Math.sin(a))*s*.8;const c=C[i%5];col.set(c,i*3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));const m=new T.Points(g,new T.PointsMaterial({size:.16,vertexColors:true}));m.frustumCulled=false;m.n=n;m.v=v;R.sc.add(m);R.cf=m}
+function r3Rec(){const R=R3;if(R.rp)return;R.rec=R.rec||[];R.rec.push({b:[R.ball.p.x,R.ball.p.y,R.ball.p.z],P:R.P.map(p=>[p.x,p.z,p.yaw,p.spd||0,p.kick||0,p.dv||0]),n:R.inNet?[R.inNet.x,R.inNet.y,R.inNet.a]:null});if(R.rec.length>140)R.rec.shift()}
+function r3Loop(ts){if(!R3)return;const R=R3,rdt=Math.min(.05,(ts-(R.lt0||ts))/1000);R.lt0=ts;
+  if(R.st==='replay'){r3Replay(rdt);if(!R3)return;R.ren.render(R.sc,R.cam);r3UI();R.raf=requestAnimationFrame(r3Loop);return}
+  let sc=R.st==='draw'?.03:R.st==='hold'?(R.air>0?.07:.14):R.st==='goal'?.3:R.st==='intro'?0:R.st==='end'?.7:1;
+  if(R.st==='fly'&&R.fly&&R.fly.shot&&R.ball.p.z<7.5&&R.ball.p.z>-.3)sc=.3;
+  const gt=rdt*sc,n=Math.max(1,Math.ceil(gt*120));R.ra=(R.ra||0)+gt;
+  if(R.st!=='intro')for(let i=0;i<n;i++){r3Step(gt/n);if(!R3)return}
+  if(R.ra>=1/40&&(R.st==='fly'||R.st==='hold'||R.st==='goal')){R.ra=0;r3Rec()}
+  r3Anim(gt);r3Fx(gt,rdt);r3Cam(rdt);R.ren.render(R.sc,R.cam);r3UI();R.raf=requestAnimationFrame(r3Loop)}
+function r3Goal(){const R=R3;R.done=1;R.st='goal';r3Msg('TOR!',0);R.shake=1;const b=R.ball.p;r3Confetti(b.x,1.2,-1.5);
+  const fl=document.createElement('div');fl.className='r3-flash';R.o.appendChild(fl);setTimeout(()=>fl.remove(),900);
+  const L=R3L,a=L.s2[1](R.S),c=L.s3[1](R.S),st=1+(a?1:0)+(c?1:0),rs=rsS(),old=rs.d3||0;if(st>old){rs.d3=st;utStarAdd(st-old);S.ut.coins+=(st-old)*2000}save();
+  R.res={a,c,st,old,sc:R.fly&&R.fly.from&&R.fly.from.n||''};setTimeout(()=>{if(R3===R)r3RpStart()},1900)}
+function r3RpStart(){const R=R3,rec=R.rec||[];if(rec.length<10)return r3Result();R.st='replay';R.rp={i:Math.max(0,rec.length-85),f:0};if(R.cf){R.sc.remove(R.cf);R.cf=null}R.trail=[];
+  const e=document.createElement('div');e.className='r3-rp';e.id='r3rp';e.innerHTML='<b>● WIEDERHOLUNG</b><small>Tippen zum Überspringen</small>';R.o.appendChild(e);e.onclick=()=>r3RpEnd();R.ui.addEventListener('pointerdown',R.rpSkip=()=>r3RpEnd());
+  const b0=rec[R.rp.i].b,bl=rec[rec.length-1].b;R.rpSide=bl[0]<0?1:-1;R.cp.set(R.rpSide*13,3.4,Math.max(3,b0[2]*.5));R.cl.set(b0[0],1,b0[2])}
+function r3Replay(rdt){const R=R3,rp=R.rp,rec=R.rec;rp.f+=rdt*40*.5;while(rp.f>=1){rp.f-=1;rp.i++}if(rp.i>=rec.length-1)return r3RpEnd();
+  const A=rec[rp.i],B=rec[rp.i+1],f=rp.f,l=(a,b)=>a+(b-a)*f;R.ball.p={x:l(A.b[0],B.b[0]),y:l(A.b[1],B.b[1]),z:l(A.b[2],B.b[2])};R.ball.v={x:(B.b[0]-A.b[0])*20,y:0,z:(B.b[2]-A.b[2])*20};
+  R.P.forEach((p,i)=>{const a=A.P[i],c=B.P[i];p.x=l(a[0],c[0]);p.z=l(a[1],c[1]);p.yaw=p.tyaw=a[2];p.spd=a[3];p.kick=a[4];p.dv=a[5]});
+  R.inNet=A.n?{x:A.n[0],y:A.n[1],a:A.n[2]}:null;R.hold=null;r3Anim(rdt*.5);R.hr.visible=false;
+  const b=R.ball.p,tp=new THREE.Vector3(R.rpSide*13,3.4,Math.max(3,b.z*.5)),k=1-Math.exp(-rdt*2.2);R.cp.lerp(tp,k);R.cl.lerp(new THREE.Vector3(b.x,b.y*.6+.4,b.z),1-Math.exp(-rdt*5));R.cam.position.copy(R.cp);R.cam.lookAt(R.cl);
+  if(R.cam.fov!==R.cam.fov0*.8){R.cam.fov=R.cam.fov0*.8;R.cam.updateProjectionMatrix()}}
+function r3RpEnd(){const R=R3;if(!R||R.st!=='replay')return;R.st='end';const e=document.getElementById('r3rp');if(e)e.remove();R.ui.removeEventListener('pointerdown',R.rpSkip);R.cam.fov=R.cam.fov0;R.cam.updateProjectionMatrix();r3Result()}
+function r3Result(){const R=R3,L=R3L,z=R.res;R.st='end';rsOv(`<div class="rs-card rs-win"><span class="badge">TOR! ${esc(z.sc)}</span><h2>Level geschafft!</h2><div class="rs-stars">${[1,2,3].map(i=>`<i class="${i<=z.st?'on':''}" style="animation-delay:${i*.25}s">★</i>`).join('')}</div><div class="rs-obj"><div class="ok">✓ Tor erzielt</div><div class="${z.a?'ok':''}">${z.a?'✓':'✗'} ${esc(L.s2[0])}</div><div class="${z.c?'ok':''}">${z.c?'✓':'✗'} ${esc(L.s3[0])}</div></div><p class="lbl">${z.st>z.old?`+${z.st-z.old} ⭐ für den Sternenpass · +${((z.st-z.old)*2000).toLocaleString('de-DE')} 🪙`:'Keine neuen Sterne – dein Bestwert bleibt.'}</p><div class="row2" style="gap:8px"><button class="chip on" id="r3re">Nochmal</button><button class="chip" id="r3q">Zur Übersicht</button></div></div>`);r3Btns()}
+function r3Fail(m){const R=R3;if(R.done)return;R.done=1;R.st='end';if(/Gehalten|Pfosten|Latte|Vorbei|Drüber/.test(m))R.shake=.5;
+  const b=R.ball.p,near=/Vorbei|Drüber/.test(m)&&(Math.abs(Math.abs(b.x)-R3PX)<1.2||Math.abs(b.y-R3PH)<.8);r3Msg(near?'KNAPP!':m.split(/[!–]/)[0].toUpperCase()+'!',1);
+  setTimeout(()=>{if(R3!==R)return;rsOv(`<div class="rs-card"><span class="badge" style="background:#ff5a5a;color:#fff">NICHT GESCHAFFT</span><h2>${esc(near?'Knapp '+m.toLowerCase():m)}</h2><p class="lbl">Tipp: Lange Ecke, Effet um den Verteidiger oder ein Lupfer über die Abwehr.</p><div class="row2" style="gap:8px"><button class="chip on" id="r3re">Nochmal</button><button class="chip" id="r3q">Zur Übersicht</button></div></div>`);r3Btns()},1800)}
+function r3CrowdTex(){const t=r3Cv(512,512,(x,W,H)=>{const C=['#c62828','#eeeeee','#1e5bd8','#ffd23f','#222','#e87b2a','#1b8a4a','#7d3fb0'],SK=['#e8c19c','#c79671','#8a5a3c','#5b3b28'];
+  for(let r=0;r<16;r++){const y=r*32;x.fillStyle=r%2?'#22262f':'#262b35';x.fillRect(0,y,W,32);x.fillStyle='#14171c';x.fillRect(0,y+26,W,6);
+    for(let c=0;c<32;c++){if(Math.random()<.18)continue;const px=c*16+2+Math.random()*2,py=y+6+Math.random()*2,sc=C[Math.random()*C.length|0];x.fillStyle=sc;x.fillRect(px,py+8,12,13);x.fillStyle=SK[Math.random()*4|0];x.beginPath();x.arc(px+6,py+4,4.4,0,7);x.fill();
+      if(Math.random()<.15){x.fillStyle=sc;x.fillRect(px-1,py-6,3,10);x.fillRect(px+10,py-6,3,10)}}}
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
