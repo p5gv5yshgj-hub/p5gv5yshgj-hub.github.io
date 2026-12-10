@@ -1,5 +1,5 @@
 import {
-  API_URL, IMG_URL, parseTournament, buildBracket, nextInfo, playerSlots, realFixtures, sessionKey, sessionLabel,
+  API_URL, OOM_URL, IMG_URL, parseTournament, buildBracket, nextInfo, playerSlots, realFixtures, sessionKey, sessionLabel,
   fmtTime, fmtDay, fmtDayDate, berlinDay, flag, countryName, scoreLine, TZ,
 } from './core.js';
 
@@ -60,6 +60,7 @@ const mini = (p, cls = '') => {
 const S = {
   t: null, bracket: null, draw: null, stories: [], config: {},
   error: null, loading: true,
+  oom: new Map(), oomAt: 0,
   favs: new Set(store.get('favs', [])),
   tab: 'heute',
   stacks: { heute: ['heute'], turnier: ['turnier'], spieler: ['spieler'], storys: ['storys'] },
@@ -113,6 +114,16 @@ async function loadLive({ quiet } = {}) {
   S.loading = false;
 }
 
+// Offizielle Weltrangliste (Order of Merit, Preisgeld der letzten zwei Jahre)
+async function loadOom() {
+  if (Date.now() - S.oomAt < 30 * 60e3 && S.oom.size) return;
+  try {
+    const j = await fetch(OOM_URL, { cache: 'no-store' }).then(r => r.json());
+    S.oom = new Map(j.data.attributes.positions.map(x => [String(x.participant.participantID), { pos: x.position, value: Number(x.value) }]));
+    S.oomAt = Date.now();
+  } catch {}
+}
+
 let timer;
 function schedule() {
   clearTimeout(timer);
@@ -124,7 +135,7 @@ function schedule() {
   }, live ? 20000 : soon ? 45000 : 180000);
 }
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible') { await loadLive({ quiet: true }); refresh(); schedule(); }
+  if (document.visibilityState === 'visible') { await Promise.all([loadLive({ quiet: true }), loadOom()]); refresh(); schedule(); }
 });
 
 /* ================= Abgeleitete Daten ================= */
@@ -336,10 +347,10 @@ pages.player = (id) => {
   const age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
   const badge = st.champion ? '<span class="badge in">Weltmeister</span>' : st.live ? '<span class="badge live">● Live</span>' : st.out ? '<span class="badge out">Ausgeschieden</span>' : '<span class="badge in">Noch im Turnier</span>';
   const info = [
-    ['chart', '#5856d6', 'Order of Merit', p.rank ? `#${p.rank}` : 'ohne Platz'],
+    ['chart', '#5856d6', 'Order of Merit', S.oom.get(p.id) ? `#${S.oom.get(p.id).pos}` : (p.rank ? `#${p.rank}` : 'ohne Platz')],
     ['globe', '#30b0c7', 'Nation', `${flag(p.cc)} ${countryName(p.cc)}`],
     age ? ['cake', '#ff9500', 'Alter', `${age} Jahre`] : null,
-    p.prize != null ? ['money', '#34c759', 'Preisgeld (Rangliste)', `£${p.prize.toLocaleString('de-DE')}`] : null,
+    S.oom.get(p.id) ? ['money', '#34c759', 'Preisgeld (2 Jahre)', `£${S.oom.get(p.id).value.toLocaleString('de-DE')}`] : null,
   ].filter(Boolean);
   const nextBlock = nx && !nx.out ? `<div class="section"><div class="section-h"><span>Nächstes Spiel</span></div><div class="group">
       ${nx.slot.fixture && nx.opponent && nx.slot.fixture.p1 && nx.slot.fixture.p2 ? matchRow(nx.slot.fixture, { showDate: true }) : `<div class="row has-icon">${icon('arrow', '#007aff')}<div class="main"><div class="title">${esc(nx.oppText)}</div><div class="subtitle">${esc(nx.round)}${nx.when ? ' · ' + esc(nx.when) : ''}</div></div></div>`}
@@ -348,7 +359,7 @@ pages.player = (id) => {
     + `<div class="phead">${avatar(p, 400, 'portrait')}<h1>${esc(p.name)}</h1><div class="sub">${esc(p.nick ? `„${p.nick}“` : '')}</div>${badge}</div>`
     + nextBlock
     + (path.length ? `<div class="section"><div class="section-h"><span>Turnierweg</span></div><div class="group">${path.map(s => matchRow(s.fixture, { showDate: true })).join('')}</div></div>` : '')
-    + `<div class="section"><div class="section-h"><span>Profil</span></div><div class="group">${info.map(([ic, c, l, v]) => `<div class="row has-icon">${icon(ic, c)}<div class="main"><div class="title">${esc(l)}</div></div><div class="value">${v}</div></div>`).join('')}</div></div>`
+    + `<div class="section"><div class="section-h"><span>Profil</span></div><div class="group">${info.map(([ic, c, l, v]) => `<div class="row has-icon">${icon(ic, c)}<div class="main"><div class="title">${esc(l)}</div></div><div class="value">${v}</div></div>`).join('')}</div><div class="section-f">Order of Merit = offizielle PDC-Weltrangliste, berechnet aus dem Preisgeld der Ranglistenturniere der letzten zwei Jahre.</div></div>`
     + `<div class="section"><div class="group"><button class="row btn-row" data-fav="${p.id}"><div class="main"><div class="title" style="color:var(--tint)">${fav ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}</div></div></button></div><div class="section-f">Favoriten werden in „Heute“ und in der Spielerliste hervorgehoben.</div></div>`;
 };
 
@@ -636,7 +647,7 @@ async function start() {
   // Sofort mit Cache anzeigen, dann live laden
   try { const c = localStorage.getItem('finish.cache'); if (c) { ingest(JSON.parse(c)); S.loading = false; } } catch {}
   show(S.stacks[S.tab][S.stacks[S.tab].length - 1], null);
-  await loadLive();
+  await Promise.all([loadLive(), loadOom()]);
   refresh();
   schedule();
 }

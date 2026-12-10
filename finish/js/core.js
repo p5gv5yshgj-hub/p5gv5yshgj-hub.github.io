@@ -3,6 +3,7 @@
 
 export const TOURNAMENT_ID = '10873';
 export const API_URL = `https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${TOURNAMENT_ID}`;
+export const OOM_URL = 'https://rankings.darts.web.gc.pdcservices.co.uk/v2/2YEAR?page.size=400';
 export const IMG_URL = (img, size = 300) => img ? `https://images.gc.pdcservices.co.uk/fit-in/${size}x${size}/${img}` : '';
 export const TZ = 'Europe/Berlin';
 
