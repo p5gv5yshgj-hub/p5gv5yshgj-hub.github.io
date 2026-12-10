@@ -422,6 +422,24 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .utbk-pn{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#8a7650}
 .utbk-toc{display:flex;flex-direction:column}.utbk-tr{display:flex;align-items:center;gap:10px;padding:8px 4px;border:0;border-bottom:1px dotted rgba(120,90,40,.4);background:none;color:#2a2016;font:inherit;text-transform:none;letter-spacing:0;min-height:0;border-radius:0}
 .utbk-tr>span:first-child{width:26px;font:italic 800 16px 'Barlow Condensed';color:#7a1f1f}.utbk-tr small{color:#6b5a3a}
+.rs{position:fixed;inset:0;z-index:99999;background:#2c8a45;overflow:hidden;user-select:none;-webkit-user-select:none}
+.rs canvas{position:absolute;inset:0;touch-action:none;display:block}
+.rs-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;pointer-events:none}
+.rs-top b{display:block;font:italic 800 20px 'Barlow Condensed',system-ui}.rs-top small{opacity:.85;font-size:12px}
+.rs-x{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:18px}
+.rs-ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,15,10,.55)}
+.rs-card{width:100%;max-width:380px;background:linear-gradient(160deg,#16243a,#0c1424);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.rs-card h2{margin:8px 0 6px;font:italic 800 26px 'Barlow Condensed',system-ui}.rs-card p{margin:6px 0}
+.rs-card .badge{display:inline-block;background:#d4ff3a;color:#0b1a0f;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px}
+.rs-obj{text-align:left;margin:10px 0;display:flex;flex-direction:column;gap:6px}.rs-obj div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;font-size:14px;opacity:.75}.rs-obj .ok{opacity:1;color:#b6ff7a}
+.rs-stars{display:flex;justify-content:center;gap:10px;margin:8px 0}.rs-stars i{font-style:normal;font-size:44px;color:rgba(255,255,255,.18)}.rs-stars i.on{color:#ffd23f;text-shadow:0 0 18px rgba(255,210,63,.7);animation:rsPop .5s both}
+@keyframes rsPop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.rs-card .row2{display:flex;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.rs-heroes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.rs-h{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--bd);color:var(--ink)}
+.rs-h span{font-size:22px}.rs-h b{font-size:12px}.rs-h small{font-size:10px;opacity:.6}.rs-h.on{border-color:#ffd23f;background:rgba(255,210,63,.14)}
+.rstile{background:linear-gradient(150deg,#3a2a6a,#1a1440)!important;border-color:rgba(255,210,63,.4)!important}.rstile em{font-style:normal;color:#ffd23f;font-size:12px;font-weight:700}
+.rscard h2{margin-top:0}
 </style>
 </head>
 <body>
@@ -1291,7 +1309,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 109</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 110</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3208,7 +3226,7 @@ function utAct(a,v){const u=S&&S.ut;
   if(a==='utic'){const [k,x]=v.split('|');UTICN[k]=k==='ps'?x:+x;return render()}
   if(a==='utico'){const n=(($('#uicn')||{}).value||'').trim();if(!n)return toast('Bitte gib deiner Ikone einen Namen');if(u.ico)return;u.ico={...UTICN,n,lv:60,ti:0,prog:0,lock:0,num:10};u.own[UTICO]=1;utXP(100,'ikone');save();render();return celebrate({trophy:1,kick:'IKONE',t:n,s:'Deine Legende ist geboren – Start bei 60.',col:'#d8c08a'})}
   if(a==='utal'){const [k,x]=v.split('|');if(k==='root'){UTAL.lv='root';UTAL.x=null}else if(k==='flt')UTAL.flt=x;else{UTAL.lv=k;UTAL.x=k==='land'?x:+x;UTAL.flt='all'}UTAL.q='';render();$('#main').scrollTop=0;return}
-  if(a==='utzsw')return utZSwap(v);if(a==='utlzsw')return utLZSwap(v);if(a==='utwmgp')return utWmgPlay();if(a==='utllp')return utLlPlay();if(a==='utwrp')return utWrPlay(v);if(a==='utwr1p')return utWr1Play(v);if(a==='utwr3p')return utWr3Play(v);if(a==='utwr1c'){UTWR1I=+v;UTSPL='wr1c';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utbkp'){utBkGo(+v,+v>UTBKP?1:-1);return}if(a==='utbkc')return utBkClaim(v);if(a==='utwrl'){UTWRL=+v;UTSPL='wrl';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utadvo')return utAdvOpen(v);if(a==='utadvall')return utAdvAll();if(a==='utwmc')return utWmClaim(v);if(a==='utwmy'){UTWMY=+v;tab='utwm';render();$('#main').scrollTop=0;return}if(a==='utds'||a==='utdcol'||a==='utdkr')return utDsAct(a,v);if(a==='utdtp')return utDtPlay();if(a==='utdtc')return utDtClaim();if(a==='utstw'){UTSTW=v==='cur'?null:+v;render();$('#main').scrollTop=0;return}if(a==='utpkv'){UTPKV=v;tab='utpacks';return render()}if(a==='utalc')return utAlbClaim(v);if(a==='utspl'){if(v==='hub'||v==='mg'){MG=null;clearInterval(UTTRT)}UTSPL=v;render();$('#main').scrollTop=0;return}if(a==='utcups')return utCupStart();if(a==='utcupp')return utPlay(false,1);if(a==='utcupq')return utPlay(false,1);if(a==='utdaily')return utDailyClaim();
+  if(a==='utzsw')return utZSwap(v);if(a==='utlzsw')return utLZSwap(v);if(a==='utwmgp')return utWmgPlay();if(a==='utllp')return utLlPlay();if(a==='utwrp')return utWrPlay(v);if(a==='utwr1p')return utWr1Play(v);if(a==='utrsp')return rsStart(+v);if(a==='utrsh'){rsS().h=+v;save();render();return}if(a==='utwr3p')return utWr3Play(v);if(a==='utwr1c'){UTWR1I=+v;UTSPL='wr1c';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utbkp'){utBkGo(+v,+v>UTBKP?1:-1);return}if(a==='utbkc')return utBkClaim(v);if(a==='utwrl'){UTWRL=+v;UTSPL='wrl';tab='utdiv';render();$('#main').scrollTop=0;return}if(a==='utadvo')return utAdvOpen(v);if(a==='utadvall')return utAdvAll();if(a==='utwmc')return utWmClaim(v);if(a==='utwmy'){UTWMY=+v;tab='utwm';render();$('#main').scrollTop=0;return}if(a==='utds'||a==='utdcol'||a==='utdkr')return utDsAct(a,v);if(a==='utdtp')return utDtPlay();if(a==='utdtc')return utDtClaim();if(a==='utstw'){UTSTW=v==='cur'?null:+v;render();$('#main').scrollTop=0;return}if(a==='utpkv'){UTPKV=v;tab='utpacks';return render()}if(a==='utalc')return utAlbClaim(v);if(a==='utspl'){if(v==='hub'||v==='mg'){MG=null;clearInterval(UTTRT)}UTSPL=v;render();$('#main').scrollTop=0;return}if(a==='utcups')return utCupStart();if(a==='utcupp')return utPlay(false,1);if(a==='utcupq')return utPlay(false,1);if(a==='utdaily')return utDailyClaim();
   if(a==='utsbo'){UTSBS={id:v,ids:[]};tab='utsbb';return render()}if(a==='utsbx'){UTSBS=null;tab='utsbc';return render()}
   if(a==='utsba'){const s_=utSbList().find(x=>x.id===UTSBS.id);if(UTSBS.ids.length>=s_.c)return toast('Auswahl ist voll');UTSBS.ids.push(+v);const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
   if(a==='utsbr'){UTSBS.ids=UTSBS.ids.filter(x=>x!==+v);const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
@@ -3355,7 +3373,7 @@ function utTroSvg(t,s=80){if(t.k==='cup'){const id='tc'+Math.random().toString(3
   return `<svg viewBox="0 0 100 120" width="${s}" height="${s*1.2}">${grad}<path d="M28 10h44v18c0 18-9 30-22 32C37 58 28 46 28 28Z" fill="url(#${id})" stroke="${C[0]}" stroke-width="1.5"/><path d="M28 16H16c0 14 6 22 14 24M72 16h12c0 14-6 22-14 24" fill="none" stroke="url(#${id})" stroke-width="5"/>${big?'<path d="M50 18l3 6 6.5 1-4.7 4.6 1.1 6.5L50 33l-5.9 3.1 1.1-6.5L40.5 25l6.5-1z" fill="#fff" opacity=".9"/>':''}<rect x="45" y="60" width="10" height="16" fill="url(#${id})"/><path d="M34 76h32l4 12H30Z" fill="url(#${id})" stroke="${C[0]}"/><rect x="26" y="88" width="48" height="16" rx="2" fill="#2a2016"/><text x="50" y="99.5" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10" fill="${C[2]}">DIV ${t.d} · S${t.s}</text></svg>`}
 function utTroCard(){const u=S.ut,T=(u.tro||[]).slice().reverse();return `<div class="card"><div class="row2" style="justify-content:space-between"><h2>Trophäenraum</h2><span class="badge">${T.length}</span></div>${T.length?`<div class="utshelf">${T.map(t=>`<div class="uttro">${utTroSvg(t,64)}<small>${esc(UTTRN[t.k])}</small></div>`).join('')}</div>`:'<p class="lbl" style="margin:0">Steig auf, um deinen ersten Pokal in die Vitrine zu stellen.</p>'}</div>`}
 /* --- Ansicht: Division --- */
-let UTSPL='hub';function utDiv(){const u=S.ut;utDvInit();const seg=utBack();if(UTSPL==='wr')return utWrHub();if(UTSPL==='wr2')return utWrView();if(UTSPL==='wrl')return utWrLView();if(UTSPL==='wr1')return utWr1View();if(UTSPL==='wr1c')return utWr1CView();if(UTSPL==='wr3')return utWr3View();if(UTSPL==='hub'||UTSPL==='mg')return utHub();const V_={dt:utDtView,cup:utCupView,hl:utHL,qz:utQz,qt:utQt,pc:utPc,wb:utWb,bg:utBg,sz:utSz,tr:utTr,mm:utMm,wv:utWv,fk:utFk,pt:utPt};if(V_[UTSPL])return (UTSPL==='cup'?seg:'')+V_[UTSPL]()+(UTUPG[UTSPL]&&(!MG||MG.k!==UTSPL)?utUpBox(UTSPL):'');const dv=u.dv,o=utOrd(),D=utDB();
+let UTSPL='hub';function utDiv(){const u=S.ut;utDvInit();const seg=utBack();if(UTSPL==='rs')return rsView();if(UTSPL==='wr')return utWrHub();if(UTSPL==='wr2')return utWrView();if(UTSPL==='wrl')return utWrLView();if(UTSPL==='wr1')return utWr1View();if(UTSPL==='wr1c')return utWr1CView();if(UTSPL==='wr3')return utWr3View();if(UTSPL==='hub'||UTSPL==='mg')return utHub();const V_={dt:utDtView,cup:utCupView,hl:utHL,qz:utQz,qt:utQt,pc:utPc,wb:utWb,bg:utBg,sz:utSz,tr:utTr,mm:utMm,wv:utWv,fk:utFk,pt:utPt};if(V_[UTSPL])return (UTSPL==='cup'?seg:'')+V_[UTSPL]()+(UTUPG[UTSPL]&&(!MG||MG.k!==UTSPL)?utUpBox(UTSPL):'');const dv=u.dv,o=utOrd(),D=utDB();
   let nx='';if(dv.rel&&!dv.rel.done){const r=dv.rel;nx=`<div class="card nextm"><span class="badge" style="background:#ff9f3a;color:#111">RELEGATION · ${r.leg===1?'HINSPIEL':'RÜCKSPIEL'}</span><div class="vs" style="margin:12px 0"><div>${utCrest(u,54)}<b>${esc(u.name)}</b></div><h2 style="font-size:24px">${r.leg===2?r.agg[0]+':'+r.agg[1]:'vs'}</h2><div>${utCrest({name:r.opp.n,...r.opp},54)}<b>${esc(r.opp.n)}</b></div></div><p class="lbl" style="margin:0 0 10px">${r.up?'Es geht um den Aufstieg':'Es geht um den Klassenerhalt'} · Gegner-Wertung ${r.opp.r}</p><button class="big" data-a="utplay">Anpfiff!</button></div>`}
   else if(dv.md<17){const pr=dv.sch[dv.md].find(p=>p.includes(0)),oi=pr[0]===0?pr[1]:pr[0],t=dv.T[oi],home=pr[0]===0,best=t.xi.slice().sort((a,b)=>D.P[b].r-D.P[a].r).slice(0,3),op=o.indexOf(oi)+1;
     nx=`<div class="card nextm"><span class="lbl">Division ${dv.d} · Spieltag ${dv.md+1}/17 · ${home?'Heim':'Auswärts'}</span><div class="vs" style="margin:12px 0"><div>${utCrest(u,54)}<b>${esc(u.name)}</b></div><h2 style="font-size:26px">vs</h2><div>${utCrest({name:t.n,...t},54)}<b>${esc(t.n)}</b></div></div>
@@ -4272,6 +4290,130 @@ function utBkGo(i,dir){const max=utBkPages().length;i=Math.max(0,Math.min(max,+i
 Object.assign(UTTRN,{bk:'Sammelbuch'});UTTROG.push(['📖 Sammelbuch',['bk']]);
 const _utTroSvgBK=utTroSvg;utTroSvg=function(t,s=80){if(t.k==='bk')return utTroCupG(['#6b3f12','#e8b04a','#fff1c8'],t.d+' SEITEN',id=>`<rect x="26" y="14" width="48" height="40" rx="3" fill="url(#${id})"/><path d="M50 14v40" stroke="#6b3f12" stroke-width="2"/><path d="M32 24h12M32 30h12M56 24h12M56 30h12" stroke="#6b3f12" stroke-width="1.6"/><rect x="45" y="58" width="10" height="16" fill="url(#${id})"/><path d="M34 74h32l4 14H30Z" fill="url(#${id})"/>`,s);return _utTroSvgBK(t,s)};
 
+/* ===== v110: Rising Star – Prototyp Saison 1 (Score-Hero-Engine) ===== */
+const RSH=[['Leon Jäger','GER'],['Mateo Rivas','ESP'],['Kofi Mensah','GHA'],['Jamie Cole','ENG'],['Luca Moretti','ITA']];
+/* Level: t Titel, d Text, m Minute, sc Spielstand, tm: eigene Spieler [x,y,run?], op: Gegner [x,y,rolle], sp Gegnertempo, s2/s3 Sternaufgaben */
+const RSL=[
+ {t:'Das Debüt',d:'Dein erstes Profispiel. Allein vor dem Keeper – zeig, was du kannst.',m:12,sc:'0:0',hero:0,tm:[[34,22]],op:[],sp:4,s2:['Tor mit deinem Rising Star',S=>S.hg],s3:['Tor mit Effet (gebogene Linie)',S=>S.hg&&S.curve]},
+ {t:'Der erste Assist',d:'2 gegen 1 – such den freien Mann oder mach es selbst.',m:27,sc:'0:0',hero:0,tm:[[28,30],[42,20,[40,14]]],op:[[35,22,'press']],sp:4.2,s2:['Vorlage durch deinen Rising Star',S=>S.ha],s3:['Höchstens 2 Pässe',S=>S.p<=2]},
+ {t:'Steil geht’s',d:'Der Flügelspieler startet durch. Spiel ihn in den Lauf!',m:38,sc:'1:1',hero:0,tm:[[34,40],[56,32,[50,12]],[20,30,[26,16]]],op:[[44,26,'mark'],[26,24,'mark'],[34,32,'press']],sp:4.4,s2:['Steilpass in den freien Raum',S=>S.thr],s3:['Tor oder Vorlage deines Rising Stars',S=>S.hg||S.ha]},
+ {t:'Doppelpass',d:'Ein schneller Doppelpass hebelt die Abwehr aus.',m:55,sc:'0:1',hero:0,tm:[[24,30],[36,25]],op:[[29,24,'press'],[40,18,'zone']],sp:4.6,s2:['Tor mit deinem Rising Star',S=>S.hg],s3:['Doppelpass vor dem Tor',S=>S.one]},
+ {t:'Die Flanke',d:'Außen frei – bring den Ball hoch in die Mitte. Langsam ziehen = hoher Ball.',m:61,sc:'1:1',hero:1,tm:[[60,16],[34,24,[33,9]],[44,26,[40,12]]],op:[[54,20,'press'],[36,12,'mark'],[30,15,'zone']],sp:4.6,s2:['Tor mit deinem Rising Star',S=>S.hg],s3:['Tor nach hohem Ball',S=>S.lobAst]},
+ {t:'Konter',d:'Ballgewinn! 3 gegen 2 – jetzt muss es schnell gehen.',m:70,sc:'1:1',hero:0,tm:[[34,44],[16,40,[22,14]],[52,40,[46,14]]],op:[[30,26,'zone'],[40,26,'zone']],sp:5,s2:['Tor oder Vorlage deines Rising Stars',S=>S.hg||S.ha],s3:['Höchstens 3 Pässe',S=>S.p<=3]},
+ {t:'Volles Haus',d:'Der Strafraum ist dicht. Ein Lupfer über die Abwehr könnte helfen.',m:76,sc:'0:0',hero:0,tm:[[34,26],[22,14,[26,8]],[46,14,[42,8]]],op:[[30,17,'mark'],[38,17,'mark'],[34,20,'press'],[34,11,'zone']],sp:4.8,s2:['Vorlage durch deinen Rising Star',S=>S.ha],s3:['Ein hoher Ball im Angriff',S=>S.lob]},
+ {t:'Druck in der 85.',d:'1:1, die Gegner pressen hoch. Keine Zeit verlieren!',m:85,sc:'1:1',hero:0,tm:[[34,34],[22,26,[24,12]],[46,26,[44,12]],[34,20,[34,10]]],op:[[34,29,'press'],[28,22,'press'],[40,22,'mark'],[34,14,'zone']],sp:5.4,s2:['Tor mit deinem Rising Star',S=>S.hg],s3:['Höchstens 3 Pässe',S=>S.p<=3]},
+ {t:'Aus der Distanz',d:'Die Abwehr steht tief. Probier es aus der zweiten Reihe!',m:88,sc:'0:1',hero:0,tm:[[34,27],[20,18],[48,18]],op:[[34,20,'press'],[26,15,'mark'],[42,15,'mark'],[34,13,'zone']],sp:4.4,s2:['Tor mit deinem Rising Star',S=>S.hg],s3:['Tor aus über 18 Metern',S=>S.hg&&S.dist>=18]},
+ {t:'Saisonfinale',d:'Letzter Spieltag, 90. Minute, 1:1. Ein Tor zum Aufstieg!',m:90,sc:'1:1',hero:0,tm:[[34,46],[14,36,[20,14]],[54,36,[48,14]],[34,34,[34,12]]],op:[[34,38,'press'],[24,28,'mark'],[44,28,'mark'],[30,18,'zone'],[38,18,'zone']],sp:5.4,s2:['Tor oder Vorlage deines Rising Stars',S=>S.hg||S.ha],s3:['Tor mit Effet',S=>S.curve]}];
+function rsS(){const u=S.ut;return u.rs=u.rs||{h:0,st:{}}}
+const rsTot=()=>Object.values(rsS().st).reduce((a,b)=>a+b,0);
+const rsOpen=i=>i===0||(rsS().st[i-1]||0)>=1;
+/* ---------- Engine ---------- */
+let RSX=null;
+const rsGW=7.32,rsGL=34-rsGW/2,rsGR=34+rsGW/2;
+function rsStart(li){li=+li;if(!rsOpen(li))return;const L=RSL[li],u=S.ut,k=utKit(u),h=rsS().h;
+  const P=[];L.tm.forEach((t,i)=>P.push({x:t[0],y:t[1],run:t[2]?{x:t[2][0],y:t[2][1]}:null,tm:0,hero:i===L.hero,num:i===L.hero?8:[9,11,7,10][i%4],n:i===L.hero?RSH[h][0]:['Okoye','Brandt','Silva','Kaya'][i%4]}));
+  L.op.forEach((o,i)=>P.push({x:o[0],y:o[1],ox:o[0],oy:o[1],tm:1,role:o[2],num:[4,5,3,6,2][i%5],n:''}));
+  const gk={x:34,y:1.2,tm:1,gk:1,num:1,dx:34,dive:0};P.push(gk);
+  RSX={li,L,P,gk,hold:P[0],ball:{x:P[0].x,y:P[0].y+0.6,h:0},st:'intro',pts:[],t0:0,cam:{x:34,y:-3},col:[k.c,k.c2],ocol:rsOcol(k.c),S:{p:0,hg:0,ha:0,curve:0,lob:0,lobAst:0,thr:0,one:0,dist:0},last:null,last2:null,msg:'',tw:0};
+  {const xs=[];L.tm.forEach(t=>{xs.push(t[0]);if(t[2])xs.push(t[2][0])});RSX.vw=Math.max(30,Math.min(46,Math.max(...xs)-Math.min(...xs)+10))}
+  const o=document.createElement('div');o.id='rs';o.className='rs';o.innerHTML=`<canvas id="rsc"></canvas><div class="rs-top"><button class="rs-x" data-rsx="1">✕</button><div><b>${L.m}' · ${L.sc}</b><small>Saison 1 · Level ${li+1}: ${esc(L.t)}</small></div></div><div class="rs-ov" id="rsov"></div>`;document.body.appendChild(o);
+  o.querySelector('[data-rsx]').onclick=()=>rsQuit();const c=o.querySelector('canvas');rsSize(c);{const R=RSX,hw=R.W/R.k/2;R.cam.y=Math.max(-3,R.ball.y-R.H/(R.k*.92)*.66);R.cam.x=Math.max(hw-3,Math.min(71-hw,R.ball.x*.6+13.6))}window.addEventListener('resize',rsResize);
+  c.addEventListener('pointerdown',rsDown);c.addEventListener('pointermove',rsMove);c.addEventListener('pointerup',rsUp);c.addEventListener('pointercancel',rsUp);
+  rsIntro();RSX.raf=requestAnimationFrame(rsLoop)}
+function rsOcol(c){const h=x=>{x=(x||'#000').replace('#','');if(x.length===3)x=x.split('').map(y=>y+y).join('');return[0,2,4].map(i=>parseInt(x.substr(i,2),16)||0)},a=h(c),O=[['#d22b2b','#ffffff'],['#1e5bd8','#ffffff'],['#f2f2f2','#1b1b1b'],['#111418','#ffd23f']];let best=O[0],bd=-1;O.forEach(o=>{const b=h(o[0]),d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d>bd){bd=d;best=o}});return O.find(o=>{const b=h(o[0]);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>170})||best}
+function rsResize(){const c=document.getElementById('rsc');if(c)rsSize(c)}
+function rsSize(c){const d=window.devicePixelRatio||1,w=window.innerWidth,h=window.innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';RSX.dpr=d;RSX.W=w;RSX.H=h;RSX.k=w/(RSX.vw||30)}
+function rsOv(html){const e=document.getElementById('rsov');if(e){e.innerHTML=html;e.style.display=html?'flex':'none'}}
+function rsIntro(){const L=RSX.L;rsOv(`<div class="rs-card"><span class="badge">LEVEL ${RSX.li+1}</span><h2>${esc(L.t)}</h2><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl">Zeichne mit dem Finger eine Linie vom Ball aus: zum Mitspieler = Pass, in den Raum = Steilpass, aufs Tor = Schuss. Gebogen = Effet. Langsam ziehen = hoher Ball.</p><button class="big" id="rsgo">Los geht’s</button></div>`);
+  document.getElementById('rsgo').onclick=()=>{rsOv('');RSX.st='hold';RSX.tw=0}}
+const rsW2S=(x,y)=>[(x-RSX.cam.x)*RSX.k+RSX.W/2,(y-RSX.cam.y)*RSX.k*.92+RSX.H*.12];
+const rsS2W=(sx,sy)=>[(sx-RSX.W/2)/RSX.k+RSX.cam.x,(sy-RSX.H*.12)/(RSX.k*.92)+RSX.cam.y];
+function rsDown(e){if(!RSX||RSX.st!=='hold')return;e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch(_){}RSX.st='draw';RSX.pts=[[e.clientX,e.clientY,performance.now()]]}
+function rsMove(e){if(!RSX||RSX.st!=='draw')return;const l=RSX.pts[RSX.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>4)RSX.pts.push([e.clientX,e.clientY,performance.now()])}
+function rsUp(e){if(!RSX||RSX.st!=='draw')return;const pts=RSX.pts;RSX.pts=[];if(pts.length<3){RSX.st='hold';return}
+  const W=pts.map(p=>rsS2W(p[0],p[1])),dur=(pts[pts.length-1][2]-pts[0][2])/1000;let L=0;for(let i=1;i<W.length;i++)L+=Math.hypot(W[i][0]-W[i-1][0],W[i][1]-W[i-1][1]);if(L<2.5){RSX.st='hold';return}
+  const b=RSX.ball,path=[[b.x,b.y],...W];rsKick(path,L/Math.max(.08,dur))}
+function rsPLen(P){let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return L}
+function rsAt(P,d){for(let i=1;i<P.length;i++){const s=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d<=s||i===P.length-1){const t=s?Math.min(1,d/s):1;return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]}d-=s}return P[P.length-1]}
+function rsCurv(P){const a=P[0],b=P[P.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let m=0;P.forEach(p=>{m=Math.max(m,Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/L)});return m}
+function rsKick(path,spd){const e=path[path.length-1],lob=spd<26,R=RSX;let shot=false;
+  // Schuss: Linie endet am/hinter dem Tor zwischen den Pfosten (etwas Toleranz) → bis zur Torlinie verlängern
+  if(e[1]<3.5&&e[0]>rsGL-3&&e[0]<rsGR+3){shot=true;path[path.length-1]=[e[0],-.2]}
+  const L=rsPLen(path),v=shot?Math.min(30,Math.max(16,spd*.55)):lob?Math.min(18,Math.max(11,spd*.5)):Math.min(26,Math.max(12,spd*.45));
+  R.fly={path,L,d:0,v,lob,shot,hmax:lob?Math.min(5,2.6+L*.08):shot?.6:0,from:R.hold,curve:rsCurv(path)>1.8};R.S.p+=shot?0:1;if(lob&&!shot)R.S.lob=1;
+  R.last2=R.last;R.last=R.hold;R.hold=null;R.ht=0;R.lt2=0;if(!shot&&R.last&&!R.last.tm){const f=R.last;f.run={x:f.x+(34-f.x)*.3,y:Math.max(9,f.y-10)}}R.st='fly';R.recv=null;
+  if(shot){const tx=path[path.length-1][0],T=L/v,g=R.gk,reach=.8+Math.max(0,T-.5)*(1.8+R.li*.08)+(R.fly.lob?.5:0);
+    const out=tx<rsGL-.1||tx>rsGR+.1;g.dx=Math.max(rsGL-.5,Math.min(rsGR+.5,tx));R.fly.save=!out&&(Math.abs(tx-g.x)<=reach||Math.random()<.04);R.fly.out=out;R.S.dist=Math.hypot(path[0][0]-34,path[0][1]);return}
+  // Empfänger: Mitspieler, der den Zielpunkt rechtzeitig erreicht
+  let best=null;R.P.filter(p=>!p.tm&&p!==R.fly.from).forEach(p=>{const dd=Math.hypot(p.x-e[0],p.y-e[1]),tt=dd/6.4;if(tt<=L/v+1.6&&(!best||dd<best.dd))best={p,dd}});
+  R.recv=best?best.p:null;if(best&&best.dd>3)R.S.thrPend=1;else R.S.thrPend=0}
+function rsLoop(ts){if(!RSX)return;const dt=Math.min(.05,(ts-(RSX.lt||ts))/1000);RSX.lt=ts;rsStep(dt);rsDraw();RSX.raf=requestAnimationFrame(rsLoop)}
+function rsMoveTo(p,x,y,v,dt){const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<.05)return d;const s=Math.min(d,v*dt);p.x+=dx/d*s;p.y+=dy/d*s;return d-s}
+function rsStep(dt){const R=RSX;if(!R||R.st==='intro'||R.st==='end')return;const slow=R.st==='draw'?0:R.st==='hold'?.13:1,t=dt*slow,b=R.ball;R.tw+=t;
+  // Mitspieler laufen ihre Wege
+  R.P.filter(p=>!p.tm&&p!==R.hold&&p!==R.recv).forEach(p=>{if(p.run)rsMoveTo(p,p.run.x,p.run.y,5.2,t)});
+  if(R.recv&&R.fly){const e=R.fly.path[R.fly.path.length-1];rsMoveTo(R.recv,e[0],e[1]+.5,6.6,t)}
+  // Gegner
+  const tgt=R.hold?[R.hold.x,R.hold.y]:[b.x,b.y],att=R.P.filter(p=>!p.tm&&p!==R.hold);
+  R.P.filter(p=>p.tm&&!p.gk).forEach(p=>{const d=Math.hypot(p.x-tgt[0],p.y-tgt[1]);let tx=p.ox,ty=p.oy,v=R.L.sp*.8;if(p.role==='press'||(R.hold&&d<4)){[tx,ty]=tgt;v=R.L.sp}else if(p.role==='mark'){if(!p.m||p.m===R.hold){let bd=1e9;att.forEach(a=>{const q=Math.hypot(a.x-p.ox,a.y-p.oy);if(q<bd){bd=q;p.m=a}})}if(p.m&&p.m!==R.hold){const a=p.m,gx=34-a.x,gy=-a.y,gl=Math.hypot(gx,gy)||1;tx=a.x+gx/gl*1.6;ty=a.y+gy/gl*1.6}}else{tx=p.ox+(tgt[0]-p.ox)*.3;ty=p.oy}rsMoveTo(p,tx,ty,v,t)});
+  // Keeper
+  const g=R.gk;if(R.fly&&R.fly.shot){g.dive=Math.min(1,g.dive+t*3);rsMoveTo(g,g.dx,1.2,7,t)}else rsMoveTo(g,Math.max(rsGL+.8,Math.min(rsGR-.8,34+(b.x-34)*.25)),1.2,4,t);
+  if(R.hold){b.x=R.hold.x;b.y=R.hold.y-.7;b.h=0;
+    R.ht=(R.ht||0)+t;const near=R.ht>.45&&R.P.filter(p=>p.tm&&!p.gk).some(p=>Math.hypot(p.x-R.hold.x,p.y-R.hold.y)<1.1);if(near)return rsFail('Ballverlust! Der Gegner war schneller.')}
+  if(R.fly){const F=R.fly;F.d+=F.v*t;const q=rsAt(F.path,Math.min(F.d,F.L)),u=Math.min(1,F.d/F.L);b.x=q[0];b.y=q[1];b.h=F.lob?F.hmax*Math.pow(Math.sin(Math.PI*u),.5):F.shot?4*F.hmax*u*(1-u):0;
+    if(b.h<1.5)for(const p of R.P)if(p.tm&&!p.gk&&Math.hypot(p.x-b.x,p.y-b.y)<.95&&!(u>.8&&R.recv&&Math.hypot(R.recv.x-b.x,R.recv.y-b.y)<Math.hypot(p.x-b.x,p.y-b.y)+.3)){return rsFail(F.shot?'Geblockt!':'Abgefangen!')}
+    if(F.shot&&F.save&&u>.86){g.x=b.x;return rsFail('Gehalten! Der Keeper ist zur Stelle.')}
+    if(F.d>=F.L){if(F.shot)return F.out?rsFail('Vorbei!'):rsGoal();const e=F.path[F.path.length-1],r=R.recv;
+      if(r&&Math.hypot(r.x-e[0],r.y-e[1])<1.9){R.hold=r;R.fly=null;R.recv=null;R.st='hold';if(R.S.thrPend)R.S.thr=1;if(F.lob)R.S.lobPend=1;
+        if(R.last2&&R.last2.hero&&R.last&&!R.last.hero&&r.hero)R.S.onePend=1;return}
+      if(e[0]<0||e[0]>68||e[1]<0)return rsFail('Ins Aus!');R.fly=null;R.st='loose';R.lt2=0;R.lob2=F.lob;return}}
+  if(R.st==='loose'){R.lt2+=t;const mates=R.P.filter(p=>!p.tm),near=mates.slice().sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0],r=R.recv||near;
+    rsMoveTo(r,b.x,b.y+.5,6.6,t);if(Math.hypot(r.x-b.x,r.y-b.y-.5)<.8){R.hold=r;R.recv=null;R.st='hold';if(R.S.thrPend)R.S.thr=1;if(R.lob2)R.S.lobPend=1;if(R.last2&&R.last2.hero&&R.last&&!R.last.hero&&r.hero)R.S.onePend=1;return}
+    for(const p of R.P)if(p.tm&&!p.gk&&Math.hypot(p.x-b.x,p.y-b.y)<9){rsMoveTo(p,b.x,b.y,R.L.sp,t);if(Math.hypot(p.x-b.x,p.y-b.y)<.8){return rsFail('Ball verloren – der Gegner war zuerst da.')}}
+    if(R.lt2>3)return rsFail('Ball verloren – kein Mitspieler war da.')}
+  // Kamera
+  const vh=R.H/(R.k*.92);const hw=R.W/R.k/2,cx=b.x*.6+34*.4;R.cam.x+=(Math.max(hw-3,Math.min(71-hw,cx))-R.cam.x)*Math.min(1,dt*3);R.cam.y+=(Math.max(-3,b.y-vh*.66)-R.cam.y)*Math.min(1,dt*3)}
+function rsGoal(){const R=RSX,F=R.fly,sc=F.from;R.st='end';R.S.hg=sc.hero?1:0;R.S.ha=!sc.hero&&R.last2&&R.last2.hero?1:0;if(F.curve)R.S.curve=1;if(R.S.lobPend)R.S.lobAst=1;if(R.S.onePend&&sc.hero)R.S.one=1;
+  const L=R.L,st=1+(L.s2[1](R.S)?1:0)+(L.s3[1](R.S)?1:0),rs=rsS(),old=rs.st[R.li]||0;if(st>old){rs.st[R.li]=st;const gain=st-old;utStarAdd(gain);S.ut.coins+=gain*2000}save();
+  setTimeout(()=>rsOv(`<div class="rs-card rs-win"><span class="badge">TOR! ${esc(sc.n||'')}</span><h2>Level geschafft!</h2><div class="rs-stars">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}" style="animation-delay:${i*.25}s">★</i>`).join('')}</div><div class="rs-obj"><div class="ok">✓ Tor erzielt</div><div class="${L.s2[1](R.S)?'ok':''}">${L.s2[1](R.S)?'✓':'✗'} ${esc(L.s2[0])}</div><div class="${L.s3[1](R.S)?'ok':''}">${L.s3[1](R.S)?'✓':'✗'} ${esc(L.s3[0])}</div></div><p class="lbl">${st>old?`+${st-old} ⭐ für den Sternenpass · +${((st-old)*2000).toLocaleString('de-DE')} 🪙`:'Keine neuen Sterne – dein Bestwert bleibt.'}</p><div class="row2" style="gap:8px"><button class="chip" id="rsre">Nochmal</button>${R.li<RSL.length-1?'<button class="chip on" id="rsnx">Nächstes Level</button>':''}<button class="chip" id="rsq">Zur Übersicht</button></div></div>`)||rsBtns(),700)}
+function rsBtns(){const R=RSX,a=document.getElementById('rsre'),n=document.getElementById('rsnx'),q=document.getElementById('rsq'),li=R.li;if(a)a.onclick=()=>{rsQuit(1);rsStart(li)};if(n)n.onclick=()=>{rsQuit(1);rsStart(li+1)};if(q)q.onclick=()=>rsQuit()}
+function rsFail(m){const R=RSX;if(R.st==='end')return;R.st='end';setTimeout(()=>{rsOv(`<div class="rs-card"><span class="badge" style="background:#ff5a5a;color:#fff">NICHT GESCHAFFT</span><h2>${esc(m)}</h2><p class="lbl">Versuch es nochmal – oft hilft ein anderer Laufweg oder ein hoher Ball.</p><div class="row2" style="gap:8px"><button class="chip on" id="rsre">Nochmal</button><button class="chip" id="rsq">Zur Übersicht</button></div></div>`);rsBtns()},600)}
+function rsQuit(keep){if(!RSX)return;cancelAnimationFrame(RSX.raf);window.removeEventListener('resize',rsResize);const o=document.getElementById('rs');if(o)o.remove();RSX=null;if(!keep){UTSPL='rs';tab='utdiv';render()}}
+/* ---------- Zeichnen ---------- */
+function rsDraw(){const R=RSX,c=document.getElementById('rsc');if(!c)return;const x=c.getContext('2d'),d=R.dpr;x.setTransform(d,0,0,d,0,0);const W=R.W,H=R.H,k=R.k;
+  // Rasen
+  x.fillStyle='#2c8a45';x.fillRect(0,0,W,H);for(let s=-4;s<60;s+=5){const [,y0]=rsW2S(0,s),[,y1]=rsW2S(0,s+2.5);x.fillStyle='rgba(255,255,255,.045)';x.fillRect(0,y0,W,y1-y0)}
+  const L=(a,b,c2,e)=>{const p=rsW2S(a,b),q=rsW2S(c2,e);x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1])};x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;x.beginPath();
+  L(0,0,68,0);L(13.84,0,13.84,16.5);L(54.16,0,54.16,16.5);L(13.84,16.5,54.16,16.5);L(24.84,0,24.84,5.5);L(43.16,0,43.16,5.5);L(24.84,5.5,43.16,5.5);L(0,52.5,68,52.5);L(0,0,0,60);L(68,0,68,60);x.stroke();
+  x.beginPath();const ps=rsW2S(34,11);x.arc(ps[0],ps[1],2.5,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.ellipse(ps[0],ps[1],9.15*k,9.15*k*.92,0,Math.PI*.21,Math.PI*.79);x.stroke();
+  const cc=rsW2S(34,52.5);x.beginPath();x.ellipse(cc[0],cc[1],9.15*k,9.15*k*.92,0,Math.PI,2*Math.PI);x.stroke();
+  // Tor
+  const g1=rsW2S(rsGL,0),g2=rsW2S(rsGR,-2.2);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(g1[0],g2[1],g2[0]-g1[0],g1[1]-g2[1]);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;x.beginPath();for(let i=0;i<=12;i++){const a=rsW2S(rsGL+i*rsGW/12,0),b=rsW2S(rsGL+i*rsGW/12,-2.2);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(g1[0],g1[1]);x.lineTo(g1[0],g2[1]);x.lineTo(g2[0],g2[1]);x.lineTo(g2[0],g1[1]);x.stroke();
+  // Laufwege andeuten
+  if(R.st==='hold'||R.st==='draw'){x.setLineDash([4,6]);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;R.P.filter(p=>!p.tm&&p.run&&p!==R.hold).forEach(p=>{const a=rsW2S(p.x,p.y),b=rsW2S(p.run.x,p.run.y);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});x.setLineDash([])}
+  // Spieler (nach y sortiert)
+  const all=R.P.slice().sort((a,b)=>a.y-b.y);all.forEach(p=>rsDrawP(x,p));
+  // Ball
+  const b=R.ball,bs=rsW2S(b.x,b.y);x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(bs[0],bs[1],k*.32,k*.18,0,0,7);x.fill();const by=bs[1]-b.h*k*.9;x.fillStyle='#fff';x.beginPath();x.arc(bs[0],by,k*(.28+b.h*.03),0,7);x.fill();x.strokeStyle='#222';x.lineWidth=1;x.stroke();
+  // gezeichnete Linie
+  if(R.st==='draw'&&R.pts.length>1){x.lineCap='round';x.lineJoin='round';x.strokeStyle='rgba(212,255,58,.35)';x.lineWidth=12;x.beginPath();x.moveTo(bs[0],by);R.pts.forEach(p=>x.lineTo(p[0],p[1]));x.stroke();x.strokeStyle='#d4ff3a';x.lineWidth=4;x.stroke()}
+  if(R.fly&&!R.fly.shot){x.setLineDash([2,6]);x.strokeStyle='rgba(212,255,58,.55)';x.lineWidth=2;x.beginPath();R.fly.path.forEach((p,i)=>{const s=rsW2S(p[0],p[1]);i?x.lineTo(s[0],s[1]):x.moveTo(s[0],s[1])});x.stroke();x.setLineDash([])}
+  // Hinweis
+  if(R.st==='hold'){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,H-46,W,46);x.fillStyle='#fff';x.font='600 14px system-ui';x.textAlign='center';x.fillText(R.hold&&R.hold.hero?'⭐ Dein Rising Star am Ball – zeichne Pass oder Schuss':'Zeichne eine Linie: Pass, Steilpass oder Schuss',W/2,H-18)}}
+function rsDrawP(x,p){const R=RSX,k=R.k,s=rsW2S(p.x,p.y),r=Math.max(k*.9,9),col=p.gk?['#2fd07a','#0a3a1f']:p.tm?R.ocol:R.col;
+  x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(s[0],s[1]+r*.2,r*1.1,r*.45,0,0,7);x.fill();
+  const lean=p.gk&&p.dive?Math.sign(p.dx-34)*p.dive*.9:0;x.save();x.translate(s[0],s[1]);x.rotate(lean);
+  x.fillStyle=col[0];x.strokeStyle=col[1];x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(-r*.75,-r*2.3,r*1.5,r*1.9,r*.5):x.rect(-r*.75,-r*2.3,r*1.5,r*1.9);x.fill();x.stroke();
+  x.fillStyle='#e8b48d';x.beginPath();x.arc(0,-r*2.75,r*.5,0,7);x.fill();x.fillStyle=col[1];x.font=`800 ${Math.round(r*.9)}px system-ui`;x.textAlign='center';x.fillText(p.num,0,-r*1.05);x.restore();
+  if(p.hero){x.fillStyle='#ffd23f';x.font=`${Math.round(r*1.1)}px system-ui`;x.textAlign='center';x.fillText('★',s[0],s[1]-r*3.6)}
+  if(p===R.hold){x.strokeStyle='#d4ff3a';x.lineWidth=2.5;x.beginPath();x.ellipse(s[0],s[1]+r*.2,r*1.5,r*.65,0,0,7);x.stroke();x.fillStyle='#fff';x.font='700 12px system-ui';x.textAlign='center';x.fillText(p.n||'',s[0],s[1]+r*1.5)}}
+/* ---------- Übersicht ---------- */
+function rsTile(){const n=rsTot();return `<button class="uttile uthc rstile" data-a="utspl" data-v="rs"><span class="uttile-ic">🌟</span><div><b>Rising Star</b><small>Spiel die Szenen selbst – Saison 1 (Prototyp)</small><em>${n}/${RSL.length*3} ⭐ · ${esc(RSH[rsS().h][0])}</em></div></button>`}
+function rsView(){const R=rsS(),n=rsTot();
+  return `<button class="quick" data-a="utspl" data-v="hub">← Zur Übersicht</button><div class="card rscard"><h2>🌟 Rising Star · Saison 1</h2><p class="lbl" style="margin:0">Prototyp: Spiele 10 Szenen selbst – Pässe, Steilpässe und Schüsse per Fingerlinie. Jeder neue Stern zählt für den Sternenpass. ${n}/${RSL.length*3} ⭐</p>
+   <div class="rs-heroes">${RSH.map(([nm,c],i)=>{const N=utDB().N[utNI(c)];return `<button class="rs-h ${R.h===i?'on':''}" data-a="utrsh" data-v="${i}"><span>${N.f}</span><b>${esc(nm.split(' ')[1])}</b><small>ZM</small></button>`}).join('')}</div><p class="lbl" style="margin:6px 0 0;font-size:12px">Dein Rising Star – jederzeit wechselbar.</p></div>
+   <div class="card">${RSL.map((L,i)=>{const s=R.st[i]||0,op=rsOpen(i);return `<div class="utrec ${op?'':'utmiss'}"><span class="utrec-i" style="font:italic 800 20px 'Barlow Condensed'">${i+1}</span><span style="flex:1"><b>${esc(L.t)}</b><br><small class="lbl">${L.m}' · ${L.sc} · <span style="color:#ffd23f">${'★'.repeat(s)}</span><span style="opacity:.3">${'★'.repeat(3-s)}</span></small></span>${op?`<button class="chip on" data-a="utrsp" data-v="${i}">${s?'Nochmal':'Spielen'}</button>`:'<span class="lbl">🔒</span>'}</div>`}).join('')}</div>`}
+
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
   return `<div class="card utmpc mt${s.mo}" data-a="tab" data-v="utmp"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">${s.ic} ${esc(s.n)}</h2><small class="lbl">Monats-Pass Stufe ${tier}/${UTMPN} · 🎟️ ${P.t} Tickets · noch ${s.days} Tag${s.days>1?'e':''}</small></div><button class="chip on" data-a="tab" data-v="utmp">Öffnen</button></div><div class="bar" style="margin-top:10px"><i style="width:${tier/UTMPN*100}%"></i></div></div>`}
@@ -4327,9 +4469,10 @@ function utHub(){const u=S.ut,mg=u.mg||{};const sub={div:`Division ${u.dv.d} · 
   return `<div class="uthub"><button class="uttile uthd" data-a="utspl" data-v="div"><span class="uthd-tag">HAUPTMODUS</span><span class="uttile-ic">🏟️</span><b>Division ${dv.d}</b><small>Saison ${dv.s||1} · Spieltag ${Math.min(17,(dv.md||0)+1)}/17 · Platz ${utOrd().indexOf(0)+1} von 18</small><small>Platz 1–2 Aufstieg · 3 Relegation · 17–18 Abstieg</small><span class="uthd-go">SPIELEN ›</span></button>
   ${utDtTile()}
   ${utWrTile()}
+  ${rsTile()}
   <button class="uttile uthm" data-a="utspl" data-v="mg"><span class="uttile-ic">🎮</span><div><b>Weitere Spiele</b><small>UT-Pokal + ${MGK.length-1} Minispiele</small><em>${MGK.slice(0,6).map(x=>x[1]).join(' ')} …</em></div></button></div>`;
   return `<div class="uthub">${UTHUB.map(([k,ic,n,d])=>`<button class="uttile t-${k}" data-a="utspl" data-v="${k}"><span class="uttile-ic">${ic}</span><b>${n}</b><small>${d}</small><em>${sub[k]}</em></button>`).join('')}</div><p class="lbl" style="text-align:center;margin:10px 0 0">Alle Minispiele geben Münzen, Club-EP und Saisonpass-EP – ohne Tageslimit.</p>`}
-const utBack=()=>{const m=typeof UTSPL!=='undefined'&&!['hub','div','mg','dt','wr','wrl','wr1','wr1c','wr2','wr3'].includes(UTSPL);return `<button class="quick" data-a="utspl" data-v="${m?'mg':'hub'}">← ${m?'Weitere Spiele':'Zur Übersicht'}</button>`};
+const utBack=()=>{const m=typeof UTSPL!=='undefined'&&!['hub','div','mg','dt','wr','wrl','wr1','wr1c','wr2','wr3','rs'].includes(UTSPL);return `<button class="quick" data-a="utspl" data-v="${m?'mg':'hub'}">← ${m?'Weitere Spiele':'Zur Übersicht'}</button>`};
 let MG=null;
 function utMgReward(c,x,pk){const u=S.ut;u.coins+=c;if(pk)(u.inv=u.inv||[]).push(pk);if(x)utXP(x,'mg');save()}
 function utZMg(k,v){try{utZEv('mg');utZEv('mgr',{k,v})}catch(e){}}
