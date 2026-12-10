@@ -1330,7 +1330,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 116</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 117</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4690,10 +4690,12 @@ function r3Up(){if(!R3||R3.st!=='draw')return;const pts=R3.pts;R3.pts=[];R3.st='
   if(!shot&&!ge)return;const end=shot?{x:shot.x,z:0}:ge,W=r3PathW(pts,b);if(shot)W.push({x:shot.x,z:0});if(W.length<2)return;
   r3Kick({shot,end,W,lob:pxs<430,pxs})}
 function r3Kick(k){const R=R3,b=R.ball,fr=R.hold,p0={x:b.p.x,y:b.p.y,z:b.p.z};let v,w;
+  if(k.shot&&Math.hypot(p0.x,p0.z)>R3SR&&!(R.air>0)){k.end={x:Math.max(-10,Math.min(10,k.shot.x*.6)),z:9};k.shot=null;k.W=null;k.lob=true;r3Say('Zu weit für einen Schuss – Ball in den Strafraum!')}
+  if(!k.shot){const m=r3PassMag(k.end,fr);if(m){k.end=m;if(k.W&&k.W.length>1)k.W[k.W.length-1]={x:m.x,z:m.z}}}
   const W=k.W||[{x:p0.x,z:p0.z},{x:k.end.x,z:k.end.z}],D=Math.hypot(k.end.x-p0.x,k.end.z-p0.z);
-  if(k.shot){const v0=Math.max(16,Math.min(32,11+k.pxs*.011))*(k.lob?.78:1),pit=k.lob?.5:Math.atan2(k.shot.y-p0.y,Math.max(4,D))+.04;const f=r3Fit(p0,W,v0,pit,1,k.shot.y);v=f.v;w=f.w}
-  else if(k.lob){const lv=r3SolvePass(p0,k.end,1,0,0),vh=Math.hypot(lv.x,lv.z),pit=Math.atan2(lv.y,vh),f=r3Fit(p0,W,Math.hypot(vh,lv.y),pit,0);v=f.v;w=f.w}
-  else{const va=Math.max(4.5,Math.min(12,2+k.pxs*.005)),v0=Math.sqrt(va*va+2*2.2*D),f=r3Fit(p0,W,v0,0,0);v=f.v;w=f.w}
+  if(k.shot){const v0=k.lob?Math.max(15,Math.min(22,12+k.pxs*.008)):Math.max(21,Math.min(31,19+k.pxs*.006)),pit=k.lob?.5:Math.atan2(k.shot.y-p0.y,Math.max(4,D))+.04;const f=r3Fit(p0,W,v0,pit,1,k.shot.y);w=f.w;v=r3AimShot(p0,f.v,w,k.shot.x,k.shot.y)}
+  else if(k.lob){const lv=r3SolvePass(p0,k.end,1,0,0),vh=Math.hypot(lv.x,lv.z),pit=Math.atan2(lv.y,vh),f=r3Fit(p0,W,Math.hypot(vh,lv.y),pit,0);w=f.w;v=r3AimLob(p0,f.v,w,k.end)}
+  else{const va=Math.max(7,Math.min(13,6+k.pxs*.003)),v0=Math.sqrt(va*va+2*2.4*D),f=r3Fit(p0,W,v0,0,0);w=f.w;v=r3AimPass(p0,f.v,w,k.end)}
   b.v={...v};b.w=w;b.bn=0;R.so=k.shot?{x:p0.x,z:p0.z}:null;R.fly={shot:!!k.shot,lob:k.lob,from:fr,t:0,curve:Math.abs(w)>10,vol:R.air>0,P:k.end};R.air=0;
   R.last2=R.last;R.last=fr;R.hold=null;R.ht=0;fr.kick=.35;R.st='fly';R.recv=null;R.trail=[];
   if(!k.shot){R.S.p++;if(k.lob)R.S.lob=1;fr.run=fr.run&&Math.hypot(fr.run.x-fr.x,fr.run.z-fr.z)>2?fr.run:{x:fr.x+(0-fr.x)*.3,z:Math.max(9,fr.z-10)};r3PickRecv(k.end)}
@@ -5074,6 +5076,30 @@ rsView=function(){const r=rsS(),c=rsCar(),n=rsCarStars(),h=RSH[r.h];const age=16
   <div class="card"><h3 style="margin:0 0 8px">🗺️ Dein Weg zum Weltstar</h3>${RSSEAS.map((s,i)=>`<div class="rsc-road ${i===0?'on':''}"><span>${s.ic}</span><div><b>Saison ${i+1} · ${esc(s.t)}</b><small>${esc(s.d)}</small></div>${i===0?'<em>Jetzt</em>':'<em>🔒</em>'}</div>`).join('')}</div>`};
 r3Receive=(f=>function(p,h){const R=R3;f(p,h);if(p.hero&&R.last&&!R.last.hero&&R.last2&&R.last2.hero)R.S.onePend=1})(r3Receive);
 r3Goal=(f=>function(){const R=R3;if(R&&!R.done&&R.fly&&R.fly.from&&R.fly.from.hero&&R.S.onePend)R.S.one=1;f()})(r3Goal);
+
+/* ===== v117: Zielhilfe – Schüsse/Pässe gehen dahin, wo du hinziehst; Schussbereich ===== */
+const R3SR=30;
+/* Mitspieler-Magnet: Pass in die Nähe eines Mitspielers geht genau in seinen Lauf */
+function r3PassMag(e,fr){let best=null;R3.P.forEach(p=>{if(p.tm||p===fr)return;const pts=[{x:p.x,z:p.z}];if(p.run){for(let t=.3;t<=1.6;t+=.3){const dx=p.run.x-p.x,dz=p.run.z-p.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,5.4*t);pts.push({x:p.x+dx/d*s,z:p.z+dz/d*s})}}
+  pts.forEach(q=>{const d=Math.hypot(q.x-e.x,q.z-e.z);if(d<4.5&&(!best||d<best.d))best={x:q.x,z:q.z,d}})});return best}
+function r3Dir(v){const s=Math.hypot(v.x,v.y,v.z);return{s,yaw:Math.atan2(v.x,-v.z),pit:Math.asin(v.y/s)}}
+function r3Vel(s,yaw,pit){return{x:s*Math.cos(pit)*Math.sin(yaw),y:s*Math.sin(pit),z:-s*Math.cos(pit)*Math.cos(yaw)}}
+/* Schuss: Effet/Form bleibt, Richtung wird so korrigiert, dass er exakt im angezielten Punkt landet */
+function r3AimShot(p0,v,w,tx,ty){let {s,yaw,pit}=r3Dir(v),best={e:1e9,v};const D=Math.max(5,Math.hypot(p0.x,p0.z));
+  for(let i=0;i<10;i++){const vv=r3Vel(s,yaw,pit),c=r3Cross({p:{...p0},v:vv,w},4);if(c.short){pit+=.06;continue}const ex=tx-c.x,ey=ty-c.y,e=Math.abs(ex)+Math.abs(ey);if(e<best.e)best={e,v:vv};if(e<.03)break;yaw+=ex/D*.95;pit=Math.max(-.1,Math.min(1.2,pit+ey/D*.95))}
+  return best.v}
+/* Flacher Pass: geht durch den Zielpunkt (mit Effet-Kurve) */
+function r3AimPass(p0,v,w,P){let {s,yaw}=r3Dir(v),best={e:1e9,v};const D=Math.max(2,Math.hypot(P.x-p0.x,P.z-p0.z));
+  for(let i=0;i<16;i++){const vv=r3Vel(s,yaw,0),b={p:{...p0},v:vv,w},sm=r3Clone(b);let cl={d:1e9},t=0;while(t<5){r3Phys(sm,1/60);t+=1/60;const d=Math.hypot(sm.p.x-P.x,sm.p.z-P.z);if(d<cl.d)cl={d,x:sm.p.x,z:sm.p.z,t};else if(d>cl.d+1)break;if(Math.hypot(sm.v.x,sm.v.z)<.2)break}
+    if(cl.d<best.e)best={e:cl.d,v:vv};if(cl.d<.06)break;const ux=Math.sin(yaw),uz=-Math.cos(yaw),lat=(P.x-cl.x)*(-uz)+(P.z-cl.z)*ux,along=(P.x-cl.x)*ux+(P.z-cl.z)*uz;
+    yaw+=lat/D*.95;if(along>.4)s*=1.06}
+  return best.v}
+/* Hoher Ball: landet am Zielpunkt */
+function r3AimLob(p0,v,w,P){let vv={...v},best={e:1e9,v};for(let i=0;i<8;i++){const sm={p:{...p0},v:{...vv},w};let t=0;while(t<5){r3Phys(sm,1/60);t+=1/60;if(t>.15&&sm.p.y<=R3BR+.001)break}
+  const ex=P.x-sm.p.x,ez=P.z-sm.p.z,e=Math.hypot(ex,ez);if(e<best.e)best={e,v:{...vv}};if(e<.15)break;const T=Math.max(.5,t);vv.x+=ex/T*.9;vv.z+=ez/T*.9}return best.v}
+/* Linienfarbe: außerhalb der Schussreichweite orange */
+r3UI=(f=>function(){f();const R=R3;if(!R||R.st!=='draw'||R.drawMode==='run'||!R.pts.length)return;const b=R.ball.p;if(Math.hypot(b.x,b.z)<=R3SR||R.air>0)return;const E=R.pts[R.pts.length-1],gp=r3GP(r3Ray(E[0],E[1]));
+  if(gp&&gp.y>-.05&&gp.y<R3PH+1.6&&Math.abs(gp.x)<R3PX+2.6){const x=R.ui.getContext('2d');x.font='800 13px system-ui';x.textAlign='center';x.fillStyle='#ffb74d';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=4;x.fillText('Zu weit für einen Schuss',E[0],E[1]-22);x.shadowBlur=0}})(r3UI);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
