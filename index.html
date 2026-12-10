@@ -1339,7 +1339,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 118</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 119</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -5463,6 +5463,23 @@ const S=[
   ['Das letzte Finale','vs. Westfalia Langendreer',89,'1:1','ecke',{fans:2000},[['ko','Kreispokal-Finale! 2.000 Zuschauer! Ruhrtal gegen Langendreer – wie vor 19 Jahren!'],['de','Letzte Ecke. Ich bring sie. Du gehst rein. Wie früher.'],['ma','Papa, Mama, Oma, ganz Ruhrtal – alle sind hier.']],['ko','KREISPOKALSIEGER! SPVGG RUHRTAL 09! UND {N} BEENDET SEINE KARRIERE DORT, WO ALLES BEGANN!']]],
  end:[['me','16 Jahre alt, große Klappe, Kunstrasen an der Ruhr. So hat alles angefangen.'],['me','Kreisliga. NLZ. Bundesliga. London. Valmar. Zwei WM-Titel. Und jetzt wieder hier.'],['de','Bruder. Danke, dass du nie vergessen hast, wo du herkommst.'],['br','*am Zaun, mit Block*: Der Junge mit der großen Klappe. Name notiert.'],['ko','ENDE DER KARRIERE. Aber jede Legende beginnt irgendwo neu...']]}];
 RSSEAS.length=0;S.forEach(x=>RSSEAS.push(x))})();
+
+/* ===== v119: Auto-Framing – alles Wichtige immer komplett im Bild (Hochformat) ===== */
+let R3FC=null;
+function r3FramePts(){const R=R3,b=R.ball.p,P=[[b.x,b.y,b.z]];R.P.forEach(p=>{if(p.tm&&!p.gk)return;if(p.gk)return;P.push([p.x,1.8,p.z],[p.x,0,p.z]);if(p.run&&!R.fly)P.push([p.run.x,0,p.run.z])});
+  if(R.recv)P.push([R.rx,0,R.rz]);[[-R3PX,0,0],[R3PX,0,0],[-R3PX,R3PH,0],[R3PX,R3PH,0]].forEach(q=>P.push(q));return P}
+r3CamHold=function(F){const R=R3,T=THREE;if(R)R.cornerCam=false;if(!R||!R.cam.fov0)return[new T.Vector3(F.x*.6,6,F.z+8),new T.Vector3(F.x*.45,.9,F.z-12)];
+  const P=r3FramePts();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[2]);z1=Math.max(z1,q[2])});
+  const L0=new T.Vector3((x0+x1)/2*.85+F.x*.15,.5,(z0+z1)/2*.8+F.z*.2),yaw=Math.atan2(-L0.x*.25,1);
+  if(!R3FC){R3FC=R.cam.clone()}const C=R3FC;C.copy(R.cam);C.fov=R.cam.fov0;C.updateProjectionMatrix();
+  const H=R.H||800,yT=1-2*90/H,yB=-1+2*120/H,xM=.86,V=new T.Vector3();let best=null;
+  for(const pit of [.62,.78,.95]){const d=new T.Vector3(Math.sin(yaw)*Math.cos(pit),-Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)),L=L0.clone(),fw=new T.Vector3(d.x,0,d.z).normalize();
+   const fits=s=>{C.position.copy(L).addScaledVector(d,-s);C.lookAt(L);C.updateMatrixWorld(true);for(const q of P){V.set(q[0],q[1],q[2]).project(C);if(V.z>1||V.x<-xM||V.x>xM||V.y>yT||V.y<yB)return false}return true};
+   const solve=()=>{let lo=8,hi=80;if(fits(lo))return lo;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(fits(m))hi=m;else lo=m}return hi};let hi=solve();
+   for(let it=0;it<4;it++){fits(hi);let a=1e9,c=-1e9;P.forEach(q=>{V.set(q[0],q[1],q[2]).project(C);a=Math.min(a,V.y);c=Math.max(c,V.y)});const off=(a+c)/2-(yT+yB)/2;if(Math.abs(off)<.03)break;L.addScaledVector(fw,off*hi*.6);hi=solve()}
+   const sc=hi*(pit>.9?1.12:pit>.7?1.04:1);if(!best||sc<best.sc)best={sc,hi,L:L.clone(),d}}
+  const {hi,L,d}=best;
+  const cp=L.clone().addScaledVector(d,-hi);return[cp,L]};
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
