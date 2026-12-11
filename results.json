@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T21:52:38.508Z",
+ "updated": "2026-12-11T22:52:11.968Z",
  "results": [
   {
    "id": "518514",
@@ -56,18 +56,18 @@
    "id": "518523",
    "round": "Runde 1",
    "dayBerlin": "2026-12-11",
-   "timeBerlin": "23:20",
+   "timeBerlin": "23:04",
    "p1": "Jeffrey De Graaf",
    "p1Rank": 40,
    "p1Country": "SE",
-   "s1": 0,
+   "s1": 3,
    "p2": "David Fidler",
    "p2Rank": null,
    "p2Country": "CZ",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Jeffrey De Graaf",
+   "next": "Runde 2: Menzies oder Drayton (ab So., 20.12.)"
   },
   {
    "id": "518515",
