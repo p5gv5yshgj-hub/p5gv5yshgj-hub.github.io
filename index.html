@@ -473,6 +473,7 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .r3-tb{margin-left:auto;display:flex;gap:8px;pointer-events:auto}.r3-tb .rs-x{font-size:17px}
 .r3-obj{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 6px}
 .r3-obj span{background:rgba(0,0,0,.45);color:#fff;font:600 11px system-ui;padding:3px 8px;border-radius:99px}.r3-obj span b{color:#ffd23f}.r3-obj span.bad{background:rgba(198,40,40,.7);text-decoration:line-through}
+.r3-news{background:rgba(255,255,255,.06);border-left:3px solid #ffd23f;border-radius:8px;padding:8px 10px;margin:6px 0;text-align:left}.r3-news small{display:block;font-size:10px;opacity:.7;letter-spacing:.05em}.r3-news b{display:block;font:italic 800 17px 'Barlow Condensed',system-ui;color:#fff;margin:2px 0}.r3-news span{font-size:12px;opacity:.85}.r3-news em{font-style:normal;color:#ffd23f;font-weight:800}
 </style>
 </head>
 <body>
@@ -1342,7 +1343,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 123</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 124</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4621,7 +4622,7 @@ function r3Ball(dt,passive){const R=R3,b=R.ball,F=R.fly,pz=b.p.z,px=b.p.x,py=b.p
   if(passive)return;const g=R.gk;
   if(R.inNet&&F&&!F.shot&&F.from){R.S.hg=F.from.hero?1:0;return r3Goal()}
   if(F&&F.shot){if(R.gkCatch){if(performance.now()-R.gkT>350)return r3Fail('Gehalten! Der Keeper fängt den Ball.');return}
-    if(R.gkT&&!R.inNet&&performance.now()-R.gkT>300&&(b.v.z>.5||Math.hypot(b.v.x,b.v.y,b.v.z)<1.5))return r3Fail('Pariert! Der Keeper war dran.');
+    if(R.gkT&&!R.inNet&&performance.now()-R.gkT>250&&(b.v.z>.5||Math.hypot(b.v.x,b.v.y,b.v.z)<1.5)){if(Math.abs(b.p.x)<33&&b.p.z>0&&b.p.z<60){r3Rebound();return}return r3Fail('Pariert! Der Keeper war dran.')}
     if(R.inNet){R.S.hg=F.from.hero?1:0;R.S.ha=!F.from.hero&&R.last2&&R.last2.hero?1:0;if(F.curve)R.S.curve=1;if(F.vol)R.S.vol=1;return r3Goal()}
     if(pz>0&&b.p.z<=0){return r3Fail(R.gkT?'Pariert – zur Ecke!':b.p.y>=R3PH?'Drüber!':'Vorbei!')}
     if(Math.hypot(b.v.x,b.v.z)<1&&b.p.y<=R3BR+.01)return r3Fail('Zu schwach – der Keeper hat ihn.')}
@@ -4691,7 +4692,7 @@ function r3Track(b0,N,len,shot){const s=r3Clone(b0),dt=1/60,tr=[{x:s.p.x,z:s.p.z
 function r3Fit(p0,W,v0,pit,shot,ty){const N=10,R=r3Resample(W,N),D=R.pts,len=R.len,e=D[N-1],yaw0=Math.atan2(e.x-p0.x,-(e.z-p0.z));
   const mk=(yaw,w,pp)=>({p:{...p0},v:{x:v0*Math.cos(pp)*Math.sin(yaw),y:v0*Math.sin(pp),z:-v0*Math.cos(pp)*Math.cos(yaw)},w});
   const err=(yaw,w,pp)=>{const T=r3Track(mk(yaw,w,pp),N,len,shot);let s=0;for(let i=0;i<N;i++){const q=(i===N-1?3.2:1)*(.6+i/N);s+=q*((T[i].x-D[i].x)**2+(T[i].z-D[i].z)**2)}return s};
-  let best={yaw:yaw0,w:0,e:1e9};const grid=(cy,cw,sy,sw,n)=>{for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const y=cy+i*sy,w=Math.max(-60,Math.min(60,cw+j*sw)),ee=err(y,w,pit);if(ee<best.e)best={yaw:y,w,e:ee}}};
+  let best={yaw:yaw0,w:0,e:1e9};const grid=(cy,cw,sy,sw,n)=>{for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const y=cy+i*sy,w=Math.max(-60*(R3&&R3.cu||1),Math.min(60*(R3&&R3.cu||1),cw+j*sw)),ee=err(y,w,pit);if(ee<best.e)best={yaw:y,w,e:ee}}};
   grid(yaw0,0,.07,12,5);grid(best.yaw,best.w,.03,4,2);grid(best.yaw,best.w,.012,1.5,2);
   if(shot){for(let k=0;k<6;k++){const c=r3Cross(mk(best.yaw,best.w,pit),4);const ey=c.short?1.5:ty-c.y;pit=Math.max(-.06,Math.min(1.1,pit+ey/Math.max(5,Math.hypot(p0.x,p0.z))*.9))}best.e=1e9;grid(best.yaw,best.w,.012,1.5,2);for(let k=0;k<5;k++){const c=r3Cross(mk(best.yaw,best.w,pit),4);const ey=c.short?1.5:ty-c.y;pit=Math.max(-.06,Math.min(1.1,pit+ey/Math.max(5,Math.hypot(p0.x,p0.z))*.9))}}
   const bb=mk(best.yaw,best.w,pit);return{v:bb.v,w:best.w}}
@@ -4705,7 +4706,7 @@ function r3Kick(k){const R=R3,b=R.ball,fr=R.hold,p0={x:b.p.x,y:b.p.y,z:b.p.z};le
   if(k.shot&&Math.hypot(p0.x,p0.z)>R3SR&&!(R.air>0)){k.end={x:Math.max(-10,Math.min(10,k.shot.x*.6)),z:9};k.shot=null;k.W=null;k.lob=true;r3Say('Zu weit für einen Schuss – Ball in den Strafraum!')}
   if(!k.shot){const m=r3PassMag(k.end,fr);if(m){k.end=m;if(k.W&&k.W.length>1)k.W[k.W.length-1]={x:m.x,z:m.z}}}
   const W=k.W||[{x:p0.x,z:p0.z},{x:k.end.x,z:k.end.z}],D=Math.hypot(k.end.x-p0.x,k.end.z-p0.z);
-  if(k.shot){const v0=k.lob?Math.max(15,Math.min(22,12+k.pxs*.008)):Math.max(21,Math.min(31,19+k.pxs*.006)),pit=k.lob?.5:Math.atan2(k.shot.y-p0.y,Math.max(4,D))+.04;const f=r3Fit(p0,W,v0,pit,1,k.shot.y);w=f.w;v=r3AimShot(p0,f.v,w,k.shot.x,k.shot.y)}
+  if(k.shot){const v0=(k.lob?Math.max(15,Math.min(22,12+k.pxs*.008)):Math.max(21,Math.min(31,19+k.pxs*.006)))*(R.hold&&R.hold.hero&&R.pw||1),pit=k.lob?.5:Math.atan2(k.shot.y-p0.y,Math.max(4,D))+.04;const f=r3Fit(p0,W,v0,pit,1,k.shot.y);w=f.w;v=r3AimShot(p0,f.v,w,k.shot.x,k.shot.y)}
   else if(k.lob){const lv=r3SolvePass(p0,k.end,1,0,0),vh=Math.hypot(lv.x,lv.z),pit=Math.atan2(lv.y,vh),f=r3Fit(p0,W,Math.hypot(vh,lv.y),pit,0);w=f.w;v=r3AimLob(p0,f.v,w,k.end)}
   else{const va=Math.max(7,Math.min(13,6+k.pxs*.003)),v0=Math.sqrt(va*va+2*2.4*D),f=r3Fit(p0,W,v0,0,0);w=f.w;v=r3AimPass(p0,f.v,w,k.end)}
   b.v={...v};b.w=w;b.bn=0;R.so=k.shot?{x:p0.x,z:p0.z}:null;R.fly={shot:!!k.shot,lob:k.lob,from:fr,t:0,curve:Math.abs(w)>10,vol:R.air>0,P:k.end};R.air=0;
@@ -5031,7 +5032,7 @@ function rs1Open(i){return i===0||(rsCar().s1[i-1]||0)>=1}
 function r3Award(st){const r=rsS(),c=rsCar(),i=R3L.idx;if(i==null){return 3}const old=c.s1[i]||0;if(st>old)c.s1[i]=st;r.g1=r.g1||{};const g=r.g1[i]||0;let gain=0;if(st>g){gain=st-g;r.g1[i]=st;utStarAdd(gain);S.ut.coins+=gain*2000}save();R3.gain=gain;R3.oldH=old;return old}
 function r3Play(i){if(!rs1Open(i))return;const L=RS1[i];for(const k in R3L)delete R3L[k];Object.assign(R3L,L,{idx:i,kit:RSCLUB.kit,skip:0});r3Start()}
 /* Story vor dem Spiel, dann Ziele */
-r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Vom Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · aufs Feld tippen = dorthin laufen · woanders wischen = Kamera drehen</p><button class="big" id="rsgo">Anstoß</button></div>`);
+r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Vom Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · aufs Feld tippen = dorthin laufen · woanders wischen = Kamera drehen</p>${typeof r3CardLine==="function"?r3CardLine():""}<button class="big" id="rsgo">Anstoß</button></div>`);
    document.getElementById('rsgo').onclick=()=>{rsOv('');R.st='hold';R.ht=0}};
   if(!L.story||L.skip)return go();r3Story(L.story,go)};
 function r3Story(lines,done){let i=0;const show=()=>{if(i>=lines.length)return done();const [k,t]=lines[i],s=RSPK[k]||['💬',''],nm=k==='me'?esc(RSH[rsS().h][0]):esc(s[1]);
@@ -5517,7 +5518,7 @@ r3Init=(f=>function(){f();const R=R3;if(!R)return;const top=R.o.querySelector('.
   const h=document.createElement('div');h.className='r3-obj';h.id='r3obj';R.o.appendChild(h)})(r3Init);
 function r3ObjHUD(){const R=R3,e=document.getElementById('r3obj');if(!e)return;if(R.st==='intro'||R.st==='replay'||R.st==='cel'||R.st==='end'&&R.res){e.style.display='none';return}e.style.display='';
   const L=R3L,cell=(o)=>{const m=/Höchstens (\d) Pass|Höchstens (\d) Pässe/.exec(o[0]);let st='';if(m){const n=+(m[1]||m[2]);st=R.S.p>n?'bad':''; return `<span class="${st}">☆ ${esc(o[0])} <b>${Math.min(R.S.p,9)}/${n}</b></span>`}return `<span>☆ ${esc(o[0])}</span>`};
-  const html=`<span>☆ Tor</span>${cell(L.s2)}${cell(L.s3)}`;if(e._h!==html){e._h=html;e.innerHTML=html}}
+  const html=(L.hat?`<span>⚽ Szene ${L.hat.i+1}/3</span>`:'')+`<span>☆ Tor</span>${cell(L.s2)}${cell(L.s3)}`;if(e._h!==html){e._h=html;e.innerHTML=html}}
 /* Laufweg-Pfeile, Pass-/Schusszone, Tipp-Markierung */
 r3UI=(f=>function(){f();const R=R3;if(!R)return;r3ObjHUD();const x=R.ui.getContext('2d');
   if(R.st==='hold'||R.st==='draw'){
@@ -5541,13 +5542,13 @@ function r3Mate(p,dt){const R=R3;if(p.run){if(r3Mv(p,p.run.x,p.run.z,5.4,dt)<.4)
       const sc=Math.min(sp,6)+Math.min(lane,4)*1.2-z*.08-Math.abs(Math.hypot(x-b.x,z-b.z)-12)*.15;if(!best||sc>best.sc)best={x,z,sc}}p.sup=best}
   if(p.sup)r3Mv(p,p.sup.x,p.sup.z,3.6,dt)}
 /* --- Dribbeln: langsamer als ohne Ball, wird mit jedem Meter schwerer --- */
-r3Dribble=function(p,dt){const R=R3,P=p.path;if(!P||!P.length){p.path=null;return}const q=P[0],ox=p.x,oz=p.z,v=Math.max(4.3,5.5-(R.dribD||0)*.06),d=r3Mv(p,q.x,q.z,v,dt);R.dribD=(R.dribD||0)+Math.hypot(p.x-ox,p.z-oz);if(d<.25)P.shift();if(!P.length)p.path=null};
+r3Dribble=function(p,dt){const R=R3,P=p.path;if(!P||!P.length){p.path=null;return}const q=P[0],ox=p.x,oz=p.z,v=Math.max(4.3,5.5-(R.dribD||0)*.06)+(p.hero?R.dr||0:0),d=r3Mv(p,q.x,q.z,v,dt);R.dribD=(R.dribD||0)+Math.hypot(p.x-ox,p.z-oz);if(d<.25)P.shift();if(!P.length)p.path=null};
 /* --- Zweikampf: Grätsche, Foul oder Ball frei; Doppeln und langes Dribbeln machen es schwer --- */
 r3Tackle=function(dt){const R=R3,h=R.hold,g=R.gk;
   if(g&&!g.dive&&Math.hypot(g.x-h.x,g.z-h.z)<1.35&&h.z<8){g.slide=.7;r3Msg('PARIERT!',1);r3DefCtl(g,'Der Keeper wirft sich dir vor die Füße und schnappt sich den Ball.');return 1}
   for(const p of R.P){if(!p.tm||p.gk||p.role==='wall'||(p.cool||0)>0)continue;const d=Math.hypot(p.x-h.x,p.z-h.z);if(d>1.25)continue;
     p.slide=.7;p.cool=1.4;p.tyaw=Math.atan2(h.x-p.x,h.z-p.z);const dbl=R.P.filter(q=>q.tm&&!q.gk&&q!==p&&Math.hypot(q.x-h.x,q.z-h.z)<2.4).length,dd=R.dribD||0;
-    const win=Math.min(.85,(h.path?.42:.5)+dbl*.18+Math.min(.25,dd*.014)),foul=h.path?.2:.12,r=Math.random();
+    const win=Math.min(.85,(h.path?.42:.5)-(h.hero?(R.dr||0)*.15:0)+dbl*.18+Math.min(.25,dd*.014)),foul=h.path?.2:.12,r=Math.random();
     if(r<foul){r3Foul(p,h);return 1}
     if(r<foul+win){r3Msg('GRÄTSCHE!',1);r3DefCtl(p,dbl?'Gedoppelt – zwei Gegner haben dir den Ball abgenommen.':'Ballverlust! Der Gegner hat dir den Ball abgenommen.');return 1}
     const b=R.ball,a=Math.atan2(h.x-p.x,h.z-p.z)+(Math.random()-.5)*1.6,s=4+Math.random()*3;R.hold=null;R.st='fly';b.v={x:Math.sin(a)*s,y:1.2,z:Math.cos(a)*s};b.w=0;
@@ -5608,6 +5609,48 @@ r3Anim=(f=>function(dt){f(dt);const R=R3,sm=u=>Math.sin(Math.PI*Math.min(1,Math.
     else if(R.celType==='jump'&&near){const j=Math.abs(Math.sin(t*5));b.position.y=.45*j;A1.sd.rotation.set(0,0,2.9);A1.el.rotation.x=0;A0.sd.rotation.set(0,0,-.6)}}})})(r3Anim);
 /* Jubel-Laufweg: Flugzeug fliegt Kurven, Rutscher läuft in die Ecke */
 r3CelStep=(f=>function(dt){const R=R3,sc=R.scorer;if(sc&&sc.cel&&R.celType==='plane'&&R.celT<2.2){const t=R.celT;sc.cel.x=(sc.x<0?-1:1)*(14+Math.sin(t*2)*6);sc.cel.z=8+Math.cos(t*2)*5}return f(dt)})(r3CelStep);
+
+/* ===== v124: Karte wirkt im Spiel, Spielernote & Schlagzeilen, Abpraller, Lupfer, Hattrick- und Fallrückzieher-Szenen ===== */
+Object.assign(RSOBJ,{reb:['Tor nach Abpraller',S=>S.reb],chip:['Lupfer-Tor deines Rising Stars',S=>S.chip&&S.hg],hat:['Hattrick deines Rising Stars',S=>(S.hat||0)>=3]});
+RSTPL.hat={d:'Hattrick-Spiel: drei Szenen hintereinander – triff dreimal!',o:['hat','curve']};RSTPL.bike={d:'Hohe Flanke in den Strafraum – Zeit für etwas Spektakuläres!',o:['bike','vh']};
+rsScen=(f=>function(tpl,df,seed,M){if(tpl==='hat'){const sc=['konter','doppel','distanz'].map((t,i)=>f(t,df,seed+i*13,M));return Object.assign({},sc[0],{hat:{scenes:sc}})}if(tpl==='bike')return Object.assign(f('flanke',df,seed,M),{bike:1});return f(tpl,df,seed,M)})(rsScen);
+/* ausgewählte Spiele bekommen neue Szenen und Ziele */
+(()=>{const set=(si,li,tpl,o)=>{const a=RSSEAS[si]&&RSSEAS[si].lv&&RSSEAS[si].lv[li];if(!a)return;if(tpl)a[4]=tpl;if(o)a[5]=Object.assign({},a[5]||{},{o})};
+  [[3,8],[6,7],[9,5],[12,4],[15,7],[18,2]].forEach(([s,l])=>set(s,l,'hat',['hat','curve']));set(11,3,'bike',['bike','hg']);set(17,3,'bike',['bike','vh']);
+  set(1,0,null,['chip','curve']);set(13,0,null,['chip','d18']);set(16,0,null,['chip','curve']);set(4,8,null,['reb','drib']);set(10,6,null,['fkd','reb']);set(14,4,null,['hg','reb']);
+  for(const k in RSB)delete RSB[k]})();
+/* --- Kartenwertung wirkt im Spiel --- */
+function r3CardFx(){const p=utRsP(),r=p?p.r:1;return{r,pw:.85+r/99*.25,cu:.65+r/99*.5,ac:.45*(1-r/99),dr:r/99*.6}}
+function r3CardLine(){const c=r3CardFx();return `<p class="lbl" style="font-size:12px;margin:6px 0">🌟 Karte <b style="color:#ffd23f">${String(c.r).padStart(2,'0')}</b> · Schusskraft ${Math.round(c.pw*100)} % · Effet ${Math.round(c.cu*100)} % · Präzision ±${c.ac.toFixed(2).replace('.',',')} m</p>`}
+r3Init=(f=>function(){f();const R=R3;if(!R)return;Object.assign(R,r3CardFx())})(r3Init);
+const r3Gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+r3Kick=(f=>function(k){const R=R3;if(k.shot&&R.hold&&R.hold.hero&&R.ac){k.shot={x:k.shot.x+r3Gauss()*R.ac,y:Math.max(.12,k.shot.y+r3Gauss()*R.ac*.6)};k.end={x:k.shot.x,z:0}}f(k);if(R.fly&&k.shot&&k.lob)R.fly.chip=1})(r3Kick);
+/* --- Abpraller: Parade ins Feld = Ball bleibt im Spiel --- */
+function r3Rebound(){const R=R3,F=R.fly,b=R.ball;F.shot=false;F.defl=1;F.t=.2;R.reb=1;R.gkT=0;R.so=null;R.gk.dive=null;r3Say('Abpraller – schnell nachsetzen!');r3PickRecv({x:b.p.x+b.v.x*.5,z:b.p.z+b.v.z*.5})}
+r3Step=(f=>function(dt){f(dt);const R=R3;if(!R||R.done||!R.reb||R.hold||R.dctl||R.gkCatch)return;const g=R.gk,b=R.ball.p,d=Math.hypot(g.x-b.x,g.z-b.z);if(d<7&&b.z<9){r3Mv(g,b.x,b.z,4.4,dt);if(d<.9&&b.y<1.4)r3DefCtl(g,'Der Keeper sichert den Abpraller.')}})(r3Step);
+/* --- Hattrick-Spiele: drei Szenen hintereinander --- */
+r3Start=(f=>function(){if(R3L.hat){if(!R3L._next)R3L.hat={scenes:R3L.hat.scenes,i:0,hg:0,agg:{}};R3L._next=0;const sc=R3L.hat.scenes[R3L.hat.i];R3L.tm=sc.tm;R3L.op=sc.op}return f()})(r3Start);
+r3Intro=(f=>function(){if(R3L.hat&&R3L.hat.i>0){rsOv('');R3.st='hold';R3.ht=0;return}return f()})(r3Intro);
+r3Goal=(f=>function(){const R=R3;if(!R||R.done)return;if(R.reb)R.S.reb=1;if(R.fly&&R.fly.chip&&R.fly.from&&R.fly.from.hero)R.S.chip=1;const H=R3L.hat;
+  if(H){const g=R.S.hg||(R.fly&&R.fly.from&&R.fly.from.hero)?1:0;['curve','vol','head','bike','chip','reb','drib','one'].forEach(k=>{if(R.S[k])H.agg[k]=1});
+    if(H.i<H.scenes.length-1){R.done=1;R.st='goal';H.hg+=g;H.i++;R.shake=.8;r3Msg('TOR! '+H.i+'/3',0);r3Say(H.i===1?'Eins! Weiter geht’s!':'Zwei! Noch eins zum Hattrick!');
+      setTimeout(()=>{if(R3!==R)return;R3L._next=1;r3Quit(1);r3Start()},1700);return}
+    R.S.hat=H.hg+g;Object.keys(H.agg).forEach(k=>R.S[k]=R.S[k]||H.agg[k])}
+  f()})(r3Goal);
+/* --- Fallrückzieher-Szenen: Flanke kommt hoch beim Rising Star an --- */
+r3PickRecv=(f=>function(P){f(P);const R=R3;if(!R3L.bike||!R.recv||!R.recv.hero||!R.fly)return;const s=r3Clone(R.ball),p=R.recv;let t=0;
+  for(let i=0;i<300;i++){r3Phys(s,1/60);t+=1/60;if(s.p.y>=1.9&&s.p.y<=2.15&&s.v.y<0&&Math.hypot(s.p.x-p.x,s.p.z-p.z)/6.8<=t+.15){R.rx=s.p.x;R.rz=s.p.z;break}if(s.p.y<=R3BR+.01&&t>.2)break}})(r3PickRecv);
+/* --- Spielernote & Schlagzeile --- */
+function r3Note(R){const z=R.res,S=R.S;let n=z.st===3?1.7:z.st===2?2.4:3.1;if(S.bike)n-=.5;if(S.hat>=3)n-=.5;if(S.curve||S.vol||S.head||S.chip)n-=.2;if((S.dist||0)>=20)n-=.2;if(S.ha&&!S.hg)n-=.1;return Math.max(1,Math.round(n*10)/10)}
+function r3Head(R){const S=R.S,n=rsHero()[0].split(' ')[1]||rsHero()[0],L=R3L,club=rsTx((RSSEAS[L.si||0]||{}).club||'Ruhrtal'),opp=(L.v||'').replace(/^vs\.\s*/,'');const pick=a=>a[Math.random()*a.length|0];
+  if(S.bike)return pick([`Fallrückzieher! ${n} lässt ${club} kopfstehen`,`Akrobat ${n}: Was für ein Fallrückzieher!`]);if((S.hat||0)>=3)return pick([`Hattrick! ${n} schießt ${opp||'den Gegner'} im Alleingang ab`,`Drei Tore, ein Name: ${n}`]);
+  if(S.chip&&S.hg)return `Frech gelupft: ${n} narrt den Keeper`;if(S.reb)return `Nachgesetzt! ${n} bleibt eiskalt`;if(S.curve&&S.hg)return pick([`Traumschlenzer von ${n}`,`${n} zirkelt ihn ins Eck`]);
+  if(S.head)return `Kopfball-Ungeheuer ${n}`;if(S.vol)return `Direkt genommen: ${n} mit dem Tor des Tages`;if((S.dist||0)>=20&&S.hg)return `Hammer aus ${Math.round(S.dist)} Metern: ${n} trifft sehenswert`;
+  if(S.ha&&!S.hg)return `Spielmacher ${n}: Traumpass zum Sieg`;return pick([`${n} trifft – ${club} jubelt`,`${n} entscheidet die Partie`,`Matchwinner ${n}`])}
+r3Result=(f=>function(){f();const R=R3,L=R3L;if(L.idx==null)return;const n=r3Note(R),hl=r3Head(R),c=rsCar(),si=L.si||0;c.nt=c.nt||{};c.nt[si]=c.nt[si]||{};const old=c.nt[si][L.idx];if(old==null||n<old)c.nt[si][L.idx]=n;save();
+  const st=document.querySelector('#rsov .rs-stars');if(st)st.insertAdjacentHTML('afterend',`<div class="r3-news"><small>📰 Sportreport</small><b>${esc(hl)}</b><span>Spielernote <em>${n.toFixed(1).replace('.',',')}</em>${old!=null&&n<old?' · neue Bestnote':''}</span></div>`)})(r3Result);
+function rsAvgNote(h){const c=rsCar(h),a=[];Object.values(c.nt||{}).forEach(o=>Object.values(o).forEach(v=>a.push(v)));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+rsView=(f=>function(){const h=f(),an=rsAvgNote();return an==null?h:h.replace('<div class="rs-heroes">',`<p class="lbl" style="margin:6px 0 0">📰 Ø Spielernote <b style="color:#ffd23f">${an.toFixed(1).replace('.',',')}</b></p><div class="rs-heroes">`)})(rsView);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
