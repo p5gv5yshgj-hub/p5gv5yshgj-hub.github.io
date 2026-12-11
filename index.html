@@ -470,6 +470,9 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .rsc-tg{font:800 7px/1 'Barlow Condensed';letter-spacing:.05em;color:#ffd23f}
 .rsc-top2{display:flex;gap:12px;align-items:center}.rsc-cd{flex:0 0 auto}.rsc-big{font:italic 800 30px 'Barlow Condensed';color:#ffd23f;margin-top:4px}.rsc-big small{font-size:14px}
 .rsc-road{cursor:pointer}.rsc-road.sel{background:rgba(255,210,63,.08);border-radius:10px}.rsc-lv{padding:4px 0 10px 6px;border-bottom:1px solid var(--bd)}
+.r3-tb{margin-left:auto;display:flex;gap:8px;pointer-events:auto}.r3-tb .rs-x{font-size:17px}
+.r3-obj{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 6px}
+.r3-obj span{background:rgba(0,0,0,.45);color:#fff;font:600 11px system-ui;padding:3px 8px;border-radius:99px}.r3-obj span b{color:#ffd23f}.r3-obj span.bad{background:rgba(198,40,40,.7);text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -1339,7 +1342,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 120</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 121</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4654,7 +4657,7 @@ function r3UI(){const R=R3,c=R.ui,x=c.getContext('2d'),d=R.dpr;x.setTransform(d,
   if(R.hold){const s=r3Proj(R.hold.x,0,R.hold.z);x.font='700 13px system-ui';x.textAlign='center';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=4;x.fillText(R.hold.n||('Nr. '+R.hold.num),s[0],s[1]+24);x.shadowBlur=0}
   if(R.st==='draw'&&R.pts.length){const b=r3Proj(R.ball.p.x,R.ball.p.y,R.ball.p.z);x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(b[0],b[1]);R.pts.forEach(p=>x.lineTo(p[0],p[1]));
     x.strokeStyle='rgba(79,195,255,.35)';x.lineWidth=18;x.stroke();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=9;x.stroke();x.strokeStyle=R.drawMode==='run'?'#ffd23f':'#ffffff';x.lineWidth=6;x.stroke();const l=R.pts[R.pts.length-1],q=R.pts[Math.max(0,R.pts.length-4)],an=Math.atan2(l[1]-q[1],l[0]-q[0]);x.fillStyle='#fff';x.beginPath();x.moveTo(l[0]+Math.cos(an)*14,l[1]+Math.sin(an)*14);x.lineTo(l[0]+Math.cos(an+2.4)*13,l[1]+Math.sin(an+2.4)*13);x.lineTo(l[0]+Math.cos(an-2.4)*13,l[1]+Math.sin(an-2.4)*13);x.closePath();x.fill()}
-  const hn=document.getElementById('r3hint');if(hn){const t=R.st==='hold'?(R.air>0?'Jetzt direkt abschließen – Linie ins Tor ziehen!':R.hold&&R.hold.hero?'⭐ Ball ziehen = Pass/Schuss · Spieler = Dribbeln':'Ball ziehen = Pass/Schuss · Spieler = Dribbeln'):'';if(hn.textContent!==t)hn.textContent=t;hn.style.opacity=t?1:0}}
+  const hn=document.getElementById('r3hint');if(hn){const t=R.st==='hold'?(R.air>0?'Jetzt direkt abschließen – Linie ins Tor ziehen!':R.hold&&R.hold.hero?'⭐ Vom Ball ziehen = Pass/Schuss · Tippen = Laufen · Wischen = Kamera':'Vom Ball ziehen = Pass/Schuss · Tippen = Laufen · Wischen = Kamera'):'';if(hn.textContent!==t)hn.textContent=t;hn.style.opacity=t?1:0}}
 function r3Loop(ts){if(!R3)return;const R=R3,rdt=Math.min(.05,(ts-(R.lt0||ts))/1000);R.lt0=ts;
   const sc=R.st==='draw'?.03:R.st==='hold'?(R.air>0?.07:.14):R.st==='goal'?.3:R.st==='intro'?0:R.st==='end'?.7:1,gt=rdt*sc,n=Math.max(1,Math.ceil(gt*120));
   if(R.st!=='intro')for(let i=0;i<n;i++){r3Step(gt/n);if(!R3)return}r3Anim(gt);r3Cam(rdt);R.ren.render(R.sc,R.cam);r3UI();R.raf=requestAnimationFrame(r3Loop)}
@@ -4858,7 +4861,7 @@ r3Init=(f=>function(){f();if(!R3)return;const T=THREE,R=R3;
 const _r3CamV112=r3Cam;
 function r3CamHold(f){return[new THREE.Vector3(f.x*.62,5.9+Math.min(2.2,f.z*.08),f.z+7.8),new THREE.Vector3(f.x*.45,.9,Math.max(-1,f.z-12))]}
 r3Cam=function(dt,snap){const R=R3,F=R.fly;if((F&&F.shot&&R.so&&R.st!=='end')||R.st==='goal'||(R.st==='end'&&R.so))return _r3CamV112(dt,snap);
-  const b=R.ball.p,[cp,cl]=r3CamHold({x:b.x,z:b.z}),k=snap?1:1-Math.exp(-dt*2.6);R.cp.lerp(cp,k);R.cl.lerp(cl,k);R.cam.position.copy(R.cp);
+  const b=R.ball.p,[cp,cl]=r3CamHold({x:b.x,z:b.z}),k=snap?1:1-Math.exp(-dt*(R.camMan?12:2.6));R.cp.lerp(cp,k);R.cl.lerp(cl,k);R.cam.position.copy(R.cp);
   if(R.shake>0){R.shake=Math.max(0,R.shake-dt*1.4);const s=R.shake*.35;R.cam.position.x+=(Math.random()-.5)*s;R.cam.position.y+=(Math.random()-.5)*s}
   R.cam.lookAt(R.cl);R.fovK=Math.max(0,(R.fovK||0)-dt*1.6);const fv=R.cam.fov0*(R.cornerCam?1.22:1)-7*Math.sin(Math.min(1,R.fovK)*Math.PI);if(Math.abs(R.cam.fov-fv)>.01){R.cam.fov=fv;R.cam.updateProjectionMatrix()}
   R.sun.position.set(R.cl.x-18,38,R.cl.z+26);R.sun.target.position.set(R.cl.x,0,R.cl.z)};
@@ -5028,7 +5031,7 @@ function rs1Open(i){return i===0||(rsCar().s1[i-1]||0)>=1}
 function r3Award(st){const r=rsS(),c=rsCar(),i=R3L.idx;if(i==null){return 3}const old=c.s1[i]||0;if(st>old)c.s1[i]=st;r.g1=r.g1||{};const g=r.g1[i]||0;let gain=0;if(st>g){gain=st-g;r.g1[i]=st;utStarAdd(gain);S.ut.coins+=gain*2000}save();R3.gain=gain;R3.oldH=old;return old}
 function r3Play(i){if(!rs1Open(i))return;const L=RS1[i];for(const k in R3L)delete R3L[k];Object.assign(R3L,L,{idx:i,kit:RSCLUB.kit,skip:0});r3Start()}
 /* Story vor dem Spiel, dann Ziele */
-r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · vom Spieler ziehen = Dribbeln</p><button class="big" id="rsgo">Anstoß</button></div>`);
+r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Vom Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · aufs Feld tippen = dorthin laufen · woanders wischen = Kamera drehen</p><button class="big" id="rsgo">Anstoß</button></div>`);
    document.getElementById('rsgo').onclick=()=>{rsOv('');R.st='hold';R.ht=0}};
   if(!L.story||L.skip)return go();r3Story(L.story,go)};
 function r3Story(lines,done){let i=0;const show=()=>{if(i>=lines.length)return done();const [k,t]=lines[i],s=RSPK[k]||['💬',''],nm=k==='me'?esc(RSH[rsS().h][0]):esc(s[1]);
@@ -5483,6 +5486,47 @@ r3CamHold=function(F){const R=R3,T=THREE;if(R)R.cornerCam=false;if(!R||!R.cam.fo
 
 /* ===== v120: Sammelbuch nur mit Event-Karten (keine Team der Woche, keine Pässe, keine Saison-Highlights) ===== */
 utBkPages=(f=>function(){return f().filter(p=>/^ms\d/.test(p.key)||p.key==='fs'||p.key==='hd')})(utBkPages);
+
+/* ===== v121: Tippen = Dribbeln, Kamera drehen/zoomen, Laufweg-Pfeile, Live-Ziele, Neustart ===== */
+const R3KR=46; // Radius der Pass-/Schusszone um den Ball (Pixel)
+r3Down=function(e){const R=R3;if(!R)return;e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch(_){}
+  R.ptr=R.ptr||{};R.ptr[e.pointerId]={x:e.clientX,y:e.clientY};const ids=Object.keys(R.ptr);
+  if(ids.length===2&&R.tch){const [a,b]=ids.map(i=>R.ptr[i]);R.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y),z0:R.oz||1};R.tch.moved=1;return}
+  if(R.st!=='hold'&&R.st!=='fly'){return}
+  const b=R.ball.p,bs=r3Proj(b.x,b.y,b.z),db=Math.hypot(e.clientX-bs[0],e.clientY-bs[1]);
+  if(R.st==='hold'&&(db<R3KR||R.air>0)){R.drawMode='kick';R.st='draw';R.pts=[[e.clientX,e.clientY,performance.now()]];return}
+  R.tch={x:e.clientX,y:e.clientY,t:performance.now(),moved:0,id:e.pointerId}};
+r3Move=function(e){const R=R3;if(!R)return;if(R.ptr&&R.ptr[e.pointerId])R.ptr[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(R.st==='draw'){const l=R.pts[R.pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>4)R.pts.push([e.clientX,e.clientY,performance.now()]);return}
+  if(R.pinch){const v=Object.values(R.ptr);if(v.length>=2){const d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);R.oz=Math.max(.55,Math.min(1.8,R.pinch.z0*R.pinch.d0/Math.max(20,d)))}return}
+  const t=R.tch;if(!t||t.id!==e.pointerId)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;if(!t.moved&&Math.hypot(dx,dy)<10)return;t.moved=1;
+  R.oy=(R.oy||0)-dx*.0065;R.op=Math.max(-.5,Math.min(.55,(R.op||0)+dy*.004));R.camMan=1;t.x=e.clientX;t.y=e.clientY};
+r3Up=(f=>function(e){const R=R3;if(!R)return;if(R.ptr&&e)delete R.ptr[e.pointerId];if(R.pinch){if(!R.ptr||Object.keys(R.ptr).length<2)R.pinch=null;R.tch=null;return}
+  if(R.st==='draw')return f(e);const t=R.tch;R.tch=null;if(!t||t.moved||performance.now()-t.t>450)return;
+  if(R.st!=='hold'||!R.hold||R.air>0)return;const g=r3Gr(r3Ray(e.clientX,e.clientY));if(!g||g.z<.5||Math.abs(g.x)>33.5||g.z>100)return;
+  R.hold.path=[{x:g.x,z:g.z}];R.ht=Math.min(R.ht,.2);if(R.hold.hero)R.S.drib=1;R.tap={x:g.x,z:g.z,t:performance.now()}})(r3Up);
+/* Kamera: manuell drehen/kippen/zoomen um den Blickpunkt – springt beim nächsten Schuss/Pass zurück */
+r3CamHold=(f=>function(F){const r=f(F),R=R3;if(!R||!(R.oy||R.op||(R.oz&&R.oz!==1)))return r;const B=new THREE.Vector3(F.x,0,F.z),rot=q=>{const dx=q.x-B.x,dz=q.z-B.z,c=Math.cos(R.oy||0),s=Math.sin(R.oy||0);return new THREE.Vector3(B.x+dx*c+dz*s,q.y,B.z-dx*s+dz*c)};const cp=rot(r[0]),L=rot(r[1]),v=cp.clone().sub(L),d=v.length();let yaw=Math.atan2(v.x,v.z),el=Math.asin(v.y/d)+(R.op||0);el=Math.max(.12,Math.min(1.45,el));const dd=d*(R.oz||1);
+  return[new THREE.Vector3(L.x+Math.sin(yaw)*Math.cos(el)*dd,L.y+Math.sin(el)*dd,L.z+Math.cos(yaw)*Math.cos(el)*dd),L]})(r3CamHold);
+function r3CamReset(){const R=R3;if(!R)return;R.oy=0;R.op=0;R.oz=1;R.camMan=0}
+r3Kick=(f=>function(k){r3CamReset();return f(k)})(r3Kick);
+/* Oberleiste: Neustart + Kamera zurücksetzen, Live-Ziele */
+r3Init=(f=>function(){f();const R=R3;if(!R)return;const top=R.o.querySelector('.rs-top');const bx=document.createElement('div');bx.className='r3-tb';
+  bx.innerHTML='<button class="rs-x" id="r3cam" title="Kamera zurücksetzen">⌖</button><button class="rs-x" id="r3rs" title="Neu starten">↻</button>';top.appendChild(bx);
+  bx.querySelector('#r3cam').onclick=()=>r3CamReset();bx.querySelector('#r3rs').onclick=()=>{if(R3L.idx!=null)R3L.skip=1;r3Quit(1);r3Start()};
+  const h=document.createElement('div');h.className='r3-obj';h.id='r3obj';R.o.appendChild(h)})(r3Init);
+function r3ObjHUD(){const R=R3,e=document.getElementById('r3obj');if(!e)return;if(R.st==='intro'||R.st==='replay'||R.st==='cel'||R.st==='end'&&R.res){e.style.display='none';return}e.style.display='';
+  const L=R3L,cell=(o)=>{const m=/Höchstens (\d) Pass|Höchstens (\d) Pässe/.exec(o[0]);let st='';if(m){const n=+(m[1]||m[2]);st=R.S.p>n?'bad':''; return `<span class="${st}">☆ ${esc(o[0])} <b>${Math.min(R.S.p,9)}/${n}</b></span>`}return `<span>☆ ${esc(o[0])}</span>`};
+  const html=`<span>☆ Tor</span>${cell(L.s2)}${cell(L.s3)}`;if(e._h!==html){e._h=html;e.innerHTML=html}}
+/* Laufweg-Pfeile, Pass-/Schusszone, Tipp-Markierung */
+r3UI=(f=>function(){f();const R=R3;if(!R)return;r3ObjHUD();const x=R.ui.getContext('2d');
+  if(R.st==='hold'||R.st==='draw'){
+    R.P.forEach(p=>{if(p.tm||p===R.hold||!p.run)return;const d=Math.hypot(p.run.x-p.x,p.run.z-p.z);if(d<.8)return;const a=r3Proj(p.x,0,p.z),b=r3Proj(p.run.x,0,p.run.z);if(a[2]>1||b[2]>1)return;
+      x.save();x.setLineDash([7,7]);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.75)';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=3;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([]);
+      const an=Math.atan2(b[1]-a[1],b[0]-a[0]);x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.moveTo(b[0]+Math.cos(an)*9,b[1]+Math.sin(an)*9);x.lineTo(b[0]+Math.cos(an+2.5)*10,b[1]+Math.sin(an+2.5)*10);x.lineTo(b[0]+Math.cos(an-2.5)*10,b[1]+Math.sin(an-2.5)*10);x.closePath();x.fill();x.restore()});
+    if(R.hold&&R.hold.path&&R.hold.path.length){const q=R.hold.path[R.hold.path.length-1],a=r3Proj(R.hold.x,0,R.hold.z),b=r3Proj(q.x,0,q.z);x.save();x.setLineDash([5,6]);x.lineWidth=3;x.strokeStyle='rgba(255,210,63,.85)';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.restore()}
+    if(R.st==='hold'&&R.hold){const b=r3Proj(R.ball.p.x,R.ball.p.y,R.ball.p.z),t=performance.now()/600;x.save();x.lineWidth=2;x.strokeStyle=`rgba(255,255,255,${.35+.15*Math.sin(t)})`;x.setLineDash([4,5]);x.beginPath();x.arc(b[0],b[1],R3KR,0,7);x.stroke();x.restore()}}
+  if(R.tap){const age=(performance.now()-R.tap.t)/700;if(age>1)R.tap=null;else{const s=r3Proj(R.tap.x,0,R.tap.z);x.save();x.strokeStyle=`rgba(255,210,63,${1-age})`;x.lineWidth=3;x.beginPath();x.ellipse(s[0],s[1],10+age*18,5+age*9,0,0,7);x.stroke();x.restore()}}})(r3UI);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
