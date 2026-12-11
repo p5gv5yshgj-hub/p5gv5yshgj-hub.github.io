@@ -1342,7 +1342,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 121</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 122</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4597,11 +4597,11 @@ function r3Mv(p,x,z,v,dt){const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<.05){
 function r3BallHold(dt){const R=R3,h=R.hold,b=R.ball;const fy=h.yaw;b.p.x=h.x+Math.sin(fy)*.42;b.p.z=h.z+Math.cos(fy)*.42;b.p.y=R.air>0?R.airH:R3BR;b.v={x:0,y:0,z:0};b.w=0}
 function r3Step(dt){const R=R3,b=R.ball,F=R.fly;
   // Mitspieler
-  R.P.filter(p=>!p.tm).forEach(p=>{p.spd=0;if(p===R.hold){if(p.path)r3Dribble(p,dt);else p.tyaw=Math.atan2(-p.x*.3,-p.z);return}if(p===R.recv)r3Mv(p,R.rx,R.rz,6.8,dt);else if(p.run)r3Mv(p,p.run.x,p.run.z,5.4,dt)});
+  R.P.filter(p=>!p.tm).forEach(p=>{p.spd=0;if(p===R.hold){if(p.path)r3Dribble(p,dt);else p.tyaw=Math.atan2(-p.x*.3,-p.z);return}if(p===R.recv)r3Mv(p,R.rx,R.rz,6.8,dt);else r3Mate(p,dt)});
   // Gegner
   const tg=R.hold?{x:R.hold.x,z:R.hold.z}:{x:b.p.x,z:b.p.z},att=R.P.filter(p=>!p.tm&&p!==R.hold);
   R.P.filter(p=>p.tm&&!p.gk).forEach(p=>{let tx=p.ox,tz=p.oz,v=R3L.sp*.8;const d=Math.hypot(p.x-tg.x,p.z-tg.z);
-    if(!R.hold&&p.ix!=null&&F&&!F.shot){tx=p.ix;tz=p.iz;v=R3L.sp}else if(p.role==='press'||(R.hold&&d<4)||(R.st==='loose'&&d<10)){tx=tg.x;tz=tg.z;v=R3L.sp}
+    if(!R.hold&&p.ix!=null&&F&&!F.shot){tx=p.ix;tz=p.iz;v=R3L.sp}else if(p.role==='press'||(R.hold&&d<(R.hold.path?8:4))||(R.st==='loose'&&d<10)){tx=tg.x;tz=tg.z;v=R3L.sp}
     else if(p.role==='mark'){if(!p.m||p.m===R.hold){let bd=1e9;att.forEach(a=>{const q=Math.hypot(a.x-p.ox,a.z-p.oz);if(q<bd){bd=q;p.m=a}})}if(p.m&&p.m!==R.hold){const a=p.m,gl=Math.hypot(a.x,a.z)||1;tx=a.x-a.x/gl*1.5;tz=a.z-a.z/gl*1.5}}
     else{tx=p.ox+(tg.x-p.ox)*.3}
     r3Mv(p,tx,tz,v,dt);p.tyaw=Math.atan2(tg.x-p.x,tg.z-p.z)});
@@ -5527,6 +5527,51 @@ r3UI=(f=>function(){f();const R=R3;if(!R)return;r3ObjHUD();const x=R.ui.getConte
     if(R.hold&&R.hold.path&&R.hold.path.length){const q=R.hold.path[R.hold.path.length-1],a=r3Proj(R.hold.x,0,R.hold.z),b=r3Proj(q.x,0,q.z);x.save();x.setLineDash([5,6]);x.lineWidth=3;x.strokeStyle='rgba(255,210,63,.85)';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.restore()}
     if(R.st==='hold'&&R.hold){const b=r3Proj(R.ball.p.x,R.ball.p.y,R.ball.p.z),t=performance.now()/600;x.save();x.lineWidth=2;x.strokeStyle=`rgba(255,255,255,${.35+.15*Math.sin(t)})`;x.setLineDash([4,5]);x.beginPath();x.arc(b[0],b[1],R3KR,0,7);x.stroke();x.restore()}}
   if(R.tap){const age=(performance.now()-R.tap.t)/700;if(age>1)R.tap=null;else{const s=r3Proj(R.tap.x,0,R.tap.z);x.save();x.strokeStyle=`rgba(255,210,63,${1-age})`;x.lineWidth=3;x.beginPath();x.ellipse(s[0],s[1],10+age*18,5+age*9,0,0,7);x.stroke();x.restore()}}})(r3UI);
+
+/* ===== v122: Abseits, mitdenkende Mitspieler, Keeper kommt raus, Fouls, kein Durchrennen ===== */
+/* --- Abseits --- */
+function r3OffZ(){const R=R3,zs=R.P.filter(p=>p.tm&&p.role!=='wall').map(p=>p.z).sort((a,b)=>a-b);const second=zs.length>=2?zs[1]:0;return Math.min(second,R.ball.p.z,52.5)}
+function r3IsOff(p){return p.z<r3OffZ()-.2}
+r3Kick=(f=>function(k){const R=R3,corner=R3L.corner&&!R.S.p&&!k.shot,offs=k.shot||corner?[]:R.P.filter(p=>!p.tm&&p!==R.hold&&r3IsOff(p));R.dribD=0;f(k);if(R.fly)R.fly.offs=offs})(r3Kick);
+r3Receive=(f=>function(p,h){const R=R3,F=R.fly;if(F&&!F.defl&&F.offs&&F.offs.includes(p)){R.hold=null;R.fly=null;r3Msg('ABSEITS!',1);return r3Fail('Abseits! '+(p.n||'Dein Mitspieler')+' stand zu weit vorne.')}return f(p,h)})(r3Receive);
+/* --- Mitspieler: erst Laufweg, dann freilaufen (bleiben dabei möglichst nicht im Abseits) --- */
+function r3Mate(p,dt){const R=R3;if(p.run){if(r3Mv(p,p.run.x,p.run.z,5.4,dt)<.4){p.run=null;p.sT=0}return}
+  p.sT=(p.sT||0)-dt;if(p.sT<=0||!p.sup){p.sT=1.3+Math.random()*.6;const off=r3OffZ(),b=R.ball.p,D=R.P.filter(q=>q.tm&&!q.gk);let best=null;
+    for(let i=0;i<10;i++){const x=Math.max(-30,Math.min(30,p.x+(Math.random()-.5)*12)),z=Math.max(off+.9,Math.max(4,p.z+(Math.random()-.6)*10));const sp=D.reduce((m,q)=>Math.min(m,Math.hypot(q.x-x,q.z-z)),9),lane=D.reduce((m,q)=>{const t=Math.max(0,Math.min(1,((q.x-b.x)*(x-b.x)+(q.z-b.z)*(z-b.z))/((x-b.x)**2+(z-b.z)**2||1)));return Math.min(m,Math.hypot(b.x+(x-b.x)*t-q.x,b.z+(z-b.z)*t-q.z))},9);
+      const sc=Math.min(sp,6)+Math.min(lane,4)*1.2-z*.08-Math.abs(Math.hypot(x-b.x,z-b.z)-12)*.15;if(!best||sc>best.sc)best={x,z,sc}}p.sup=best}
+  if(p.sup)r3Mv(p,p.sup.x,p.sup.z,3.6,dt)}
+/* --- Dribbeln: langsamer als ohne Ball, wird mit jedem Meter schwerer --- */
+r3Dribble=function(p,dt){const R=R3,P=p.path;if(!P||!P.length){p.path=null;return}const q=P[0],ox=p.x,oz=p.z,v=Math.max(4.3,5.5-(R.dribD||0)*.06),d=r3Mv(p,q.x,q.z,v,dt);R.dribD=(R.dribD||0)+Math.hypot(p.x-ox,p.z-oz);if(d<.25)P.shift();if(!P.length)p.path=null};
+/* --- Zweikampf: Grätsche, Foul oder Ball frei; Doppeln und langes Dribbeln machen es schwer --- */
+r3Tackle=function(dt){const R=R3,h=R.hold,g=R.gk;
+  if(g&&!g.dive&&Math.hypot(g.x-h.x,g.z-h.z)<1.35&&h.z<8){g.slide=.7;r3Msg('PARIERT!',1);r3DefCtl(g,'Der Keeper wirft sich dir vor die Füße und schnappt sich den Ball.');return 1}
+  for(const p of R.P){if(!p.tm||p.gk||p.role==='wall'||(p.cool||0)>0)continue;const d=Math.hypot(p.x-h.x,p.z-h.z);if(d>1.25)continue;
+    p.slide=.7;p.cool=1.4;p.tyaw=Math.atan2(h.x-p.x,h.z-p.z);const dbl=R.P.filter(q=>q.tm&&!q.gk&&q!==p&&Math.hypot(q.x-h.x,q.z-h.z)<2.4).length,dd=R.dribD||0;
+    const win=Math.min(.85,(h.path?.42:.5)+dbl*.18+Math.min(.25,dd*.014)),foul=h.path?.2:.12,r=Math.random();
+    if(r<foul){r3Foul(p,h);return 1}
+    if(r<foul+win){r3Msg('GRÄTSCHE!',1);r3DefCtl(p,dbl?'Gedoppelt – zwei Gegner haben dir den Ball abgenommen.':'Ballverlust! Der Gegner hat dir den Ball abgenommen.');return 1}
+    const b=R.ball,a=Math.atan2(h.x-p.x,h.z-p.z)+(Math.random()-.5)*1.6,s=4+Math.random()*3;R.hold=null;R.st='fly';b.v={x:Math.sin(a)*s,y:1.2,z:Math.cos(a)*s};b.w=0;
+    R.fly={shot:false,from:null,t:.2,P:{x:b.p.x+b.v.x,z:b.p.z+b.v.z},defl:1};r3Msg('GRÄTSCHE!',1);r3Say('Der Ball springt weg – hol ihn dir zurück!');r3PickRecv(R.fly.P);return 1}
+  return 0};
+/* --- Foul: im Strafraum Elfmeter, sonst Freistoß mit Mauer --- */
+function r3Foul(def,h){const R=R3,box=h.z<16.5&&Math.abs(h.x)<20.16,fx=h.x,fz=h.z;h.path=null;def.cool=2;R.st='fly';R.hold=null;R.fly=null;r3Msg('FOUL!',0);r3Say(box?'Foul im Strafraum – Elfmeter!':'Foul – Freistoß!');
+  setTimeout(()=>{if(!R3||R3!==R||R.done)return;const g=R.gk;g.dive=null;g.x=0;g.z=.7;g.yaw=g.tyaw=0;R.dribD=0;
+    if(box){R.penMode=1;h.x=0;h.z=11.8;let i=0;R.P.forEach(p=>{if(p===h||p.gk)return;p.run=null;p.sup=null;p.path=null;p.x=-14+(i%8)*4;p.z=18.5+(i>7?2:0);i++;if(p.tm){p.role='zone';p.ox=p.x;p.oz=p.z;p.ix=null}})}
+    else{h.x=fx;h.z=fz;const dl=Math.hypot(fx,fz),ux=-fx/dl,uz=-fz/dl,cx=fx+ux*9.15,cz=fz+uz*9.15,D=R.P.filter(p=>p.tm&&!p.gk).sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz)),n=dl<32?Math.min(D.length,dl<22?4:3):0;
+      D.forEach((p,i)=>{p.ix=null;if(i<n){const o=(i-(n-1)/2)*.62;p.x=cx+(-uz)*o;p.z=cz+ux*o;p.role='wall'}else if(Math.hypot(p.x-fx,p.z-fz)<9.2){p.x+=ux*-4;p.z=Math.max(p.z,fz-9.5)}p.ox=p.x;p.oz=p.z})}
+    R.hold=h;h.yaw=h.tyaw=Math.atan2(-h.x,-h.z);R.st='hold';R.ht=0;R.air=0;r3BallHold(0);r3Msg(box?'ELFMETER!':'FREISTOSS!',1)},1100)}
+r3GkPlan=(f=>function(g,c){if(R3&&R3.penMode&&!R3L.pen){R3L.pen=1;f(g,c);R3L.pen=0;return}return f(g,c)})(r3GkPlan);
+/* --- Keeper: kommt beim Eins-gegen-eins raus und verkürzt den Winkel --- */
+r3GkStep=(f=>function(g,dt,b){const R=R3,h=R.hold;if(!g.dive&&h&&!R.penMode&&!R3L.pen&&!R3L.fk){const dist=Math.hypot(h.x,h.z),free=!R.P.some(p=>p.tm&&!p.gk&&p.z<h.z&&Math.abs(p.x-h.x*p.z/h.z)<2);
+    if(dist<17&&Math.abs(h.x)<14&&free){const k=Math.min(.55,Math.max(.15,(17-dist)/17))*dist,tx=h.x/dist*k,tz=Math.max(.7,h.z/dist*k);g.spd=0;r3Mv(g,tx,tz,4.2,dt);g.tyaw=Math.atan2(h.x-g.x,h.z-g.z);return}}
+  return f(g,dt,b)})(r3GkStep);
+/* Schuss auf herausgelaufenen Keeper: er reagiert dort, wo der Ball seine Höhe kreuzt */
+r3GkPlan=(f=>function(g,c){if(g.z>1.3&&R3&&R3.ball){const s=r3Clone(R3.ball);let t=0;while(t<3&&s.p.z>g.z){r3Phys(s,1/120);t+=1/120}if(s.p.z<=g.z)return f(g,{x:s.p.x,y:s.p.y,t})}return f(g,c)})(r3GkPlan);
+/* --- Abseitslinie anzeigen --- */
+r3UI=(f=>function(){f();const R=R3;if(!R||!(R.st==='hold'||R.st==='draw')||!R.hold)return;if(R.P.filter(p=>p.tm&&!p.gk&&p.role!=='wall').length<1)return;const z=r3OffZ();if(z>=R.ball.p.z-.3)return;
+  const x=R.ui.getContext('2d'),a=r3Proj(-34,0,z),b=r3Proj(34,0,z);if(a[2]>1||b[2]>1)return;x.save();x.strokeStyle='rgba(120,200,255,.55)';x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+  x.setLineDash([]);x.font='700 10px system-ui';x.fillStyle='rgba(160,215,255,.9)';x.fillText('ABSEITS',Math.min(a[0],b[0])+40,Math.min(a[1],b[1])-4);
+  R.P.forEach(p=>{if(p.tm||p===R.hold||!r3IsOff(p))return;const s=r3Proj(p.x,2.05,p.z);x.fillStyle='#ff7043';x.font='800 11px system-ui';x.textAlign='center';x.fillText('ABSEITS',s[0],s[1]-12);x.textAlign='start'});x.restore()})(r3UI);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
