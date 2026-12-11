@@ -1343,7 +1343,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 125</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 126</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4628,12 +4628,12 @@ function r3Ball(dt,passive){const R=R3,b=R.ball,F=R.fly,pz=b.p.z,px=b.p.x,py=b.p
     if(Math.hypot(b.v.x,b.v.z)<1&&b.p.y<=R3BR+.01)return r3Fail('Zu schwach – der Keeper hat ihn.')}
   if(b.p.x<-34||b.p.x>34||b.p.z<0||b.p.z>100)return r3Fail('Ins Aus!');
   if(r3DefHit(b,{x:px,y:py,z:pz}))return;
-  if(F&&!F.shot){const rc=R.recv||null;for(const p of R.P){if(p.tm||p===F.from&&F.t<.6)continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<.75&&b.p.y<2.1){r3Receive(p,b.p.y);return}}
+  if(F&&!F.shot){const rc=R.recv||null;for(const p of R.P){if(p.tm||p===F.from&&F.t<.6)continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<.75&&b.p.y<(p===R.recv?2.6:2.1)){r3Receive(p,b.p.y);return}}
     if(Math.hypot(b.v.x,b.v.z)<.6&&b.p.y<=R3BR+.01){if(!R.loose){R.loose=1;R.lt=0}R.lt+=dt;const mates=R.P.filter(p=>!p.tm).sort((a,c)=>Math.hypot(a.x-b.p.x,a.z-b.p.z)-Math.hypot(c.x-b.p.x,c.z-b.p.z));const m=rc||mates[0];R.recv=m;R.rx=b.p.x;R.rz=b.p.z;
       for(const p of R.P)if(p.tm&&!p.gk&&Math.hypot(p.x-b.p.x,p.z-b.p.z)<10){r3Mv(p,b.p.x,b.p.z,R3L.sp,dt);if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<.7)return r3DefCtl(p,'Ball verloren – der Gegner war zuerst da.')}
       if(R.lt>3)return r3Fail('Ball verloren – kein Mitspieler war da.')}}}
 function r3Receive(p,h){const R=R3,F=R.fly;R.hold=p;R.recv=null;R.loose=0;R.st='hold';R.ht=0;R.fly=null;if(F&&F.thr)R.S.thr=1;
-  if(h>.75){R.air=.55;R.airH=Math.min(1.9,h);r3Msg(h>1.45?'KOPFBALL-CHANCE!':'DIREKTABNAHME!',0)}else R.air=0;p.run=null;p.yaw=Math.atan2(-p.x*.3,-p.z)}
+  if(h>.75){R.air=.55;R.airH=Math.min(2.6,h);r3Msg(h>1.45?'KOPFBALL-CHANCE!':'DIREKTABNAHME!',0)}else R.air=0;p.run=null;p.yaw=Math.atan2(-p.x*.3,-p.z)}
 function r3Msg(t,small){const e=document.getElementById('r3msg');if(!e)return;e.textContent=t;e.className='r3-msg on'+(small?' sm':'');clearTimeout(R3.mt);R3.mt=setTimeout(()=>{e.className='r3-msg'},small?900:1300)}
 /* ---------- Animation & Kamera ---------- */
 function r3Anim(dt){const R=R3;R.P.forEach(p=>{const g=p.g;g.position.set(p.x,0,p.z);
@@ -5576,7 +5576,7 @@ r3UI=(f=>function(){f();const R=R3;if(!R||!(R.st==='hold'||R.st==='draw')||!R.ho
 /* ===== v123: Animationen – Ballannahme, Schusstypen, Kopfball, Volley, Fallrückzieher, Keeper fängt/faustet, Jubelvarianten ===== */
 RSOBJ.bike=['Fallrückzieher-Tor',S=>S.bike];
 /* Schusstyp merken und als Animation abspielen */
-r3Kick=(f=>function(k){const R=R3,fr=R.hold,air=R.air>0,ah=R.airH||0;let ty=k.shot?(k.lob?'chip':'shot'):(k.lob?'chip':'pass');if(air)ty=ah>1.85?'bike':ah>1.45?'head':'volley';
+r3Kick=(f=>function(k){const R=R3,fr=R.hold,air=R.air>0,ah=R.airH||0;let ty=k.shot?(k.lob?'chip':'shot'):(k.lob?'chip':'pass');if(air)ty=ah>1.85&&R3L.bike?'bike':ah>1.45?'head':'volley';
   f(k);if(fr){fr.kick=0;fr.ka={ty,t:0,dur:{pass:.3,shot:.45,chip:.4,volley:.5,head:.5,bike:.9}[ty]}}if(R.fly){if(ty==='bike'){R.fly.bike=1;R.fly.head=0;r3Msg('FALLRÜCKZIEHER!',1)}if(ty==='head'&&!R.fly.shot)R.fly.head=1}})(r3Kick);
 r3Goal=(f=>function(){const R=R3;if(R&&!R.done&&R.fly&&R.fly.bike)R.S.bike=1;f()})(r3Goal);
 /* Ballannahme: Ball gleitet an den Fuß, Spieler stoppt ihn sichtbar */
@@ -5662,6 +5662,15 @@ function r3Lob(sx,sy){const R=R3;if(!R||R.st!=='hold'||!R.hold)return;const b=R.
     return r3Kick({shot:s,end:{x:s.x,z:0},W:[{x:b.x,z:b.z},{x:s.x,z:0}],lob:true,pxs:600})}
   if(!g||g.z<.3||Math.abs(g.x)>33.5)return;R.tap={x:g.x,z:g.z,t:performance.now(),lob:1};r3Kick({end:{x:g.x,z:g.z},W:[{x:b.x,z:b.z},{x:g.x,z:g.z}],lob:true,pxs:600})}
 r3UI=(f=>function(){const R=R3;if(R&&R.tap&&R.tap.lob){const t=R.tap;f();const age=(performance.now()-t.t)/700;if(age<1){const s=r3Proj(t.x,0,t.z),x=R.ui.getContext('2d');x.save();x.strokeStyle=`rgba(79,195,255,${1-age})`;x.lineWidth=3;x.beginPath();x.ellipse(s[0],s[1],12+age*22,6+age*11,0,0,7);x.stroke();x.restore()}return}return f()})(r3UI);
+
+/* ===== v126: Hohe Bälle in der Luft annehmen (Kopfball/Volley), kein Zurücklaufen, zu lange Flanken fliegen vorbei ===== */
+r3PickRecv=(f=>function(P){f(P);const R=R3,F=R.fly;if(!F||F.shot||!F.lob||R3L.bike)return;
+  const s=r3Clone(R.ball),smp=[];let t=0,landed=0;for(let i=0;i<360;i++){r3Phys(s,1/60);t+=1/60;if(i%2)smp.push({t,x:s.p.x,y:s.p.y,z:s.p.z});if(s.p.y<=R3BR+.01&&t>.2){landed++;if(landed>40)break}}
+  let best=null;R.P.forEach(p=>{if(p.tm||p===F.from)return;let fx,fz;if(p.run){fx=p.run.x-p.x;fz=p.run.z-p.z}else{fx=-p.x;fz=-p.z}const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
+    let air=null,gr=null;for(const q of smp){if(q.t<.15)continue;const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz),back=-(dx*fx+dz*fz);if(back>1.8)continue;if(d/6.8>q.t+.1)continue;
+      if(q.y>=.4&&q.y<=2.5){if(!air)air=q}else if(q.y<.4&&!gr)gr=q}
+    const q=air||gr;if(!q)return;const sc=q.t+(air?0:1.5)+Math.hypot(q.x-P.x,q.z-P.z)*.08;if(!best||sc<best.sc)best={p,q,sc}});
+  if(best){R.recv=best.p;R.rx=best.q.x;R.rz=best.q.z;F.long=0}else{R.recv=null;F.long=1;r3Msg('ZU LANG!',1);r3Say('Zu lang – der Ball fliegt über alle hinweg!')}})(r3PickRecv);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
