@@ -1347,7 +1347,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 128</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 129</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -5751,7 +5751,7 @@ function r3PostInit(R){const T=THREE,ren=R.ren;if(!ren.capabilities.isWebGL2)ret
    vec3 SRGB(vec3 c){return mix(c*12.92,pow(c,vec3(1./2.4))*1.055-.055,step(vec3(.0031308),c));}
    void main(){vec3 s=texture2D(tS,vUv).rgb,b=texture2D(tB,vUv).rgb;float dof=tilt*smoothstep(.12,.42,abs(vUv.y-.5));s=mix(s,b,dof);
     vec3 bloom=max(b-vec3(thr),0.)*(str+night*.6);vec3 c=ACES(s+bloom);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.14);c=SRGB(c);
-    vec2 q=vUv-.5;c*=1.-dot(q,q)*.55;c+=(fract(sin(dot(vUv*913.,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;gl_FragColor=vec4(c,1.);}`});
+    vec2 q=vUv-.5;c*=1.-dot(q,q)*.55;gl_FragColor=vec4(c,1.);}`});
   const qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2),cp);quad.frustumCulled=false;qs.add(quad);
   const orig=ren.render.bind(ren);R.post={rt,q1,q2,co,cp,bl,qs,qc,quad,orig,w,h};
   ren.render=(sc,cam)=>{if(sc!==R.sc||!R.post)return orig(sc,cam);const P=R.post;ren.setRenderTarget(P.rt);orig(sc,cam);
@@ -5765,9 +5765,9 @@ r3Size=(f=>function(){f();const R=R3;if(R&&R.post){const pr=R.ren.getPixelRatio(
 function r3IsLine(x,z){const n=(a,b)=>Math.abs(a-b)<.12;if(n(z,0)||(n(Math.abs(x),34)&&z>0))return 1;if(z<=16.6&&n(Math.abs(x),20.16))return 1;if(n(z,16.5)&&Math.abs(x)<20.2)return 1;if(z<=5.6&&n(Math.abs(x),9.16))return 1;if(n(z,5.5)&&Math.abs(x)<9.2)return 1;
   const d=Math.hypot(x,z-11);if(z>16.5&&Math.abs(d-9.15)<.12)return 1;if(n(z,52.5))return 1;if(Math.abs(Math.hypot(x,z-52.5)-9.15)<.12)return 1;return 0}
 function r3GrassInit(R){const T=THREE,n=16000,g=new T.BufferGeometry(),w=.02,h=.085;g.setAttribute('position',new T.Float32BufferAttribute([-w,0,0,w,0,0,0,h,0],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));
-  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};R.grassU=sh.uniforms;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat k=position.y/0.085;vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);transformed.x+=sin(uT*2.2+wp.x*.7+wp.z*.5)*.012*k;')};
+  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};sh.uniforms.uC={value:new T.Vector3()};R.grassU=sh.uniforms;sh.vertexShader='uniform float uT;uniform vec3 uC;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat k=position.y/0.085;vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float cd=distance(wp.xyz,uC);transformed*=1.-smoothstep(9.,16.,cd);transformed.x+=sin(uT*2.2+wp.x*.7+wp.z*.5)*.012*k;')};
   const im=new T.InstancedMesh(g,m,n);im.receiveShadow=true;im.frustumCulled=false;R.sc.add(im);R.grass={im,n,cx:1e9,cz:1e9}}
-function r3GrassMove(R){const G=R.grass,c=R.cl,cx=Math.round(c.x/4)*4,cz=Math.round(c.z/4)*4;if(cx===G.cx&&cz===G.cz)return;G.cx=cx;G.cz=cz;const T=THREE,M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),Sc=new T.Vector3(),C=new T.Color(),rr=rsRng(cx*7919+cz*131+17);let k=0;
+function r3GrassMove(R){const G=R.grass,cp=R.cam.position,tq=R.cl,dd=Math.hypot(tq.x-cp.x,tq.z-cp.z)||1,c={x:cp.x+(tq.x-cp.x)/dd*Math.min(dd,8),z:cp.z+(tq.z-cp.z)/dd*Math.min(dd,8)},cx=Math.round(c.x/4)*4,cz=Math.round(c.z/4)*4;if(cx===G.cx&&cz===G.cz)return;G.cx=cx;G.cz=cz;const T=THREE,M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),Sc=new T.Vector3(),C=new T.Color(),rr=rsRng(cx*7919+cz*131+17);let k=0;
   for(let i=0;i<G.n;i++){const x=cx+(rr()-.5)*30,z=cz+(rr()-.5)*30;if(z<-.3||Math.abs(x)>34.5||r3IsLine(x,z)){continue}E.set((rr()-.5)*.4,rr()*6.28,(rr()-.5)*.4);Q.setFromEuler(E);V.set(x,0,z);const s=.6+rr()*.8;Sc.set(1,s,1);M.compose(V,Q,Sc);G.im.setMatrixAt(k,M);
     const st=Math.floor(Math.max(0,z)/5.25)%2,b=(st?.9:.78)+rr()*.25;C.setRGB(.13*b,.42*b,.16*b);G.im.setColorAt(k,C);k++}G.im.count=k;G.im.instanceMatrix.needsUpdate=true;if(G.im.instanceColor)G.im.instanceColor.needsUpdate=true}
 /* Hoch: Stadion-Details */
@@ -5784,7 +5784,7 @@ r3Init=(f=>function(){R3GFX=rsGfx();f();const R=R3;if(!R)return;const T=THREE,G=
     if(R.crowd){R.crowd.bm.count=R.crowd.hm.count=Math.floor(R.crowd.n*.35)}const v=R.o.querySelector('.r3-vig');if(v)v.remove();r3Size()}
   if(G==='high'){R.ren.setPixelRatio(Math.min(3,devicePixelRatio||1));R.sun.shadow.mapSize.set(4096,4096);if(R.sun.shadow.map){R.sun.shadow.map.dispose();R.sun.shadow.map=null}R.sun.shadow.radius=4;R.sun.shadow.bias=-.0004;
     const v=R.o.querySelector('.r3-vig');if(v)v.remove();r3Size();try{r3PostInit(R)}catch(e){console.warn(e);R.post=null}try{r3GrassInit(R)}catch(e){}r3Details(R)}})(r3Init);
-r3Fx=(f=>function(dt,rdt){f(dt,rdt);const R=R3;if(!R||R.gfx!=='high')return;if(R.grass){r3GrassMove(R);if(R.grassU)R.grassU.uT.value+=rdt}if(R.ads)R.ads.forEach(t=>{t.offset.x=(t.offset.x+rdt*.04)%1});if(R.flags){const t=performance.now()/400;R.flags.forEach((fl,i)=>fl.rotation.y=Math.sin(t+i)*.35)}})(r3Fx);
+r3Fx=(f=>function(dt,rdt){f(dt,rdt);const R=R3;if(!R||R.gfx!=='high')return;if(R.grass){r3GrassMove(R);if(R.grassU){R.grassU.uT.value+=rdt;R.grassU.uC.value.copy(R.cam.position)}}if(R.ads)R.ads.forEach(t=>{t.offset.x=(t.offset.x+rdt*.04)%1});if(R.flags){const t=performance.now()/400;R.flags.forEach((fl,i)=>fl.rotation.y=Math.sin(t+i)*.35)}})(r3Fx);
 r3Quit=(f=>function(k){const R=R3;if(R&&R.post){try{['rt','q1','q2'].forEach(n=>R.post[n].dispose())}catch(_){}R.post=null}return f(k)})(r3Quit);
 /* Auswahl in der Karriere-Übersicht */
 rsView=(f=>function(){const g=rsGfx(),c=(v,l)=>`<button class="chip ${g===v?'on':''}" data-a="utrgx" data-v="${v}">${l}</button>`;return f().replace('<div class="rs-heroes">',`<div class="rsg-row"><span class="lbl">Grafik</span>${c('low','Niedrig')}${c('mid','Mittel')}${c('high','Hoch')}</div><div class="rs-heroes">`)})(rsView);
