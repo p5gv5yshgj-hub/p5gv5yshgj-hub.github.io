@@ -1,14 +1,15 @@
 # Finish (Darts-WM-App): Push-Nachrichten bei Spielende, Session-Ende und Tageszusammenfassung.
-# Läuft alle 15 Minuten zwischen 11 und 23 Uhr UTC (Dezember/Januar). Ist ein Spiel aktiv
-# oder steht kurz bevor, bleibt der Job an und fragt jede Minute bei PDC nach.
+# Der Job läuft während der WM durchgehend: Er fragt PDC jede Minute ab, solange Spiele laufen
+# (sonst alle 5 Minuten), beendet sich nach ~5h40 und startet sich dann selbst neu.
+# Der Zeitplan unten ist nur die Absicherung, falls die Kette einmal abreißt.
 name: finish-push
 
 on:
   schedule:
-    - cron: '*/15 11-23 * 12,1 *'
+    - cron: '7 * * 12,1 *'
   push:
     branches: [main]
-    paths: ['finish/data/stories.json']
+    paths: ['finish/data/stories.json', 'finish/scripts/**', '.github/workflows/finish-push.yml']
   workflow_dispatch:
     inputs:
       test:
@@ -22,11 +23,12 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -51,3 +53,12 @@ jobs:
           TEST: ${{ github.event.inputs.test }}
           STATE_DIR: ${{ github.workspace }}/state
         run: node finish/scripts/poll.mjs
+
+      - name: Nächsten Lauf starten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat .finish-again 2>/dev/null || echo yes)" = "yes" ]; then
+            gh workflow run finish-push.yml --ref main -R "$GITHUB_REPOSITORY"
+          fi

@@ -24,7 +24,8 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'config.json')
 const MODE = process.env.MODE || 'schedule';               // schedule | workflow_dispatch | push
 const TEST = process.env.TEST === 'true';
 const DRY = process.env.DRY === 'true';
-const MAX_MS = 5 * 60 * 60 * 1000 + 20 * 60 * 1000;          // 5h20
+const MAX_MS = 5 * 60 * 60 * 1000 + 40 * 60 * 1000;          // 5h40, danach startet der Job sich selbst neu
+const IDLE_MS = 5 * 60 * 1000;                               // ohne laufende Spiele alle 5 Minuten prüfen
 const POLL_MS = 60 * 1000;
 const LEAD_MS = 30 * 60 * 1000;                              // 30 min vor Spielbeginn starten
 const t0 = Date.now();
@@ -90,8 +91,20 @@ function sessionPayload(key, list) {
   return { title: `${sessionLabel(key)}session beendet`, body: lines.join('\n'), tag: `s-${key}`, url: './#/heute' };
 }
 
+async function loadStories() {
+  // Immer den neuesten Stand von GitHub holen (der Job läuft stundenlang, der Checkout wäre veraltet)
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (repo && !process.env.MOCK_FILE) {
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${repo}/main/finish/data/stories.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch {}
+  }
+  return readJSON(STORIES_FILE, []);
+}
+
 async function checkStories() {
-  const stories = readJSON(STORIES_FILE, []);
+  const stories = await loadStories();
   for (const s of stories) {
     if (state.stories[s.id]) continue;
     if (!state.initialized) { state.stories[s.id] = 'skip'; continue; }
@@ -143,7 +156,8 @@ async function tick() {
 
   const now = Date.now();
   const active = all.some(f => f.live || (!f.done && f.start.getTime() - now < LEAD_MS && now - f.start.getTime() < 8 * 3600 * 1000));
-  return { active, t };
+  const finished = t.rounds.length && t.rounds[t.rounds.length - 1].fixtures.every(f => f.done);
+  return { active, finished, t };
 }
 
 async function main() {
@@ -152,23 +166,27 @@ async function main() {
   if (TEST) {
     await send({ title: 'Finish · Testnachricht', body: 'Push funktioniert. Du bekommst ab jetzt jedes Ergebnis direkt aufs iPhone.', tag: 'test', url: './' });
   }
-  let errors = 0;
+  // Der Job läuft durchgehend: bei laufenden/anstehenden Spielen jede Minute, sonst alle 5 Minuten.
+  // Nach ~5h40 beendet er sich und startet sich selbst neu (siehe Workflow), bis das Finale gespielt ist.
+  let errors = 0, again = true;
   for (;;) {
     let active = true;
     try {
       await checkStories();
-      ({ active } = await tick());
+      const r = await tick();
+      active = r.active;
+      if (r.finished) { log('Turnier beendet – Job startet sich nicht mehr neu.'); again = false; break; }
       errors = 0;
     } catch (e) {
       errors++;
       log('FEHLER', e.message);
       state.health.lastError = `${new Date().toISOString()} ${e.message}`;
-      if (errors >= 5) { saveState('Fehler protokolliert'); process.exitCode = 1; return; }
+      if (errors % 5 === 0) saveState('Fehler protokolliert');
     }
-    if (!active) { log('Gerade keine laufenden oder anstehenden Spiele – Ende.'); break; }
-    if (Date.now() - t0 > MAX_MS) { log('Maximale Laufzeit erreicht – der nächste geplante Lauf übernimmt.'); break; }
-    await sleep(POLL_MS);
+    if (Date.now() - t0 > MAX_MS) { log('Laufzeit erreicht – Neustart folgt.'); break; }
+    await sleep(active ? POLL_MS : IDLE_MS);
   }
+  fs.writeFileSync(path.resolve(ROOT, '..', '.finish-again'), again ? 'yes' : 'no');
   saveState('Lauf beendet');
 }
 
