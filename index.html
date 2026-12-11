@@ -1347,7 +1347,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 129</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 130</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -5788,6 +5788,25 @@ r3Fx=(f=>function(dt,rdt){f(dt,rdt);const R=R3;if(!R||R.gfx!=='high')return;if(R
 r3Quit=(f=>function(k){const R=R3;if(R&&R.post){try{['rt','q1','q2'].forEach(n=>R.post[n].dispose())}catch(_){}R.post=null}return f(k)})(r3Quit);
 /* Auswahl in der Karriere-Übersicht */
 rsView=(f=>function(){const g=rsGfx(),c=(v,l)=>`<button class="chip ${g===v?'on':''}" data-a="utrgx" data-v="${v}">${l}</button>`;return f().replace('<div class="rs-heroes">',`<div class="rsg-row"><span class="lbl">Grafik</span>${c('low','Niedrig')}${c('mid','Mittel')}${c('high','Hoch')}</div><div class="rs-heroes">`)})(rsView);
+
+/* ===== v130: Annahme-Fixes – kein Zurücklaufen, angespielter Spieler nimmt an ===== */
+/* 1) Alten Laufweg beim Abspiel und bei der Annahme löschen */
+r3Kick=(f=>function(k){const R=R3;if(R&&R.hold){R.hold.path=null}if(R&&R.tapP){clearTimeout(R.tapP.to);R.tapP=null}return f(k)})(r3Kick);
+r3Receive=(f=>function(p,h){if(p)p.path=null;const r=f(p,h);if(R3&&R3.hold===p)p.path=null;return r})(r3Receive);
+/* 2) Der angespielte Spieler ist der Annehmer, solange er den Ball erreichen kann */
+r3PickRecv=(f=>function(P){f(P);const R=R3,F=R.fly;if(!F||F.shot||!F.from||F.defl||R3L.bike||!P)return;
+  let tg=null,td=4;R.P.forEach(p=>{if(p.tm||p===F.from)return;const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<td){td=d;tg=p}});if(!tg)return;F.tgt=tg;
+  const s=r3Clone(R.ball);let t=0,best=null;let fx,fz;if(tg.run){fx=tg.run.x-tg.x;fz=tg.run.z-tg.z}else{fx=-tg.x;fz=-tg.z}const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
+  for(let i=0;i<360;i++){r3Phys(s,1/60);t+=1/60;if(i%2||t<.12)continue;const q=s.p,dx=q.x-tg.x,dz=q.z-tg.z,d=Math.hypot(dx,dz),back=-(dx*fx+dz*fz);
+    if(q.y>2.5||back>2.5||d/6.8>t+.2)continue;const sc=Math.hypot(q.x-P.x,q.z-P.z)+(q.y>.4&&F.lob?0:0)+t*.3;if(!best||sc<best.sc)best={x:q.x,z:q.z,sc}
+    if(Math.hypot(s.v.x,s.v.z)<.15&&q.y<=R3BR+.01)break}
+  if(best){R.recv=tg;R.rx=best.x;R.rz=best.z;F.long=0}})(r3PickRecv);
+/* 3) Mitspieler laufen nicht vom Ball weg, der auf sie zukommt */
+r3Mate=(f=>function(p,dt){const R=R3,F=R.fly,b=R.ball;if(F&&!F.shot&&p!==R.recv&&b&&(!R.recv||p===F.tgt)){const v=b.v,sp=Math.hypot(v.x,v.z);if(sp>1){const ux=v.x/sp,uz=v.z/sp,dx=p.x-b.p.x,dz=p.z-b.p.z,al=dx*ux+dz*uz,lat=Math.abs(dx*uz-dz*ux);
+    if(al>0&&al<14&&lat<2.2){p.run=null;r3Mv(p,b.p.x+ux*al,b.p.z+uz*al,5.5,dt);return}}}return f(p,dt)})(r3Mate);
+/* 4) Etwas größerer Annahme-Radius für den Rising Star */
+r3Step=(f=>function(dt){const R=R3;if(R&&R.st==='fly'&&R.fly&&!R.fly.shot&&!R.done&&!R.dctl){const b=R.ball,F=R.fly;
+  for(const p of R.P){if(p.tm||!p.hero||(p===F.from&&F.t<.6))continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<1.05&&b.p.y<2.6){r3Receive(p,b.p.y);break}}}return f(dt)})(r3Step);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
