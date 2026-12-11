@@ -53,14 +53,18 @@ export function parseTournament(json) {
       const winner = f.winnerParticipantID != null ? String(f.winnerParticipantID) : null;
       const started = (s1 || 0) + (s2 || 0) > 0;
       const st = (f.status || '').toLowerCase();
-      const live = !winner && (started || (st && st !== 'fixture'));
+      // PDC liefert während des Spiels keine Zwischenstände (Status bleibt "Fixture", 0:0).
+      // Deshalb gilt ein Spiel als laufend, sobald die Anstoßzeit erreicht ist und noch kein Sieger feststeht.
+      const startD = toDate(f.startDate, f.startTime);
+      const sinceStart = startD ? Date.now() - startD.getTime() : -1;
+      const live = !winner && !!(f.participant1 && f.participant2) && (started || (st && st !== 'fixture' && st !== 'result') || (sinceStart >= 0 && sinceStart < 3 * 3600e3));
       return {
         id: String(f.fixtureID),
         round: i,
         status: f.status,
         start: toDate(f.startDate, f.startTime),
         date: f.startDate,
-        p1, p2, s1, s2, winner,
+        p1, p2, s1, s2, winner, hasScore: started,
         done: !!winner,
         live,
         loser: winner ? (p1 && p1.id === winner ? p2 : p1) : null,

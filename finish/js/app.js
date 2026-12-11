@@ -179,8 +179,8 @@ function plLine(p, score, cls) {
 function matchRow(f, { showDate } = {}) {
   const c1 = f.done ? (f.winner === f.p1.id ? 'won' : 'lost') : '';
   const c2 = f.done ? (f.winner === f.p2.id ? 'won' : 'lost') : '';
-  const showScore = f.done || f.live;
-  const when = f.live ? '<span class="live">LIVE</span>'
+  const showScore = f.done || (f.live && f.hasScore);
+  const when = f.live ? '<span class="live">LÄUFT</span>'
     : f.done ? (showDate ? fmtDayShort(f.start) : 'Ende')
     : (showDate ? `${fmtDayShort(f.start)}<br>${fmtTime(f.start)}` : fmtTime(f.start));
   return `<a class="row mrow match" href="#/match/${f.id}">
@@ -208,8 +208,9 @@ function slotRow(s) {
 function hero(f, label) {
   const live = f.live;
   const w1 = f.done && f.winner === f.p1.id, w2 = f.done && f.winner === f.p2.id;
-  const center = (f.done || live)
+  const center = (f.done || (live && f.hasScore))
     ? `<div class="score">${f.s1 ?? 0}<span class="dash">:</span>${f.s2 ?? 0}</div>`
+    : live ? `<div class="score time" style="font-size:24px">läuft</div>`
     : `<div class="score time">${fmtTime(f.start)}</div>`;
   const round = S.t.rounds[f.round];
   const meta = live ? `${round.name} · Best of ${round.sets} Sätze`
@@ -249,7 +250,7 @@ pages.heute = () => {
   const liveDays = new Set(liveAny.map(f => berlinDay(f.start)));
 
   let heroF = list.find(f => f.live) || list.find(f => !f.done) || list[list.length - 1];
-  let heroLabel = heroF ? (heroF.live ? 'Live' : heroF.done ? 'Zuletzt beendet' : 'Als Nächstes') : '';
+  let heroLabel = heroF ? (heroF.live ? 'Läuft gerade' : heroF.done ? 'Zuletzt beendet' : 'Als Nächstes') : '';
   const favNext = list.find(f => !f.done && !f.live && (S.favs.has(f.p1.id) || S.favs.has(f.p2.id)));
   if (heroF && !heroF.live && favNext) { heroF = favNext; heroLabel = 'Dein Favorit'; }
 

@@ -1,6 +1,6 @@
 // Finish – Service Worker: Offline-Hülle + Push-Mitteilungen
-const C = 'finish-v8';
-const SHELL = ['./', 'index.html', 'styles.css?v=6', 'js/app.js?v=8', 'js/core.js', 'data/draw.json', 'data/config.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const C = 'finish-v9';
+const SHELL = ['./', 'index.html', 'styles.css?v=6', 'js/app.js?v=9', 'js/core.js', 'data/draw.json', 'data/config.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('finish-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
