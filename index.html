@@ -1343,7 +1343,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 124</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 125</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4658,7 +4658,7 @@ function r3UI(){const R=R3,c=R.ui,x=c.getContext('2d'),d=R.dpr;x.setTransform(d,
   if(R.hold){const s=r3Proj(R.hold.x,0,R.hold.z);x.font='700 13px system-ui';x.textAlign='center';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=4;x.fillText(R.hold.n||('Nr. '+R.hold.num),s[0],s[1]+24);x.shadowBlur=0}
   if(R.st==='draw'&&R.pts.length){const b=r3Proj(R.ball.p.x,R.ball.p.y,R.ball.p.z);x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(b[0],b[1]);R.pts.forEach(p=>x.lineTo(p[0],p[1]));
     x.strokeStyle='rgba(79,195,255,.35)';x.lineWidth=18;x.stroke();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=9;x.stroke();x.strokeStyle=R.drawMode==='run'?'#ffd23f':'#ffffff';x.lineWidth=6;x.stroke();const l=R.pts[R.pts.length-1],q=R.pts[Math.max(0,R.pts.length-4)],an=Math.atan2(l[1]-q[1],l[0]-q[0]);x.fillStyle='#fff';x.beginPath();x.moveTo(l[0]+Math.cos(an)*14,l[1]+Math.sin(an)*14);x.lineTo(l[0]+Math.cos(an+2.4)*13,l[1]+Math.sin(an+2.4)*13);x.lineTo(l[0]+Math.cos(an-2.4)*13,l[1]+Math.sin(an-2.4)*13);x.closePath();x.fill()}
-  const hn=document.getElementById('r3hint');if(hn){const t=R.st==='hold'?(R.air>0?'Jetzt direkt abschließen – Linie ins Tor ziehen!':R.hold&&R.hold.hero?'⭐ Vom Ball ziehen = Pass/Schuss · Tippen = Laufen · Wischen = Kamera':'Vom Ball ziehen = Pass/Schuss · Tippen = Laufen · Wischen = Kamera'):'';if(hn.textContent!==t)hn.textContent=t;hn.style.opacity=t?1:0}}
+  const hn=document.getElementById('r3hint');if(hn){const t=R.st==='hold'?(R.air>0?'Jetzt direkt abschließen – Linie ins Tor ziehen!':R.hold&&R.hold.hero?'Ball ziehen = Pass/Schuss · Doppeltipp = hoher Ball · Tipp = Laufen':'Ball ziehen = Pass/Schuss · Doppeltipp = hoher Ball · Tipp = Laufen'):'';if(hn.textContent!==t)hn.textContent=t;hn.style.opacity=t?1:0}}
 function r3Loop(ts){if(!R3)return;const R=R3,rdt=Math.min(.05,(ts-(R.lt0||ts))/1000);R.lt0=ts;
   const sc=R.st==='draw'?.03:R.st==='hold'?(R.air>0?.07:.14):R.st==='goal'?.3:R.st==='intro'?0:R.st==='end'?.7:1,gt=rdt*sc,n=Math.max(1,Math.ceil(gt*120));
   if(R.st!=='intro')for(let i=0;i<n;i++){r3Step(gt/n);if(!R3)return}r3Anim(gt);r3Cam(rdt);R.ren.render(R.sc,R.cam);r3UI();R.raf=requestAnimationFrame(r3Loop)}
@@ -4701,7 +4701,7 @@ function r3Up(){if(!R3||R3.st!=='draw')return;const pts=R3.pts;R3.pts=[];R3.st='
   const pxs=sl/dur,E=pts[pts.length-1],rE=r3Ray(E[0],E[1]),gp=r3GP(rE),ge=r3Gr(rE);
   let shot=null;if(gp&&gp.y>-.05&&gp.y<R3PH+1.6&&Math.abs(gp.x)<R3PX+2.6)shot={x:gp.x,y:Math.max(.15,gp.y)};else if(ge&&ge.z<1.6&&Math.abs(ge.x)<R3PX+1.5)shot={x:ge.x,y:.2};
   if(!shot&&!ge)return;const end=shot?{x:shot.x,z:0}:ge,W=r3PathW(pts,b);if(shot)W.push({x:shot.x,z:0});if(W.length<2)return;
-  r3Kick({shot,end,W,lob:pxs<430,pxs})}
+  r3Kick({shot,end,W,lob:false,pxs})}
 function r3Kick(k){const R=R3,b=R.ball,fr=R.hold,p0={x:b.p.x,y:b.p.y,z:b.p.z};let v,w;
   if(k.shot&&Math.hypot(p0.x,p0.z)>R3SR&&!(R.air>0)){k.end={x:Math.max(-10,Math.min(10,k.shot.x*.6)),z:9};k.shot=null;k.W=null;k.lob=true;r3Say('Zu weit für einen Schuss – Ball in den Strafraum!')}
   if(!k.shot){const m=r3PassMag(k.end,fr);if(m){k.end=m;if(k.W&&k.W.length>1)k.W[k.W.length-1]={x:m.x,z:m.z}}}
@@ -5032,7 +5032,7 @@ function rs1Open(i){return i===0||(rsCar().s1[i-1]||0)>=1}
 function r3Award(st){const r=rsS(),c=rsCar(),i=R3L.idx;if(i==null){return 3}const old=c.s1[i]||0;if(st>old)c.s1[i]=st;r.g1=r.g1||{};const g=r.g1[i]||0;let gain=0;if(st>g){gain=st-g;r.g1[i]=st;utStarAdd(gain);S.ut.coins+=gain*2000}save();R3.gain=gain;R3.oldH=old;return old}
 function r3Play(i){if(!rs1Open(i))return;const L=RS1[i];for(const k in R3L)delete R3L[k];Object.assign(R3L,L,{idx:i,kit:RSCLUB.kit,skip:0});r3Start()}
 /* Story vor dem Spiel, dann Ziele */
-r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Vom Ball ziehen = Pass/Schuss · gebogen = Effet · langsam = hoch · aufs Feld tippen = dorthin laufen · woanders wischen = Kamera drehen</p>${typeof r3CardLine==="function"?r3CardLine():""}<button class="big" id="rsgo">Anstoß</button></div>`);
+r3Intro=function(){const L=R3L,R=R3;const go=()=>{rsOv(`<div class="rs-card"><span class="badge">${L.idx!=null?'SAISON '+((L.si||0)+1)+' · SPIEL '+(L.idx+1):'3D'}</span><h2>${esc(L.t)}</h2><p class="lbl" style="margin:0">${esc(L.v||'')}</p><p>${esc(L.d)}</p><div class="rs-obj"><div>⭐ Erziele ein Tor</div><div>⭐ ${esc(L.s2[0])}</div><div>⭐ ${esc(L.s3[0])}</div></div><p class="lbl" style="font-size:12px">Vom Ball ziehen = flacher Pass/Schuss (gebogen = Effet) · Doppeltipp = hoher Ball/Flanke, ins Tor = Lupfer · Tipp = dorthin laufen · woanders wischen = Kamera</p>${typeof r3CardLine==="function"?r3CardLine():""}<button class="big" id="rsgo">Anstoß</button></div>`);
    document.getElementById('rsgo').onclick=()=>{rsOv('');R.st='hold';R.ht=0}};
   if(!L.story||L.skip)return go();r3Story(L.story,go)};
 function r3Story(lines,done){let i=0;const show=()=>{if(i>=lines.length)return done();const [k,t]=lines[i],s=RSPK[k]||['💬',''],nm=k==='me'?esc(RSH[rsS().h][0]):esc(s[1]);
@@ -5504,8 +5504,7 @@ r3Move=function(e){const R=R3;if(!R)return;if(R.ptr&&R.ptr[e.pointerId])R.ptr[e.
   R.oy=(R.oy||0)-dx*.0065;R.op=Math.max(-.5,Math.min(.55,(R.op||0)+dy*.004));R.camMan=1;t.x=e.clientX;t.y=e.clientY};
 r3Up=(f=>function(e){const R=R3;if(!R)return;if(R.ptr&&e)delete R.ptr[e.pointerId];if(R.pinch){if(!R.ptr||Object.keys(R.ptr).length<2)R.pinch=null;R.tch=null;return}
   if(R.st==='draw')return f(e);const t=R.tch;R.tch=null;if(!t||t.moved||performance.now()-t.t>450)return;
-  if(R.st!=='hold'||!R.hold||R.air>0)return;const g=r3Gr(r3Ray(e.clientX,e.clientY));if(!g||g.z<.5||Math.abs(g.x)>33.5||g.z>100)return;
-  R.hold.path=[{x:g.x,z:g.z}];R.ht=Math.min(R.ht,.2);if(R.hold.hero)R.S.drib=1;R.tap={x:g.x,z:g.z,t:performance.now()}})(r3Up);
+  if(R.st!=='hold'||!R.hold||R.air>0)return;r3Tap(e.clientX,e.clientY)})(r3Up);
 /* Kamera: manuell drehen/kippen/zoomen um den Blickpunkt – springt beim nächsten Schuss/Pass zurück */
 r3CamHold=(f=>function(F){const r=f(F),R=R3;if(!R||!(R.oy||R.op||(R.oz&&R.oz!==1)))return r;const B=new THREE.Vector3(F.x,0,F.z),rot=q=>{const dx=q.x-B.x,dz=q.z-B.z,c=Math.cos(R.oy||0),s=Math.sin(R.oy||0);return new THREE.Vector3(B.x+dx*c+dz*s,q.y,B.z-dx*s+dz*c)};const cp=rot(r[0]),L=rot(r[1]),v=cp.clone().sub(L),d=v.length();let yaw=Math.atan2(v.x,v.z),el=Math.asin(v.y/d)+(R.op||0);el=Math.max(.12,Math.min(1.45,el));const dd=d*(R.oz||1);
   return[new THREE.Vector3(L.x+Math.sin(yaw)*Math.cos(el)*dd,L.y+Math.sin(el)*dd,L.z+Math.cos(yaw)*Math.cos(el)*dd),L]})(r3CamHold);
@@ -5527,7 +5526,7 @@ r3UI=(f=>function(){f();const R=R3;if(!R)return;r3ObjHUD();const x=R.ui.getConte
       const an=Math.atan2(b[1]-a[1],b[0]-a[0]);x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.moveTo(b[0]+Math.cos(an)*9,b[1]+Math.sin(an)*9);x.lineTo(b[0]+Math.cos(an+2.5)*10,b[1]+Math.sin(an+2.5)*10);x.lineTo(b[0]+Math.cos(an-2.5)*10,b[1]+Math.sin(an-2.5)*10);x.closePath();x.fill();x.restore()});
     if(R.hold&&R.hold.path&&R.hold.path.length){const q=R.hold.path[R.hold.path.length-1],a=r3Proj(R.hold.x,0,R.hold.z),b=r3Proj(q.x,0,q.z);x.save();x.setLineDash([5,6]);x.lineWidth=3;x.strokeStyle='rgba(255,210,63,.85)';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.restore()}
     if(R.st==='hold'&&R.hold){const b=r3Proj(R.ball.p.x,R.ball.p.y,R.ball.p.z),t=performance.now()/600;x.save();x.lineWidth=2;x.strokeStyle=`rgba(255,255,255,${.35+.15*Math.sin(t)})`;x.setLineDash([4,5]);x.beginPath();x.arc(b[0],b[1],R3KR,0,7);x.stroke();x.restore()}}
-  if(R.tap){const age=(performance.now()-R.tap.t)/700;if(age>1)R.tap=null;else{const s=r3Proj(R.tap.x,0,R.tap.z);x.save();x.strokeStyle=`rgba(255,210,63,${1-age})`;x.lineWidth=3;x.beginPath();x.ellipse(s[0],s[1],10+age*18,5+age*9,0,0,7);x.stroke();x.restore()}}})(r3UI);
+  if(R.tap&&!R.tap.lob){const age=(performance.now()-R.tap.t)/700;if(age>1)R.tap=null;else{const s=r3Proj(R.tap.x,0,R.tap.z);x.save();x.strokeStyle=`rgba(255,210,63,${1-age})`;x.lineWidth=3;x.beginPath();x.ellipse(s[0],s[1],10+age*18,5+age*9,0,0,7);x.stroke();x.restore()}}})(r3UI);
 
 /* ===== v122: Abseits, mitdenkende Mitspieler, Keeper kommt raus, Fouls, kein Durchrennen ===== */
 /* --- Abseits --- */
@@ -5651,6 +5650,18 @@ r3Result=(f=>function(){f();const R=R3,L=R3L;if(L.idx==null)return;const n=r3Not
   const st=document.querySelector('#rsov .rs-stars');if(st)st.insertAdjacentHTML('afterend',`<div class="r3-news"><small>📰 Sportreport</small><b>${esc(hl)}</b><span>Spielernote <em>${n.toFixed(1).replace('.',',')}</em>${old!=null&&n<old?' · neue Bestnote':''}</span></div>`)})(r3Result);
 function rsAvgNote(h){const c=rsCar(h),a=[];Object.values(c.nt||{}).forEach(o=>Object.values(o).forEach(v=>a.push(v)));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
 rsView=(f=>function(){const h=f(),an=rsAvgNote();return an==null?h:h.replace('<div class="rs-heroes">',`<p class="lbl" style="margin:6px 0 0">📰 Ø Spielernote <b style="color:#ffd23f">${an.toFixed(1).replace('.',',')}</b></p><div class="rs-heroes">`)})(rsView);
+
+/* ===== v125: Tipp = laufen, Doppeltipp = hoher Ball/Flanke (ins Tor = Lupfer) ===== */
+function r3Tap(sx,sy){const R=R3,now=performance.now(),P=R.tapP;
+  if(P&&now-P.t<300&&Math.hypot(sx-P.sx,sy-P.sy)<70){clearTimeout(P.to);R.tapP=null;return r3Lob(sx,sy)}
+  if(P)clearTimeout(P.to);const g=r3Gr(r3Ray(sx,sy));
+  R.tapP={sx,sy,t:now,to:setTimeout(()=>{if(R3!==R)return;R.tapP=null;if(R.st!=='hold'||!R.hold||!g||g.z<.5||Math.abs(g.x)>33.5||g.z>100)return;
+    R.hold.path=[{x:g.x,z:g.z}];R.ht=Math.min(R.ht,.2);if(R.hold.hero)R.S.drib=1;R.tap={x:g.x,z:g.z,t:performance.now()}},260)}}
+function r3Lob(sx,sy){const R=R3;if(!R||R.st!=='hold'||!R.hold)return;const b=R.ball.p,r=r3Ray(sx,sy),gp=r3GP(r),g=r3Gr(r);
+  if(gp&&gp.y>-.05&&gp.y<R3PH+1.2&&Math.abs(gp.x)<R3PX+1.5){const s={x:Math.max(-R3PX+.3,Math.min(R3PX-.3,gp.x)),y:Math.max(.5,Math.min(R3PH-.25,gp.y))};R.tap={x:s.x,z:0,t:performance.now(),lob:1};
+    return r3Kick({shot:s,end:{x:s.x,z:0},W:[{x:b.x,z:b.z},{x:s.x,z:0}],lob:true,pxs:600})}
+  if(!g||g.z<.3||Math.abs(g.x)>33.5)return;R.tap={x:g.x,z:g.z,t:performance.now(),lob:1};r3Kick({end:{x:g.x,z:g.z},W:[{x:b.x,z:b.z},{x:g.x,z:g.z}],lob:true,pxs:600})}
+r3UI=(f=>function(){const R=R3;if(R&&R.tap&&R.tap.lob){const t=R.tap;f();const age=(performance.now()-t.t)/700;if(age<1){const s=r3Proj(t.x,0,t.z),x=R.ui.getContext('2d');x.save();x.strokeStyle=`rgba(79,195,255,${1-age})`;x.lineWidth=3;x.beginPath();x.ellipse(s[0],s[1],12+age*22,6+age*11,0,0,7);x.stroke();x.restore()}return}return f()})(r3UI);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
