@@ -1,5 +1,52 @@
 [
   {
+    "id": "2026-12-11",
+    "date": "2026-12-11",
+    "kind": "Tageszusammenfassung",
+    "title": "Littler startet souverän, Hopp dreht auf",
+    "teaser": "Littler fegt Kist mit 3:0 weg, Max Hopp dreht gegen Ritchie ein 1:2 und rettet seine Tour Card. Dazu siegen Cullen und De Graaf.",
+    "pushTitle": "Tageszusammenfassung · Fr, 11.12.",
+    "highlights": [
+      {
+        "icon": "trophy",
+        "title": "Littler ohne Satzverlust",
+        "text": "Der Titelverteidiger gewinnt mit einem Schnitt über 100 und sechs 180ern. Kist erzwingt im dritten Satz noch ein Entscheidungsleg, verpasst dort aber die Doppel-20."
+      },
+      {
+        "icon": "flame",
+        "title": "Hopp kämpft sich zurück",
+        "text": "Zweimal liegt Max Hopp in Sätzen hinten, dann übernimmt er im Entscheidungssatz mit einem 155er-Finish erstmals die Führung. Der Sieg sichert ihm die Tour Card."
+      },
+      {
+        "icon": "target",
+        "title": "Doppel-Gala des Deutschen",
+        "text": "Hopp trifft 11 von 14 Darts auf die Doppel, dazu ein 124er-Checkout zum Break im fünften Satz. Ritchie wirft zwar mehr 180er (8:7), kommt aber nur auf 8 von 28."
+      },
+      {
+        "icon": "bolt",
+        "title": "Cullen mit 144 zum Break",
+        "text": "Im vierten Satz spielt Cullen einen Schnitt von über 115, checkt 144 zum Break und macht mit dem zweiten Matchdart das 3:1 gegen Debütant Morris perfekt."
+      },
+      {
+        "icon": "sparkles",
+        "title": "De Graaf glatt weiter",
+        "text": "Der Schwede schlägt David Fidler 3:0, mit einem 138er-Finish als Glanzpunkt und einer Doppelquote von 69 Prozent."
+      }
+    ],
+    "body": [
+      "Die WM in der neuen Great Hall ist eröffnet, und Luke Littler hat gleich gezeigt, wer hier der Gejagte ist. Gegen Christian Kist gab er im ersten Satz keinen einzigen Dart auf ein Doppel her, spielte im zweiten über 116 im Schnitt und brachte das 3:0 dann im Entscheidungsleg des dritten Satzes auf Doppel-10 nach Hause. Nervös sei er im ersten Satz trotzdem gewesen, sagte der Titelverteidiger, und lobte die größere Halle.",
+      "Das Drama des Abends lieferte Max Hopp. Debütant Greg Ritchie führte 1:0 und 2:1, setzte zweimal sechs perfekte Darts an den Beginn eines Legs und spielte im dritten Satz über 102 im Schnitt. Doch Hopp blieb eiskalt auf den Doppeln, glich aus, als Ritchie die Doppel-19 bei 100 Rest verpasste, und drehte den Entscheidungssatz mit 155 und 124 zum 3:2. Damit bleibt er auf der Tour.",
+      "Zum Auftakt hatte Joe Cullen das Turnier eröffnet: Der an 32 Gesetzte setzte sich mit 96,96 Schnitt 3:1 gegen Tommy Morris durch und spielte alle drei Hundert-plus-Finishes des Matches. Zum Abschluss ließ Jeffrey De Graaf dem Tschechen David Fidler beim 3:0 keine Chance, obwohl Fidler fünf der sechs 180er warf.",
+      "Am Samstag geht es schon um 13:45 Uhr weiter, am Nachmittag unter anderem mit Wessel Nijman (16:45 Uhr). Am Abend wartet um 20:15 Uhr Littlers möglicher Zweitrundengegner aus Kuivenhoven und Sevada, um 22:15 Uhr trifft James Wade auf Beau Greaves, und um 23:15 Uhr ist Gabriel Clemens gegen Mal Cuming dran."
+    ],
+    "results": [
+      "Cullen 3:1 Morris",
+      "Hopp 3:2 Ritchie",
+      "Littler 3:0 Kist",
+      "De Graaf 3:0 Fidler"
+    ]
+  },
+  {
     "id": "2026-12-10-vorschau",
     "date": "2026-12-10",
     "kind": "Vorschau",
