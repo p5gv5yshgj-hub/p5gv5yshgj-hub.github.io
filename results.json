@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T20:31:51.198Z",
+ "updated": "2026-12-11T21:08:13.110Z",
  "results": [
   {
    "id": "518514",
@@ -26,20 +26,20 @@
    "p1": "Max Hopp",
    "p1Rank": 63,
    "p1Country": "DE",
-   "s1": 0,
+   "s1": 3,
    "p2": "Greg Ritchie",
    "p2Rank": 100,
    "p2Country": "GB-SCT",
-   "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "s2": 2,
+   "done": true,
+   "winner": "Max Hopp",
+   "next": "Runde 2: Nijman oder van den Herik (ab So., 20.12.)"
   },
   {
    "id": "518512",
    "round": "Runde 1",
    "dayBerlin": "2026-12-11",
-   "timeBerlin": "22:10",
+   "timeBerlin": "22:20",
    "p1": "Luke Littler",
    "p1Rank": 1,
    "p1Country": "GB-ENG",
@@ -56,7 +56,7 @@
    "id": "518523",
    "round": "Runde 1",
    "dayBerlin": "2026-12-11",
-   "timeBerlin": "23:10",
+   "timeBerlin": "23:20",
    "p1": "Jeffrey De Graaf",
    "p1Rank": 40,
    "p1Country": "SE",
