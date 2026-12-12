@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T15:22:32.078Z",
+ "updated": "2026-12-12T16:22:04.858Z",
  "results": [
   {
    "id": "518514",
@@ -33,7 +33,7 @@
    "s2": 2,
    "done": true,
    "winner": "Max Hopp",
-   "next": "Runde 2: Nijman oder van den Herik (ab So., 20.12.)"
+   "next": "Runde 2: Wessel Nijman (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518512",
@@ -128,14 +128,14 @@
    "p1": "Wessel Nijman",
    "p1Rank": 11,
    "p1Country": "NL",
-   "s1": 0,
+   "s1": 3,
    "p2": "Jamai van den Herik",
    "p2Rank": 223,
    "p2Country": "NL",
-   "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "s2": 2,
+   "done": true,
+   "winner": "Wessel Nijman",
+   "next": "Runde 2: Max Hopp (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518513",
@@ -1084,6 +1084,23 @@
    "p2": "Ben Robb",
    "p2Rank": null,
    "p2Country": "NZ",
+   "s2": 0,
+   "done": false,
+   "winner": null,
+   "next": null
+  },
+  {
+   "id": "518606",
+   "round": "Runde 2",
+   "dayBerlin": "2026-12-20",
+   "timeBerlin": "13:30",
+   "p1": "Wessel Nijman",
+   "p1Rank": 11,
+   "p1Country": "NL",
+   "s1": 0,
+   "p2": "Max Hopp",
+   "p2Rank": 63,
+   "p2Country": "DE",
    "s2": 0,
    "done": false,
    "winner": null,
