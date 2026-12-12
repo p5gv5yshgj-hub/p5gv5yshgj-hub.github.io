@@ -513,6 +513,23 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .r3-mod{position:absolute;left:10px;top:calc(118px + env(safe-area-inset-top));display:flex;gap:6px;z-index:6;pointer-events:none}
 .r3-mod span{padding:4px 9px;border-radius:999px;background:rgba(8,12,20,.7);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 13px/1.2 system-ui}
 .r3-mod span.low{background:#c62828;border-color:#ff8a80;animation:rsmPulse 1s infinite}
+/* v137 Map-Feinschliff */
+.rsm-n.lv{background:radial-gradient(circle at 35% 30%,#ffffff,#dfe6ee);color:#1b2a44;border-color:#1b2a44;border-width:3px}
+.rsm-n.lv.done{background:radial-gradient(circle at 35% 30%,#ffe27a,#e0a800);color:#3a2a00;border-color:#7a5500}
+.rsm-n.lv.lk{background:radial-gradient(circle at 35% 30%,#a7b0bd,#6b7480);color:#fff;border-color:#4a525d}
+.rsm-n.lv.cur{background:radial-gradient(circle at 35% 30%,#e9ff9a,#b8e021);color:#1a2a00;border-color:#fff}
+.rsm-st{bottom:auto;top:-20px}.rsm-st b{font-size:17px;display:inline-block}.rsm-st b:nth-child(1){transform:rotate(-22deg) translateY(5px)}.rsm-st b:nth-child(3){transform:rotate(22deg) translateY(5px)}.rsm-st b:nth-child(2){transform:translateY(-1px)}
+.rsm-st b{color:rgba(20,28,40,.45)}
+.rsm-st.pop b.on{animation:rsmStar .6s cubic-bezier(.2,1.6,.4,1) both}.rsm-st.pop b.on:nth-child(2){animation-delay:.15s}.rsm-st.pop b.on:nth-child(3){animation-delay:.3s}
+@keyframes rsmStar{0%{opacity:0;transform:scale(2.6) translateY(-30px)}100%{opacity:1}}
+.rsm-me{transition:left .42s ease-in-out,top .42s ease-in-out}
+.rsm-n.wait{filter:grayscale(1) brightness(.85)}.rsm-n.wait span{opacity:.3}
+.rsm-n.unlock{animation:rsmUnl .7s cubic-bezier(.2,1.6,.4,1)}@keyframes rsmUnl{0%{transform:translate(-50%,-50%) scale(.4)}60%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
+.rsm-n.unlock::after{content:'🔓';position:absolute;top:-8px;right:-14px;font-size:22px;animation:rsmLock 1s ease-out forwards}@keyframes rsmLock{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(20px,-30px) rotate(40deg)}}
+.rsm-sban{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(8,12,20,.55),rgba(8,12,20,0) 70%);animation:rsmFade 2.3s ease forwards}
+.rsm-sban>div{text-align:center;padding:16px 26px;border-radius:18px;background:linear-gradient(135deg,#101a2e,#243560);border:3px solid #ffd23f;color:#fff;animation:rsmZoom 2.3s cubic-bezier(.2,1.4,.4,1) forwards;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.rsm-sban small{display:block;color:#ffd23f;font:800 13px/1 system-ui;letter-spacing:.18em}.rsm-sban b{display:block;font:italic 900 30px/1.1 'Barlow Condensed',system-ui;margin:6px 0}.rsm-sban i{font-style:normal;font-size:12px;color:#c9d3e3}
+@keyframes rsmZoom{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.08);opacity:1}30%,80%{transform:scale(1)}100%{transform:scale(.9);opacity:0}}@keyframes rsmFade{0%,80%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -1382,7 +1399,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 136</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 137</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6359,12 +6376,7 @@ function rsMapView(){if(S.ut&&!S.ut.own[UTRSC]&&RSH.some((_,i)=>rsCarStars(i)>0)
   const reach=s=>s.k==='tr'?true:s.k==='ban'?rsSeasonOpen(s.si):s.k==='lv'?rsLvOpen(s.si,s.li):!!c.fin[s.si];
   /* Hintergrund pro Saison mit fließendem Übergang */
   let bg='',deco='',defs='';const xAt=y=>{let a=slots[0],b=slots[slots.length-1];for(let i=1;i<slots.length;i++){if(slots[i].y<=y){b=slots[i];a=slots[i-1];break}}const u=(a.y-y)/Math.max(1,a.y-b.y);return a.x+(b.x-a.x)*Math.max(0,Math.min(1,u))};
-  const th0=rsmTheme(RSSEAS[0],0);defs+=`<linearGradient id="rsmg-tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${RSMTH[th0].a}"/><stop offset="1" stop-color="${RSMTH[th0].b}"/></linearGradient>`;
-  bg+=`<rect x="0" y="${H-RSMTR}" width="${RSMW}" height="${RSMTR}" fill="url(#rsmg-tr)"/>`;deco+=rsmDeco(th0,H-RSMTR+20,H-40,rsRng(99),xAt,RSSEAS[0]);
-  RSSEAS.forEach((S2,si)=>{const th=rsmTheme(S2,si),nx=RSSEAS[si+1]?rsmTheme(RSSEAS[si+1],si+1):th,T=RSMTH[th],N=RSMTH[nx],y1=H-RSMTR-si*RSMSEA,y0=y1-RSMSEA;
-    defs+=`<linearGradient id="rsmg${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${N.b}"/><stop offset=".16" stop-color="${T.a}"/><stop offset="1" stop-color="${T.b}"/></linearGradient>`;
-    bg+=`<rect x="0" y="${y0}" width="${RSMW}" height="${RSMSEA+1}" fill="url(#rsmg${si})"/>`;deco+=rsmDeco(th,y0+60,y1-30,rsRng(si*977+13),xAt,S2)});
-  bg+=`<rect x="0" y="0" width="${RSMW}" height="120" fill="${RSMTH[rsmTheme(RSSEAS[RSSEAS.length-1],RSSEAS.length-1)].b}"/>`;
+  {const B=rsmBg(H,xAt);defs+=B.defs;bg+=B.bg;deco+=B.deco}
   /* Weg: komplett gedämpft, erreichbarer Teil hell */
   const P=slots.map(s=>({x:s.x,y:s.y})),ci=slots.indexOf(cur),pd=rsmPath(P),pr=rsmPath(P.slice(0,ci+1));
   const road=`<path d="${pd}" stroke="rgba(0,0,0,.25)" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${pd}" stroke="rgba(255,255,255,.35)" stroke-width="18" fill="none" stroke-linecap="round"/>
@@ -6499,6 +6511,55 @@ r3Step=(f=>function(dt){const R=R3,L=R3L;if(!R)return f(dt);
   if(L.tl&&!R.done&&!R.tutP&&(R.st==='hold'||R.st==='fly'||R.st==='loose')&&!(R.fly&&R.fly.shot)){R.tlt=(R.tlt??L.tl)-dt;const e=document.getElementById('r3tl');if(e){const v=Math.max(0,Math.ceil(R.tlt));if(e._v!==v){e._v=v;e.textContent='⏱️ '+v;e.classList.toggle('low',v<=3)}}
     if(R.tlt<=0){r3Fail('Zeit abgelaufen! Du warst zu langsam.');return}}
   return f(dt)})(r3Step);
+
+/* ===== v137: Map im Stadion-Look (Score-Hero-nah) + Map-Animationen ===== */
+Object.assign(RSMTH,{dirt:{a:'#c9814f',b:'#b46d40',road:'#f6dfba'},ruhr:{a:'#5fa64d',b:'#529741',road:'#f1e9d2'},coast:{a:'#67ad5c',b:'#5a9e50',road:'#f1e9d2'},city:{a:'#55a24e',b:'#4a9244',road:'#f1ecdf'},
+ italy:{a:'#7aa752',b:'#6d9847',road:'#f7eedb'},england:{a:'#4f9455',b:'#44854a',road:'#eceee6'},spain:{a:'#8db353',b:'#7fa448',road:'#fbf0d8'},nat:{a:'#46a35a',b:'#3c934f',road:'#eef3fb'}});
+/* Fußball-Bausteine */
+const rsmF={
+ stadium:(x,y,s,k,name)=>{const c=k[0],c2=k[1];return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="8" rx="80" ry="50" fill="rgba(0,0,0,.25)"/><ellipse cx="0" cy="0" rx="78" ry="48" fill="${c}"/>
+  <ellipse cx="0" cy="-2" rx="70" ry="41" fill="${c2}" opacity=".85"/><ellipse cx="0" cy="-3" rx="62" ry="35" fill="${c}"/>${[...Array(18)].map((_,i)=>{const a=i/18*Math.PI*2;return `<rect x="${(Math.cos(a)*66-1.5).toFixed(1)}" y="${(Math.sin(a)*38-3).toFixed(1)}" width="3" height="6" fill="${c2}" opacity=".7" transform="rotate(${(a*57.3+90).toFixed(0)} ${(Math.cos(a)*66).toFixed(1)} ${(Math.sin(a)*38).toFixed(1)})"/>`}).join('')}
+  <rect x="-44" y="-24" width="88" height="44" rx="3" fill="#3f9b47"/>${[0,1,2,3,4,5].map(i=>`<rect x="${-44+i*14.7}" y="-24" width="7.3" height="44" fill="#48a851"/>`).join('')}<rect x="-44" y="-24" width="88" height="44" rx="3" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M0 -24 V20 M-44 -9 h12 v14 h-12 M44 -9 h-12 v14 h12" stroke="#fff" stroke-width="1.2" fill="none"/><circle r="7" fill="none" stroke="#fff" stroke-width="1.2" cy="-2"/>
+  ${[[-74,-30],[74,-30],[-74,26],[74,26]].map(([a,b])=>`<rect x="${a-1.5}" y="${b-22}" width="3" height="24" fill="#6b7480"/><rect x="${a-7}" y="${b-27}" width="14" height="7" rx="1" fill="#fff8cf"/><circle cx="${a}" cy="${b-24}" r="13" fill="#fff6b0" opacity=".25"/>`).join('')}
+  ${name?`<g transform="translate(0 58)"><rect x="-62" y="-10" width="124" height="20" rx="10" fill="rgba(8,12,20,.8)" stroke="${c}" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Barlow Condensed,system-ui" font-weight="800" font-size="13" fill="#fff">${esc(name).slice(0,24)}</text></g>`:''}</g>`},
+ pitch:(x,y,s,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot||0}) scale(${s})"><rect x="-34" y="-22" width="68" height="44" rx="2" fill="#3f9b47" stroke="#fff" stroke-width="1.2"/>${[0,1,2,3].map(i=>`<rect x="${-34+i*17}" y="-22" width="8.5" height="44" fill="#48a851"/>`).join('')}<rect x="-34" y="-22" width="68" height="44" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M0 -22 V22 M-34 -8 h8 v16 h-8 M34 -8 h-8 v16 h8" stroke="#fff" stroke-width="1" fill="none"/><circle r="5" fill="none" stroke="#fff" stroke-width="1"/><rect x="-37" y="-4" width="3" height="8" fill="#fff"/><rect x="34" y="-4" width="3" height="8" fill="#fff"/></g>`,
+ mast:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="3" cy="2" rx="6" ry="2" fill="rgba(0,0,0,.25)"/><rect x="-1.5" y="-46" width="3" height="46" fill="#6b7480"/><rect x="-8" y="-52" width="16" height="8" rx="1.5" fill="#f4f4f4"/>${[-5,-1,3].map(a=>`<rect x="${a}" y="-50" width="3" height="4" fill="#fff6b0"/>`).join('')}</g>`,
+ goal:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 0 V-10 H14 V0" stroke="#fff" stroke-width="2" fill="none"/><path d="M-14 -10 l4 -4 h20 l4 4" stroke="#dfe6ec" stroke-width="1" fill="none"/>${[-10,-5,0,5,10].map(a=>`<path d="M${a} -10 v10" stroke="rgba(255,255,255,.5)" stroke-width=".6"/>`).join('')}</g>`,
+ ball:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="6" fill="#fff" stroke="#222" stroke-width=".8"/><path d="M0 -2.5 l2.4 1.7 -.9 2.8 h-3 l-.9 -2.8Z" fill="#222"/></g>`,
+ bus:(x,y,s,k)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-26" y="-14" width="52" height="16" rx="4" fill="${k[0]}"/><rect x="-22" y="-11" width="40" height="6" rx="1" fill="#bfe3ff"/><rect x="-26" y="-4" width="52" height="3" fill="${k[1]}"/><circle cx="-15" cy="3" r="4" fill="#222"/><circle cx="15" cy="3" r="4" fill="#222"/></g>`,
+ fans:(x,y,s,k)=>`<g transform="translate(${x} ${y}) scale(${s})">${[...Array(7)].map((_,i)=>`<g transform="translate(${i*7-21} ${i%2?2:0})"><rect x="-2.5" y="-8" width="5" height="8" rx="2" fill="${i%3?k[0]:k[1]}"/><circle cy="-10.5" r="2.5" fill="${['#c68a5b','#8d5a3b','#e0b48c','#6b4430'][i%4]}"/></g>`).join('')}<path d="M-24 -14 q12 -6 24 0 t24 0" stroke="${k[0]}" stroke-width="3" fill="none"/></g>`,
+ cflag:(x,y,s,k)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-.8" y="-18" width="1.6" height="18" fill="#eee"/><path d="M.8 -18 L11 -14 L.8 -10Z" fill="${k[0]}"/></g>`};
+function rsmBg(H,xAt){let defs='',bg='',deco='';const pat=(id,T)=>`<pattern id="${id}" width="${RSMW}" height="72" patternUnits="userSpaceOnUse"><rect width="${RSMW}" height="36" fill="${T.a}"/><rect y="36" width="${RSMW}" height="36" fill="${T.b}"/></pattern>`;
+  const done=new Set();const usePat=th=>{if(!done.has(th)){done.add(th);defs+=pat('rsmp-'+th,RSMTH[th])}return 'url(#rsmp-'+th+')'};
+  const th0=rsmTheme(RSSEAS[0],0);bg+=`<rect x="0" y="${H-RSMTR}" width="${RSMW}" height="${RSMTR}" fill="${usePat(th0)}"/>`;
+  const k0=RSSEAS[0].kit||RSCLUB.kit,rr0=rsRng(4242);rr0();deco+=rsmF.pitch(xAt(H-150)<195?300:90,H-150,1.05,0)+rsmF.goal(xAt(H-60)<195?320:70,H-50,1.2)+rsmF.ball(xAt(H-240)<195?280:110,H-240,1.3)+rsmF.cflag(30,H-200,1.2,k0)+rsmF.cflag(360,H-90,1.2,k0);
+  RSSEAS.forEach((S2,si)=>{const th=rsmTheme(S2,si),nx=RSSEAS[si+1]?rsmTheme(RSSEAS[si+1],si+1):th,y1=H-RSMTR-si*RSMSEA,y0=y1-RSMSEA,rr=rsRng(((si*977+13)*2654435761)%2147483647+1);rr();rr();
+    bg+=`<rect x="0" y="${y0}" width="${RSMW}" height="${RSMSEA+1}" fill="${usePat(th)}"/>`;
+    if(nx!==th){defs+=`<linearGradient id="rsmt${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${RSMTH[nx].b}"/><stop offset="1" stop-color="${RSMTH[nx].b}" stop-opacity="0"/></linearGradient>`;bg+=`<rect x="0" y="${y0}" width="${RSMW}" height="220" fill="url(#rsmt${si})"/>`}
+    const kit=S2.nat?(RSNKIT[RSH[rsS().h][1]]||['#fff','#111']):(S2.kit||RSCLUB.kit),club=rsTx(S2.club||'');
+    /* großes Stadion der Station: Stelle suchen, wo der Weg weit weg ist */
+    let best=null;for(let y=y1-240;y>y0+200;y-=20){const px=xAt(y),d=Math.abs(px-195);if(!best||d>best.d)best={y,d,px}}
+    const sx=best.px<195?292:98,big=S2.venue==='arena'||S2.venue==='stadion'||S2.nat;if(S2.venue!=='dirt')deco+=rsmF.stadium(sx,best.y,big?1.15:.85,kit,club);
+    /* zweites, kleineres Stadion bzw. Trainingsplatz weiter oben */
+    const P=[];for(let y=y0+120;y<y1-120;y+=64){const px=xAt(y);P.push({y,side:px<195?1:-1})}
+    let n=0;P.forEach((q,i)=>{if(Math.abs(q.y-best.y)<150)return;const x=q.side>0?318+rr()*40:30+rr()*40,k=rr();
+      if(k<.18)deco+=rsmF.pitch(q.side>0?322:68,q.y,.9,rr()<.5?0:90);else if(k<.34)deco+=rsmF.mast(x,q.y,1.1);else if(k<.46)deco+=rsmF.fans(x,q.y,1.1,kit);else if(k<.56)deco+=rsmF.bus(x,q.y,1,kit);
+      else if(k<.66)deco+=rsmF.goal(x,q.y,1.1)+rsmF.ball(x+18,q.y+4,1.1);else if(k<.74)deco+=rsmF.cflag(x,q.y,1.3,kit);else{const reg=rsmDeco(th,q.y-30,q.y+40,rr,xAt,S2);deco+=reg}n++});
+    if(S2.venue==='dirt')deco+=rsmF.pitch(sx,best.y,1.3,0).replace('#3f9b47','#c26a3a').replace(/#48a851/g,'#b85f33')+`<text x="${sx}" y="${best.y+48}" text-anchor="middle" font-family="Barlow Condensed,system-ui" font-weight="800" font-size="14" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width=".6">${esc(club)}</text>`});
+  bg+=`<rect x="0" y="0" width="${RSMW}" height="120" fill="${RSMTH[rsmTheme(RSSEAS[RSSEAS.length-1],RSSEAS.length-1)].b}"/>`;return {defs,bg,deco}}
+/* ---------- Animationen: Kopf läuft weiter, Sterne, Schloss, Saisonwechsel ---------- */
+let RSMANIM=null;
+rsMapView=(f=>function(){const html=f(),r=rsS(),{slots}=rsmLayout(),key=s=>s.k==='tr'?'tr':s.k==='lv'?s.si+'-'+s.li:null;
+  const m=/id="rsm-cur"[^>]*>/.exec(html);let ck='tr';const cs=html.match(/data-v="(\d+)-(\d+)"[^>]*id="rsm-cur"/);if(cs)ck=cs[1]+'-'+cs[2];
+  r.mc=r.mc||{};const prev=r.mc[r.h];RSMANIM=null;if(prev&&prev!==ck){const ia=slots.findIndex(s=>key(s)===prev),ib=slots.findIndex(s=>key(s)===ck);if(ia>=0&&ib>ia&&ib-ia<=14)RSMANIM={path:slots.slice(ia,ib+1).map(s=>({x:s.x,y:s.y})),from:prev,to:ck,season:slots[ib].si!==slots[ia].si?slots[ib].si:null}}
+  r.mc[r.h]=ck;save();
+  if(RSMANIM){const p0=RSMANIM.path[0];return html.replace(/class="rsm-me" style="left:[\d.]+%;top:[\d.-]+px"/,`class="rsm-me" style="left:${(p0.x/RSMW*100).toFixed(2)}%;top:${p0.y-62}px"`)}return html})(rsMapView);
+function rsmRunAnim(){const A=RSMANIM;RSMANIM=null;if(!A)return;const me=document.querySelector('.rsm-me');if(!me)return;
+  const [fs,fl]=A.from.split('-').map(Number),old=document.querySelector(`.rsm-n[data-v="${fs}-${fl}"] .rsm-st`);if(old)old.classList.add('pop');
+  const tgt=document.getElementById('rsm-cur');if(tgt)tgt.classList.add('wait');let i=1;const step=()=>{if(i>=A.path.length){if(tgt){tgt.classList.remove('wait');tgt.classList.add('unlock')}
+      if(A.season!=null){const S2=RSSEAS[A.season],o=document.createElement('div');o.className='rsm-sban';o.innerHTML=`<div><small>SAISON ${A.season+1}</small><b>${S2.ic} ${esc(S2.t)}</b><i>${esc(rsTx(S2.d))}</i></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}return}
+    const p=A.path[i];me.style.left=(p.x/RSMW*100).toFixed(2)+'%';me.style.top=(p.y-62)+'px';i++;setTimeout(step,430)};setTimeout(step,650)}
+render=(f=>function(){const r=f.apply(this,arguments);if(RSMANIM&&S&&S.mode==='ut'&&UTSPL==='rs')setTimeout(rsmRunAnim,120);return r})(render);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
