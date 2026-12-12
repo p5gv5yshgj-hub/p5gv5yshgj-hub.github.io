@@ -530,6 +530,28 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .rsm-sban>div{text-align:center;padding:16px 26px;border-radius:18px;background:linear-gradient(135deg,#101a2e,#243560);border:3px solid #ffd23f;color:#fff;animation:rsmZoom 2.3s cubic-bezier(.2,1.4,.4,1) forwards;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .rsm-sban small{display:block;color:#ffd23f;font:800 13px/1 system-ui;letter-spacing:.18em}.rsm-sban b{display:block;font:italic 900 30px/1.1 'Barlow Condensed',system-ui;margin:6px 0}.rsm-sban i{font-style:normal;font-size:12px;color:#c9d3e3}
 @keyframes rsmZoom{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.08);opacity:1}30%,80%{transform:scale(1)}100%{transform:scale(.9);opacity:0}}@keyframes rsmFade{0%,80%{opacity:1}100%{opacity:0}}
+/* v138 Story-Bilder */
+.rssc{width:100%;max-width:420px;margin:0 auto 10px;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(0,0,0,.4);aspect-ratio:300/130;animation:scIn .45s ease-out both}
+.rssc svg{width:100%;height:100%;display:block}@keyframes scIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.sc-plane{animation:scPlane 3.2s linear infinite}@keyframes scPlane{0%{transform:translate(-70px,104px) rotate(-14deg)}100%{transform:translate(330px,22px) rotate(-14deg)}}
+.sc-trail{stroke-dashoffset:0;animation:scDash 1s linear infinite}@keyframes scDash{to{stroke-dashoffset:-28}}
+.sc-cl1{animation:scDrift 6s linear infinite}.sc-cl2{animation:scDrift 8s linear infinite reverse}@keyframes scDrift{0%{transform:translateX(-20px)}50%{transform:translateX(20px)}100%{transform:translateX(-20px)}}
+.sc-cf{animation:scFall 2s linear infinite}@keyframes scFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(150px) rotate(540deg)}}
+.sc-tro{animation:scBounce 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes scBounce{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.sc-shine{animation:scShine 1.8s ease-in-out infinite}@keyframes scShine{0%,100%{opacity:.15}50%{opacity:.9}}
+.sc-spark{animation:scSpark 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes scSpark{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1.2}}
+.sc-gb{animation:scSpin 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes scSpin{0%,100%{rotate:-8deg}50%{rotate:8deg;scale:1.06}}
+.sc-ecg{stroke-dasharray:420;stroke-dashoffset:420;animation:scEcg 2s linear infinite}@keyframes scEcg{to{stroke-dashoffset:0}}
+.sc-heart{animation:scBeat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes scBeat{0%,100%{scale:1}20%{scale:1.35}40%{scale:1}}
+.sc-flag{animation:scWave 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}@keyframes scWave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(3deg) scaleX(.96)}}
+.sc-ph{animation:scBuzz .5s ease-in-out infinite}@keyframes scBuzz{0%,100%{rotate:0deg}25%{rotate:-4deg}75%{rotate:4deg}}
+.sc-wave{animation:scRing 1s ease-out infinite}@keyframes scRing{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+.sc-sun{animation:scSunP 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes scSunP{0%,100%{scale:1}50%{scale:1.15}}
+.sc-win{animation:scWin 2.4s steps(1) infinite}@keyframes scWin{0%,60%{fill:#ffe082}61%,100%{fill:#ffb74d}}
+.sc-palm{animation:scSway 3s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}@keyframes scSway{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.sc-kid{animation:scKick 1.2s ease-in-out infinite}@keyframes scKick{0%,100%{translate:0 0}50%{translate:-30px -22px}}
+.sc-fan{animation:scJump .7s ease-in-out infinite}@keyframes scJump{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.sc-flash{animation:scFl 1.2s steps(1) infinite;opacity:0}@keyframes scFl{0%,85%{opacity:0}86%,92%{opacity:1}93%,100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -1399,7 +1421,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 137</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 138</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6560,6 +6582,46 @@ function rsmRunAnim(){const A=RSMANIM;RSMANIM=null;if(!A)return;const me=documen
       if(A.season!=null){const S2=RSSEAS[A.season],o=document.createElement('div');o.className='rsm-sban';o.innerHTML=`<div><small>SAISON ${A.season+1}</small><b>${S2.ic} ${esc(S2.t)}</b><i>${esc(rsTx(S2.d))}</i></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}return}
     const p=A.path[i];me.style.left=(p.x/RSMW*100).toFixed(2)+'%';me.style.top=(p.y-62)+'px';i++;setTimeout(step,430)};setTimeout(step,650)}
 render=(f=>function(){const r=f.apply(this,arguments);if(RSMANIM&&S&&S.mode==='ut'&&UTSPL==='rs')setTimeout(rsmRunAnim,120);return r})(render);
+
+/* ===== v138: Animierte Story-Bilder (GIF-artig, SVG + CSS) ===== */
+const RSSC=[
+ ['ball',/Goldene[nr]? Ball|Ball gehört|auf der Bühne/i],
+ ['trophy',/Meister|Pokal|gewinnt|gewonnen|Konfetti|GEWINNT|Titel|Scudetto|AUFSTIEG|Aufstieg|steigt|Klassenerhalt|KLASSENERHALT/],
+ ['injury',/Verletz|Achilles|Diagnose|Kreuzband|Krankenhaus|Reha|Ferse|Dr\.|Arzt|Wunder/],
+ ['plane',/Transfer|Wechsel|wechsle|Vertrag|Millionen|Mailand|Lumbardia|England ruft|Italien|Premier League|nach Frankreich|Frankreich\?|will dich|zurückkommst|Amerika|Profivertrag|Rekord/],
+ ['flag',/Nationaltrainer|Nationalteam|Black Stars|Nationaltrikot|WM|Weltmeisterschaft|Afrika-Cup|Länderspiel|Kapitän|Binde|Turnier/],
+ ['phone',/Anruf|angerufen|Telefon|Videocall|Nachricht|Sprachnachricht|am Telefon/],
+ ['home',/Zuhause|nach Hause|Heimkehr|Tema|Accra|Heimweh|zurück|Mama|Nana|Kenkey|Ruhrtal|Bolzplatz/],
+ ['crowd',/Debüt|Stadion|ausverkauft|Fans|Hymne|Finale|Tribüne|Party|feier/i]];
+function rsSceneKey(lines,i){for(let j=i;j>=0;j--){const t=lines[j]&&lines[j][1]||'';for(const [k,re] of RSSC)if(re.test(t))return k}for(const l of lines){for(const [k,re] of RSSC)if(re.test(l[1]||''))return k}return null}
+function rsScene(k){if(!k)return'';const n=RSH[rsS().h]&&RSH[rsS().h][1],fl=n==='GHA'?['#ce1126','#fcd116','#006b3f']:n==='ESP'?['#c8102e','#ffd23f','#c8102e']:n==='ITA'?['#1f8a3a','#ffffff','#c8102e']:n==='ENG'?['#ffffff','#c8102e','#ffffff']:['#111111','#dd0000','#ffce00'],kit=(rsClubNow()||{}).kit||['#ffd23f','#111'];
+  const W=(inner,bg)=>`<div class="rssc rssc-${k}"><svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice">${bg||''}${inner}</svg></div>`;
+  switch(k){
+  case'plane':return W(`<g class="sc-cl1"><ellipse cx="60" cy="40" rx="26" ry="9" fill="#fff" opacity=".9"/><ellipse cx="78" cy="36" rx="16" ry="8" fill="#fff" opacity=".9"/></g><g class="sc-cl2"><ellipse cx="230" cy="90" rx="30" ry="10" fill="#fff" opacity=".8"/></g>
+   <path class="sc-trail" d="M-20 100 Q120 60 320 30" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 8" fill="none" opacity=".8"/><g class="sc-plane"><path d="M0 0 L46 -4 Q56 -4 58 0 Q56 4 46 4 L0 4Z" fill="#f4f6f9"/><path d="M20 -2 L8 -20 L16 -20 L34 -2Z M20 3 L8 20 L16 20 L34 3Z M2 -1 L-6 -12 L0 -12 L8 -1Z" fill="#c9d3df"/><circle cx="50" cy="0" r="2.4" fill="#2b5f9e"/>${[0,1,2,3].map(i=>`<circle cx="${28+i*5}" cy="-.5" r="1.3" fill="#2b5f9e"/>`).join('')}</g>`,'<rect width="300" height="130" fill="url(#scsky)"/><defs><linearGradient id="scsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa3e8"/><stop offset="1" stop-color="#bfe3ff"/></linearGradient></defs>');
+  case'trophy':return W(`${[...Array(26)].map((_,i)=>`<rect class="sc-cf" x="${(i*37)%300}" y="-10" width="5" height="9" fill="${['#ffd23f','#d4ff3a','#ff5a5a','#5ad1ff','#ffffff'][i%5]}" style="animation-delay:${(i%9)*.18}s;animation-duration:${1.6+(i%4)*.3}s"/>`).join('')}
+   <g class="sc-tro" transform="translate(150 70)"><path d="M-24 -40 H24 V-18 Q24 6 0 10 Q-24 6 -24 -18Z" fill="#ffd23f" stroke="#b88a00" stroke-width="2"/><path d="M-24 -34 Q-42 -34 -38 -18 Q-34 -6 -22 -8 M24 -34 Q42 -34 38 -18 Q34 -6 22 -8" stroke="#ffd23f" stroke-width="5" fill="none"/><rect x="-5" y="10" width="10" height="14" fill="#e0b000"/><rect x="-18" y="24" width="36" height="9" rx="2" fill="#7a5500"/><path class="sc-shine" d="M-14 -34 L-6 -34 L-16 0 L-22 -4Z" fill="#fff8c8" opacity=".7"/></g>
+   ${[[90,40],[210,36],[118,104],[188,100]].map(([x,y],i)=>`<g class="sc-spark" style="animation-delay:${i*.3}s" transform="translate(${x} ${y})"><path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z" fill="#fff6b0"/></g>`).join('')}`,'<rect width="300" height="130" fill="#1b2340"/><circle cx="150" cy="70" r="70" fill="#ffd23f" opacity=".14"/>');
+  case'ball':return W(`<g class="sc-gb" transform="translate(150 66)"><circle r="34" fill="url(#scgold)" stroke="#a87b00" stroke-width="2"/><path d="M0 -12 l11 8 -4 13 h-14 l-4 -13Z" fill="#a87b00" opacity=".6"/><path class="sc-shine" d="M-22 -18 Q-10 -30 6 -28" stroke="#fffbe0" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+   ${[...Array(10)].map((_,i)=>`<g class="sc-spark" style="animation-delay:${i*.2}s" transform="translate(${60+(i*53)%190} ${20+(i*37)%95})"><path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5Z" fill="#fff"/></g>`).join('')}<defs><radialGradient id="scgold" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c79400"/></radialGradient></defs>`,'<rect width="300" height="130" fill="#120f24"/><circle cx="150" cy="66" r="90" fill="#ffd23f" opacity=".12"/>');
+  case'injury':return W(`<path class="sc-ecg" d="M0 70 H90 L100 70 L108 40 L118 100 L126 58 L132 70 H300" stroke="#5aff9a" stroke-width="3" fill="none" stroke-linejoin="round"/><g transform="translate(240 36)"><rect x="-12" y="-4" width="24" height="8" fill="#ff5a5a"/><rect x="-4" y="-12" width="8" height="24" fill="#ff5a5a"/></g>
+   <g class="sc-heart" transform="translate(52 34)"><path d="M0 8 C-14 -4 -6 -14 0 -6 C6 -14 14 -4 0 8Z" fill="#ff5a5a"/></g>`,'<rect width="300" height="130" fill="#0d1b1f"/><path d="M0 30 H300 M0 60 H300 M0 90 H300 M50 0 V130 M100 0 V130 M150 0 V130 M200 0 V130 M250 0 V130" stroke="#163338" stroke-width="1"/>');
+  case'flag':return W(`<rect x="70" y="14" width="4" height="110" fill="#d8dde3"/><g class="sc-flag"><path d="M74 16 Q120 6 170 16 T266 16 V46 Q218 36 170 46 T74 46Z" fill="${fl[0]}"/><path d="M74 46 Q120 36 170 46 T266 46 V76 Q218 66 170 76 T74 76Z" fill="${fl[1]}"/><path d="M74 76 Q120 66 170 76 T266 76 V106 Q218 96 170 106 T74 106Z" fill="${fl[2]}"/>${n==='GHA'?'<path d="M170 50 l4 11 h11 l-9 7 3 11 -9 -7 -9 7 3 -11 -9 -7 h11Z" fill="#111" transform="translate(0 4)"/>':''}</g>`,'<rect width="300" height="130" fill="#20324f"/>');
+  case'phone':return W(`<g class="sc-ph" transform="translate(150 66)"><rect x="-26" y="-48" width="52" height="96" rx="9" fill="#1b1f27" stroke="#5b6372" stroke-width="2"/><rect x="-21" y="-38" width="42" height="74" rx="3" fill="#2a8cff"/><circle cy="-12" r="11" fill="#fff" opacity=".9"/><path d="M-6 -14 a6 6 0 0 1 12 0" stroke="#2a8cff" stroke-width="2" fill="none"/><rect x="-14" y="10" width="28" height="9" rx="4.5" fill="#3ddc84"/></g>
+   ${[0,1,2].map(i=>`<path class="sc-wave" style="animation-delay:${i*.25}s" d="M${190+i*12} 46 q10 20 0 40" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path class="sc-wave" style="animation-delay:${i*.25}s" d="M${110-i*12} 46 q-10 20 0 40" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('')}`,'<rect width="300" height="130" fill="#14243f"/>');
+  case'home':{const gh=n==='GHA'||RSCUR===RSCAR[2];return W(`<g class="sc-sun"><circle cx="246" cy="30" r="16" fill="#ffd54a"/></g><rect y="96" width="300" height="34" fill="${gh?'#c97a45':'#5fa64d'}"/>
+   <g transform="translate(110 96)"><rect x="-34" y="-36" width="68" height="36" fill="${gh?'#e8d3a8':'#c96b4f'}"/><path d="M-40 -36 L0 -64 L40 -36Z" fill="${gh?'#8a9aa8':'#7a3a2a'}"/><rect x="-8" y="-20" width="16" height="20" fill="#5b3a26"/><rect class="sc-win" x="14" y="-28" width="12" height="10" fill="#ffe082"/><rect class="sc-win" x="-26" y="-28" width="12" height="10" fill="#ffe082" style="animation-delay:.6s"/></g>
+   ${gh?'<g class="sc-palm" transform="translate(210 100)"><path d="M0 0 Q4 -28 -2 -56" stroke="#7a5230" stroke-width="6" fill="none"/><path d="M-2 -56 q-20 -6 -30 8 M-2 -56 q20 -8 30 6 M-2 -56 q-6 -18 -20 -20 M-2 -56 q8 -18 22 -18" stroke="#2f8a3a" stroke-width="7" fill="none" stroke-linecap="round"/></g>':'<g transform="translate(220 96)"><path d="M0 0 L8 -46 L16 0 M3 -16 L13 -16" stroke="#33373d" stroke-width="3" fill="none"/><circle cx="8" cy="-48" r="6" fill="none" stroke="#33373d" stroke-width="3"/></g>'}
+   <g class="sc-kid" transform="translate(170 110)"><circle r="5" fill="#fff" stroke="#222" stroke-width="1"/></g>`,`<rect width="300" height="130" fill="${gh?'#ffcf8a':'#8fd0ff'}"/>`)}
+  case'crowd':return W(`${[...Array(3)].map((_,r)=>[...Array(16)].map((_,i)=>`<g class="sc-fan" style="animation-delay:${((i*7+r*3)%10)*.09}s" transform="translate(${i*20+(r%2)*10} ${72+r*20})"><rect x="-6" y="-14" width="12" height="16" rx="4" fill="${(i+r)%3?kit[0]:kit[1]}"/><circle cy="-18" r="5" fill="${['#c68a5b','#8d5a3b','#e0b48c','#6b4430'][(i+r)%4]}"/></g>`).join('')).join('')}
+   ${[40,150,260].map((x,i)=>`<circle class="sc-flash" style="animation-delay:${i*.4}s" cx="${x}" cy="${30+i*6}" r="4" fill="#fff"/>`).join('')}`,'<rect width="300" height="130" fill="#0e1424"/><path d="M0 10 L60 0 L60 14 L0 24Z M240 0 L300 10 L300 24 L240 14Z" fill="#fff6b0" opacity=".25"/>')}return''}
+/* Story im Spiel mit Bild */
+r3Story=function(lines,done){lines=lines.map(([k,t])=>[k,rsTx(t)]);let i=0;const show=()=>{if(i>=lines.length)return done();const [k,t]=lines[i],s=RSPK[k]||['💬',''],nm=k==='me'?esc(RSH[rsS().h][0]):esc(s[1]);
+  rsOv(`<div class="rs-story">${rsScene(rsSceneKey(lines,i))}<div class="rs-sp ${k==='me'?'me':''}"><span class="rs-av">${s[0]}</span><div><b>${nm}</b><p>${esc(t)}</p></div></div><div class="rs-sbtn"><button class="chip" id="rssk">Überspringen</button><button class="chip on" id="rsnx2">${i<lines.length-1?'Weiter ›':'Los geht’s ›'}</button></div><div class="rs-dots">${lines.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div>`);
+  document.getElementById('rsnx2').onclick=()=>{i++;show()};document.getElementById('rssk').onclick=()=>{i=lines.length;show()}};show()};
+/* Story auf der Map mit Bild */
+rsmStory=function(si){const S2=RSSEAS[si],e=(S2.end||(si===0&&typeof RS1END!=='undefined'?RS1END:[])).map(([k,t])=>[k,rsTx(t)]);let i=0;const show=()=>{if(i>=e.length)return;const [k,t]=e[i],s=RSPK[k]||['💬',''],nm=k==='me'?RSH[rsS().h][0]:s[1];
+  modal(`${rsScene(rsSceneKey(e,i))}<div class="rs-sp ${k==='me'?'me':''}" style="margin:6px 0"><span class="rs-av">${s[0]}</span><div><b>${esc(nm)}</b><p>${esc(t)}</p></div></div><p class="lbl" style="text-align:center">${i+1} / ${e.length} · Saison ${si+1}</p>`,[[i<e.length-1?'Weiter ›':'Fertig',()=>{i++;show()},'pri'],['Schließen',null]])};show()};
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
