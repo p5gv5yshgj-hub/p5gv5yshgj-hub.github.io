@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T22:17:43.401Z",
+ "updated": "2026-12-12T23:24:44.366Z",
  "results": [
   {
    "id": "518514",
@@ -186,24 +186,24 @@
    "s2": 3,
    "done": true,
    "winner": "Beau Greaves",
-   "next": "Runde 2: Clemens oder Cuming (ab So., 20.12.)"
+   "next": "Runde 2: Gabriel Clemens (ab So., 20.12.)"
   },
   {
    "id": "518521",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "23:30",
+   "timeBerlin": "23:28",
    "p1": "Gabriel Clemens",
    "p1Rank": 43,
    "p1Country": "DE",
-   "s1": 0,
+   "s1": 3,
    "p2": "Mal Cuming",
    "p2Rank": null,
    "p2Country": "AU",
-   "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "s2": 2,
+   "done": true,
+   "winner": "Gabriel Clemens",
+   "next": "Runde 2: Beau Greaves (ab So., 20.12.)"
   },
   {
    "id": "518517",
