@@ -1,5 +1,56 @@
 [
   {
+    "id": "2026-12-12",
+    "date": "2026-12-12",
+    "kind": "Tageszusammenfassung",
+    "title": "Greaves schockt Wade, Clemens zittert weiter",
+    "teaser": "Beau Greaves fegt James Wade mit 3:0 von der Bühne, Gabriel Clemens rettet sich mit Bull-Finish ins 3:2. Nächster Gegner: Greaves.",
+    "pushTitle": "Tageszusammenfassung · Sa, 12.12.",
+    "highlights": [
+      {
+        "icon": "trophy",
+        "title": "Greaves schreibt Geschichte",
+        "text": "Mit 94,81 Schnitt und sechs 180ern schlägt Beau Greaves den an acht gesetzten James Wade 3:0. Nach Fallon Sherrock ist sie erst die zweite Frau mit einem WM-Sieg, beim letzten Doppel flossen Tränen."
+      },
+      {
+        "icon": "flame",
+        "title": "Clemens im Nervenkrimi",
+        "text": "Mal Cuming gewinnt sechs Legs am Stück und führt 2:1. Clemens kontert im Entscheidungssatz mit einem 152er-Checkout und macht das 3:2 mit 84 Rest übers Bullseye perfekt."
+      },
+      {
+        "icon": "bolt",
+        "title": "Erste 170 des Turniers",
+        "text": "Scott Williams breakt gegen Jeffrey de Zwaan mit dem Big Fish und gewinnt glatt 3:0."
+      },
+      {
+        "icon": "person",
+        "title": "Drayton wirft Menzies raus",
+        "text": "Debütant Jack Drayton schlägt den an 25 gesetzten Cameron Menzies 3:0. Menzies trifft nur 4 von 21 Doppeln."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Sevada wartet auf Littler",
+        "text": "Der US-Amerikaner Adam Sevada dreht gegen Maik Kuivenhoven mit einem 113er-Break im fünften Satz und trifft in Runde 2 auf den Titelverteidiger."
+      }
+    ],
+    "body": [
+      "Der Abend gehörte Beau Greaves. Schon mit 180 und 140 eröffnet, ließ sie James Wade nie ins Match: neun Legs zu drei, sechs Maximums, kein einziges für Wade. Den Schlusspunkt setzte sie mit ihrem sechsten 180er und der Doppel-6. Danach kamen die Tränen.",
+      "Für Gabriel Clemens wurde es deutlich enger als erhofft. Nach glattem erstem Satz kippte das Spiel, Mal Cuming spielte stark und spielte am Ende sogar den höheren Schnitt (92,18 zu 89,86). Im fünften Satz musste Clemens in die Verlängerung, konterte Cumings 145 mit einem 152er-Checkout und verwandelte den Matchdart ins Bull. In Runde 2 heißt es nun Clemens gegen Greaves.",
+      "Am Nachmittag zitterte sich Wessel Nijman mit 3:2 an Jamai van den Herik vorbei, der neun 180er warf. Im Entscheidungssatz gab Nijman kein Leg ab und trifft nun auf Max Hopp. Callan Rydz beendete den Widerstand von Kaya Baysal mit einem 132er-Checkout über zwei Bulls, Niels Zonneveld spielte trotz Erkältung mit 97,73 den besten Schnitt des Tages und sieben 180er gegen Gary Mawson.",
+      "Am Sonntag geht es um 13:45 Uhr mit Ian White gegen Kam Weng Cheng los, um 16:45 Uhr spielt Chris Dobey gegen Cor Dekker. Am Abend ist um 21:15 Uhr Lukas Wenig gegen Vicky Pruim dran, um 22:15 Uhr steigt Gian van Veen gegen Fred Krueger ein, und um 23:15 Uhr beschließt Gary Anderson gegen Jurjen van der Velde den Tag."
+    ],
+    "results": [
+      "Williams 3:0 De Zwaan",
+      "Drayton 3:0 Menzies",
+      "Rydz 3:0 Baysal",
+      "Nijman 3:2 Van den Herik",
+      "Sevada 3:2 Kuivenhoven",
+      "Zonneveld 3:0 Mawson",
+      "Greaves 3:0 Wade",
+      "Clemens 3:2 Cuming"
+    ]
+  },
+  {
     "id": "2026-12-11",
     "date": "2026-12-11",
     "kind": "Tageszusammenfassung",
