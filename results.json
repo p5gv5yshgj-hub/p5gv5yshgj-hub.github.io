@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T14:22:59.660Z",
+ "updated": "2026-12-12T15:22:32.078Z",
  "results": [
   {
    "id": "518514",
@@ -107,24 +107,24 @@
    "id": "518525",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "15:35",
+   "timeBerlin": "15:32",
    "p1": "Callan Rydz",
    "p1Rank": 42,
    "p1Country": "GB-ENG",
-   "s1": 0,
+   "s1": 3,
    "p2": "Kaya Baysal",
    "p2Rank": null,
    "p2Country": "TR",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Callan Rydz",
+   "next": "Runde 2: Aspinall oder van Schie (ab So., 20.12.)"
   },
   {
    "id": "518572",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "16:35",
+   "timeBerlin": "16:25",
    "p1": "Wessel Nijman",
    "p1Rank": 11,
    "p1Country": "NL",
@@ -158,7 +158,7 @@
    "id": "518554",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "21:45",
+   "timeBerlin": "21:15",
    "p1": "Niels Zonneveld",
    "p1Rank": 26,
    "p1Country": "NL",
