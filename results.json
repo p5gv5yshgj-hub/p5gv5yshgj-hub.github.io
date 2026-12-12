@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T20:31:03.222Z",
+ "updated": "2026-12-12T21:20:50.383Z",
  "results": [
   {
    "id": "518514",
@@ -158,24 +158,24 @@
    "id": "518554",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "21:25",
+   "timeBerlin": "21:37",
    "p1": "Niels Zonneveld",
    "p1Rank": 26,
    "p1Country": "NL",
-   "s1": 0,
+   "s1": 3,
    "p2": "Gary Mawson",
    "p2Rank": null,
    "p2Country": "US",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Niels Zonneveld",
+   "next": "Runde 2: Razma oder Nebrida (ab So., 20.12.)"
   },
   {
    "id": "518520",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "22:25",
+   "timeBerlin": "22:35",
    "p1": "James Wade",
    "p1Rank": 8,
    "p1Country": "GB-ENG",
@@ -192,7 +192,7 @@
    "id": "518521",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "23:25",
+   "timeBerlin": "23:35",
    "p1": "Gabriel Clemens",
    "p1Rank": 43,
    "p1Country": "DE",
