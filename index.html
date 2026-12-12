@@ -478,6 +478,8 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .rsl-s{margin-bottom:10px}.rsl-s>b{display:block;font-size:13px;margin-bottom:5px}.rsl-g{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rsl-c i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(255,255,255,.4)}
 .rsl-c.lk{opacity:.45}.rsl-c small{font-size:10px}.rsl-num{font:italic 800 22px 'Barlow Condensed';min-width:34px;text-align:center}
 .rsg-row{display:flex;align-items:center;gap:6px;margin:8px 0 4px}.rsg-row .lbl{margin-right:4px}
+.gan .gty{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(7,9,14,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 13px/1.2 'Barlow Condensed',system-ui;letter-spacing:.06em;animation:gtyin .35s ease-out both;z-index:3}
+@keyframes gtyin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1347,7 +1349,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 131</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 132</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6118,6 +6120,57 @@ function r3Dirt(sc){const T=THREE,L=R3L,M=(c,r)=>new T.MeshStandardMaterial({col
 r3Stadium=(f=>function(sc){if(R3L.venue==='dirt')return r3Dirt(sc);return f(sc)})(r3Stadium);
 r3GrassInit=(f=>function(R){if(R3L.venue==='dirt')return;return f(R)})(r3GrassInit);
 r3Init=(f=>function(){f();const R=R3;if(R&&R3L.venue==='dirt'&&!R3L.night){try{R.sc.fog&&R.sc.fog.color&&R.sc.fog.color.set(0xe8c9a0);if(R.sc.background&&R.sc.background.isColor)R.sc.background.set(0xf0d6a8);R.sun.color.set(0xffe3b8)}catch(_){}}})(r3Init);
+
+/* ===== v132: Großchance – eigene Animation für Wucht, Schlenzer, Ausspielen und Querpass ===== */
+let UTGTY=null;
+utResO=(f=>function(sh,mate,k,p){UTGTY=k;try{return f(sh,mate,k,p)}finally{UTGTY=null}})(utResO);
+function utGFig(x,y,c,sc,cls){const sk='#c68a5b';return `<g class="${cls||''}" transform="translate(${x} ${y}) scale(${sc})"><path d="M-5 0 L-9 34 M5 0 L9 34" stroke="#151515" stroke-width="6" stroke-linecap="round"/><rect x="-10" y="-30" width="20" height="32" rx="6" fill="${c}"/><path d="M-9 -26 L-17 -6 M9 -26 L17 -6" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/><circle cx="0" cy="-37" r="7" fill="${sk}"/></g>`}
+goalAnim=(f=>function(ours,title,name,o={}){const ty=UTGTY;UTGTY=null;
+  if(ty==='p'&&o.save)o={...o,save:0,wide:1,nojump:1};
+  const r=f(ours,title,name,o);if(!ty||!r)return r;
+  try{const host=document.querySelector('.stad'),d=host?host.lastElementChild:document.querySelector('.gan.gfix:last-of-type');if(!d||!d.classList.contains('gan'))return r;
+   const st=d.querySelector('style'),css=st.textContent,m=/@keyframes (g\d+)b\{0%\{[^}]*\}50\.0%\{transform:translate\(([-\d.]+)px,([-\d.]+)px\) scale\(\.82\) rotate\(([-\d.]+)deg\)\}/.exec(css);if(!m)return r;
+   const id=m[1],tx=+m[2],ty2=+m[3],rot=+m[4],dur=parseFloat(d.style.getPropertyValue('--gd2'))||2600,svg=d.querySelector('svg'),root=svg.querySelector(':scope>g'),ball=[...root.children].find(e=>(e.getAttribute('style')||'').includes(id+'b '));if(!ball)return r;
+   let cols=['#ffd23f','#e8e8e8'];try{cols=kitCols()}catch(e){}const our=M.u===0?cols[0]:cols[1],opp=M.u===0?cols[1]:cols[0],GOAL=!o.save&&!o.wide&&!o.post&&!o.bar&&!o.over;
+   const lerp=(a,b,u)=>a+(b-a)*u,ease=u=>1-Math.pow(1-u,2.2),stop=(pc,x,y,s,rt)=>`${pc.toFixed(1)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)}) rotate(${rt.toFixed(0)}deg)}`;
+   let add='',extra='',pre='';const setB=(stops,tf)=>{const re=new RegExp('@keyframes '+id+'b\\{0%\\{[^}]*\\}');add+=css.match(re)?'':'';st.textContent=st.textContent.replace(re,`@keyframes ${id}b{${stops}`);ball.style.animationTimingFunction=tf||'linear'};
+   if(ty==='s'){/* Wucht: schnurgerade, Geisterbälle als Tempo-Spur, Einschlag-Ring, Netz beult stark aus */
+    let s='';for(let i=0;i<=10;i++){const u=i/10,e=1-Math.pow(1-u,3.4);s+=stop(i*5,lerp(200,tx,e),lerp(330,ty2,e),lerp(3.6,.82,e),rot*e)}setB(s.replace(/^0\.0%/,'0%'));
+    [.55,.38,.24,.13].forEach((op,i)=>{const g=ball.cloneNode(true);g.style.animationDelay=(i+1)*22+'ms';g.style.opacity=op;g.style.animationFillMode='both';g.classList.add('ghost');root.insertBefore(g,ball);g.setAttribute('data-gh',1)});
+    add+=`@keyframes ${id}gh{0%,46%{opacity:1}54%,100%{opacity:0}}#${id}x .ghost{animation-name:${id}b,${id}gh!important;animation-duration:${dur}ms,${dur}ms!important}`;
+    add+=`@keyframes ${id}ring{0%,49%{opacity:0;transform:scale(.3)}52%{opacity:.95;transform:scale(1)}70%{opacity:0;transform:scale(${GOAL?8:5})}100%{opacity:0}}`;
+    extra+=`<g transform="translate(${tx} ${ty2})"><circle r="6" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" style="opacity:0;animation:${id}ring ${dur}ms linear forwards"/></g>`;
+    if(GOAL)add+=`@keyframes ${id}n{0%,50%{transform:none}53%{transform:scale(1.16,1.13)}60%{transform:scale(.95,.96)}67%{transform:scale(1.05,1.04)}76%{transform:scale(.99)}84%,100%{transform:none}}`;
+    pre='💥 WUCHT'}
+   else if(ty==='c'){/* Schlenzer: Ball startet außen am Pfosten vorbei und dreht sich ins Eck, gepunktete Flugkurve */
+    const dir=tx<200?-1:1,cx=tx+dir*120,cy=ty2+90,pt=u=>{const a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u;return[a*200+b*cx+c*tx,a*330+b*cy+c*ty2]};let s='';
+    for(let i=0;i<=14;i++){const u=i/14,e=lerp(u,ease(u),.55),[x,y]=pt(e);s+=stop(i/14*50,x,y,lerp(3.6,.82,e),rot*1.8*u)}setB(s.replace(/^0\.0%/,'0%'));
+    let dP=`M200 330`;for(let i=1;i<=24;i++){const [x,y]=pt(i/24);dP+=` L${x.toFixed(1)} ${y.toFixed(1)}`}
+    add+=`@keyframes ${id}cv{0%{stroke-dashoffset:520;opacity:.9}50%{stroke-dashoffset:0;opacity:.9}75%,100%{stroke-dashoffset:0;opacity:0}}`;
+    extra+=`<path d="${dP}" fill="none" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="520" style="stroke-dashoffset:520;animation:${id}cv ${dur}ms linear forwards;filter:drop-shadow(0 0 3px #ffd23f)"/><path d="${dP}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 6" opacity=".7" style="animation:${id}cv ${dur}ms linear forwards"/>`;
+    pre='🌀 SCHLENZER'}
+   else if(ty==='d'){/* Ausspielen: Verteidiger rutscht in die falsche Richtung, Ball wird mit einem Haken vorbeigelegt, dann kurz und flach abgeschlossen */
+    const fake=tx<200?1:-1;const pts=[[0,200,330,3.6],[10,200+fake*30,312,3.3],[18,200+fake*40,306,3.15],[26,200-fake*38,300,3.0],[34,200-fake*50,292,2.8]];let s='';
+    pts.forEach(([pc,x,y,sc])=>s+=stop(pc,x,y,sc,pc*6));for(let i=1;i<=4;i++){const u=i/4,e=ease(u);s+=stop(34+u*16,lerp(200-fake*50,tx,e),lerp(292,ty2,e),lerp(2.8,.82,e),rot*e)}setB(s.replace(/^0\.0%/,'0%'));
+    add+=`@keyframes ${id}df{0%{transform:translate(200px,182px) scale(1.6);opacity:0}6%{opacity:1;transform:translate(200px,182px) scale(1.6)}20%{transform:translate(${200+fake*18}px,184px) scale(1.6) rotate(0)}32%{transform:translate(${200+fake*60}px,196px) scale(1.6) rotate(${fake*55}deg)}46%{transform:translate(${200+fake*78}px,206px) scale(1.6) rotate(${fake*80}deg);opacity:1}56%,100%{transform:translate(${200+fake*82}px,208px) scale(1.6) rotate(${fake*82}deg);opacity:0}}
+     @keyframes ${id}hk{0%,22%{opacity:0;transform:translate(${200-fake*40}px,150px) scale(.6)}27%{opacity:1;transform:translate(${200-fake*40}px,150px) scale(1.15)}40%{opacity:1;transform:translate(${200-fake*40}px,150px) scale(1)}48%,100%{opacity:0}}`;
+    extra=`<g style="animation:${id}df ${dur}ms ease-out forwards;opacity:0">${utGFig(0,0,opp,1)}</g>`+extra+`<g style="opacity:0;animation:${id}hk ${dur}ms ease-out forwards"><text x="0" y="0" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="16" fill="#ffd23f" stroke="#000" stroke-width=".6">HAKEN!</text></g>`;
+    pre='⚡ AUSGESPIELT'}
+   else if(ty==='p'){/* Querpass: Ball kommt flach von der Seite, Mitspieler schiebt aus kurzer Distanz ein – oder ein Verteidiger fängt ab */
+    const side=tx<200?1:-1,sx=200+side*260,mx=200-side*30,my=200;let s='';
+    for(let i=0;i<=6;i++){const u=i/6;s+=stop(u*28,lerp(sx,mx,u),lerp(230,my,u)+Math.sin(u*Math.PI)*-4,lerp(1.9,1.35,u),-side*u*720)}
+    if(GOAL||!o.wide){for(let i=1;i<=4;i++){const u=i/4,e=ease(u);s+=stop(28+u*22,lerp(mx,tx,e),lerp(my,ty2,e),lerp(1.35,.82,e),-side*720+rot*e)}setB(s.replace(/^0\.0%/,'0%'))}
+    else{s+=stop(34,mx+side*12,my+6,1.3,-side*800)+stop(44,mx+side*70,my+30,1.5,-side*900)+'52%,100%{transform:translate('+(mx+side*110)+'px,'+(my+44)+'px) scale(1.5);opacity:0}';st.textContent=st.textContent.replace(new RegExp('@keyframes '+id+'b\\{[^@]*\\}\\}'),`@keyframes ${id}b{${s.replace(/^0\.0%/,'0%')}}`);ball.style.animationTimingFunction='linear'}
+    add+=`@keyframes ${id}mt{0%{opacity:0;transform:translate(${mx+side*8}px,${my-32}px) scale(.95)}10%,40%{opacity:1;transform:translate(${mx+side*8}px,${my-32}px) scale(.95)}28%{transform:translate(${mx+side*8}px,${my-33}px) scale(.95) rotate(${-side*8}deg)}55%,100%{opacity:0;transform:translate(${mx+side*8}px,${my-32}px) scale(.95)}}
+     @keyframes ${id}pl{0%{stroke-dashoffset:300;opacity:.85}28%{stroke-dashoffset:0;opacity:.85}45%,100%{opacity:0;stroke-dashoffset:0}}`;
+    extra=`<path d="M${sx} 230 Q ${(sx+mx)/2} ${my+8} ${mx} ${my}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="300" stroke-linecap="round" style="stroke-dashoffset:300;animation:${id}pl ${dur}ms linear forwards"/>`+
+     `<g style="opacity:0;animation:${id}mt ${dur}ms ease-out forwards">${utGFig(0,0,GOAL||!o.wide?our:opp,1)}</g>`+extra;
+    pre=GOAL?'↔️ QUERPASS':'✋ ABGEFANGEN'}
+   if(ty==='p'&&!GOAL){[...root.children].forEach(e=>{const a=e.getAttribute('style')||'';if(a.includes(id+'d '))e.style.display='none';if(a.includes(id+'so '))e.style.animation=`${id}s ${dur}ms ease-in-out forwards`})}
+   d.id=id+'x';const s2=document.createElement('style');s2.textContent=add;d.prepend(s2);
+   if(extra){const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=extra;[...tmp.childNodes].forEach(n=>root.insertBefore(n,ball))}
+   if(pre){const tg=document.createElement('div');tg.className='gty';tg.textContent=pre;d.appendChild(tg)}
+  }catch(e){console.warn('goalAnim-Typ',e)}return r})(goalAnim);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
