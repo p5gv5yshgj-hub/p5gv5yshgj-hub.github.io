@@ -1352,7 +1352,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 133</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 134</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4610,7 +4610,7 @@ function r3Step(dt){const R=R3,b=R.ball,F=R.fly;
   R.P.filter(p=>!p.tm).forEach(p=>{p.spd=0;if(p===R.hold){if(p.path)r3Dribble(p,dt);else p.tyaw=Math.atan2(-p.x*.3,-p.z);return}if(p===R.recv)r3Mv(p,R.rx,R.rz,6.8,dt);else r3Mate(p,dt)});
   // Gegner
   const tg=R.hold?{x:R.hold.x,z:R.hold.z}:{x:b.p.x,z:b.p.z},att=R.P.filter(p=>!p.tm&&p!==R.hold);
-  R.P.filter(p=>p.tm&&!p.gk).forEach(p=>{let tx=p.ox,tz=p.oz,v=R3L.sp*.8;const d=Math.hypot(p.x-tg.x,p.z-tg.z);
+  if(!r3DefAI(dt))R.P.filter(p=>p.tm&&!p.gk).forEach(p=>{let tx=p.ox,tz=p.oz,v=R3L.sp*.8;const d=Math.hypot(p.x-tg.x,p.z-tg.z);
     if(!R.hold&&p.ix!=null&&F&&!F.shot){tx=p.ix;tz=p.iz;v=R3L.sp}else if(p.role==='press'||(R.hold&&d<(R.hold.path?8:4))||(R.st==='loose'&&d<10)){tx=tg.x;tz=tg.z;v=R3L.sp}
     else if(p.role==='mark'){if(!p.m||p.m===R.hold){let bd=1e9;att.forEach(a=>{const q=Math.hypot(a.x-p.ox,a.z-p.oz);if(q<bd){bd=q;p.m=a}})}if(p.m&&p.m!==R.hold){const a=p.m,gl=Math.hypot(a.x,a.z)||1;tx=a.x-a.x/gl*1.5;tz=a.z-a.z/gl*1.5}}
     else{tx=p.ox+(tg.x-p.ox)*.3}
@@ -6217,6 +6217,74 @@ function bkView(){const a=bkAge();modal(`<h2>💾 Spielstand-Sicherung</h2><p>${
 homeView2=(f=>function(){let h=f();const a=bkAge(),has=bkHas(bkData()),warn=has&&(a==null||a>=7);
   h=h.replace('<button class="hm-hof"',`<button class="hm-bk" data-a="bkp" aria-label="Spielstand sichern">💾<small>Sichern</small></button><button class="hm-hof"`);
   if(warn)h=h.replace('<div class="hm-mods">',`<button class="hm-bkr" data-a="bkp">💾 ${a==null?'Noch keine Sicherung':'Letzte Sicherung vor '+a+' Tagen'} – jetzt in iCloud sichern</button><div class="hm-mods">`);return h})(homeView2);
+
+/* ===== v134: Dynamische Gegner-KI (Regel-KI) – Stellen, Absichern, Nachsetzen, Passwege, Blocken, Spielweise & Typen ===== */
+const R3AITY={gr:{n:'Grätscher',pat:.75,sp:1,react:.2,q:.08,foul:.2,cd:1.45},st:{n:'Stratege',pat:2.0,sp:.97,react:.16,q:0,foul:.1,cd:1.75},sp:{n:'Sprinter',pat:1.3,sp:1.13,react:.22,q:-.02,foul:.13,cd:1.6},kt:{n:'Kopfballturm',pat:1.5,sp:.93,react:.26,q:.03,foul:.14,cd:1.6}};
+function r3AiSetup(){const R=R3,L=R3L;if(R.ai){if(R.P.some(p=>p.tm&&!p.gk&&!p.ai)){const pl=R.ai.pool;R.P.forEach(p=>{if(p.tm&&!p.gk&&!p.ai){const ty=pl[Math.floor(Math.random()*pl.length)];p.ai={ty,st:'idle',t:0,px:p.x,pz:p.z,react:R3AITY[ty].react*(1.15-R.ai.df*.35),q:0,tt:0}}});R.ai.pv=null}return R.ai}const D=R.P.filter(p=>p.tm&&!p.gk);let h=7;String((L.t||'')+(L.v||'')+(L.si||0)).split('').forEach(c=>h=(h*31+c.charCodeAt(0))%2147483647);const rr=rsRng(h+1),df=Math.max(0,Math.min(1,((L.sp||4.3)-4.3)/1.4));
+  const txt=((L.story||[]).map(x=>x[1]).join(' ')+' '+(L.d||'')+' '+(L.t||'')).toLowerCase();let style=/press/.test(txt)?'press':/mauer|tief|hinten drin|mauern|steht hinten|zehn mann|verteidig/.test(txt)?'block':L.venue==='training'?'mix':(r=>r<.34?'press':r<.62?'block':'mix')(rr());
+  const pool=df<.25?['gr','st','sp','st']:df<.6?['gr','sp','st','kt','st']:['st','sp','gr','kt','st','sp'];
+  D.forEach(p=>{const ty=pool[Math.floor(rr()*pool.length)];p.ai={ty,st:'idle',t:0,px:p.x,pz:p.z,react:R3AITY[ty].react*(1.15-df*.35),q:0,tt:0}});
+  const cnt={};D.forEach(p=>cnt[p.ai.ty]=(cnt[p.ai.ty]||0)+1);
+  R.ai={pool,style,df,on:!window.R3AIOFF,info:(style==='press'?'Gegner presst hoch':style==='block'?'Gegner steht tief':'Gegner spielt abwartend')+(cnt.sp?' · ⚡ schneller Verteidiger':'')+(cnt.kt?' · 🗼 kopfballstark':''),said:0,cutT:-9,clock:0,pv:null};return R.ai}
+function r3AiTick(dt){const R=R3,h=R.hold,A=r3AiSetup();A.clock+=dt;if(!h)return;
+  const v={x:(h.x-(A.lx??h.x))/Math.max(dt,1e-4),z:(h.z-(A.lz??h.z))/Math.max(dt,1e-4)};A.lx=h.x;A.lz=h.z;const s=Math.hypot(v.x,v.z);A.hs=s;
+  if(s>1.6){const a=Math.atan2(v.x,v.z);if(A.pa!=null&&s>2.5){let da=Math.abs(a-A.pa);if(da>Math.PI)da=2*Math.PI-da;if(da>1.0&&A.clock-A.cutT>.5)A.cutT=A.clock}A.pa=a}
+  A.hv=s>.3?{x:v.x/s,z:v.z/s}:null}
+function r3DefAI(dt){const R=R3,F=R.fly;if(window.R3AIOFF||R.penMode||R3L.pen||R.dctl)return false;const A=r3AiSetup(),b=R.ball,sp=R3L.sp;
+  const D=R.P.filter(p=>p.tm&&!p.gk&&p.role!=='wall');if(!D.length)return false;
+  /* Schuss unterwegs: wer nah an der Schussbahn steht, wirft sich rein */
+  if(F&&F.shot){const vx=b.v.x,vz=b.v.z,vs=Math.hypot(vx,vz)||1,ux=vx/vs,uz=vz/vs;D.forEach(p=>{const dx=p.x-b.p.x,dz=p.z-b.p.z,al=dx*ux+dz*uz,lat=dx*uz-dz*ux;
+      if(al>.5&&al<9&&Math.abs(lat)<2.6&&b.p.y<1.6){r3Mv(p,b.p.x+ux*al,b.p.z+uz*al,sp*1.35,dt);if(!p.blk){p.blk=1;p.slide=.55}}else r3Mv(p,p.x,p.z,0,dt);p.tyaw=Math.atan2(b.p.x-p.x,b.p.z-p.z)});return true}
+  D.forEach(p=>p.blk=0);
+  const h=R.hold;if(!h||h.tm)return false;
+  if(!A.said&&R.st==='hold'){A.said=1;setTimeout(()=>{if(R3===R&&!R.done)r3Say(A.info)},400)}
+  const gl=Math.hypot(h.x,h.z)||1,gx=-h.x/gl,gz=-h.z/gl,inBox=h.z<17.5&&Math.abs(h.x)<21,att=R.P.filter(p=>!p.tm&&p!==h),cutAgo=A.clock-A.cutT;
+  /* Wahrnehmung mit Reaktionszeit */
+  D.forEach(p=>{const k=Math.min(1,dt/p.ai.react);p.ai.px+=(h.x-p.ai.px)*k;p.ai.pz+=(h.z-p.ai.pz)*k;p.ai.beat=p.z>h.z+.7&&Math.abs(p.x-h.x)<9});
+  /* Wer greift an? (mit Trägheit, damit nicht ständig gewechselt wird) */
+  const ok=D.filter(p=>!p.ai.beat&&(p.cool||0)<=0&&p.ai.st!=='down'),dist=p=>Math.hypot(p.x-h.x,p.z-h.z);ok.sort((a,c)=>dist(a)-dist(c));
+  let pr=A.pv&&ok.includes(A.pv)?A.pv:null;if(!pr||(ok[0]&&ok[0]!==pr&&dist(ok[0])<dist(pr)-1.8))pr=ok[0]||null;
+  if(A.pv&&A.pv!==pr&&A.pv.ai.st!=='turn'&&A.pv.ai.st!=='down'){A.pv.ai.st='idle'}A.pv=pr;
+  const sec=ok.find(p=>p!==pr&&dist(p)<10)||null,used=new Set([pr,sec]);
+  /* Passwege und Gegenspieler zuordnen */
+  const lane=new Map();att.forEach(a=>{let best=null,bd=1e9;D.forEach(p=>{if(used.has(p)||p.ai.beat||p.ai.st==='down')return;const d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd){bd=d;best=p}});if(best&&bd<16){used.add(best);lane.set(best,a)}});
+  D.forEach(p=>{const T=R3AITY[p.ai.ty],ai=p.ai;let tx,tz,vv=sp*.85*T.sp;ai.t+=dt;if(p.cool>0){p.spd=0;return}
+    if(ai.st==='down'){ai.t2-=dt;p.spd=0;if(ai.t2<=0){ai.st='idle';ai.t=0}return}
+    if(ai.st==='turn'){ai.t2-=dt;r3Mv(p,p.x+gx*.3,p.z+gz*.3,sp*.3,dt);p.tyaw=Math.atan2(h.x-p.x,h.z-p.z);if(ai.t2<=0){ai.st='idle';ai.t=0}return}
+    if(p===pr){const d=dist(p),cd=T.cd*(A.style==='press'?.92:1)*(inBox?.85:1);
+      if(ai.st==='tk'){tx=h.x;tz=h.z;vv=sp*1.22*T.sp;if(cutAgo<.3&&ai.t>.12&&ai.t<.5){ai.st='down';ai.t2=.9;p.slide=.6;r3Msg('VERLADEN!',1);return}if(ai.t>.6){ai.st='down';ai.t2=.8;p.slide=.5;return}}
+      else{const ct=d<2.8;if(ct&&ai.st!=='contain'){ai.st='contain';ai.t=0}else if(!ct&&ai.st==='contain'&&d>3.6)ai.st='close';
+        tx=ai.px+gx*cd;tz=ai.pz+gz*cd;vv=ai.st==='contain'?Math.min(7,Math.max(sp*T.sp,(A.hs||0)*1.04)):sp*T.sp;
+        if(ai.st==='contain'){/* Ausgetanzt: schneller Haken direkt vor ihm */if(cutAgo<.1&&d<2.1&&A.hs>2.5&&!ai.cutSeen){ai.cutSeen=1;if(Math.random()<.38+(.2-T.react)*2){ai.st='turn';ai.t2=.2+T.react;return}}if(cutAgo>.3)ai.cutSeen=0;
+          const pat=T.pat*(1.55-A.df*.75)*(A.style==='press'?.8:A.style==='block'?1.15:1)*(inBox?.6:1),still=(A.hs||0)<.6,head=A.hv&&((p.x-h.x)*A.hv.x+(p.z-h.z)*A.hv.z)/Math.max(d,.01)>.85&&d<1.7;
+          let q=-1;if(head)q=.68;else if(still&&d<1.9&&ai.t>.5)q=.62;else if(ai.t>pat*.85)q=.56;
+          if(q>0){ai.st='tk';ai.t=0;ai.q=q+T.q+(A.df-.5)*.24}}}}
+    else if(p===sec){const pv=pr||h;if(A.style==='press'&&dist(p)<7){const sx=-gz,sz=gx,sd=((p.x-h.x)*sx+(p.z-h.z)*sz)>=0?1:-1;tx=h.x+sx*sd*1.7+gx*.7;tz=h.z+sz*sd*1.7+gz*.7;vv=sp*.95*T.sp}
+      else{tx=pv.x+gx*2.6;tz=pv.z+gz*2.6;if(!pr){tx=h.x+gx*4;tz=h.z+gz*4}vv=sp*.9*T.sp}}
+    else if(ai.beat){tx=h.x+gx*2.2;tz=h.z+gz*2.2;vv=sp*1.06*T.sp}
+    else if(lane.has(p)){const a=lane.get(p);if(ai.ty==='st'||A.style!=='press'){const f=.55;tx=h.x+(a.x-h.x)*f;tz=h.z+(a.z-h.z)*f;const al=Math.hypot(a.x,a.z)||1;tx-=a.x/al*.6;tz-=a.z/al*.6}else{const al=Math.hypot(a.x,a.z)||1;tx=a.x-a.x/al*1.4;tz=a.z-a.z/al*1.4}vv=sp*.9*T.sp}
+    else{if(A.style==='block'){tx=p.ox*.7+h.x*.3;tz=Math.min(Math.max(p.oz,11),18)}else if(A.style==='press'){tx=p.ox+(h.x-p.ox)*.35;tz=p.oz+(h.z-p.oz)*.35}else{tx=p.ox+(h.x-p.ox)*.3;tz=p.oz}vv=sp*.8}
+    if(tz<.8)tz=.8;r3Mv(p,tx,tz,vv,dt);p.tyaw=Math.atan2(h.x-p.x,h.z-p.z)});
+  R.P.filter(p=>p.tm&&!p.gk&&p.role==='wall').forEach(p=>{r3Mv(p,p.ox,p.oz,R3L.sp*.8,dt);p.tyaw=Math.atan2(h.x-p.x,h.z-p.z)});
+  return true}
+/* Zweikampf: nur wer sich wirklich entschieden hat (oder frontal angelaufen wird), geht rein */
+r3Tackle=(f=>function(dt){const R=R3;if(window.R3AIOFF||R.penMode||!R.ai)return f(dt);const h=R.hold,g=R.gk;
+  if(g&&!g.dive&&Math.hypot(g.x-h.x,g.z-h.z)<1.35&&h.z<8)return f(dt);
+  for(const p of R.P){if(!p.tm||p.gk||p.role==='wall'||(p.cool||0)>0||!p.ai)continue;const d=Math.hypot(p.x-h.x,p.z-h.z),A=R.ai,ai=p.ai,T=R3AITY[ai.ty];
+    const head=A.hv&&((p.x-h.x)*A.hv.x+(p.z-h.z)*A.hv.z)/Math.max(d,.01)>.8;if(!(ai.st==='tk'&&d<1.25)&&!(head&&d<.95))continue;
+    p.slide=.7;p.cool=1.3;p.tyaw=Math.atan2(h.x-p.x,h.z-p.z);ai.st='down';ai.t2=1.1;
+    const dbl=R.P.filter(q=>q.tm&&!q.gk&&q!==p&&Math.hypot(q.x-h.x,q.z-h.z)<2.4).length,cut=(A.clock-A.cutT)<.35;
+    const win=Math.max(.18,Math.min(.86,(ai.st==='tk'?ai.q:.62)+dbl*.12-(h.hero?(R.dr||0)*.15:0)-(cut?.3:0)+Math.min(.12,(R.dribD||0)*.006))),foul=T.foul+(h.path?.03:0),r=Math.random();
+    if(r<foul){r3Foul(p,h);return 1}
+    if(r<foul+win){r3Msg('GRÄTSCHE!',1);r3DefCtl(p,dbl?'Gedoppelt – zwei Gegner haben dir den Ball abgenommen.':`Ballverlust! Der ${T.n} hat dir den Ball abgenommen.`);return 1}
+    const b=R.ball,a=Math.atan2(h.x-p.x,h.z-p.z)+(Math.random()-.5)*1.6,s=4+Math.random()*3;R.hold=null;R.st='fly';b.v={x:Math.sin(a)*s,y:1.2,z:Math.cos(a)*s};b.w=0;
+    R.fly={shot:false,from:null,t:.2,P:{x:b.p.x+b.v.x,z:b.p.z+b.v.z},defl:1};r3Msg('GRÄTSCHE!',1);r3Say('Der Ball springt weg – hol ihn dir zurück!');r3PickRecv(R.fly.P);return 1}
+  return 0})(r3Tackle);
+/* Kopfballturm: gewinnt hohe Bälle in seiner Nähe */
+r3Step=(f=>function(dt){const R=R3;if(R&&!window.R3AIOFF){if(R.st==='hold'||R.st==='fly'||R.st==='loose')r3AiTick(dt);const F=R.fly,b=R.ball;
+  if(F&&!F.shot&&F.lob&&!R.done&&!R.dctl&&b.p.y>1.3&&b.p.y<2.7&&F.t>.35){for(const p of R.P){if(!p.tm||p.gk||!p.ai||p.ai.ty!=='kt'||(p.cool||0)>0)continue;if(Math.hypot(p.x-b.p.x,p.z-b.p.z)<1.3){if(Math.random()<.5){p.jump=.5;p.cool=1;r3Msg('KOPFBALL ABGEWEHRT!',1);r3DefCtl(p,'Der Kopfballturm war zuerst am Ball.');return}p.cool=.6}}}}
+  return f(dt)})(r3Step);
+r3Init=(f=>function(){const r=f.apply(this,arguments);if(R3)R3.ai=null;return r})(r3Init);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
