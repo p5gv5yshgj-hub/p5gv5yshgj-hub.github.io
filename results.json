@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T22:52:11.968Z",
+ "updated": "2026-12-12T13:32:17.811Z",
  "results": [
   {
    "id": "518514",
@@ -16,7 +16,7 @@
    "s2": 1,
    "done": true,
    "winner": "Joe Cullen",
-   "next": "Runde 2: Williams oder De Zwaan (ab So., 20.12.)"
+   "next": "Runde 2: Scott Williams (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518573",
@@ -73,18 +73,18 @@
    "id": "518515",
    "round": "Runde 1",
    "dayBerlin": "2026-12-12",
-   "timeBerlin": "13:45",
+   "timeBerlin": "13:49",
    "p1": "Scott Williams",
    "p1Rank": 51,
    "p1Country": "GB-ENG",
-   "s1": 0,
+   "s1": 3,
    "p2": "Jeffrey De Zwaan",
    "p2Rank": 101,
    "p2Country": "NL",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Scott Williams",
+   "next": "Runde 2: Joe Cullen (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518522",
@@ -1084,6 +1084,23 @@
    "p2": "Ben Robb",
    "p2Rank": null,
    "p2Country": "NZ",
+   "s2": 0,
+   "done": false,
+   "winner": null,
+   "next": null
+  },
+  {
+   "id": "518577",
+   "round": "Runde 2",
+   "dayBerlin": "2026-12-20",
+   "timeBerlin": "13:30",
+   "p1": "Joe Cullen",
+   "p1Rank": 32,
+   "p1Country": "GB-ENG",
+   "s1": 0,
+   "p2": "Scott Williams",
+   "p2Rank": 51,
+   "p2Country": "GB-ENG",
    "s2": 0,
    "done": false,
    "winner": null,
