@@ -483,6 +483,33 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .hm-bk{position:absolute;top:10px;left:12px;width:58px;height:58px;border-radius:50%;border:1px solid rgba(120,200,255,.45);background:radial-gradient(circle at 35% 30%,#1f3242,#0b141c);color:#9fd8ff;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;min-height:0;padding:0}
 .hm-bk small,.hm-hof small{font-size:9px;letter-spacing:.04em}
 .hm-bkr{display:block;margin:10px auto 0;max-width:340px;width:calc(100% - 32px);padding:10px 14px;border-radius:12px;border:1px solid rgba(120,200,255,.45);background:rgba(20,40,60,.75);color:#cfeaff;font-weight:700;font-size:13px}
+/* ---- v135 Karriere-Map ---- */
+.rsm{position:relative;margin:-8px -12px 0}
+.rsm-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,rgba(8,12,20,.92),rgba(8,12,20,.6));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rsm-burger{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:22px;padding:0;min-height:0;flex:none}
+.rsm-who{flex:1;min-width:0;line-height:1.1}.rsm-who b{display:block;font:800 18px/1.1 'Barlow Condensed',system-ui;color:#fff;letter-spacing:.02em}.rsm-who small{color:#b9c4d4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.rsm-chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:800;font-size:13px}.rsm-chip.gold{background:linear-gradient(135deg,#ffd23f,#e0a800);color:#1a1405;border:0}
+.rsm-map{position:relative;overflow:hidden}.rsm-svg{position:absolute;left:0;top:0;display:block}
+.rsm-n{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;padding:0;min-height:0;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#4f8df5,#1d4fb8);color:#fff;font:italic 900 24px/1 'Barlow Condensed',system-ui;box-shadow:0 5px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.3);z-index:3;display:flex;align-items:center;justify-content:center}
+.rsm-n.done{background:radial-gradient(circle at 35% 30%,#ffe27a,#e0a800);color:#3a2a00;border-color:#fff7d6}
+.rsm-n.lk{background:radial-gradient(circle at 35% 30%,#8c95a3,#5b6370);border-color:#c9cfd8;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.rsm-n.cur{animation:rsmPulse 1.3s ease-in-out infinite;border-color:#d4ff3a}
+@keyframes rsmPulse{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 0 rgba(212,255,58,.7)}50%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 14px rgba(212,255,58,0)}}
+.rsm-n.tr{width:66px;height:66px;background:radial-gradient(circle at 35% 30%,#59d27a,#1f8a45);font-size:28px}.rsm-n.tr.done{background:radial-gradient(circle at 35% 30%,#7be39a,#2a9a55)}
+.rsm-n.st{width:50px;height:50px;border-radius:12px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#b06bff,#5b2c83);border-color:#ffd23f;font-size:22px}.rsm-n.st>span{transform:rotate(-45deg)}.rsm-n.st .rsm-tt{transform:rotate(-45deg)}
+.rsm-n.st.lk{background:linear-gradient(135deg,#8c95a3,#5b6370);border-color:#c9cfd8}
+.rsm-st{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);display:flex;gap:1px;font-style:normal}.rsm-st b{font-size:15px;color:rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.3)}.rsm-st b.on{color:#ffd23f;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rsm-tt{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;font:700 12px/1.2 system-ui;font-style:normal;color:#fff;background:rgba(8,12,20,.62);padding:4px 8px;border-radius:8px;pointer-events:none}
+.rsm-tt.r{left:64px}.rsm-tt.l{right:64px}
+.rsm-ban{position:absolute;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center;width:86%;max-width:360px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(10,16,28,.88),rgba(30,40,70,.82));border:2px solid #ffd23f;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:2;color:#fff}
+.rsm-ban.lk{border-color:#8c95a3;opacity:.85}.rsm-ban .rsm-ic{font-size:28px}.rsm-ban small{display:block;color:#ffd23f;font:800 11px/1 system-ui;letter-spacing:.12em}.rsm-ban b{display:block;font:italic 900 20px/1.05 'Barlow Condensed',system-ui}.rsm-ban i{display:block;font-style:normal;font-size:11px;color:#c2cbd8}
+.rsm-me{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;overflow:hidden;border:3px solid #d4ff3a;background:#5b2c83;z-index:4;box-shadow:0 4px 10px rgba(0,0,0,.45);animation:rsmBob 1.6s ease-in-out infinite;pointer-events:none}
+.rsm-me svg{width:100%;height:100%}@keyframes rsmBob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+.rsm-menu{position:fixed;inset:0;z-index:60;background:rgba(8,12,22,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 24px}
+.rsm-mp{position:relative;max-width:460px;margin:0 auto;padding:16px;border-radius:18px;background:rgba(14,20,32,.5);border:1px solid rgba(255,255,255,.18)}
+.rsm-x{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;padding:0;min-height:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px;z-index:2}
+.rsm-h{margin:16px 0 8px;font:800 14px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#cfd8e6}.rsm-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rs-tut .rs-tic{font-size:44px;text-align:center;margin:4px 0}
 </style>
 </head>
 <body>
@@ -1352,7 +1379,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 134</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 135</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6286,6 +6313,129 @@ r3Step=(f=>function(dt){const R=R3;if(R&&!window.R3AIOFF){if(R.st==='hold'||R.st
   return f(dt)})(r3Step);
 r3Init=(f=>function(){const r=f.apply(this,arguments);if(R3)R3.ai=null;return r})(r3Init);
 
+/* ===== v135: Rising Star – Karriere-Map (Score-Hero-Stil), ☰-Menü, „Erstes Training“ & Tipps in Saison 1 ===== */
+let RSMENU=false,RSMSC=0;
+const RSMTH={dirt:{a:'#c97a45',b:'#a85a30',road:'#f6dfba',edge:'#7a3d1c'},ruhr:{a:'#6f9a55',b:'#4f7a3c',road:'#efe6cf',edge:'#3c5a2c'},coast:{a:'#7fae70',b:'#5b8c52',road:'#f2ead3',edge:'#3f6a3a'},
+ city:{a:'#6c8796',b:'#4d6674',road:'#eef0f2',edge:'#34505c'},italy:{a:'#c7b16a',b:'#a08a46',road:'#f7eedb',edge:'#6f5d2a'},england:{a:'#5d8160',b:'#3f6244',road:'#e9ece4',edge:'#2c4630'},
+ spain:{a:'#dcb066',b:'#b98a3e',road:'#fbf0d8',edge:'#82602a'},nat:{a:'#3c5f96',b:'#26416e',road:'#eef3fb',edge:'#1a2d4f'}};
+function rsmTheme(S2,si){const c=(S2.club||'')+' '+(S2.d||'');if(S2.nat||/Nationalteam/.test(c))return'nat';if(S2.venue==='dirt'||/Tema/.test(c))return'dirt';if(/Côte/.test(c))return'coast';if(/Lumbardia|Ital/.test(c))return'italy';
+  if(/Mersey|London|Premier/.test(c))return'england';if(/Valmar|Spanien/.test(c))return'spain';if(/Ruhrtal|Glückauf|Ruhrstadt|Kreisliga/.test(c))return'ruhr';return si===0?'ruhr':'city'}
+function rsTrDone(){const r=rsS();if(r.tr)return true;return RSH.some((_,i)=>rsCarStars(i)>0)}
+rsLvOpen=(f=>function(si,li,h){if(si===0&&li===0&&!rsTrDone())return false;return f(si,li,h)})(rsLvOpen);
+/* ---------- Deko (SVG) ---------- */
+const rsmD={
+ palm:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q4 -22 -2 -44" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/>${[[-20,-6],[18,-4],[-14,-16],[14,-18],[0,-22]].map(([a,b])=>`<path d="M-2 -44 Q${a/2} ${-50+b/3} ${a} ${-40+b}" stroke="#2f8a3a" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}</g>`,
+ tree:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-12" width="4" height="12" fill="#6b4a2c"/><circle cy="-20" r="12" fill="#2f7d3a"/><circle cx="-6" cy="-16" r="8" fill="#3c9447"/></g>`,
+ house:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-14" y="-18" width="28" height="18" fill="${c||'#e8d3a8'}"/><path d="M-17 -18 L0 -31 L17 -18Z" fill="#b8573a"/><rect x="-4" y="-10" width="7" height="10" fill="#5b3a26"/><rect x="5" y="-14" width="6" height="5" fill="#bfe3ff"/></g>`,
+ shack:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-16" y="-14" width="32" height="14" fill="#d9c7a3"/><path d="M-19 -14 L19 -17 L19 -13 L-19 -11Z" fill="#8a9aa8"/><rect x="-11" y="-11" width="22" height="5" fill="#ff8f00"/></g>`,
+ zeche:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-22" y="-16" width="22" height="16" fill="#8d4b3a"/><path d="M4 0 L14 -46 L24 0 M8 -18 L20 -18 M10 -30 L18 -30" stroke="#33373d" stroke-width="3" fill="none"/><circle cx="14" cy="-48" r="7" fill="none" stroke="#33373d" stroke-width="3"/><path d="M14 -48 L-14 -16" stroke="#33373d" stroke-width="1.5"/><rect x="-30" y="-34" width="5" height="34" fill="#6d3a2e"/></g>`,
+ stadium:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-10" rx="34" ry="14" fill="#d7dde3"/><ellipse cx="0" cy="-12" rx="25" ry="8" fill="#2f8a3a"/><path d="M-34 -10 Q0 -38 34 -10" stroke="${c||'#c62828'}" stroke-width="4" fill="none"/>${[-30,30].map(a=>`<rect x="${a-1.5}" y="-40" width="3" height="30" fill="#555"/><rect x="${a-5}" y="-44" width="10" height="5" fill="#fff6c8"/>`).join('')}</g>`,
+ tower:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="-50" width="16" height="50" fill="${c||'#566a78'}"/>${[...Array(6)].map((_,i)=>`<rect x="-5" y="${-46+i*8}" width="4" height="4" fill="#ffe9a8"/><rect x="1" y="${-46+i*8}" width="4" height="4" fill="#cfe7ff"/>`).join('')}</g>`,
+ cypress:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-20" rx="5" ry="20" fill="#2f5a2c"/></g>`,
+ hill:(x,y,s,c)=>`<ellipse cx="${x}" cy="${y}" rx="${60*s}" ry="${22*s}" fill="${c||'rgba(0,0,0,.08)'}"/>`,
+ cloud:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity=".85"><circle r="10" fill="#e8eef2"/><circle cx="12" cy="3" r="8" fill="#e8eef2"/><circle cx="-12" cy="4" r="7" fill="#e8eef2"/><path d="M-8 14 l-3 8 M0 14 l-3 8 M8 14 l-3 8" stroke="#9fc3e6" stroke-width="1.5"/></g>`,
+ sun:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="12" fill="#ffd54a"/>${[...Array(8)].map((_,i)=>`<path d="M0 -17 L0 -22" stroke="#ffd54a" stroke-width="3" transform="rotate(${i*45})"/>`).join('')}</g>`,
+ lighthouse:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0 L-4 -40 L4 -40 L6 0Z" fill="#f4f4f4"/><rect x="-5" y="-30" width="10" height="6" fill="#d32f2f"/><rect x="-5" y="-16" width="10" height="6" fill="#d32f2f"/><rect x="-5" y="-48" width="10" height="8" fill="#ffe082"/></g>`,
+ flag:(x,y,s,c)=>{const [a,b,d]=c||['#ce1126','#fcd116','#006b3f'];return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1" y="-40" width="2" height="40" fill="#555"/><rect x="1" y="-40" width="22" height="5" fill="${a}"/><rect x="1" y="-35" width="22" height="5" fill="${b}"/><rect x="1" y="-30" width="22" height="5" fill="${d}"/></g>`}};
+function rsmDeco(th,y0,y1,rr,xAt,S2){const out=[],kit=(S2&&S2.kit)||['#c62828','#fff'],nat=RSH[rsS().h]&&RSH[rsS().h][1];
+  const pick={dirt:['palm','palm','shack','house','palm'],ruhr:['zeche','tree','house','tree','zeche'],coast:['lighthouse','house','tree','tree'],city:['tower','tower','tree','stadium','house'],
+   italy:['cypress','cypress','house','hill','cypress'],england:['house','tree','cloud','tower','tree'],spain:['palm','house','sun','house'],nat:['flag','stadium','flag','tree']}[th];
+  if(th==='coast')out.push(`<rect x="0" y="${y0}" width="58" height="${y1-y0}" fill="#4f9bd0"/>`+[...Array(Math.floor((y1-y0)/40))].map((_,i)=>`<path d="M4 ${y0+20+i*40} q8 -6 16 0 t16 0 t16 0" stroke="#d8f0ff" stroke-width="2" fill="none"/>`).join(''));
+  const n=Math.floor((y1-y0)/70);for(let i=0;i<n;i++){const y=y0+30+i*70+rr()*30,px=xAt(y),side=rr()<.5?-1:1;let x=side<0?14+rr()*58:318+rr()*58;if(Math.abs(x-px)<70)x=px<195?330+rr()*45:15+rr()*45;if(th==='coast'&&x<62)x=330+rr()*45;
+    const k=pick[Math.floor(rr()*pick.length)],s=.75+rr()*.5;out.push(k==='flag'?rsmD.flag(x,y,s,nat==='GHA'?['#ce1126','#fcd116','#006b3f']:['#111','#dd0000','#ffce00']):k==='stadium'?rsmD.stadium(x,y,s,kit[0]):k==='house'?rsmD.house(x,y,s,['#e8d3a8','#f2f2f2','#d9b38c','#cfe0e8'][Math.floor(rr()*4)]):rsmD[k](x,y,s))}
+  return out.join('')}
+/* ---------- Map ---------- */
+const RSMW=390,RSMTR=320,RSMSEA=1280,RSMLV=100;
+function rsmLayout(){const n=RSSEAS.length,H=RSMTR+n*RSMSEA+120,xs=g=>195+108*Math.sin(g*.78+.4),slots=[];
+  slots.push({k:'tr',g:0,y:H-150});RSSEAS.forEach((S2,si)=>{const b=H-RSMTR-si*RSMSEA;slots.push({k:'ban',si,y:b-70,g:1+si*12});for(let li=0;li<10;li++)slots.push({k:'lv',si,li,y:b-180-li*RSMLV,g:2+si*12+li});slots.push({k:'st',si,y:b-1190,g:12+si*12})});
+  slots.forEach(s=>s.x=s.k==='ban'?195:xs(s.g));return {H,slots}}
+function rsmPath(P){if(P.length<2)return'';let d=`M${P[0].x.toFixed(1)} ${P[0].y.toFixed(1)}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],my=(a.y+b.y)/2;d+=` C${a.x.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}return d}
+function rsMapView(){if(S.ut&&!S.ut.own[UTRSC]&&RSH.some((_,i)=>rsCarStars(i)>0)){S.ut.own[UTRSC]=1;save()}rsSync();const r=rsS(),c=rsCar(),n=rsCarStars(),H0=RSH[r.h],p=utRsP(),{H,slots}=rsmLayout(),tr=rsTrDone();
+  /* aktueller Punkt */
+  let cur=null;if(!tr)cur=slots[0];else{for(const s of slots){if(s.k!=='lv')continue;if(rsLvOpen(s.si,s.li)&&!rsLvSt(s.si,s.li)){cur=s;break}}if(!cur){const op=slots.filter(s=>s.k==='lv'&&rsLvOpen(s.si,s.li));cur=op[op.length-1]||slots[0]}}
+  const reach=s=>s.k==='tr'?true:s.k==='ban'?rsSeasonOpen(s.si):s.k==='lv'?rsLvOpen(s.si,s.li):!!c.fin[s.si];
+  /* Hintergrund pro Saison mit fließendem Übergang */
+  let bg='',deco='',defs='';const xAt=y=>{let a=slots[0],b=slots[slots.length-1];for(let i=1;i<slots.length;i++){if(slots[i].y<=y){b=slots[i];a=slots[i-1];break}}const u=(a.y-y)/Math.max(1,a.y-b.y);return a.x+(b.x-a.x)*Math.max(0,Math.min(1,u))};
+  const th0=rsmTheme(RSSEAS[0],0);defs+=`<linearGradient id="rsmg-tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${RSMTH[th0].a}"/><stop offset="1" stop-color="${RSMTH[th0].b}"/></linearGradient>`;
+  bg+=`<rect x="0" y="${H-RSMTR}" width="${RSMW}" height="${RSMTR}" fill="url(#rsmg-tr)"/>`;deco+=rsmDeco(th0,H-RSMTR+20,H-40,rsRng(99),xAt,RSSEAS[0]);
+  RSSEAS.forEach((S2,si)=>{const th=rsmTheme(S2,si),nx=RSSEAS[si+1]?rsmTheme(RSSEAS[si+1],si+1):th,T=RSMTH[th],N=RSMTH[nx],y1=H-RSMTR-si*RSMSEA,y0=y1-RSMSEA;
+    defs+=`<linearGradient id="rsmg${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${N.b}"/><stop offset=".16" stop-color="${T.a}"/><stop offset="1" stop-color="${T.b}"/></linearGradient>`;
+    bg+=`<rect x="0" y="${y0}" width="${RSMW}" height="${RSMSEA+1}" fill="url(#rsmg${si})"/>`;deco+=rsmDeco(th,y0+60,y1-30,rsRng(si*977+13),xAt,S2)});
+  bg+=`<rect x="0" y="0" width="${RSMW}" height="120" fill="${RSMTH[rsmTheme(RSSEAS[RSSEAS.length-1],RSSEAS.length-1)].b}"/>`;
+  /* Weg: komplett gedämpft, erreichbarer Teil hell */
+  const P=slots.map(s=>({x:s.x,y:s.y})),ci=slots.indexOf(cur),pd=rsmPath(P),pr=rsmPath(P.slice(0,ci+1));
+  const road=`<path d="${pd}" stroke="rgba(0,0,0,.25)" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${pd}" stroke="rgba(255,255,255,.35)" stroke-width="18" fill="none" stroke-linecap="round"/>
+   <path d="${pr}" stroke="#f6ecd2" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${pr}" stroke="#d6c39a" stroke-width="2" stroke-dasharray="7 9" fill="none"/>`;
+  /* Punkte */
+  const nodes=slots.map(s=>{const L=`left:${(s.x/RSMW*100).toFixed(2)}%;top:${s.y}px`,ok=reach(s),me=s===cur?' cur':'',tagSide=s.x>195?'l':'r';
+    if(s.k==='tr'){const done=rsTrDone();return `<button class="rsm-n tr${me}${done?' done':''}" style="${L}" data-a="rstr" ${s===cur?'id="rsm-cur"':''}><span>🎓</span><em class="rsm-tt ${tagSide}">Erstes Training${done?' ✓':''}</em></button>`}
+    if(s.k==='ban'){const S2=RSSEAS[s.si];return `<div class="rsm-ban ${ok?'':'lk'}" style="${L}"><span class="rsm-ic">${S2.ic}</span><div><small>SAISON ${s.si+1}</small><b>${esc(S2.t)}</b><i>${esc(rsTx(S2.d))}</i></div></div>`}
+    if(s.k==='st'){const S2=RSSEAS[s.si],e=S2.end||(s.si===0&&typeof RS1END!=='undefined'?RS1END:[]),sp=e[0]&&RSPK[e[0][0]];return `<button class="rsm-n st${ok?'':' lk'}" style="${L}" ${ok?`data-a="rsmst" data-v="${s.si}"`:''}><span>${ok?(sp?sp[0]:'📖'):'📖'}</span><em class="rsm-tt ${tagSide}">${ok?'Story: Saisonende':'Story 🔒'}</em></button>`}
+    const st=rsLvSt(s.si,s.li),Lv=ok?rsLevel(s.si,s.li):null;
+    return `<button class="rsm-n lv${ok?'':' lk'}${st?' done':''}${me}" style="${L}" ${ok?`data-a="utr3p" data-v="${s.si}-${s.li}"`:''} ${s===cur?'id="rsm-cur"':''}><span>${ok?s.li+1:'🔒'}</span>${ok?`<i class="rsm-st">${[1,2,3].map(k=>`<b class="${k<=st?'on':''}">★</b>`).join('')}</i>`:''}${Lv?`<em class="rsm-tt ${tagSide}">${esc(Lv.t)}${Lv.night?' 🌙':''}${Lv.rain?' 🌧️':''}</em>`:''}</button>`}).join('');
+  const head=p&&cur?`<div class="rsm-me" style="left:${(cur.x/RSMW*100).toFixed(2)}%;top:${cur.y-62}px">${utPortrait(p,{c:'#5b2c83',c2:'#ffd23f'},46)}</div>`:'';
+  const top=`<div class="rsm-top"><button class="rsm-burger" data-a="rsmn" aria-label="Menü">☰</button><div class="rsm-who"><b>${esc(H0[0])}</b><small>${esc(rsTx((rsClubNow()||{}).club||''))}</small></div><div class="rsm-chip">⭐ ${n}</div><div class="rsm-chip gold">${String(p?p.r:1).padStart(2,'0')}</div></div>`;
+  return `<div class="rsm">${top}<div class="rsm-map" style="height:${H}px"><svg class="rsm-svg" viewBox="0 0 ${RSMW} ${H}" preserveAspectRatio="none" width="100%" height="${H}"><defs>${defs}</defs>${bg}${deco}${road}</svg>${nodes}${head}</div></div>${RSMENU?rsMenuView():''}`}
+function rsMenuView(){const r=rsS(),c=rsCar(),n=rsCarStars(),h=RSH[r.h],p=utRsP(),nx=rsNextR(n),club=rsClubNow(),an=rsAvgNote(),g=rsGfx(),gc=(v,l)=>`<button class="chip ${g===v?'on':''}" data-a="utrgx" data-v="${v}">${l}</button>`;
+  return `<div class="rsm-menu"><div class="rsm-mp"><button class="rsm-x" data-a="rsmn" aria-label="Schließen">✕</button>
+   <div class="rsc-top2"><div class="rsc-cd">${p?utCard(p,'m'):''}</div><div style="flex:1;min-width:0"><small class="lbl">RISING STAR · KARRIERE</small><h2 style="margin:2px 0">${esc(h[0])}</h2><p class="lbl" style="margin:0">${16+Object.keys(c.fin).length} Jahre · ZM · ${esc(club?rsTx(club.club):'')}</p>
+   <div class="rsc-big">${n}<small> ⭐</small></div><p class="lbl" style="margin:0;font-size:12px">${nx?`Noch ${nx.need} ⭐ bis Wertung ${String(nx.r).padStart(2,'0')}`:'Maximale Wertung erreicht!'}</p>${an!=null?`<p class="lbl" style="margin:4px 0 0">📰 Ø Note ${an.toFixed(1).replace('.',',')}</p>`:''}</div></div>
+   <h3 class="rsm-h">Rising Star wählen</h3><div class="rs-heroes">${RSH.map(([nm,cc],i)=>{const N=utDB().N[utNI(cc)],s=rsCarStars(i);return `<button class="rs-h ${r.h===i?'on':''}" data-a="utrsh" data-v="${i}"><span>${N.f}</span><b>${esc(nm.split(' ')[1])}</b><small>${s?s+'⭐':'neu'}</small></button>`}).join('')}</div>
+   <div class="rsm-btns"><button class="chip on" data-a="utspl" data-v="rsl">👕 Look anpassen</button><button class="chip" data-a="rstr">🎓 Erstes Training</button></div>
+   <h3 class="rsm-h">Grafik</h3><div class="rsg-row">${gc('low','Niedrig')}${gc('mid','Mittel')}${gc('high','Hoch')}</div>
+   <button class="quick" data-a="rsmhub" style="margin-top:14px">← Zurück zum Verein</button></div></div>`}
+rsView=function(){return rsMapView()};
+/* Zur aktuellen Station scrollen, wenn die Map neu geöffnet wird */
+render=(f=>function(){const r=f.apply(this,arguments);try{if(S&&S.mode==='ut'&&UTSPL==='rs'){if(!RSMSC){RSMSC=1;requestAnimationFrame(()=>{const e=document.getElementById('rsm-cur');if(e)e.scrollIntoView({block:'center'})})}}else RSMSC=0}catch(e){}return r})(render);
+r3Quit=(f=>function(){RSMSC=0;return f.apply(this,arguments)})(r3Quit);
+/* Story eines Saisonendes nochmal ansehen (außerhalb des 3D-Spiels) */
+function rsmStory(si){const S2=RSSEAS[si],e=S2.end||(si===0&&typeof RS1END!=='undefined'?RS1END:[]);let i=0;const show=()=>{if(i>=e.length)return;const [k,t]=e[i],s=RSPK[k]||['💬',''],nm=k==='me'?RSH[rsS().h][0]:s[1];
+  modal(`<div class="rs-sp ${k==='me'?'me':''}" style="margin:6px 0"><span class="rs-av">${s[0]}</span><div><b>${esc(nm)}</b><p>${esc(rsTx(t))}</p></div></div><p class="lbl" style="text-align:center">${i+1} / ${e.length} · Saison ${si+1}</p>`,[[i<e.length-1?'Weiter ›':'Fertig',()=>{i++;show()},'pri'],['Schließen',null]])};show()}
+/* ---------- Erstes Training (Tutorial vor Saison 1) ---------- */
+function rsTrLevel(){const h=rsS().h,kofi=RSCUR===RSCAR[2],S0=RSSEAS[0],kit=S0.kit||RSCLUB.kit,mate=(S0.mates&&S0.mates[0])||'Deniz',co=kofi?'ow':'tr';
+  return {t:'Erstes Training',v:'Training',top:'Training',venue:kofi?'dirt':'training',sign:S0.sign,fans:kofi?40:0,kit,okit:rsOKit('Trainingsleibchen',kit),gkr:.75,gks:.55,sp:3.6,tut:1,mate,
+   d:'Lerne in einer Minute die Steuerung: laufen, passen, Doppelpass und schießen.',tm:[{x:-3,z:27,hero:1,num:8},{x:9,z:21,num:9,n:mate}],op:[],
+   s2:['Pass gespielt',S=>S.p>=1],s3:['Doppelpass',S=>S.p>=2],
+   story:[[co,kofi?'Kofi! Bevor du auf den Platz gehst, zeig ich dir die Grundlagen. Ganz ruhig.':'Bevor du in der Mannschaft spielst, zeige ich dir die Grundlagen. Ganz ruhig.'],[co,`Laufen, passen, Doppelpass mit ${mate}, schießen. Mehr brauchst du heute nicht.`]],after:[co,'Gut. Jetzt bist du bereit für die Saison.']}}
+function rsTrStart(){if(R3)return;RSMENU=false;rsSync();const L=rsTrLevel();for(const k in R3L)delete R3L[k];Object.assign(R3L,L,{idx:null,si:0,skip:0});r3Start()}
+const RSTUT=[{t:'Willkommen!',x:'Hier lernst du in einer Minute die Steuerung. Erledige einfach jede Aufgabe – das Spiel wartet auf dich.'},
+ {t:'1 · Laufen',x:'Tippe auf den leuchtenden Kreis. Dein Spieler läuft mit dem Ball dorthin.',ic:'👆'},
+ {t:'2 · Passen',x:'Lege den Finger auf den Ball und ziehe zu {M}. Beim Loslassen kommt der Pass. Längeres Ziehen = festerer Pass.',ic:'➡️'},
+ {t:'3 · Doppelpass',x:'Jetzt hat {M} den Ball. Ziehe von seinem Ball zurück zu dir – so spielst du ihn zurück.',ic:'🔁'},
+ {t:'4 · Schießen',x:'Ziehe vom Ball Richtung Tor. Schnell ziehen = harter Schuss. Im Bogen ziehen = Schlenzer mit Effet. Gib ihm keine Chance!',ic:'🥅'}];
+function rsTutCard(i,done){const R=R3,T=RSTUT[i];R.tutP=1;rsOv(`<div class="rs-card rs-tut"><span class="badge">ERSTES TRAINING</span>${T.ic?`<div class="rs-tic">${T.ic}</div>`:''}<h2>${esc(T.t)}</h2><p>${esc(T.x.replace(/\{M\}/g,R3L.mate||''))}</p><button class="big" id="rstgo">Verstanden</button></div>`);
+  document.getElementById('rstgo').onclick=()=>{rsOv('');R.tutP=0;done&&done()}}
+function rsTutMark(R,on,x,z){if(R.tmk){R.sc.remove(R.tmk);R.tmk=null}if(!on)return;const m=new THREE.Mesh(new THREE.RingGeometry(.8,1.25,40),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,.04,z);R.sc.add(m);R.tmk=m;R.tmx={x,z}}
+function rsTutReset(){const R=R3;if(!R)return;const hero=R.P.find(p=>p.hero),mate=R.P.find(p=>!p.tm&&!p.hero),who=R.tut.i===3?mate:hero;R.done=0;R.fly=null;R.recv=null;R.dctl=null;R.hold=who;R.st='hold';R.ht=0;R.air=0;who.path=null;
+  const g=R.gk;if(g){g.dive=null;g.x=0;g.z=.7;g.slide=0}const m=document.getElementById('r3msg');if(m)m.className='r3-msg';r3Say('Fast! Probier’s gleich nochmal.')}
+/* Tipps in Saison 1 – Story pausiert kurz, ein Tipp pro Level, jeder nur einmal */
+const RSTIPS=[['pen',L=>L.pen,'Elfmeter','Ziehe vom Ball in eine Ecke. Halbhoch in die Ecke ist für den Torwart am schwersten.'],
+ ['fk',L=>L.fk,'Freistoß','Ziehe im Bogen um die Mauer herum. Je stärker die Kurve, desto mehr Effet bekommt der Ball.'],
+ ['ecke',L=>L.corner,'Ecke & Kopfball','Doppeltippe auf einen Mitspieler im Strafraum – der Ball kommt hoch. Während er in der Luft ist, ziehst du direkt aufs Tor: Kopfball oder Volley!'],
+ ['hat',L=>L.hat,'Hattrick','Drei Szenen hintereinander – du musst in jeder treffen.'],
+ ['hoch',L=>(L.tm||[]).length>=3,'Hoher Ball','Doppeltipp auf einen Mitspieler = hoher Ball oder Flanke. Doppeltipp aufs Tor = Lupfer über den Torwart.'],
+ ['haken',L=>(L.op||[]).length>=2,'Verteidiger austricksen','Verteidiger stellen dich und warten auf deinen Fehler. Ein schneller Haken (Tipp zur Seite) direkt vor ihm lässt ihn ins Leere laufen. Bleib nicht stehen – sonst grätscht er.'],
+ ['doppel',L=>(L.tm||[]).length>=2,'Doppelpass','Spiel ab, tippe dann in den freien Raum, damit du losläufst – und lass dir den Ball zurückspielen.'],
+ ['lupfer',()=>true,'Lupfer','Kommt der Torwart weit raus, doppeltippe aufs Tor. Der Ball fliegt über ihn hinweg.'],
+ ['kamera',()=>true,'Kamera','Wische außerhalb des Balls, um die Kamera zu drehen. Zwei Finger = Zoom. ⌖ oben rechts setzt die Kamera zurück.']];
+function rsTipFor(L){const r=rsS();r.tips=r.tips||{};const key=r.h+'-'+L.idx;if(r.tips[key]!=null)return null;const used=new Set(Object.entries(r.tips).filter(([k])=>k.startsWith(r.h+'-')).map(([,v])=>v));for(const t of RSTIPS){if(used.has(t[0]))continue;if(t[1](L)){r.tips[key]=t[0];save();return t}}r.tips[key]='';save();return null}
+r3Step=(f=>function(dt){const R=R3;if(!R)return f(dt);const L=R3L;
+  if(L.tut){if(!R.tut)R.tut={i:0,sh:-1};const T=R.tut;if(R.tutP)return;
+    if(R.st==='hold'&&!R.done&&T.sh!==T.i){T.sh=T.i;if(T.i===0){rsTutCard(0,()=>{T.i=1})}else rsTutCard(T.i,()=>{if(T.i===1){const h=R.P.find(p=>p.hero);rsTutMark(R,1,h.x+4.5,h.z-6)}});return}
+    const r=f(dt);if(!R3||R.done)return r;const hero=R.P.find(p=>p.hero),mate=R.P.find(p=>!p.tm&&!p.hero);
+    if(R.tmk){const s=1+Math.sin(performance.now()/220)*.12;R.tmk.scale.set(s,s,s)}
+    if(T.i===1&&R.tmx&&Math.hypot(hero.x-R.tmx.x,hero.z-R.tmx.z)<1.7){rsTutMark(R,0);r3Msg('SUPER!',1);T.i=2;hero.path=null}
+    else if(T.i===2&&R.hold===mate){r3Msg('STARKER PASS!',1);T.i=3}
+    else if(T.i===3&&R.hold===hero){r3Msg('DOPPELPASS!',1);T.i=4}
+    return r}
+  if(L.si===0&&L.idx!=null&&!R.tipChk&&R.st==='hold'&&!R.done){R.tipChk=1;const t=rsTipFor(L);if(t){R.tutP=1;rsOv(`<div class="rs-card rs-tut"><span class="badge">TIPP · SAISON 1</span><h2>${esc(t[2])}</h2><p>${esc(t[3])}</p><button class="big" id="rstgo">Verstanden</button></div>`);document.getElementById('rstgo').onclick=()=>{rsOv('');R.tutP=0}}}
+  if(R.tutP)return;return f(dt)})(r3Step);
+r3Fail=(f=>function(m){if(R3L.tut&&R3&&!R3.done){R3.done=1;setTimeout(rsTutReset,900);r3Msg(m.split(/[!–]/)[0].toUpperCase()+'!',1);return}return f(m)})(r3Fail);
+r3Result=(f=>function(){if(!R3L.tut)return f();const R=R3;R.st='end';const r=rsS(),first=!r.tr;r.tr=1;save();const sp=RSPK[R3L.after[0]]||['💬',''];
+  rsOv(`<div class="rs-card rs-win"><span class="badge">TRAINING GESCHAFFT</span><h2>Du bist bereit!</h2><div class="rs-sp sm"><span class="rs-av">${sp[0]}</span><div><b>${esc(sp[1])}</b><p>${esc(rsTx(R3L.after[1]))}</p></div></div>
+   <p class="lbl">In Saison 1 lernst du nach und nach mehr: hohe Bälle per Doppeltipp, Freistöße, Ecken und wie du Verteidiger austrickst.</p><div class="row2" style="gap:8px"><button class="chip" id="r3re">Nochmal</button><button class="chip on" id="r3s1">Saison 1 starten ›</button><button class="chip" id="r3q">Zur Map</button></div></div>`);
+  document.getElementById('r3re').onclick=()=>{r3Quit(1);rsTrStart()};document.getElementById('r3q').onclick=()=>r3Quit();document.getElementById('r3s1').onclick=()=>{r3Quit(1);r3Play(0,0)}})(r3Result);
+
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
   return `<div class="card utmpc mt${s.mo}" data-a="tab" data-v="utmp"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">${s.ic} ${esc(s.n)}</h2><small class="lbl">Monats-Pass Stufe ${tier}/${UTMPN} · 🎟️ ${P.t} Tickets · noch ${s.days} Tag${s.days>1?'e':''}</small></div><button class="chip on" data-a="tab" data-v="utmp">Öffnen</button></div><div class="bar" style="margin-top:10px"><i style="width:${tier/UTMPN*100}%"></i></div></div>`}
@@ -7067,7 +7217,7 @@ function cLife(){const kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,nw=S.cash+
 function modal(html,btns){MB=btns;const m=$('#mod'),cx=btns.findIndex(b=>!b[1]);m.innerHTML=`<div class="sheet" role="dialog">${cx>=0?`<button class="mclose" data-a="mb" data-v="${cx}" aria-label="Schließen">✕</button>`:''}${html}<div class="mbt">${btns.map((b,i)=>`<button data-a="mb" data-v="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div></div>`;m.hidden=false;m.firstChild.scrollTop=0}
 function act(a,v){
   if(/^ut[a-z0-9]+$/.test(a))return utAct(a,v);if(/^mg[a-z0-9]+$/.test(a))return utMg(a,v);
-  if(a==='bkp'){bkView();return}if(a==='mb'){$('#mod').hidden=true;const f=MB[+v]&&MB[+v][1];MB=[];f&&f();return}
+  if(a==='bkp'){bkView();return}if(a==='rsmn'){RSMENU=!RSMENU;render();return}if(a==='rstr'){RSMENU=false;rsTrStart();return}if(a==='rsmst'){rsmStory(+v);return}if(a==='rsmhub'){RSMENU=false;return act('utspl','hub')}if(a==='mb'){$('#mod').hidden=true;const f=MB[+v]&&MB[+v][1];MB=[];f&&f();return}
   if(a==='contc'||a==='contm'){MODE=a==='contc'?'car':'mgr';storeMode();return act('cont')}
   if(a==='sload'){setSlot(MODE,+v);return act('cont')}
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'||MODE==='agt'?'Namen eingeben':MODE==='yth'?'Namen eingeben und Verein wählen':'Verein wählen'}`);return render()}
