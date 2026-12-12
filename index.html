@@ -510,6 +510,9 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .rsm-x{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;padding:0;min-height:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px;z-index:2}
 .rsm-h{margin:16px 0 8px;font:800 14px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#cfd8e6}.rsm-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .rs-tut .rs-tic{font-size:44px;text-align:center;margin:4px 0}
+.r3-mod{position:absolute;left:10px;top:calc(118px + env(safe-area-inset-top));display:flex;gap:6px;z-index:6;pointer-events:none}
+.r3-mod span{padding:4px 9px;border-radius:999px;background:rgba(8,12,20,.7);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 13px/1.2 system-ui}
+.r3-mod span.low{background:#c62828;border-color:#ff8a80;animation:rsmPulse 1s infinite}
 </style>
 </head>
 <body>
@@ -1379,7 +1382,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 135</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 136</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6435,6 +6438,67 @@ r3Result=(f=>function(){if(!R3L.tut)return f();const R=R3;R.st='end';const r=rsS
   rsOv(`<div class="rs-card rs-win"><span class="badge">TRAINING GESCHAFFT</span><h2>Du bist bereit!</h2><div class="rs-sp sm"><span class="rs-av">${sp[0]}</span><div><b>${esc(sp[1])}</b><p>${esc(rsTx(R3L.after[1]))}</p></div></div>
    <p class="lbl">In Saison 1 lernst du nach und nach mehr: hohe Bälle per Doppeltipp, Freistöße, Ecken und wie du Verteidiger austrickst.</p><div class="row2" style="gap:8px"><button class="chip" id="r3re">Nochmal</button><button class="chip on" id="r3s1">Saison 1 starten ›</button><button class="chip" id="r3q">Zur Map</button></div></div>`);
   document.getElementById('r3re').onclick=()=>{r3Quit(1);rsTrStart()};document.getElementById('r3q').onclick=()=>r3Quit();document.getElementById('r3s1').onclick=()=>{r3Quit(1);r3Play(0,0)}})(r3Result);
+
+/* ===== v136: Level-Generator ohne Wiederholungen + neue Bedingungen (Zeitlimit, Wind, Schnee, 50/50) ===== */
+const RSSIG=new Map();let RSSIGCUR=null;
+function rsGen(tpl,df,seed,M){const r=rsRng((seed*2654435761)%2147483647+1);r();r();const U=(a,b)=>a+(b-a)*r(),I=(a,b)=>Math.floor(U(a,b+1)),pick=a=>a[Math.floor(r()*a.length)],s=r()<.5?1:-1,hard=df>.5,vh=df>.75;
+  const H=(x,z,o)=>Object.assign({x,z,hero:1,num:8},o||{}),MT=(i,x,z,run,o)=>Object.assign({x,z,run,num:[9,11,10,7][i],n:M[i]||''},o||{}),D=(x,z,role)=>({x,z,role}),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  /* Laufweg-Arten für Mitspieler: rein diagonal, gerade, nach außen, entgegen, hinterlaufen, langer Pfosten */
+  const RUN=(x,z,k)=>{switch(k){case'in':return[x*.35,z-U(7,11)];case'gerade':return[x,z-U(8,12)];case'aus':return[x+Math.sign(x||1)*U(5,9),z-U(5,8)];case'entgegen':return[x*.8,z+U(4,7)];case'hinter':return[x-Math.sign(x||1)*U(6,10),z-U(3,6)];default:return[-Math.sign(x||1)*U(2,6),U(4,8)]}};
+  const runs=['in','gerade','aus','entgegen','hinter','lang'],mate=(i,x,z)=>{const k=pick(runs),[rx,rz]=RUN(x,z,k);return MT(i,cl(x,-31,31),cl(z,6,50),[cl(rx,-30,30),cl(rz,3,48)])};
+  /* Abwehr-Formationen */
+  const FORM={line:(n,z)=>[...Array(n)].map((_,i)=>D((i-(n-1)/2)*U(6,9),z+U(-1,1),'zone')),stagger:(n,z)=>[...Array(n)].map((_,i)=>D((i-(n-1)/2)*U(5,8),z+(i%2?4:0),i%2?'mark':'zone')),
+   diamond:(n,z)=>[D(0,z+6,'press'),D(-6,z+2,'mark'),D(6,z+2,'mark'),D(0,z-3,'zone')].slice(0,n),high:(n,z)=>[...Array(n)].map((_,i)=>D((i-(n-1)/2)*U(7,10),z+U(4,8),i===0?'press':'mark')),
+   block:(n,z)=>[...Array(n)].map((_,i)=>D((i-(n-1)/2)*U(4,6),cl(z-U(4,7),9,17),'zone'))};
+  const defs=(n,z)=>FORM[pick(Object.keys(FORM))](n,z);let tm,op,ex={};
+  switch(tpl){
+  case'solo':{const h=H(U(-22,22),U(17,32));tm=[h];const n=df<.3?I(0,1):I(1,2);op=[];const k=pick(['jaeger','vorne','seite']);for(let i=0;i<n;i++)op.push(k==='jaeger'&&i===0?D(h.x+U(-3,3),h.z+U(4,7),'press'):k==='seite'?D(h.x+s*U(5,9),h.z-U(0,4),'press'):D(h.x*.5+U(-4,4),h.z-U(6,10),'zone'));break}
+  case'duo':{const h=H(U(-14,14),U(20,30)),m=mate(0,h.x+pick([1,-1])*U(7,15),h.z-U(-3,6));tm=[h,m];op=[D(m.x*.6,m.z-U(2,5),'mark')];if(df>.25)op.push(...defs(I(1,hard?2:1),U(11,16)));if(vh)op.push(D(h.x+U(-2,2),h.z-U(4,7),'press'));break}
+  case'konter':{const h=H(U(-12,12),U(34,48)),n=I(1,3);tm=[h];for(let i=0;i<n;i++)tm.push(mate(i,pick([-1,1])*U(6,24),h.z-U(-2,8)));op=defs(I(2,3)+(hard?1:0),U(18,26));if(r()<.6)op.push(D(h.x+U(-4,4),h.z+U(5,9),'press'));break}
+  case'fluegel':{const h=H(s*U(13,25),U(11,26)),n=I(2,3);tm=[h];const box=[[0,U(8,11)],[-s*U(4,7),U(6,9)],[s*U(2,5),U(5,8)],[U(-3,3),U(14,18)]];for(let i=0;i<n;i++){const b=box.splice(Math.floor(r()*box.length),1)[0];tm.push(mate(i,b[0],b[1]+U(3,6)))}
+    op=[D(h.x-s*U(2,4),h.z-U(3,6),'press'),...defs(I(2,3),U(7,11))];if(hard)op.push(D(U(-3,3),U(5,8),'mark'));break}
+  case'flanke':{const wx=s*U(14,30),wz=U(4,22);tm=[MT(1,wx,wz,null,{hero:0}),H(-s*U(0,8),U(15,22),{run:[U(-3,3),U(5,9)]})];const n=I(1,2);for(let i=0;i<n;i++)tm.push(mate(i===0?0:2,-s*U(6,12)*(i?-.4:1),U(12,20)));
+    op=[D(wx-s*U(3,6),wz+U(-2,3),'press'),D(tm[1].x+U(-1,1),tm[1].z-U(2,4),'mark'),...defs(I(1,2)+(hard?1:0),U(6,10))];break}
+  case'ecke':{const sp=pick([[2,13],[-4,10],[0,15],[5,9],[-2,7],[3,17]]);tm=[MT(1,33.4*s,.7,null),H(sp[0]*s,sp[1],{run:[U(-2,2),U(5,7)]})];const P=[[-3,12],[6,11],[-6,8],[1,9],[8,14],[-1,17]];for(let i=0;i<I(1,2);i++){const q=P.splice(Math.floor(r()*P.length),1)[0];tm.push(MT(i?2:0,q[0],q[1],[q[0]*.6+U(-1,1),U(4,6)]))}
+    op=pick([()=>[D(1,10,'mark'),D(-2,9,'mark'),D(5,9,'mark'),D(0,3,'zone')],()=>[D(-4,6,'zone'),D(0,6,'zone'),D(4,6,'zone'),D(2,11,'mark')],()=>[D(sp[0]*s,sp[1]-2,'mark'),D(-3,7,'zone'),D(3,7,'zone')]])();if(hard)op.push(D(U(-5,5),U(4,6),'zone'));ex.corner=1;break}
+  case'box':{const h=H(U(-11,11),U(20,27)),n=I(2,3);tm=[h];for(let i=0;i<n;i++)tm.push(mate(i,U(-14,14),U(13,19)));op=defs(I(3,4)+(hard?1:0),U(10,15));op.push(D(h.x+U(-2,2),h.z-U(3,5),'press'));break}
+  case'doppel':{const h=H(U(-13,13),U(22,30)),w=MT(2,h.x+pick([-1,1])*U(4,8),h.z-U(3,7),null);tm=[h,w];if(r()<.7)tm.push(mate(1,-Math.sign(h.x||1)*U(9,16),U(15,22)));op=[D(h.x+U(-1,1),h.z-U(4,6),'press'),...defs(I(1,2)+(hard?1:0),U(11,15))];break}
+  case'distanz':{const h=H(U(-14,14),U(25,33)),n=I(1,2);tm=[h];for(let i=0;i<n;i++)tm.push(mate(i,pick([-1,1])*U(8,16),U(18,24)));op=FORM.block(I(3,4),U(14,18));op.push(...FORM.line(I(1,2),U(19,22)));if(vh)op.push(D(h.x+U(-3,3),h.z-U(4,6),'press'));break}
+  case'press':{const h=H(U(-12,12),U(28,40)),n=I(2,3);tm=[h];for(let i=0;i<n;i++)tm.push(mate(i,pick([-1,1])*U(5,16),h.z-U(4,10)));op=[D(h.x+U(-2,2),h.z-U(2,4),'press'),D(h.x+pick([-1,1])*U(3,5),h.z-U(1,3),'press'),...defs(I(2,3),U(13,19))];break}
+  case'fk':{const fx=U(-20,20),fz=U(17,31),dl=Math.hypot(fx,fz),ux=-fx/dl,uz=-fz/dl,cx=fx+ux*9.15,cz=fz+uz*9.15,n=3+Math.round(df*2);tm=[H(fx,fz)];const P=[[-4,9],[4,9],[-7,12],[7,12],[0,13]];for(let i=0;i<I(1,2);i++){const q=P.splice(Math.floor(r()*P.length),1)[0];tm.push(MT(i?2:0,q[0]+U(-1,1),q[1],[q[0]*.7,U(5,7)]))}
+    op=[];for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.62+(fx>0?-.3:.3);op.push(D(cx+(-uz)*o,cz+ux*o,'wall'))}op.push(D(-3,8,'mark'),D(4,8,'mark'));ex.fk=1;break}
+  case'pen':tm=[H(0,11.3)];op=[];ex.pen=1;break;
+  default:return null}
+  /* Spielfeldgrenzen */
+  [...tm,...op].forEach(p=>{p.x=cl(p.x,-32,32);p.z=cl(p.z,.6,52)});return{tm,op,...ex}}
+function rsSig(tpl,sc){const q=(v,k)=>Math.round(v/k),h=sc.tm.find(p=>p.hero)||sc.tm[0];return [tpl,q(h.x,4),q(h.z,4),sc.tm.length,sc.op.length,...sc.tm.filter(p=>p!==h).map(p=>q(p.x,5)+':'+q(p.z,5)+(p.run?'>'+q(p.run[0],5)+':'+q(p.run[1],5):'')).sort(),...sc.op.map(p=>q(p.x,6)+':'+q(p.z,6)).sort()].join('|')}
+rsScen=(f=>function(tpl,df,seed,M){const set=RSSIGCUR;const one=(t,sd)=>{let sc=null;for(let k=0;k<60;k++){const s2=sd+k*7919;sc=rsGen(t,df,s2,M);if(!sc)return f(t,df,sd,M);if(!set||t==='pen')break;const g=rsSig(t,sc);if(!set.has(g)){set.add(g);break}}return sc};
+  if(tpl==='hat'){const T3=['konter','doppel','distanz','box','press','duo','solo','fluegel'],rr=rsRng(((seed+3)*2654435761)%2147483647+1),a=[];rr();rr();while(a.length<3){const t=T3[Math.floor(rr()*T3.length)];if(!a.includes(t))a.push(t)}const sc=a.map((t,i)=>one(t,seed+i*13));return Object.assign({},sc[0],{hat:{scenes:sc}})}
+  if(tpl==='bike')return Object.assign(one('flanke',seed),{bike:1});return one(tpl,seed)})(rsScen);
+/* Bauen in fester Reihenfolge, damit „keine Wiederholung“ immer gleich ausfällt; danach Bedingungen verteilen */
+rsBuild=(f=>function(si){rsSync();if(RSB[si])return RSB[si];if(!Object.keys(RSB).length)RSSIG.set(RSCUR,new Set());RSSIGCUR=RSSIG.get(RSCUR)||(RSSIG.set(RSCUR,new Set()),RSSIG.get(RSCUR));
+  for(let k=0;k<si;k++)if(!RSB[k])rsMods(k,f(k));const out=f(si);rsMods(si,out);RSSIGCUR=null;return out})(rsBuild);
+function rsMods(si,lv){if(!lv||lv._mods)return;lv._mods=1;if(si===0&&!RSSEAS[0].lv)return;lv.forEach((L,li)=>{if(si===0&&li<3)return;const tp=L.corner||L.fk||L.pen||L.hat||L.bike;if(tp)return;
+  const rr=rsRng(((si*131+li*17+(RSCUR===RSCAR[0]?1:900))*2654435761)%2147483647+1);rr();rr();const x=rr(),eu=L.venue!=='dirt'&&!/Accra|Tema/.test(L.v||'');
+  if(x<.13){const t=Math.round(8+rr()*5+((L.tm||[])[0]&&L.tm[0].z>34?4:0));L.tl=t;L.d+=` ⏱️ Du hast nur ${t} Sekunden!`}
+  else if(x<.25){L.wind=(rr()<.5?-1:1)*(2.2+rr()*2.2);L.d+=` 💨 Starker Wind von ${L.wind>0?'links':'rechts'} – hohe Bälle driften ab.`}
+  else if(x<.33&&eu&&!L.rain){L.snow=1;L.d+=' ❄️ Schnee! Der Ball rollt schwerer.'}
+  else if(x<.45&&(L.op||[]).some(p=>p.role!=='wall')){L.ff=1;L.d+=' ⚔️ 50/50: Der Ball liegt frei – sei schneller als dein Gegner!'}})}
+/* ---------- Bedingungen im Spiel ---------- */
+r3Phys=(f=>function(s,dt){f(s,dt);const L=R3L;if(L.wind&&s.p.y>.3)s.v.x+=L.wind*dt;if(L.snow&&s.p.y<=R3BR+.03){const k=Math.max(0,1-1.1*dt);s.v.x*=k;s.v.z*=k}})(r3Phys);
+r3Init=(f=>function(){const r=f.apply(this,arguments);const R=R3,L=R3L;if(!R)return r;const tags=[];if(L.tl)tags.push(`<span id="r3tl">⏱️ ${L.tl}</span>`);if(L.wind)tags.push(`<span>💨 ${L.wind>0?'→':'←'} ${Math.abs(L.wind).toFixed(1)}</span>`);if(L.snow)tags.push('<span>❄️ Schnee</span>');if(L.ff)tags.push('<span>⚔️ 50/50</span>');
+  if(tags.length){const e=document.createElement('div');e.className='r3-mod';e.innerHTML=tags.join('');R.o.appendChild(e)}
+  if(L.snow){const T=THREE,n=1400,g=new T.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*90;a[i*3+1]=Math.random()*26;a[i*3+2]=-10+Math.random()*80}g.setAttribute('position',new T.BufferAttribute(a,3));
+    const pts=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:.22,transparent:true,opacity:.95,depthWrite:false,map:r3Cv(32,32,(x)=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)}),alphaTest:.02}));R.sc.add(pts);R.snowP=pts;const pl=new T.Mesh(new T.PlaneGeometry(76,112),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(0,.025,50);R.sc.add(pl)}
+  return r})(r3Init);
+r3Fx=(f=>function(dt,rdt){f(dt,rdt);const R=R3;if(R&&R.snowP){const a=R.snowP.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-rdt*(1.6+(i%5)*.25);if(y<0)y+=26;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(y+i)*rdt*.3)}a.needsUpdate=true}})(r3Fx);
+r3Step=(f=>function(dt){const R=R3,L=R3L;if(!R)return f(dt);
+  if(L.ff&&!R.ffDone&&R.st==='hold'&&!R.done&&!R.tutP){R.ffDone=1;const h=R.hold,D=R.P.filter(p=>p.tm&&!p.gk&&p.role!=='wall').sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];
+    if(h&&D){if(Math.hypot(D.x-h.x,D.z-h.z)>9){D.x=h.x+(D.x-h.x)/Math.hypot(D.x-h.x,D.z-h.z)*7;D.z=h.z+(D.z-h.z)/Math.hypot(D.x-h.x,D.z-h.z)*7}const b=R.ball,mx=h.x+(D.x-h.x)*.45,mz=h.z+(D.z-h.z)*.45,px=-(D.z-h.z),pz=D.x-h.x,pl=Math.hypot(px,pz)||1;
+      R.hold=null;R.st='fly';b.p.x=mx;b.p.z=mz;b.p.y=R3BR;b.v={x:px/pl*2.6,y:0,z:pz/pl*2.6};b.w=0;R.fly={shot:false,from:null,t:.2,P:{x:mx+px/pl*2,z:mz+pz/pl*2},defl:1};r3PickRecv(R.fly.P);r3Msg('50/50!',1);r3Say('Der Ball ist frei – schnapp ihn dir!')}}
+  if(L.tl&&!R.done&&!R.tutP&&(R.st==='hold'||R.st==='fly'||R.st==='loose')&&!(R.fly&&R.fly.shot)){R.tlt=(R.tlt??L.tl)-dt;const e=document.getElementById('r3tl');if(e){const v=Math.max(0,Math.ceil(R.tlt));if(e._v!==v){e._v=v;e.textContent='⏱️ '+v;e.classList.toggle('low',v<=3)}}
+    if(R.tlt<=0){r3Fail('Zeit abgelaufen! Du warst zu langsam.');return}}
+  return f(dt)})(r3Step);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
