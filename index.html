@@ -480,6 +480,9 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .rsg-row{display:flex;align-items:center;gap:6px;margin:8px 0 4px}.rsg-row .lbl{margin-right:4px}
 .gan .gty{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(7,9,14,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 13px/1.2 'Barlow Condensed',system-ui;letter-spacing:.06em;animation:gtyin .35s ease-out both;z-index:3}
 @keyframes gtyin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hm-bk{position:absolute;top:10px;left:12px;width:58px;height:58px;border-radius:50%;border:1px solid rgba(120,200,255,.45);background:radial-gradient(circle at 35% 30%,#1f3242,#0b141c);color:#9fd8ff;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;min-height:0;padding:0}
+.hm-bk small,.hm-hof small{font-size:9px;letter-spacing:.04em}
+.hm-bkr{display:block;margin:10px auto 0;max-width:340px;width:calc(100% - 32px);padding:10px 14px;border-radius:12px;border:1px solid rgba(120,200,255,.45);background:rgba(20,40,60,.75);color:#cfeaff;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -1349,7 +1352,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 132</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 133</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6172,6 +6175,49 @@ goalAnim=(f=>function(ours,title,name,o={}){const ty=UTGTY;UTGTY=null;
    if(pre){const tg=document.createElement('div');tg.className='gty';tg.textContent=pre;d.appendChild(tg)}
   }catch(e){console.warn('goalAnim-Typ',e)}return r})(goalAnim);
 
+/* ===== v133: Spielstand-Sicherung – tägliche Auto-Sicherung (7 Tage) + Export/Import über das Teilen-Menü ===== */
+const BKKEEP=7,BKRE=/^(kickmanager|km-(mode|slot-|spd))/;
+function bkData(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKRE.test(k)&&!k.endsWith('__bak'))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function bkHas(o){return Object.keys(o).some(k=>k.startsWith('kickmanager'))}
+function bkDay(t){const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function bkDb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('km-backup',1);r.onupgradeneeded=()=>{r.result.createObjectStore('snap',{keyPath:'d'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function bkAll(){const db=await bkDb();return new Promise(res=>{const q=db.transaction('snap').objectStore('snap').getAll();q.onsuccess=()=>res((q.result||[]).sort((a,b)=>b.t-a.t));q.onerror=()=>res([])})}
+async function bkSnap(force,tag){try{const day=bkDay();if(!force&&localStorage.getItem('km-bk-day')===day)return;const data=bkData();if(!bkHas(data))return;const db=await bkDb();
+  await new Promise(r=>{const tx=db.transaction('snap','readwrite');tx.objectStore('snap').put({d:tag||day,t:Date.now(),data});tx.oncomplete=r;tx.onerror=r});
+  if(!tag)try{localStorage.setItem('km-bk-day',day)}catch(e){}
+  const all=await bkAll(),daily=all.filter(s=>/^\d{4}-/.test(s.d)),extra=all.filter(s=>!/^\d{4}-/.test(s.d)),del=[...daily.slice(BKKEEP),...extra.slice(2)];
+  if(del.length){const tx=db.transaction('snap','readwrite');del.forEach(s=>tx.objectStore('snap').delete(s.d))}}catch(e){}}
+let BKTO=null;save=(f=>function(){const r=f.apply(this,arguments);clearTimeout(BKTO);BKTO=setTimeout(()=>bkSnap(false),4000);return r})(save);
+setTimeout(()=>bkSnap(false),3000);
+/* Datum lesbar */
+const bkFmt=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'};
+function bkAge(){const t=+(localStorage.getItem('km-bk-last')||0);return t?Math.floor((Date.now()-t)/864e5):null}
+/* Wiederherstellen: aktuellen Stand vorher sichern, Zeitstempel frisch setzen (damit nichts Älteres darüber synchronisiert), neu laden */
+async function bkApply(data){await bkSnap(true,'vor-Wiederherstellung-'+Date.now());try{Object.keys(localStorage).filter(k=>BKRE.test(k)).forEach(k=>localStorage.removeItem(k));
+  for(const [k,v] of Object.entries(data)){let s=v;try{const o=JSON.parse(v);if(o&&typeof o==='object'&&'_t' in o){o._t=Date.now();s=JSON.stringify(o)}}catch(e){}localStorage.setItem(k,s)}}catch(e){toast('Wiederherstellen fehlgeschlagen');return}
+  toast('Spielstand wiederhergestellt');setTimeout(()=>location.reload(),700)}
+/* Export über das Teilen-Menü (iCloud Drive / Dateien), sonst Download */
+function bkExport(){const data=bkData();if(!bkHas(data)){toast('Noch kein Spielstand vorhanden');return}
+  const t=Date.now(),txt=JSON.stringify({app:'kickmanager',fmt:1,t,ver:132,data}),name='KickManager-Sicherung-'+bkDay(t)+'.json',done=()=>{try{localStorage.setItem('km-bk-last',String(Date.now()))}catch(e){}toast('Sicherung gespeichert');if(HOME)render()};
+  let file=null;try{file=new File([txt],name,{type:'application/json'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Kick Manager Sicherung'}).then(done).catch(e=>{if(e&&e.name!=='AbortError')bkDl(txt,name,done)});return}
+  bkDl(txt,name,done)}
+function bkDl(txt,name,done){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);done()}
+function bkImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
+  i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;const rd=new FileReader();rd.onload=()=>{let o=null;try{o=JSON.parse(rd.result)}catch(e){}
+    if(!o||o.app!=='kickmanager'||!o.data||!bkHas(o.data)){toast('Das ist keine Kick-Manager-Sicherung');return}
+    modal(`<h2>Sicherung laden?</h2><p>Sicherung vom <b>${esc(bkFmt(o.t))}</b>.</p><p class="lbl">Dein aktueller Spielstand wird ersetzt. Er wird vorher automatisch als Sicherung abgelegt.</p>`,[['Laden',()=>bkApply(o.data),'pri'],['Abbrechen',null]])};rd.readAsText(f)};i.click()}
+async function bkRestoreView(){let all=[];try{all=await bkAll()}catch(e){}if(!all.length){modal('<h2>Automatische Sicherungen</h2><p class="lbl">Noch keine vorhanden. Die erste wird beim nächsten Speichern angelegt.</p>',[['OK',null]]);return}
+  modal(`<h2>Automatische Sicherungen</h2><p class="lbl">Einmal pro Tag automatisch, die letzten ${BKKEEP} Tage. Tippe auf einen Stand, um zu ihm zurückzukehren.</p>`,
+   [...all.slice(0,BKKEEP+2).map(s=>[(/^\d{4}-/.test(s.d)?'📅 ':'↩️ Vor Wiederherstellung · ')+bkFmt(s.t),()=>modal(`<h2>Zurücksetzen?</h2><p>Auf den Stand vom <b>${esc(bkFmt(s.t))}</b>.</p><p class="lbl">Dein aktueller Stand wird vorher gesichert.</p>`,[['Zurücksetzen',()=>bkApply(s.data),'pri'],['Abbrechen',null]])]),['Schließen',null]])}
+function bkView(){const a=bkAge();modal(`<h2>💾 Spielstand-Sicherung</h2><p>${a==null?'Du hast noch nie eine Sicherung gespeichert.':a===0?'Letzte Sicherung: <b>heute</b>.':`Letzte Sicherung: vor <b>${a} Tag${a===1?'':'en'}</b>.`}</p>
+  <p class="lbl">„Sichern“ öffnet das Teilen-Menü. Wähle dort <b>In „Dateien“ sichern</b> → iCloud Drive. Auf einem neuen Handy lädst du die Datei mit „Sicherung laden“.</p><p class="lbl">Zusätzlich sichert die App jeden Tag automatisch auf diesem Gerät (letzte ${BKKEEP} Tage).</p>`,
+  [['Jetzt sichern',()=>bkExport(),'pri'],['Sicherung laden',()=>bkImport()],['Automatische Sicherungen',()=>bkRestoreView()],['Schließen',null]])}
+/* Startbildschirm: Button + Erinnerung nach 7 Tagen */
+homeView2=(f=>function(){let h=f();const a=bkAge(),has=bkHas(bkData()),warn=has&&(a==null||a>=7);
+  h=h.replace('<button class="hm-hof"',`<button class="hm-bk" data-a="bkp" aria-label="Spielstand sichern">💾<small>Sichern</small></button><button class="hm-hof"`);
+  if(warn)h=h.replace('<div class="hm-mods">',`<button class="hm-bkr" data-a="bkp">💾 ${a==null?'Noch keine Sicherung':'Letzte Sicherung vor '+a+' Tagen'} – jetzt in iCloud sichern</button><div class="hm-mods">`);return h})(homeView2);
+
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
   return `<div class="card utmpc mt${s.mo}" data-a="tab" data-v="utmp"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">${s.ic} ${esc(s.n)}</h2><small class="lbl">Monats-Pass Stufe ${tier}/${UTMPN} · 🎟️ ${P.t} Tickets · noch ${s.days} Tag${s.days>1?'e':''}</small></div><button class="chip on" data-a="tab" data-v="utmp">Öffnen</button></div><div class="bar" style="margin-top:10px"><i style="width:${tier/UTMPN*100}%"></i></div></div>`}
@@ -6953,7 +6999,7 @@ function cLife(){const kv=(a,b)=>`<span>${a}</span><span>${b}</span>`,nw=S.cash+
 function modal(html,btns){MB=btns;const m=$('#mod'),cx=btns.findIndex(b=>!b[1]);m.innerHTML=`<div class="sheet" role="dialog">${cx>=0?`<button class="mclose" data-a="mb" data-v="${cx}" aria-label="Schließen">✕</button>`:''}${html}<div class="mbt">${btns.map((b,i)=>`<button data-a="mb" data-v="${i}" class="${b[2]||''}">${esc(b[0])}</button>`).join('')}</div></div>`;m.hidden=false;m.firstChild.scrollTop=0}
 function act(a,v){
   if(/^ut[a-z0-9]+$/.test(a))return utAct(a,v);if(/^mg[a-z0-9]+$/.test(a))return utMg(a,v);
-  if(a==='mb'){$('#mod').hidden=true;const f=MB[+v]&&MB[+v][1];MB=[];f&&f();return}
+  if(a==='bkp'){bkView();return}if(a==='mb'){$('#mod').hidden=true;const f=MB[+v]&&MB[+v][1];MB=[];f&&f();return}
   if(a==='contc'||a==='contm'){MODE=a==='contc'?'car':'mgr';storeMode();return act('cont')}
   if(a==='sload'){setSlot(MODE,+v);return act('cont')}
   if(a==='ssel'){setSlot(MODE,+v);toast(`Platz ${v} gewählt – jetzt ${MODE==='car'?'Spieler anlegen':MODE==='ref'||MODE==='agt'?'Namen eingeben':MODE==='yth'?'Namen eingeben und Verein wählen':'Verein wählen'}`);return render()}
