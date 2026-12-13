@@ -1,5 +1,56 @@
 [
   {
+    "id": "2026-12-13",
+    "date": "2026-12-13",
+    "kind": "Tageszusammenfassung",
+    "title": "Dekker kippt Dobey, Van Veen ohne Legverlust",
+    "teaser": "Cor Dekker wirft den an 16 gesetzten Chris Dobey mit 3:2 raus, Gian van Veen gewinnt alle neun Legs. Wenig erstmals in Runde 2.",
+    "pushTitle": "Tageszusammenfassung · So, 13.12.",
+    "highlights": [
+      {
+        "icon": "bolt",
+        "title": "Dekker schockt Dobey",
+        "text": "Dobey spielt 93,78 Schnitt und führt zweimal, doch Cor Dekker holt den Entscheidungssatz und beendet ihn mit einem 100er-Checkout. Für den Norweger sind es die ersten WM-Satzgewinne überhaupt."
+      },
+      {
+        "icon": "trophy",
+        "title": "Van Veen makellos",
+        "text": "Neun Legs, kein einziges abgegeben: Gian van Veen schlägt Fred Krueger mit 100,95 Schnitt, 75 Prozent auf die Doppel und Finishes von 108, 128 und 136."
+      },
+      {
+        "icon": "target",
+        "title": "Scutt mit 167 zum Sieg",
+        "text": "Nach verlorenem ersten Satz dreht Connor Scutt auf, spielt 100,10 Schnitt und macht das 3:1 gegen Carl Wilson mit einem 167er-Checkout klar."
+      },
+      {
+        "icon": "person",
+        "title": "Wenig erstmals in Runde 2",
+        "text": "Lukas Wenig gibt gegen Vicky Pruim nur ein Leg ab und steht zum ersten Mal in der zweiten Runde einer WM."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Nebrida überrascht Razma",
+        "text": "Der Philippiner Paolo Nebrida, Weltranglisten-138., dreht nach Satzrückstand gegen Madars Razma auf und gewinnt 3:1."
+      }
+    ],
+    "body": [
+      "Der Sonntag gehörte am Nachmittag Cor Dekker. Chris Dobey gewann den ersten Satz ohne Legverlust, verpasste im zweiten eine Neun-Darter-Chance und führte auch nach drei Sätzen. Dekker antwortete mit einem 3:0 im vierten Satz und breakte im Entscheidungssatz auf Doppel-18, ehe er mit 100 Rest den Deckel draufmachte. Nächster Gegner: Ian White, der Kam Weng Cheng mit 96,39 Schnitt, fünf 180ern und einem 126er-Finish zum Matchgewinn 3:0 abfertigte.",
+      "Auch Andrew Gilding glänzte: 96,58 Schnitt, fünf 180er und ein 121er-Checkout zum 3:0 gegen Lok Yin Lee. Connor Scutt lieferte mit 100,10 den erst zweiten Hunderter-Schnitt des Turniers nach Luke Littler.",
+      "Am Abend zog Gian van Veen seine Show ab, ärgerte sich danach aber sinngemäß nur über eine verpasste 180. Gary Anderson gab gegen Jurjen van der Velde ebenfalls kein Leg ab, spielte 93,94 Schnitt mit fünf Maximums und trifft nun auf Michael Smith oder Brody Klinge. Lukas Wenig hielt die deutsche Fahne hoch und wartet nun auf Bunting oder Sakai.",
+      "Am Montag geht es nur am Abend weiter: um 20:15 Uhr Kim Huybrechts gegen Haruki Muramatsu, um 21:15 Uhr Rob Cross gegen Derek Coulson, um 22:15 Uhr Ross Smith gegen Rusty-Jake Rodriguez und um 23:15 Uhr Michael Smith gegen Brody Klinge."
+    ],
+    "results": [
+      "White 3:0 Cheng",
+      "Scutt 3:1 Wilson",
+      "Gilding 3:0 Lee",
+      "Dekker 3:2 Dobey",
+      "Nebrida 3:1 Razma",
+      "Wenig 3:0 Pruim",
+      "Van Veen 3:0 Krueger",
+      "Anderson 3:0 Van der Velde"
+    ]
+  },
+  {
     "id": "2026-12-12",
     "date": "2026-12-12",
     "kind": "Tageszusammenfassung",
@@ -105,9 +156,21 @@
     "teaser": "128 Spieler, 5 Mio. Pfund Preisgeld, erstmals in der Great Hall. Littler jagt den dritten Titel in Folge.",
     "push": false,
     "highlights": [
-      { "icon": "calendar", "title": "11. Dezember bis 3. Januar", "text": "Erster Pfeil am Freitag um 20:15 Uhr deutscher Zeit mit Joe Cullen gegen Tommy Morris." },
-      { "icon": "trophy", "title": "Littler eröffnet am Freitag", "text": "Der Titelverteidiger spielt um 22:15 Uhr gegen Christian Kist. In Runde 2 wartet der Sieger aus Kuivenhoven gegen Sevada." },
-      { "icon": "sparkles", "title": "Neue Bühne", "text": "Die WM zieht im Alexandra Palace erstmals in die Great Hall mit über 5.200 Plätzen pro Session." }
+      {
+        "icon": "calendar",
+        "title": "11. Dezember bis 3. Januar",
+        "text": "Erster Pfeil am Freitag um 20:15 Uhr deutscher Zeit mit Joe Cullen gegen Tommy Morris."
+      },
+      {
+        "icon": "trophy",
+        "title": "Littler eröffnet am Freitag",
+        "text": "Der Titelverteidiger spielt um 22:15 Uhr gegen Christian Kist. In Runde 2 wartet der Sieger aus Kuivenhoven gegen Sevada."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Neue Bühne",
+        "text": "Die WM zieht im Alexandra Palace erstmals in die Great Hall mit über 5.200 Plätzen pro Session."
+      }
     ],
     "body": [
       "Die Weltmeisterschaft läuft vom 11. Dezember 2026 bis zum 3. Januar 2027 im Alexandra Palace in London. 128 Spieler sind dabei, die 32 besten der Order of Merit sind gesetzt.",
