@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T21:51:09.142Z",
+ "updated": "2026-12-13T22:31:31.748Z",
  "results": [
   {
    "id": "518514",
@@ -328,18 +328,18 @@
    "id": "518550",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "23:20",
+   "timeBerlin": "23:01",
    "p1": "Gary Anderson",
    "p1Rank": 18,
    "p1Country": "GB-SCT",
-   "s1": 0,
+   "s1": 3,
    "p2": "Jurjen van der Velde",
    "p2Rank": 99,
    "p2Country": "NL",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Gary Anderson",
+   "next": "Runde 2: Smith oder Klinge (ab So., 20.12.)"
   },
   {
    "id": "518539",
