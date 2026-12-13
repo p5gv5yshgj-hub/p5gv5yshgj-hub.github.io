@@ -1433,7 +1433,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 142</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 143</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6657,7 +6657,10 @@ function utColPts(){const u=S.ut;let s=0;Object.keys(u.own||{}).forEach(k=>{cons
 function utCol(){const u=S.ut;if(!u.col){const pts=utColPts();let r=0;UTCR.forEach((x,i)=>{if(pts>=x[2])r=i});const st=r===UTCR.length-1?Math.floor((pts-UTCR[r][2])/UTCRSTEP):0;
   /* rückwirkende Gratis-Packs: Tage seit der ältesten gespeicherten Pack-Ziehung */
   const ds=(u.pulls||[]).map(x=>x.d).filter(Boolean).sort();let days=0,from='';if(ds.length){from=ds[0];days=Math.max(0,Math.round((new Date(utDayKey())-new Date(from))/864e5))}
-  const bp=utColBackCalc(r,days);u.col={r,st,pts,ex:null,back:Object.keys(bp.pk).length?{pk:bp.pk,coins:bp.coins,days,from}:null,seen:pts,wk:'',bv:2}}const c=u.col;if(c.back&&c.bv!==2){const b2=utColBackCalc(c.r,c.back.days);c.back.pk=b2.pk;c.back.coins=b2.coins;c.bv=2}return c}
+  const bp=utColBackCalc(r,days);u.col={bdiff:1,r,st,pts,ex:null,back:Object.keys(bp.pk).length?{pk:bp.pk,coins:bp.coins,days,from}:null,seen:pts,wk:'',bv:2}}const c=u.col;if(!c.back&&!c.bdiff){c.bdiff=1;const ds=(u.pulls||[]).map(x=>x.d).filter(Boolean).sort();if(ds.length&&c.r>=2){const from=ds[0],days=Math.max(0,Math.round((new Date(utDayKey())-new Date(from))/864e5));
+   const full=utColBackCalc(c.r,days),old={},r0=Math.min(c.r,11);if(r0>=2)old[r0>=7?'gd':'sv']=days;if(r0>=11)old.p80=Math.floor(days/7);const pk={};for(const k in full.pk){const d=full.pk[k]-(old[k]||0);if(d>0)pk[k]=d}
+   if(Object.keys(pk).length||full.coins)c.back={pk,coins:full.coins,days,from,ext:1};c.bv=2;save()}}
+  if(c.back&&c.bv!==2){const b2=utColBackCalc(c.r,c.back.days);c.back.pk=b2.pk;c.back.coins=b2.coins;c.bv=2}return c}
 function utColBackCalc(r,days){const pk={};if(days){utColDailyExtra(r).forEach(k=>pk[k]=(pk[k]||0)+days);utColWeekExtra(r).forEach(k=>pk[k]=(pk[k]||0)+Math.floor(days/7))}Object.keys(pk).forEach(k=>{if(!pk[k])delete pk[k]});return{pk,coins:utColDailyCoins(r)*days}}
 function utColR(){return utCol().r}
 const utColMulMatch=()=>{const r=utColR();return r>=13?3:r>=6?1.35:r>=1?1.1:1},utColMulDup=()=>{const r=utColR();return r>=17?5:r>=10?1.5:r>=3?1.25:1};
@@ -6686,7 +6689,7 @@ utDailyClaim=(f=>function(){const u=S.ut,s=utDailyState();if(!s.can)return f();f
   if(ex.length){(u.inv=u.inv||[]).push(...ex);save();setTimeout(()=>toast(`${utColBadge().ic} Sammler-Bonus: ${ex.length} Packs${dc?' + '+dc.toLocaleString('de-DE')+' 🪙':''} – unter „Packs“`),1800)}utColCheck()})(utDailyClaim);
 utDailyCard=(f=>function(){let h=f();const ex=utColDailyExtra(),c=utCol(),b=utColBadge(),nm=id=>(UTPK.find(p=>p.id===id)||{n:'Seltene 80+ Wahl'}).n;
   const grp=a=>{const m={};a.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).map(([k,n])=>(n>1?n+'× ':'')+nm(k)).join(' + ')},dc=utColDailyCoins(),wx=utColWeekExtra();const extra=ex.length?`<div class="utcr-dx">${b.ic} Sammler-Bonus täglich: <b>+ ${grp(ex)}${dc?' + '+dc.toLocaleString('de-DE')+' 🪙':''}</b>${wx.length?` · wöchentlich: <b>${grp(wx)}</b>${c.wk===utColWeekKey()?' ✓':''}`:''}</div>`:'';
-  const back=c.back?`<div class="utcr-back"><div><b>💰 Sammler-Nachzahlung</b><small class="lbl"><br>${c.back.days} Tage seit ${c.back.from.split('-').reverse().join('.')} · ${Object.entries(c.back.pk).map(([k,n])=>`${n}× ${nm(k)}`).join(' + ')}${c.back.coins?' + '+c.back.coins.toLocaleString('de-DE')+' 🪙':''}</small></div><button class="chip on" data-a="utcrback">Abholen</button></div>`:'';
+  const back=c.back?`<div class="utcr-back"><div><b>💰 Sammler-Nachzahlung${c.back.ext?' · neue Ränge':''}</b><small class="lbl"><br>${c.back.days} Tage seit ${c.back.from.split('-').reverse().join('.')} · ${Object.entries(c.back.pk).map(([k,n])=>`${n}× ${nm(k)}`).join(' + ')}${c.back.coins?' + '+c.back.coins.toLocaleString('de-DE')+' 🪙':''}</small></div><button class="chip on" data-a="utcrback">Abholen</button></div>`:'';
   return h.replace(/<\/div>\s*$/,'')+extra+back+'</div>'})(utDailyCard);
 function utColBackClaim(){const u=S.ut,c=utCol();if(!c.back)return;const n=[];for(const [k,v] of Object.entries(c.back.pk))for(let i=0;i<v;i++)n.push(k);(u.inv=u.inv||[]).push(...n);if(c.back.coins)u.coins+=c.back.coins;c.back=null;save();render();
   celebrate({trophy:1,kick:'SAMMLER-NACHZAHLUNG',t:`${n.length} Packs`,s:'Liegen jetzt unter „Packs“ zum Öffnen bereit',col:'#ffd23f'})}
