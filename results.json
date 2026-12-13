@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T14:26:59.247Z",
+ "updated": "2026-12-13T15:26:55.149Z",
  "results": [
   {
    "id": "518514",
@@ -243,24 +243,24 @@
    "id": "518538",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "15:45",
+   "timeBerlin": "15:34",
    "p1": "Andrew Gilding",
    "p1Rank": 28,
    "p1Country": "GB-ENG",
-   "s1": 0,
+   "s1": 3,
    "p2": "Lok Yin Lee",
    "p2Rank": null,
    "p2Country": "HK",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Andrew Gilding",
+   "next": "Runde 2: Huybrechts oder Muramatsu (ab So., 20.12.)"
   },
   {
    "id": "518516",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "16:45",
+   "timeBerlin": "16:35",
    "p1": "Chris Dobey",
    "p1Rank": 16,
    "p1Country": "GB-ENG",
