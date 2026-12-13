@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T13:41:16.061Z",
+ "updated": "2026-12-13T14:26:59.247Z",
  "results": [
   {
    "id": "518514",
@@ -226,18 +226,18 @@
    "id": "518519",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "14:45",
+   "timeBerlin": "14:46",
    "p1": "Connor Scutt",
    "p1Rank": 55,
    "p1Country": "GB-ENG",
-   "s1": 0,
+   "s1": 3,
    "p2": "Carl Wilson",
    "p2Rank": null,
    "p2Country": "GB-ENG",
-   "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "s2": 1,
+   "done": true,
+   "winner": "Connor Scutt",
+   "next": "Runde 2: Doets oder Herberg (ab So., 20.12.)"
   },
   {
    "id": "518538",
