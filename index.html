@@ -1433,7 +1433,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 141</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 142</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6648,19 +6648,19 @@ const UTCR=[ // [Name, Icon, Punkte, Vorteil-Text, Farbe]
  ['Landesliga-Sammler','📒',700,'Doppelte bringen +25 % Münzen','#8bd17c'],['Oberliga-Sammler','🎒',1200,'+1 Karte in jedem Gold-Pack','#5ad1ff'],['Regionalliga-Sammler','🔍',1900,'Deutlich mehr seltene Karten in Packs','#4f8df5'],
  ['Drittliga-Sammler','📦',2900,'Münzen aus Spielen insgesamt +35 %','#b06bff'],['Zweitliga-Sammler','🥈',4300,'Tägliche Belohnung: Gold- statt Silber-Pack','#e0e6ee'],['Bundesliga-Sammler','🥇',6200,'1 Bingo-Joker pro Bingo-Feld','#ffd23f'],
  ['Europapokal-Sammler','🏅',8800,'+1 weitere Karte in Gold- & Premium-Packs','#ff9f43'],['Weltklasse-Sammler','🌍',12500,'Doppelte bringen insgesamt +50 % Münzen','#ff5a5a'],['Legenden-Sammler','👑',17500,'Jede Woche eine Seltene-80+-Wahl gratis','#d4ff3a'],
- ['Champions-Sammler','🏆',23000,'Tägliche Belohnung: + Premium-Gold-Pack','#ffb300'],['Nationalelf-Sammler','🎖️',29000,'Münzen aus Spielen verdoppelt (×2)','#ff7043'],
- ['Weltmeister-Sammler','🌟',35500,'Jede Woche: + Seltene-Spieler-Pack','#29b6f6'],['Goldener-Ball-Sammler','⚽',42000,'+2 Karten in JEDEM Pack','#fff176'],
- ['Hall-of-Fame-Sammler','🏛️',48500,'Tägliche Belohnung: + Mega-Pack','#e1bee7'],['Mythos-Sammler','🐉',55000,'Doppelte bringen dreifache Münzen (×3)','#ff5a5a'],
- ['Unsterblicher Sammler','🔱',61000,'Jede Woche: + 84+ Spieler-Pick','#7ff7ff'],['Galaktischer Sammler','🌌',66000,'Tägliche Belohnung: + Seltene 80+ Wahl – jeden Tag','#d4ff3a']];
+ ['Champions-Sammler','🏆',23000,'Täglich: + 3 Premium-Gold-Packs + 1 Seltene-Spieler-Pack','#ffb300'],['Nationalelf-Sammler','🎖️',29000,'Münzen aus Spielen verdreifacht (×3)','#ff7043'],
+ ['Weltmeister-Sammler','🌟',35500,'Täglich: + 1 84+ Spieler-Pick','#29b6f6'],['Goldener-Ball-Sammler','⚽',42000,'+5 Karten in JEDEM Pack, fast jede zweite Karte selten','#fff176'],
+ ['Hall-of-Fame-Sammler','🏛️',48500,'Täglich: + 2 Mega-Packs + 2 Seltene-Spieler-Packs','#e1bee7'],['Mythos-Sammler','🐉',55000,'Doppelte ×5 Münzen + täglich 50.000 Münzen','#ff5a5a'],
+ ['Unsterblicher Sammler','🔱',61000,'Täglich: insgesamt 3× 84+ Spieler-Pick','#7ff7ff'],['Galaktischer Sammler','🌌',66000,'Täglich: + 3 Seltene 80+ Wahlen + 2 Seltene-Spieler-Packs + 100.000 Münzen','#d4ff3a']];
 const UTCRSTEP=2500; // danach: endlose Sammler-Stufen
 function utColPts(){const u=S.ut;let s=0;Object.keys(u.own||{}).forEach(k=>{const id=+k;if(id>=UTSPB){s+=15;return}if(id>=UTICO){s+=40;return}const p=utP(id);if(!p)return;s+=({b:1,s:2,g:4}[utTier(p)]||1)*(p.rare?2:1)});return s}
 function utCol(){const u=S.ut;if(!u.col){const pts=utColPts();let r=0;UTCR.forEach((x,i)=>{if(pts>=x[2])r=i});const st=r===UTCR.length-1?Math.floor((pts-UTCR[r][2])/UTCRSTEP):0;
   /* rückwirkende Gratis-Packs: Tage seit der ältesten gespeicherten Pack-Ziehung */
   const ds=(u.pulls||[]).map(x=>x.d).filter(Boolean).sort();let days=0,from='';if(ds.length){from=ds[0];days=Math.max(0,Math.round((new Date(utDayKey())-new Date(from))/864e5))}
-  const bp={};if(r>=2&&days){const pk=r>=7?'gd':'sv';bp[pk]=days}if(r>=11&&days>=7)bp.p80=Math.floor(days/7);if(r>=12&&days)bp.pg=days;if(r>=14&&days>=7)bp.rp=Math.floor(days/7);if(r>=16&&days)bp.mg=days;if(r>=18&&days>=7)bp['84']=Math.floor(days/7);if(r>=19&&days)bp.p80=(bp.p80||0)+days;
-  u.col={r,st,pts,ex:null,back:Object.keys(bp).length?{pk:bp,days,from}:null,seen:pts,wk:''}}return u.col}
+  const bp=utColBackCalc(r,days);u.col={r,st,pts,ex:null,back:Object.keys(bp.pk).length?{pk:bp.pk,coins:bp.coins,days,from}:null,seen:pts,wk:'',bv:2}}const c=u.col;if(c.back&&c.bv!==2){const b2=utColBackCalc(c.r,c.back.days);c.back.pk=b2.pk;c.back.coins=b2.coins;c.bv=2}return c}
+function utColBackCalc(r,days){const pk={};if(days){utColDailyExtra(r).forEach(k=>pk[k]=(pk[k]||0)+days);utColWeekExtra(r).forEach(k=>pk[k]=(pk[k]||0)+Math.floor(days/7))}Object.keys(pk).forEach(k=>{if(!pk[k])delete pk[k]});return{pk,coins:utColDailyCoins(r)*days}}
 function utColR(){return utCol().r}
-const utColMulMatch=()=>{const r=utColR();return r>=13?2:r>=6?1.35:r>=1?1.1:1},utColMulDup=()=>{const r=utColR();return r>=17?3:r>=10?1.5:r>=3?1.25:1};
+const utColMulMatch=()=>{const r=utColR();return r>=13?3:r>=6?1.35:r>=1?1.1:1},utColMulDup=()=>{const r=utColR();return r>=17?5:r>=10?1.5:r>=3?1.25:1};
 /* Prüfungen – reine Formalität */
 const UTCREX=[['pack','Öffne 1 Pack',u=>u.st.packs||0],['win','Gewinne 1 Spiel',u=>u.st.w||0],['qs','Verkaufe 1 Karte schnell',u=>u.st.qs||0]];
 function utColCheck(silent){const u=S.ut,c=utCol(),pts=utColPts();c.pts=pts;
@@ -6674,19 +6674,21 @@ function utColBadge(){const c=utCol(),R=UTCR[c.r];if(c.r===UTCR.length-1&&c.st>0
 /* ---------- Vorteile im System ---------- */
 utDupVal=(f=>function(){return Math.round(f()*utColMulDup()/10)*10})(utDupVal);
 utOpenPack=(f=>function(pk){let ids=f(pk);try{const r=utColR();if(pk.spc||pk.spc1||pk.c<=1)return ids;const all=utPoolF(pk.f),rp=all.filter(p=>p.rare),np=all.filter(p=>!p.rare);
-  {const extra=(r>=4&&pk.k==='g'?1:0)+(r>=9&&(pk.id==='gd'||pk.id==='pg')?1:0)+(r>=15?2:0);if(extra)ids=[...ids,...utDraw(all,extra,pk.hi).filter(id=>!ids.includes(id))]}
-  if(r>=5&&rp.length){ids=ids.map(id=>{const p=utP(id);if(p&&!p.rare&&!p.sp&&Math.random()<.18){const n=utDraw(rp,1,pk.hi)[0];return ids.includes(n)?id:n}return id})}
+  {const extra=(r>=4&&pk.k==='g'?1:0)+(r>=9&&(pk.id==='gd'||pk.id==='pg')?1:0)+(r>=15?5:0);if(extra)ids=[...ids,...utDraw(all,extra,pk.hi).filter(id=>!ids.includes(id))]}
+  if(r>=5&&rp.length){ids=ids.map(id=>{const p=utP(id);if(p&&!p.rare&&!p.sp&&Math.random()<(r>=15?.45:.18)){const n=utDraw(rp,1,pk.hi)[0];return ids.includes(n)?id:n}return id})}
   ids.sort((a,b)=>(+!!utP(b).sp)-(+!!utP(a).sp)||utP(b).r-utP(a).r)}catch(e){}return ids})(utOpenPack);
 /* Tägliche Belohnung wird besser */
-const utColDailyExtra=()=>{const r=utColR(),x=[];if(r>=7)x.push('gd');else if(r>=2)x.push('sv');if(r>=12)x.push('pg');if(r>=16)x.push('mg');if(r>=19)x.push('p80');return x};
+const utColDailyExtra=(rr)=>{const r=rr??utColR(),x=[],n=(k,c)=>{for(let i=0;i<c;i++)x.push(k)};if(r>=7)x.push('gd');else if(r>=2)x.push('sv');if(r>=12){n('pg',3);n('rp',1)}if(r>=14)n('84',1);if(r>=16){n('mg',2);n('rp',2)}if(r>=18)n('84',2);if(r>=19){n('p80',3);n('rp',2)}return x};
+const utColDailyCoins=(rr)=>{const r=rr??utColR();return r>=19?150000:r>=17?50000:0};
+const utColWeekExtra=(rr)=>{const r=rr??utColR(),x=[];if(r>=11)x.push('p80');if(r>=14)x.push('rp');if(r>=18)x.push('84');return x};
 function utColWeekKey(){const d=new Date();const j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-W'+Math.ceil(((d-j)/864e5+j.getDay()+1)/7)}
-utDailyClaim=(f=>function(){const u=S.ut,s=utDailyState();if(!s.can)return f();f();const ex=utColDailyExtra(),c=utCol();let wk=false;if(utColR()>=11&&c.wk!==utColWeekKey()){c.wk=utColWeekKey();ex.push('p80');if(utColR()>=14)ex.push('rp');if(utColR()>=18)ex.push('84');wk=true}
-  if(ex.length){(u.inv=u.inv||[]).push(...ex);save();setTimeout(()=>toast(`${utColBadge().ic} Sammler-Bonus: +${ex.map(id=>UTPK.find(p=>p.id===id)?UTPK.find(p=>p.id===id).n:(id==='p80'?'Seltene 80+ Wahl':id)).join(' + ')}`),1800)}utColCheck()})(utDailyClaim);
+utDailyClaim=(f=>function(){const u=S.ut,s=utDailyState();if(!s.can)return f();f();const ex=utColDailyExtra(),c=utCol();let wk=false;if(utColR()>=11&&c.wk!==utColWeekKey()){c.wk=utColWeekKey();ex.push(...utColWeekExtra());wk=true}const dc=utColDailyCoins();if(dc)u.coins+=dc;
+  if(ex.length){(u.inv=u.inv||[]).push(...ex);save();setTimeout(()=>toast(`${utColBadge().ic} Sammler-Bonus: ${ex.length} Packs${dc?' + '+dc.toLocaleString('de-DE')+' 🪙':''} – unter „Packs“`),1800)}utColCheck()})(utDailyClaim);
 utDailyCard=(f=>function(){let h=f();const ex=utColDailyExtra(),c=utCol(),b=utColBadge(),nm=id=>(UTPK.find(p=>p.id===id)||{n:'Seltene 80+ Wahl'}).n;
-  const extra=ex.length||utColR()>=11?`<div class="utcr-dx">${b.ic} Sammler-Bonus täglich: <b>+ ${ex.map(nm).join(' + ')}</b>${utColR()>=11?` · wöchentlich: <b>Seltene 80+ Wahl${utColR()>=14?' + Seltene-Spieler-Pack':''}${utColR()>=18?' + 84+ Pick':''}</b>${c.wk===utColWeekKey()?' ✓':''}`:''}</div>`:'';
-  const back=c.back?`<div class="utcr-back"><div><b>💰 Sammler-Nachzahlung</b><small class="lbl"><br>${c.back.days} Tage seit ${c.back.from.split('-').reverse().join('.')} · ${Object.entries(c.back.pk).map(([k,n])=>`${n}× ${nm(k)}`).join(' + ')}</small></div><button class="chip on" data-a="utcrback">Abholen</button></div>`:'';
+  const grp=a=>{const m={};a.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).map(([k,n])=>(n>1?n+'× ':'')+nm(k)).join(' + ')},dc=utColDailyCoins(),wx=utColWeekExtra();const extra=ex.length?`<div class="utcr-dx">${b.ic} Sammler-Bonus täglich: <b>+ ${grp(ex)}${dc?' + '+dc.toLocaleString('de-DE')+' 🪙':''}</b>${wx.length?` · wöchentlich: <b>${grp(wx)}</b>${c.wk===utColWeekKey()?' ✓':''}`:''}</div>`:'';
+  const back=c.back?`<div class="utcr-back"><div><b>💰 Sammler-Nachzahlung</b><small class="lbl"><br>${c.back.days} Tage seit ${c.back.from.split('-').reverse().join('.')} · ${Object.entries(c.back.pk).map(([k,n])=>`${n}× ${nm(k)}`).join(' + ')}${c.back.coins?' + '+c.back.coins.toLocaleString('de-DE')+' 🪙':''}</small></div><button class="chip on" data-a="utcrback">Abholen</button></div>`:'';
   return h.replace(/<\/div>\s*$/,'')+extra+back+'</div>'})(utDailyCard);
-function utColBackClaim(){const u=S.ut,c=utCol();if(!c.back)return;const n=[];for(const [k,v] of Object.entries(c.back.pk))for(let i=0;i<v;i++)n.push(k);(u.inv=u.inv||[]).push(...n);c.back=null;save();render();
+function utColBackClaim(){const u=S.ut,c=utCol();if(!c.back)return;const n=[];for(const [k,v] of Object.entries(c.back.pk))for(let i=0;i<v;i++)n.push(k);(u.inv=u.inv||[]).push(...n);if(c.back.coins)u.coins+=c.back.coins;c.back=null;save();render();
   celebrate({trophy:1,kick:'SAMMLER-NACHZAHLUNG',t:`${n.length} Packs`,s:'Liegen jetzt unter „Packs“ zum Öffnen bereit',col:'#ffd23f'})}
 /* Bingo-Joker */
 function utColJoker(i){const u=S.ut,b=u.bg;if(!b||utColR()<8||b.jk||b.d[i])return;b.d[i]=true;b.jk=1;utBgFeed([]);save();render();toast('🃏 Joker eingesetzt')}
