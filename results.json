@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T21:11:46.341Z",
+ "updated": "2026-12-13T21:51:09.142Z",
  "results": [
   {
    "id": "518514",
@@ -311,24 +311,24 @@
    "id": "518544",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "22:30",
+   "timeBerlin": "22:17",
    "p1": "Gian van Veen",
    "p1Rank": 2,
    "p1Country": "NL",
-   "s1": 0,
+   "s1": 3,
    "p2": "Fred Krueger",
    "p2Rank": null,
    "p2Country": "US",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Gian van Veen",
+   "next": "Runde 2: Wright oder Coates (ab So., 20.12.)"
   },
   {
    "id": "518550",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "23:30",
+   "timeBerlin": "23:20",
    "p1": "Gary Anderson",
    "p1Rank": 18,
    "p1Country": "GB-SCT",
