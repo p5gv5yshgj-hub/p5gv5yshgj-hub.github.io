@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T20:23:19.725Z",
+ "updated": "2026-12-13T21:11:46.341Z",
  "results": [
   {
    "id": "518514",
@@ -298,14 +298,14 @@
    "p1": "Lukas Wenig",
    "p1Rank": 65,
    "p1Country": "DE",
-   "s1": 0,
+   "s1": 3,
    "p2": "Vicky Pruim",
    "p2Rank": null,
    "p2Country": "SE",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Lukas Wenig",
+   "next": "Runde 2: Bunting oder Sakai (ab So., 20.12.)"
   },
   {
    "id": "518544",
