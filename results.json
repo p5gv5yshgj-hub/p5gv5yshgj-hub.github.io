@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T23:24:44.366Z",
+ "updated": "2026-12-13T13:41:16.061Z",
  "results": [
   {
    "id": "518514",
@@ -186,7 +186,7 @@
    "s2": 3,
    "done": true,
    "winner": "Beau Greaves",
-   "next": "Runde 2: Gabriel Clemens (ab So., 20.12.)"
+   "next": "Runde 2: Gabriel Clemens (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518521",
@@ -203,24 +203,24 @@
    "s2": 2,
    "done": true,
    "winner": "Gabriel Clemens",
-   "next": "Runde 2: Beau Greaves (ab So., 20.12.)"
+   "next": "Runde 2: Beau Greaves (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518517",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "13:45",
+   "timeBerlin": "13:49",
    "p1": "Ian White",
    "p1Rank": 59,
    "p1Country": "GB-ENG",
-   "s1": 0,
+   "s1": 3,
    "p2": "Kam Weng Cheng",
    "p2Rank": null,
    "p2Country": "MO",
    "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "done": true,
+   "winner": "Ian White",
+   "next": "Runde 2: Dobey oder Dekker (ab So., 20.12.)"
   },
   {
    "id": "518519",
@@ -1135,6 +1135,23 @@
    "p2": "Jeffrey De Graaf",
    "p2Rank": 40,
    "p2Country": "SE",
+   "s2": 0,
+   "done": false,
+   "winner": null,
+   "next": null
+  },
+  {
+   "id": "518580",
+   "round": "Runde 2",
+   "dayBerlin": "2026-12-20",
+   "timeBerlin": "13:30",
+   "p1": "Beau Greaves",
+   "p1Rank": 73,
+   "p1Country": "GB-ENG",
+   "s1": 0,
+   "p2": "Gabriel Clemens",
+   "p2Rank": 43,
+   "p2Country": "DE",
    "s2": 0,
    "done": false,
    "winner": null,
