@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T15:26:55.149Z",
+ "updated": "2026-12-13T17:47:03.960Z",
  "results": [
   {
    "id": "518514",
@@ -220,7 +220,7 @@
    "s2": 0,
    "done": true,
    "winner": "Ian White",
-   "next": "Runde 2: Dobey oder Dekker (ab So., 20.12.)"
+   "next": "Runde 2: Cor Dekker (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518519",
@@ -260,18 +260,18 @@
    "id": "518516",
    "round": "Runde 1",
    "dayBerlin": "2026-12-13",
-   "timeBerlin": "16:35",
+   "timeBerlin": "16:32",
    "p1": "Chris Dobey",
    "p1Rank": 16,
    "p1Country": "GB-ENG",
-   "s1": 0,
+   "s1": 2,
    "p2": "Cor Dekker",
    "p2Rank": 80,
    "p2Country": "NO",
-   "s2": 0,
-   "done": false,
-   "winner": null,
-   "next": null
+   "s2": 3,
+   "done": true,
+   "winner": "Cor Dekker",
+   "next": "Runde 2: Ian White (So., 20.12., 13:30 Uhr)"
   },
   {
    "id": "518555",
@@ -1152,6 +1152,23 @@
    "p2": "Gabriel Clemens",
    "p2Rank": 43,
    "p2Country": "DE",
+   "s2": 0,
+   "done": false,
+   "winner": null,
+   "next": null
+  },
+  {
+   "id": "518578",
+   "round": "Runde 2",
+   "dayBerlin": "2026-12-20",
+   "timeBerlin": "13:30",
+   "p1": "Cor Dekker",
+   "p1Rank": 80,
+   "p1Country": "NO",
+   "s1": 0,
+   "p2": "Ian White",
+   "p2Rank": 59,
+   "p2Country": "GB-ENG",
    "s2": 0,
    "done": false,
    "winner": null,
