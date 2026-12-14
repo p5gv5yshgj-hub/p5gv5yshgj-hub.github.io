@@ -1,0 +1,10 @@
+{
+ "gemeinden": {
+  "bochum": {
+   "name": "Bochum",
+   "stand": "2026-12-14",
+   "strassen": 1876,
+   "adressen": 55485
+  }
+ }
+}

@@ -53,25 +53,28 @@ regierung_    218713       1              Arnsberg  218713          NaN         
 regierung1    218713       1              05900000  218713          NaN           NaN      NaN      NaN      NaN      NaN        NaN
 planung_be    218713       1  Regionalverband Ruhr  218713          NaN           NaN      NaN      NaN      NaN      NaN        NaN
 jahr          218713       2                  2019  213133          NaN           NaN      NaN      NaN      NaN      NaN        NaN
-Zuordnung: kWp=kwh_kwp kWh=kwh_kwp Fläche=modarea Neigung=neigung Ausrichtung=None Gebäude-ID=geb_id
-kWp durch 1000 geteilt (Einheit W erkannt)
-BBox: (np.float64(51.41255), np.float64(7.10455), np.float64(51.53091), np.float64(7.34896))
-Overpass-Fehler: https://overpass-api.de/api/interpreter: HTTP 502
-Overpass-Fehler: https://overpass.kumi.systems/api/interpreter: Expecting value: line 1 column 1 (char 0)
-Overpass-Fehler: https://overpass-api.de/api/interpreter: HTTP 502
-Overpass-Fehler: https://overpass.kumi.systems/api/interpreter: Expecting value: line 1 column 1 (char 0)
+Zuordnung: kWp=kw kWh=str spez=kwh_kwp Fläche=modarea Richtung=himmel_kat Gebäude=geb_id
+Gebäude gesamt: 113085, mit gut geeigneten Flächen: 99860
+BBox: (51.41255, 7.10455, 51.53091, 7.34896)
 Adressen (OSM): 94714
-TypeError: float() argument must be a string or a real number, not '_CoordinateIndexer'
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/runner/work/p5gv5yshgj-hub.github.io/p5gv5yshgj-hub.github.io/main/pv-haustuer/tools/build_gemeinde.py", line 203, in <module>
-    main()
-  File "/home/runner/work/p5gv5yshgj-hub.github.io/p5gv5yshgj-hub.github.io/main/pv-haustuer/tools/build_gemeinde.py", line 157, in main
-    geometry=gpd.points_from_xy(roofs.cx, roofs.cy), crs=25832)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/geopandas/array.py", line 338, in points_from_xy
-    x = np.asarray(x, dtype="float64")
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: setting an array element with a sequence.
+Gebäude mit Adresse: 90650 von 99860
+Adressen mit Potenzial >= 1 kWp: 55485
+kWp je Adresse:
+count    55485.000000
+mean        12.510480
+std         31.316274
+min          1.305000
+25%          5.220000
+50%          8.266000
+75%         13.486000
+max       3088.290000
+spez. Ertrag je Adresse:
+count    55485.000000
+mean       811.323594
+std         47.871545
+min        699.998358
+25%        775.087644
+50%        817.044061
+75%        851.156911
+max        895.670830
+Geschrieben: bochum.json mit 1876 Straßen
