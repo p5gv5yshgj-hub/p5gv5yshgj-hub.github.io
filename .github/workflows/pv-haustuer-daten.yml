@@ -12,7 +12,7 @@ on:
         required: true
   push:
     branches: [main]
-    paths: [pv-haustuer/gemeinden.txt]
+    paths: [pv-haustuer/gemeinden.txt, pv-haustuer/tools/**]
 
 permissions:
   contents: write

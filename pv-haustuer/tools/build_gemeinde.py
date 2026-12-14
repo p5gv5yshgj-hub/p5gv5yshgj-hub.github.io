@@ -15,7 +15,8 @@ import pandas as pd
 from shapely.geometry import Point
 
 BASE = "https://www.opengeodata.nrw.de/produkte/umwelt_klima/energie/solarkataster/photovoltaik/"
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+SPEC_MIN = 700  # kWh/kWp – darunter gilt eine Teilfläche als weniger geeignet (z. B. Nordseite)
 UA = {"User-Agent": "pv-haustuer-app (GitHub Actions, private Nutzung)"}
 
 log_lines = []
@@ -112,32 +113,42 @@ def main():
     log("Statistik:\n" + roofs.drop(columns="geometry").describe(include="all").T.head(40).to_string())
 
     cols = [c for c in roofs.columns if c != "geometry"]
-    c_kwp = pick(cols, r"kwp", r"leist", exclude=(r"spez",))
-    c_kwh = pick(cols, r"str.*ertr", r"ertrag", r"kwh", exclude=(r"spez", r"m2", r"qm"))
-    c_area = pick(cols, r"mod.*fl", r"modul", r"eig.*fl", r"fl.*eig", r"flaech", r"area", exclude=(r"spez",))
-    c_neig = pick(cols, r"neig", r"tilt", r"slope")
-    c_ausr = pick(cols, r"ausr", r"azim", r"orient", r"aspect")
-    c_gid = pick(cols, r"geb.*id", r"gml", r"oi$", r"objid", r"building")
-    log(f"Zuordnung: kWp={c_kwp} kWh={c_kwh} Fläche={c_area} Neigung={c_neig} Ausrichtung={c_ausr} Gebäude-ID={c_gid}")
-    if not c_kwp:
-        raise SystemExit("Keine Leistungs-Spalte erkannt – Bericht prüfen.")
+    # Bekannte Spalten des Solarkatasters NRW (Stand 2026): kw = kWp, str = Stromertrag kWh/a,
+    # kwh_kwp = spez. Ertrag, modarea = Modulfläche m², himmel_kat = Ausrichtung, geb_id = Gebäude
+    c_kwp = "kw" if "kw" in cols else pick(cols, r"^kwp?$", r"leist")
+    c_kwh = "str" if "str" in cols else pick(cols, r"ertrag", r"^kwh$")
+    c_spec = "kwh_kwp" if "kwh_kwp" in cols else None
+    c_area = "modarea" if "modarea" in cols else pick(cols, r"modarea", r"mod.*fl")
+    c_dir = "himmel_kat" if "himmel_kat" in cols else pick(cols, r"himmel", r"ausr")
+    c_gid = "geb_id" if "geb_id" in cols else pick(cols, r"geb.*id")
+    log(f"Zuordnung: kWp={c_kwp} kWh={c_kwh} spez={c_spec} Fläche={c_area} Richtung={c_dir} Gebäude={c_gid}")
+    if not (c_kwp and c_kwh and c_gid):
+        raise SystemExit("Spalten nicht erkannt – Bericht prüfen.")
 
-    roofs = roofs.to_crs(25832)
-    roofs["cx"] = roofs.geometry.representative_point().x
-    roofs["cy"] = roofs.geometry.representative_point().y
-    num = lambda c: pd.to_numeric(roofs[c], errors="coerce").fillna(0) if c else 0
+    num = lambda c: pd.to_numeric(roofs[c], errors="coerce").fillna(0)
     roofs["_kwp"] = num(c_kwp)
     roofs["_kwh"] = num(c_kwh)
+    roofs["_spec"] = num(c_spec) if c_spec else roofs["_kwh"] / roofs["_kwp"].where(roofs["_kwp"] > 0)
     roofs["_area"] = num(c_area) if c_area else roofs.geometry.area
-    roofs["_neig"] = num(c_neig)
-    roofs["_ausr"] = roofs[c_ausr].astype(str) if c_ausr else ""
-    # kWp unrealistisch groß? (z.B. W statt kW)
-    if roofs["_kwp"].median() > 200:
-        roofs["_kwp"] = roofs["_kwp"] / 1000
-        log("kWp durch 1000 geteilt (Einheit W erkannt)")
+    roofs["_dir"] = roofs[c_dir].astype(str) if c_dir else ""
+    roofs["_gid"] = roofs[c_gid].astype(str)
+    roofs = roofs.to_crs(25832)
+
+    # Gebäude-Mittelpunkt aus allen Teilflächen
+    rp = roofs.geometry.representative_point()
+    roofs["_x"], roofs["_y"] = rp.x.values, rp.y.values
+    geb = roofs.groupby("_gid").agg(x=("_x", "mean"), y=("_y", "mean"))
+    # Nur gut geeignete Teilflächen (spez. Ertrag >= SPEC_MIN) zählen für die Leistung
+    good = roofs[roofs["_spec"] >= SPEC_MIN]
+    def best_dir(g):
+        return g.loc[g["_kwp"].idxmax(), "_dir"] if len(g) else ""
+    gg = good.groupby("_gid").agg(kwp=("_kwp", "sum"), kwh=("_kwh", "sum"), area=("_area", "sum"))
+    gg["dir"] = good.groupby("_gid").apply(best_dir)
+    geb = geb.join(gg, how="inner")
+    log(f"Gebäude gesamt: {roofs['_gid'].nunique()}, mit gut geeigneten Flächen: {len(geb)}")
 
     b = roofs.to_crs(4326).total_bounds  # minx, miny, maxx, maxy
-    bbox = (round(b[1], 5), round(b[0], 5), round(b[3], 5), round(b[2], 5))
+    bbox = (round(float(b[1]), 5), round(float(b[0]), 5), round(float(b[3]), 5), round(float(b[2]), 5))
     log("BBox:", bbox)
     els = overpass(bbox)
     rows = []
@@ -151,25 +162,19 @@ def main():
             rows.append((t["addr:street"].strip(), hn.strip(), t.get("addr:postcode", ""), lat, lon))
     adr = pd.DataFrame(rows, columns=["str", "hn", "plz", "lat", "lon"]).drop_duplicates(["str", "hn"])
     log(f"Adressen (OSM): {len(adr)}")
-    ag = gpd.GeoDataFrame(adr, geometry=gpd.points_from_xy(adr.lon, adr.lat), crs=4326).to_crs(25832)
+    ag = gpd.GeoDataFrame(adr, geometry=gpd.points_from_xy(adr["lon"], adr["lat"]), crs=4326).to_crs(25832)
 
-    pts = gpd.GeoDataFrame(roofs[["_kwp", "_kwh", "_area", "_neig", "_ausr"]],
-                           geometry=gpd.points_from_xy(roofs.cx, roofs.cy), crs=25832)
-    j = gpd.sjoin_nearest(pts, ag[["str", "hn", "plz", "lat", "lon", "geometry"]], max_distance=35, how="inner")
-    log(f"Dachflächen mit Adresse: {j.index.nunique()} von {len(pts)}")
-
-    def best_dir(g):
-        g2 = g[g["_kwh"] > 0] if (g["_kwh"] > 0).any() else g
-        return g2.loc[g2["_kwp"].idxmax(), "_ausr"] if len(g2) else ""
-
+    pts = gpd.GeoDataFrame(geb.reset_index(), geometry=gpd.points_from_xy(geb["x"], geb["y"]), crs=25832)
+    j = gpd.sjoin_nearest(pts, ag[["str", "hn", "plz", "lat", "lon", "geometry"]], max_distance=30, how="inner")
+    j = j.drop_duplicates("_gid")
+    log(f"Gebäude mit Adresse: {len(j)} von {len(pts)}")
     agg = j.groupby(["str", "hn"]).agg(plz=("plz", "first"), lat=("lat", "first"), lon=("lon", "first"),
-                                       kwp=("_kwp", "sum"), kwh=("_kwh", "sum"), area=("_area", "sum"),
-                                       n=("_kwp", "size"))
-    dirs = j.groupby(["str", "hn"]).apply(best_dir)
-    agg["dir"] = dirs
-    agg = agg.reset_index()
+                                       kwp=("kwp", "sum"), kwh=("kwh", "sum"), area=("area", "sum"),
+                                       dir=("dir", "first")).reset_index()
     agg = agg[agg.kwp >= 1.0]
     log(f"Adressen mit Potenzial >= 1 kWp: {len(agg)}")
+    log("kWp je Adresse:\n" + agg.kwp.describe().to_string())
+    log("spez. Ertrag je Adresse:\n" + (agg.kwh / agg.kwp).describe().to_string())
 
     def hn_key(h):
         m = re.match(r"(\d+)(.*)", h)
@@ -179,10 +184,11 @@ def main():
     for s, g in agg.groupby("str"):
         g = g.sort_values("hn", key=lambda col: col.map(hn_key))
         streets[s] = [[r.hn, round(r.lat, 6), round(r.lon, 6), round(r.kwp, 1), int(round(r.kwh)),
-                       int(round(r.area)), str(r.dir)[:12], r.plz] for r in g.itertuples()]
+                       int(round(r.area)), str(r.dir)[:12], str(r.plz)] for r in g.itertuples()]
     data = {
         "gemeinde": pretty, "ags": ags,
         "stand": datetime.date.today().isoformat(),
+        "spez_min": SPEC_MIN,
         "felder": ["hausnr", "lat", "lon", "kWp", "kWh_jahr", "flaeche_m2", "ausrichtung", "plz"],
         "quelle": "Solarkataster NRW (LANUK, Datenlizenz Deutschland – Zero) + Adressen © OpenStreetMap-Mitwirkende (ODbL)",
         "strassen": streets,

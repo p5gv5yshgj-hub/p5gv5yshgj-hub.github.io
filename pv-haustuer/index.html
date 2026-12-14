@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PV Tür">
+<meta name="theme-color" content="#0f1720">
+<title>PV-Haustür</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0f1720;--card:#18222e;--card2:#202c3a;--line:#2b3949;--tx:#eef3f8;--mut:#93a3b5;--sun:#ffb020;--sun2:#ff8a00;--ok:#2ecc71;--bad:#ff5d5d;--blue:#4aa8ff;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(15,23,32,.92);backdrop-filter:blur(10px);padding:12px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut)}
+main{padding:14px 14px 20px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sun);border-color:transparent}
+textarea{min-height:70px;font-size:15px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;background:var(--card2);color:var(--tx);border:1px solid var(--line);cursor:pointer}
+button.pri{background:linear-gradient(135deg,var(--sun),var(--sun2));color:#1a1200;font-weight:700;border:0}
+button.big{width:100%;padding:15px;font-size:17px}
+button.sm{padding:8px 10px;font-size:14px}
+button:disabled{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:14px}
+.chip.on{background:var(--sun);color:#1a1200;border-color:var(--sun);font-weight:600}
+.chip .x{margin-left:6px;opacity:.7}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;background:rgba(15,23,32,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;border-radius:0;padding:9px 0 8px;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .i{font-size:22px;line-height:1}
+nav button.on{color:var(--sun)}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.hero{text-align:center;padding:18px 10px}
+.hero .lbl{color:var(--mut);font-size:14px}
+.hero .val{font-size:46px;font-weight:800;letter-spacing:-1px;color:var(--sun);line-height:1.1}
+.hero .val small{font-size:20px;font-weight:600}
+.cmp{display:flex;gap:10px;margin-top:6px}
+.cmp>div{flex:1;background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+.cmp .n{font-size:24px;font-weight:700}
+.cmp .t{font-size:12px;color:var(--mut)}
+.bar{height:14px;background:var(--card2);border-radius:999px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--sun2),var(--sun));border-radius:999px;transition:width .4s}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border:0}
+.kv b{font-weight:600}
+.house{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.house .a{flex:1;min-width:0}
+.house .a b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.house .k{text-align:right;font-size:13px;color:var(--mut)}
+.house .k b{color:var(--sun);font-size:16px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--line)}
+.st-offen{background:var(--line)}.st-nichtda{background:#8a7cff}.st-kein{background:var(--bad)}.st-interesse{background:var(--sun)}.st-termin{background:var(--ok)}.st-hatpv{background:var(--blue)}
+.stbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.stbtns button{padding:11px 4px;font-size:13px}
+.stbtns button.on{outline:2px solid var(--sun);background:var(--card)}
+.badge{display:inline-block;padding:3px 8px;border-radius:8px;background:var(--card2);font-size:12px;color:var(--mut);margin:2px 4px 2px 0}
+.badge.g{background:rgba(255,176,32,.15);color:var(--sun)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+.hide{display:none!important}
+.kunde{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#101a24,#1c2836);padding:calc(env(safe-area-inset-top) + 20px) 22px 30px;display:flex;flex-direction:column;overflow:auto}
+.kunde .close{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;font-size:22px;background:none;border:0;color:var(--mut)}
+.kunde h3{margin:10px 0 4px;font-size:20px}
+.kunde .big{font-size:64px;font-weight:800;color:var(--sun);letter-spacing:-2px;line-height:1}
+.kunde .ring{width:180px;height:180px;margin:14px auto}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.prog{font-size:13px;color:var(--mut);margin-top:4px}
+a{color:var(--blue)}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.sw input{width:auto;transform:scale(1.4)}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0}
+</style>
+</head>
+<body>
+<header><div style="font-size:24px">☀️</div><div style="flex:1;min-width:0"><h1 id="ttl">PV-Haustür</h1><div class="sub" id="sub"></div></div><button class="sm hide" id="backBtn">‹ Zurück</button></header>
+<main id="view"></main>
+<nav id="nav">
+ <button data-t="route"><span class="i">🗺️</span>Route</button>
+ <button data-t="tour"><span class="i">✅</span>Check</button>
+ <button data-t="tuer"><span class="i">🚪</span>An der Tür</button>
+ <button data-t="mehr"><span class="i">⚙️</span>Mehr</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div id="kundeWrap"></div>
+<input type="file" id="fileIn" accept=".json,application/json" class="hide">
+<script>
+"use strict";
+/* ===================== Grundlagen ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=0)=>Number(n||0).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=(n,d=0)=>fmt(n,d)+" €";
+const uid=()=>Math.random().toString(36).slice(2,10);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2300)}
+
+const HOST=location.hostname.endsWith("github.io")?location.hostname:"p5gv5yshgj-hub.github.io";
+const DEF={
+  owner:HOST.split(".")[0], repo:HOST,
+  preis:37.0,          // ct/kWh – BDEW-Durchschnitt Haushalte 2026 (Grundpreis anteilig enthalten)
+  grund:0,             // €/Monat – optional, wenn du Arbeitspreis + Grundpreis getrennt rechnen willst
+  ev10:7.70, ev40:6.66,// ct/kWh – Einspeisevergütung Teileinspeisung, Inbetriebnahme 08/2026–01/2027
+  specFallback:900,    // kWh/kWp – nur wenn keine Katasterdaten vorliegen (Schätzwert)
+  minKwp:3, token:""
+};
+const KEY="pvht.v1";
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.routes)return{...s,set:{...DEF,...s.set}}}catch(e){}return{routes:[],active:null,set:{...DEF},quick:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen – Speicher voll?")}}
+const rawBase=()=>`https://raw.githubusercontent.com/${S.set.owner}/${S.set.repo}/pv-haustuer-state/daten/`;
+
+/* ===================== IndexedDB für Gemeinde-Daten ===================== */
+const idb={db:null,
+ open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{const r=indexedDB.open("pvht",1);r.onupgradeneeded=()=>r.result.createObjectStore("g");r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+ async get(k){const db=await this.open();return new Promise(res=>{const r=db.transaction("g").objectStore("g").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})},
+ async set(k,v){const db=await this.open();return new Promise(res=>{const t=db.transaction("g","readwrite");t.objectStore("g").put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}};
+
+let GIDX=null; // Index der verfügbaren Gemeinden
+async function loadIndex(force){
+  if(GIDX&&!force)return GIDX;
+  try{const r=await fetch(rawBase()+"gemeinden.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;GIDX=await r.json();await idb.set("__index",GIDX)}
+  catch(e){GIDX=await idb.get("__index")||{gemeinden:{}}}
+  return GIDX}
+const GCACHE={};
+async function loadGemeinde(slug,force){
+  if(GCACHE[slug]&&!force)return GCACHE[slug];
+  let d=await idb.get(slug);
+  const stand=GIDX?.gemeinden?.[slug]?.stand;
+  if(!d||force||(stand&&d.stand!==stand)){
+    try{const r=await fetch(rawBase()+"gemeinden/"+slug+".json?s="+(stand||Date.now()));if(!r.ok)throw 0;d=await r.json();await idb.set(slug,d)}
+    catch(e){if(!d)throw new Error("Daten für diese Gemeinde konnten nicht geladen werden (offline?)")}
+  }
+  GCACHE[slug]=d;return d}
+
+/* ===================== Rechenmodell ===================== */
+// Selbstversorgung (Autarkie) – vereinfachtes Schätzmodell, angelehnt an typische Werte
+// (z. B. HTW-Unabhängigkeitsrechner): ohne Speicher meist 25–40 %, mit passendem Speicher 55–75 %.
+function autarkie(ertrag,verbrauch,speicherKwh){
+  if(verbrauch<=0||ertrag<=0)return 0;
+  const r=ertrag/verbrauch, b=speicherKwh/(verbrauch/1000); // Speicher-kWh je MWh Verbrauch
+  const a0=0.38*(1-Math.exp(-1.3*r));
+  const amax=0.85*(1-Math.exp(-0.9*r));
+  const a=a0+(amax-a0)*(1-Math.exp(-b/1.0));
+  return Math.max(0,Math.min(a,0.9,ertrag*0.95/verbrauch));
+}
+function einspeiseSatz(kwp){const s=S.set;if(kwp<=10)return s.ev10;return (10*s.ev10+Math.min(kwp-10,30)*s.ev40)/Math.min(kwp,40)}
+function rechne(o){
+  // o: kwp, spec, abschlag | verbrauch, speicher(kWh), wp(kWh), auto(kWh), autoTag(0..1), preis, grund
+  const preis=(o.preis??S.set.preis)/100, grund=o.grund??S.set.grund;
+  let haus=o.verbrauch;
+  if(!haus&&o.abschlag) haus=Math.max(0,(o.abschlag-grund)*12/preis);
+  haus=haus||0;
+  const wp=o.wp||0, auto=o.auto||0, autoTag=o.autoTag??0.3;
+  const gesamt=haus+wp+auto;
+  const ertrag=o.kwp*o.spec;
+  const a=autarkie(ertrag,gesamt,o.speicher||0);
+  // Wärmepumpe läuft v. a. im Winter -> geringerer Solaranteil, E-Auto je nach Ladezeit
+  const gew=gesamt?(haus*1+wp*0.55+auto*(0.35+0.65*autoTag))/gesamt:1;
+  let eigen=Math.min(gesamt*a*gew, ertrag*0.95);
+  const einsp=Math.max(0,ertrag-eigen);
+  const bezug=Math.max(0,gesamt-eigen);
+  const ev=einspeiseSatz(o.kwp)/100;
+  const kostenHeute=gesamt*preis+grund*12;
+  const kostenPV=bezug*preis+grund*12;
+  const verguetung=einsp*ev;
+  return{haus,gesamt,ertrag,eigen,einsp,bezug,autarkie:gesamt?eigen/gesamt:0,
+    heuteMon:kostenHeute/12, pvMon:kostenPV/12, sparMon:(kostenHeute-kostenPV)/12, vergMon:verguetung/12,
+    gesamtVorteilMon:(kostenHeute-kostenPV+verguetung)/12, ev:ev*100}
+}
+function specOf(h){if(h&&h.kwp>0&&h.kwh>0)return h.kwh/h.kwp;return S.set.specFallback}
+function speicherVorschlag(verbrauch){return Math.max(5,Math.min(15,Math.round(verbrauch/1000*1.5)))}
+
+/* ===================== Routen-Helfer ===================== */
+const ST=[["offen","Offen"],["nichtda","Nicht da"],["kein","Kein Interesse"],["interesse","Interesse"],["termin","Termin"],["hatpv","Hat schon PV"]];
+const stName=k=>(ST.find(s=>s[0]===k)||ST[0])[1];
+const route=()=>S.routes.find(r=>r.id===S.active);
+const hnNum=h=>{const m=String(h).match(/^(\d+)/);return m?+m[1]:99999};
+function sortLaufweg(list){
+  const by={};list.forEach(h=>(by[h.str]=by[h.str]||[]).push(h));
+  const out=[];Object.keys(by).forEach(s=>{const a=by[s];
+    const odd=a.filter(h=>hnNum(h.hn)%2===1).sort((x,y)=>hnNum(x.hn)-hnNum(y.hn)||String(x.hn).localeCompare(y.hn));
+    const even=a.filter(h=>hnNum(h.hn)%2!==1).sort((x,y)=>hnNum(y.hn)-hnNum(x.hn)||String(y.hn).localeCompare(x.hn));
+    out.push(...odd,...even)});
+  return out}
+function newRoute(name,houses,quelle){
+  const r={id:uid(),name,quelle,created:new Date().toISOString(),houses:houses.map(h=>({id:uid(),str:h.str,hn:String(h.hn),plz:h.plz||"",lat:+h.lat||null,lon:+h.lon||null,kwp:+h.kwp||0,kwh:+h.kwh||0,area:+h.area||0,dir:h.dir||"",status:"offen",note:"",versuche:0,calc:{}}))};
+  S.routes.unshift(r);S.active=r.id;save();return r}
+function distM(a,b,c,d){const R=6371e3,t=Math.PI/180,x=(d-b)*t*Math.cos((a+c)/2*t),y=(c-a)*t;return Math.sqrt(x*x+y*y)*R}
+
+/* ===================== Navigation ===================== */
+let TAB="route", SUBVIEW=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+$("#backBtn").onclick=()=>{if(SUBVIEW&&SUBVIEW.back)SUBVIEW.back();};
+function go(t,sub){TAB=t;SUBVIEW=sub||null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#backBtn").classList.toggle("hide",!SUBVIEW||!SUBVIEW.back);window.scrollTo(0,0);render()}
+function head(t,s){$("#ttl").textContent=t;$("#sub").textContent=s||""}
+function render(){({route:vRoute,tour:vTour,tuer:vTuer,mehr:vMehr})[TAB]()}
+
+/* ===================== ROUTE ===================== */
+let RMODE=S.rmode||"auto", PICK={g:null,streets:[],min:null,sort:"laufweg"};
+function vRoute(){
+  head("Route vorbereiten",route()?("Aktiv: "+route().name):"Noch keine Route");
+  const v=$("#view");
+  v.innerHTML=`<div class="seg" style="margin-bottom:12px">
+   <button data-m="auto" class="${RMODE==="auto"?"on":""}">⚡ Automatisch</button>
+   <button data-m="claude" class="${RMODE==="claude"?"on":""}">📄 Von Claude</button></div>
+   <div id="rm"></div>
+   <div class="card"><h2>Meine Routen</h2><div id="rlist"></div></div>`;
+  v.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{RMODE=b.dataset.m;S.rmode=RMODE;save();vRoute()});
+  RMODE==="auto"?rAuto():rClaude();
+  const rl=$("#rlist");
+  if(!S.routes.length)rl.innerHTML=`<div class="mut">Noch keine Route angelegt.</div>`;
+  else rl.innerHTML=S.routes.map(r=>{const done=r.houses.filter(h=>h.status!=="offen").length,t=r.houses.filter(h=>h.status==="termin").length;
+    return `<div class="house" data-r="${r.id}" style="${r.id===S.active?"border-color:var(--sun)":""}"><div class="a"><b>${esc(r.name)}</b><span class="mut">${r.houses.length} Häuser · ${done} besucht · ${t} Termine</span></div><button class="sm" data-open="${r.id}">Öffnen</button></div>`}).join("");
+  rl.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{S.active=b.dataset.open;save();go("tour")});
+}
+async function rAuto(){
+  const box=$("#rm");
+  box.innerHTML=`<div class="card"><h2>Gemeinde & Straßen</h2><div class="mut">Dachdaten aus dem Solarkataster NRW, sortiert als Laufweg.</div>
+   <label>Gemeinde</label><select id="gSel"><option>lädt …</option></select>
+   <div id="gInfo" class="mut" style="margin-top:6px"></div>
+   <div id="stBox" class="hide">
+    <label>Straße hinzufügen</label><input id="stIn" list="stList" placeholder="z. B. Harpener Hellweg" autocomplete="off"><datalist id="stList"></datalist>
+    <div class="chips" id="stChips"></div>
+    <div class="row" style="margin-top:8px"><button class="sm" id="nearBtn">📍 Straßen in meiner Nähe</button></div>
+    <label>Nur Dächer ab … kWp</label><input id="minIn" type="number" inputmode="decimal" value="${PICK.min??S.set.minKwp}">
+    <label>Reihenfolge</label><div class="seg"><button data-s="laufweg" class="${PICK.sort==="laufweg"?"on":""}">🚶 Laufweg</button><button data-s="potenzial" class="${PICK.sort==="potenzial"?"on":""}">☀️ Bestes Dach zuerst</button></div>
+    <div id="preview" class="mut" style="margin:10px 0"></div>
+    <button class="pri big" id="mkRoute" disabled>Route erstellen</button>
+   </div></div>
+   <div class="card"><h2>Neue Gemeinde anfordern</h2><div class="mut">Die Daten werden im Hintergrund auf GitHub gebaut (ca. 5–15 Min.). Danach erscheint die Gemeinde oben in der Liste.</div>
+    <label>Gemeinde in NRW</label><input id="newG" placeholder="z. B. Herne, Witten, Dortmund"><button class="big" id="reqG" style="margin-top:8px">Im Hintergrund bauen lassen</button><div id="reqInfo" class="mut" style="margin-top:6px"></div></div>`;
+  $("#reqG").onclick=requestGemeinde;
+  const idx=await loadIndex(true);
+  const sel=$("#gSel");const keys=Object.keys(idx.gemeinden||{}).sort();
+  if(!keys.length){sel.innerHTML=`<option value="">– noch keine Gemeinde gebaut –</option>`;$("#gInfo").textContent="Fordere unten eine Gemeinde an oder warte, bis der erste Bau fertig ist.";return}
+  sel.innerHTML=keys.map(k=>`<option value="${k}">${esc(idx.gemeinden[k].name)} (${fmt(idx.gemeinden[k].adressen)} Adressen)</option>`).join("");
+  if(PICK.g&&keys.includes(PICK.g))sel.value=PICK.g;else PICK.g=sel.value;
+  sel.onchange=()=>{PICK.g=sel.value;PICK.streets=[];pickGemeinde()};
+  pickGemeinde();
+}
+async function pickGemeinde(){
+  const info=$("#gInfo");info.textContent="Lade Dachdaten …";
+  let d;try{d=await loadGemeinde(PICK.g)}catch(e){info.textContent=e.message;return}
+  info.textContent=`Stand ${d.stand} · ${fmt(Object.keys(d.strassen).length)} Straßen`;
+  $("#stBox").classList.remove("hide");
+  $("#stList").innerHTML=Object.keys(d.strassen).sort().map(s=>`<option value="${esc(s)}">`).join("");
+  const add=()=>{const v=$("#stIn").value.trim();if(!v)return;
+    const hit=Object.keys(d.strassen).find(s=>s.toLowerCase()===v.toLowerCase());
+    if(!hit){toast("Straße nicht gefunden");return}
+    if(!PICK.streets.includes(hit))PICK.streets.push(hit);$("#stIn").value="";drawPick(d)};
+  $("#stIn").onchange=add;$("#stIn").onkeydown=e=>{if(e.key==="Enter")add()};
+  $("#minIn").oninput=()=>{PICK.min=parseFloat($("#minIn").value)||0;drawPick(d)};
+  document.querySelectorAll("#stBox .seg button").forEach(b=>b.onclick=()=>{PICK.sort=b.dataset.s;document.querySelectorAll("#stBox .seg button").forEach(x=>x.classList.toggle("on",x===b));drawPick(d)});
+  $("#nearBtn").onclick=()=>nearStreets(d);
+  $("#mkRoute").onclick=()=>{const hs=pickHouses(d);if(!hs.length)return;
+    const name=(PICK.streets.length<=2?PICK.streets.join(" + "):PICK.streets[0]+" + "+(PICK.streets.length-1)+" weitere")+" · "+new Date().toLocaleDateString("de-DE");
+    newRoute(name,hs,"auto:"+d.gemeinde);PICK.streets=[];toast("Route erstellt");go("tour")};
+  drawPick(d);
+}
+function pickHouses(d){
+  const min=PICK.min??S.set.minKwp;let hs=[];
+  PICK.streets.forEach(s=>(d.strassen[s]||[]).forEach(a=>{if(a[3]>=min)hs.push({str:s,hn:a[0],lat:a[1],lon:a[2],kwp:a[3],kwh:a[4],area:a[5],dir:a[6],plz:a[7]})}));
+  return PICK.sort==="laufweg"?sortLaufweg(hs):hs.sort((a,b)=>b.kwp-a.kwp)}
+function drawPick(d){
+  $("#stChips").innerHTML=PICK.streets.map((s,i)=>`<span class="chip on" data-i="${i}">${esc(s)}<span class="x">✕</span></span>`).join("");
+  $("#stChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{PICK.streets.splice(+c.dataset.i,1);drawPick(d)});
+  const hs=pickHouses(d);const sum=hs.reduce((a,h)=>a+h.kwp,0);
+  $("#preview").innerHTML=PICK.streets.length?`<b style="color:var(--tx)">${hs.length} Häuser</b> mit Potenzial · Ø ${fmt(hs.length?sum/hs.length:0,1)} kWp pro Dach`:"Füge mindestens eine Straße hinzu.";
+  $("#mkRoute").disabled=!hs.length;
+}
+function nearStreets(d){
+  if(!navigator.geolocation){toast("Standort nicht verfügbar");return}
+  toast("Suche Standort …");
+  navigator.geolocation.getCurrentPosition(p=>{
+    const la=p.coords.latitude,lo=p.coords.longitude,best={};
+    for(const s in d.strassen){for(const a of d.strassen[s]){const m=distM(la,lo,a[1],a[2]);if(m<400&&(!best[s]||m<best[s]))best[s]=m}}
+    const list=Object.entries(best).sort((a,b)=>a[1]-b[1]).slice(0,8);
+    if(!list.length){toast("Keine Straßen im Umkreis von 400 m in dieser Gemeinde");return}
+    const box=document.createElement("div");box.className="chips";
+    box.innerHTML=`<div class="mut" style="width:100%">In der Nähe (antippen zum Hinzufügen):</div>`+list.map(([s,m])=>`<span class="chip" data-s="${esc(s)}">${esc(s)} · ${Math.round(m)} m</span>`).join("");
+    $("#nearBtn").parentNode.after(box);
+    box.querySelectorAll("[data-s]").forEach(c=>c.onclick=()=>{if(!PICK.streets.includes(c.dataset.s))PICK.streets.push(c.dataset.s);c.remove();drawPick(d)});
+  },()=>toast("Standort nicht freigegeben"),{enableHighAccuracy:true,timeout:15000});
+}
+async function requestGemeinde(){
+  const g=$("#newG").value.trim();const info=$("#reqInfo");if(!g){toast("Gemeinde eingeben");return}
+  const wfUrl=`https://github.com/${S.set.owner}/${S.set.repo}/actions/workflows/pv-haustuer-daten.yml`;
+  if(!S.set.token){
+    info.innerHTML=`Ohne GitHub-Schlüssel kann die App den Bau nicht selbst starten. Zwei Wege:<br>1. Unter <b>Mehr → GitHub-Verbindung</b> einmalig einen Schlüssel hinterlegen, dann geht's per Knopfdruck.<br>2. Oder <a href="${wfUrl}" target="_blank">hier auf GitHub</a> „Run workflow“ antippen und „${esc(g)}“ eintragen.`;
+    return}
+  info.textContent="Starte …";
+  try{
+    const r=await fetch(`https://api.github.com/repos/${S.set.owner}/${S.set.repo}/actions/workflows/pv-haustuer-daten.yml/dispatches`,{method:"POST",headers:{"Authorization":"Bearer "+S.set.token,"Accept":"application/vnd.github+json"},body:JSON.stringify({ref:"main",inputs:{gemeinde:g}})});
+    if(r.status===204){info.innerHTML=`✅ Bau für <b>${esc(g)}</b> gestartet. Schau in 10–15 Min. wieder rein. <a href="${wfUrl}" target="_blank">Fortschritt ansehen</a>`;S.pending=(S.pending||[]).concat(g);save()}
+    else info.textContent="Fehler "+r.status+" – Schlüssel prüfen (Rechte: Actions = Read & write).";
+  }catch(e){info.textContent="Keine Verbindung."}
+}
+function rClaude(){
+  $("#rm").innerHTML=`<div class="card"><h2>Route von Claude laden</h2>
+   <div class="mut">Sag Claude im Chat z. B. „Bau mir eine PV-Route für Harpen, Straße A, B und C“. Du bekommst eine Routendatei (.json). Die lädst du hier – sie bleibt nur auf deinem iPhone.</div>
+   <button class="pri big" id="impBtn" style="margin-top:12px">📂 Routendatei öffnen</button>
+   <details style="margin-top:10px"><summary>Oder Inhalt einfügen</summary><textarea id="pasteIn" placeholder='{"typ":"pv-route", …}'></textarea><button class="big" id="pasteBtn" style="margin-top:6px">Übernehmen</button></details></div>`;
+  $("#impBtn").onclick=()=>{const f=$("#fileIn");f.onchange=()=>{const file=f.files[0];if(!file)return;file.text().then(importText);f.value=""};f.click()};
+  $("#pasteBtn").onclick=()=>importText($("#pasteIn").value);
+}
+function importText(t){
+  let d;try{d=JSON.parse(t)}catch(e){toast("Datei ist kein gültiges JSON");return}
+  if(d.typ==="pv-backup"){if(confirm("Backup einspielen? Aktuelle Daten werden ersetzt.")){S={...d.daten,set:{...DEF,...d.daten.set}};save();toast("Backup eingespielt");go("route")}return}
+  const hs=d.haeuser||d.houses;
+  if(!Array.isArray(hs)||!hs.length){toast("Keine Häuser in der Datei gefunden");return}
+  const norm=hs.map(h=>({str:h.str||h.strasse,hn:h.hn||h.hausnr,plz:h.plz,lat:h.lat,lon:h.lon,kwp:h.kwp,kwh:h.kwh,area:h.area||h.flaeche,dir:h.dir||h.ausrichtung})).filter(h=>h.str&&h.hn);
+  newRoute(d.name||"Route von Claude",d.sortiert?norm:sortLaufweg(norm),"claude");toast(norm.length+" Häuser geladen");go("tour");
+}
+
+/* ===================== CHECK (Tour) ===================== */
+let FILTER="alle";
+function vTour(){
+  const r=route();
+  if(SUBVIEW&&SUBVIEW.house)return vHouse(r,SUBVIEW.house);
+  if(!r){head("Check","");$("#view").innerHTML=`<div class="empty">Noch keine Route aktiv.<br><br><button class="pri" onclick="go('route')">Route vorbereiten</button></div>`;return}
+  const n=r.houses.length,done=r.houses.filter(h=>h.status!=="offen").length,cnt=k=>r.houses.filter(h=>h.status===k).length;
+  head(r.name,`${done}/${n} besucht · ${cnt("termin")} Termine · ${cnt("interesse")} Interesse`);
+  const next=r.houses.find(h=>h.status==="offen")||r.houses.find(h=>h.status==="nichtda");
+  const list=r.houses.filter(h=>FILTER==="alle"||h.status===FILTER);
+  $("#view").innerHTML=`<div class="card"><div class="bar"><i style="width:${n?done/n*100:0}%"></i></div><div class="prog">${done} von ${n} Häusern erledigt</div>
+   ${next?`<button class="pri big" style="margin-top:10px" id="nextBtn">Weiter: ${esc(next.str)} ${esc(next.hn)} ›</button>`:`<div style="margin-top:8px">🎉 Alle Häuser besucht.</div>`}</div>
+   <div class="chips" style="margin-bottom:10px">${[["alle","Alle"],...ST].map(([k,t])=>`<span class="chip ${FILTER===k?"on":""}" data-f="${k}">${t}${k!=="alle"?" "+cnt(k):""}</span>`).join("")}</div>
+   ${list.map(h=>`<div class="house" data-h="${h.id}"><span class="dot st-${h.status}"></span><div class="a"><b>${esc(h.str)} ${esc(h.hn)}</b><span class="mut">${stName(h.status)}${h.versuche>1?" · "+h.versuche+"× versucht":""}${h.note?" · 📝":""}</span></div><div class="k">${h.kwp?`<b>${fmt(h.kwp,1)}</b> kWp<br>${fmt(h.kwh)} kWh/J`:"–"}</div></div>`).join("")||`<div class="empty">Keine Häuser in diesem Filter.</div>`}
+   <div class="row" style="margin-top:14px"><button class="sm" id="expR">⤴︎ Route exportieren</button><button class="sm" id="delR" style="color:var(--bad)">Route löschen</button></div>`;
+  if(next)$("#nextBtn").onclick=()=>openHouse(next.id);
+  document.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>{FILTER=c.dataset.f;vTour()});
+  document.querySelectorAll("[data-h]").forEach(c=>c.onclick=()=>openHouse(c.dataset.h));
+  $("#expR").onclick=()=>download(`PV-Route ${r.name}.json`,{typ:"pv-route",name:r.name,sortiert:true,haeuser:r.houses});
+  $("#delR").onclick=()=>{if(confirm("Route „"+r.name+"“ wirklich löschen?")){S.routes=S.routes.filter(x=>x.id!==r.id);S.active=S.routes[0]?.id||null;save();vTour()}};
+}
+function openHouse(id){go("tour",{house:id,back:()=>go("tour")})}
+function vHouse(r,id){
+  const h=r.houses.find(x=>x.id===id);if(!h){go("tour");return}
+  head(`${h.str} ${h.hn}`,stName(h.status));
+  const i=r.houses.indexOf(h),nx=r.houses.slice(i+1).find(x=>x.status==="offen");
+  $("#view").innerHTML=`<div class="card">
+    ${h.kwp?`<span class="badge g">☀️ ${fmt(h.kwp,1)} kWp möglich</span><span class="badge g">${fmt(h.kwh)} kWh/Jahr</span>${h.area?`<span class="badge">${fmt(h.area)} m² Modulfläche</span>`:""}${h.dir?`<span class="badge">${esc(h.dir)}</span>`:""}`:`<span class="badge">Keine Katasterdaten</span>`}
+    ${h.lat?`<div style="margin-top:8px"><a href="https://maps.apple.com/?daddr=${h.lat},${h.lon}&dirflg=w" target="_blank">🧭 Hinlaufen (Karten)</a></div>`:""}
+    <div class="stbtns">${ST.slice(1).map(([k,t])=>`<button data-s="${k}" class="${h.status===k?"on":""}"><span class="dot st-${k}" style="display:inline-block;width:9px;height:9px;margin-right:4px"></span>${t}</button>`).join("")}</div>
+    <label>Notiz</label><textarea id="note" placeholder="z. B. Name, Rückruf Di abends, Dach neu 2019 …">${esc(h.note)}</textarea></div>
+   <div class="seg" style="margin-bottom:12px"><button data-c="tuer" class="on">🚪 An der Tür</button><button data-c="detail">🔍 Detail-Rechnung</button></div>
+   <div id="calcBox"></div>
+   ${nx?`<button class="pri big" id="nxBtn">Nächstes Haus: ${esc(nx.str)} ${esc(nx.hn)} ›</button>`:""}`;
+  document.querySelectorAll(".stbtns button").forEach(b=>b.onclick=()=>{
+    const s=b.dataset.s;h.status=h.status===s?"offen":s;if(h.status==="nichtda")h.versuche=(h.versuche||0)+1;h.ts=new Date().toISOString();save();
+    if(navigator.vibrate)navigator.vibrate(15);vHouse(r,id)});
+  $("#note").onchange=()=>{h.note=$("#note").value;save();toast("Notiz gespeichert")};
+  const segs=document.querySelectorAll("[data-c]");
+  const show=m=>{segs.forEach(x=>x.classList.toggle("on",x.dataset.c===m));m==="tuer"?calcTuer($("#calcBox"),h,()=>save()):calcDetail($("#calcBox"),h,()=>save())};
+  segs.forEach(b=>b.onclick=()=>show(b.dataset.c));show(h.calc?.mode==="detail"?"detail":"tuer");
+  if(nx)$("#nxBtn").onclick=()=>openHouse(nx.id);
+}
+
+/* ===================== An der Tür (Schnellrechner) ===================== */
+function vTuer(){
+  head("An der Tür","Schnell-Check ohne Route");
+  const q=S.quick=S.quick||{};q.kwp=q.kwp||8;
+  $("#view").innerHTML=`<div class="card"><div class="mut">Für Häuser ohne Route: Dachgröße grob angeben. Mit Route geht's schneller über <b>Check</b> – da sind die Dachdaten schon drin.</div>
+   <label>Anlagengröße (kWp)</label><input id="qk" type="number" inputmode="decimal" value="${q.kwp}">
+   <div class="chips">${[5,8,10,12,15].map(k=>`<span class="chip" data-k="${k}">${k} kWp</span>`).join("")}</div></div><div id="calcBox"></div>`;
+  const h={kwp:q.kwp,kwh:0,quick:true,calc:q.calc||{}};
+  const upd=()=>{h.kwp=parseFloat($("#qk").value)||0;q.kwp=h.kwp;calcTuer($("#calcBox"),h,()=>{q.calc=h.calc;save()})};
+  $("#qk").oninput=upd;document.querySelectorAll("[data-k]").forEach(c=>c.onclick=()=>{$("#qk").value=c.dataset.k;upd()});upd();
+}
+function calcTuer(box,h,persist){
+  const c=h.calc=h.calc||{};c.mode="tuer";
+  c.abschlag=c.abschlag??"";c.speicher=c.speicher??true;
+  c.kwpPlan=c.kwpPlan||(h.kwp?Math.round(Math.min(h.kwp,30)*10)/10:8);
+  box.innerHTML=`<div class="card">
+    <label>Was zahlst du im Monat für Strom? (Abschlag)</label>
+    <input id="ab" type="number" inputmode="decimal" placeholder="z. B. 120" value="${c.abschlag}">
+    <div class="chips">${[60,80,100,120,150,200].map(v=>`<span class="chip" data-a="${v}">${v} €</span>`).join("")}</div>
+    <div class="sw"><span>Mit Batteriespeicher</span><input type="checkbox" id="sp" ${c.speicher?"checked":""}></div>
+    ${h.kwp&&!h.quick?`<label>Geplante Anlage: <b id="kv">${fmt(c.kwpPlan,1)}</b> kWp <span class="mut">(Dach max. ${fmt(h.kwp,1)})</span></label><input type="range" id="kr" min="2" max="${Math.max(2,Math.ceil(h.kwp))}" step="0.5" value="${c.kwpPlan}" style="padding:0">`:""}
+   </div><div id="res"></div>`;
+  const draw=()=>{
+    const ab=parseFloat(c.abschlag)||0;const res=box.querySelector("#res");
+    const kwp=h.quick?h.kwp:c.kwpPlan;
+    if(!ab||!kwp){res.innerHTML=`<div class="empty">Abschlag eingeben – dann siehst du sofort die Ersparnis.</div>`;return}
+    const verbrauch=Math.max(0,(ab-S.set.grund)*12/(S.set.preis/100));
+    const R=rechne({kwp,spec:specOf(h),abschlag:ab,speicher:c.speicher?speicherVorschlag(verbrauch):0});
+    res.innerHTML=`<div class="card hero"><div class="lbl">Du sparst ungefähr</div><div class="val">${eur(R.sparMon)}<small> / Monat</small></div>
+      <div class="cmp"><div><div class="t">Heute</div><div class="n">${eur(R.heuteMon)}</div></div><div><div class="t">Mit PV</div><div class="n" style="color:var(--ok)">${eur(R.pvMon)}</div></div></div>
+      <div style="margin-top:14px;text-align:left"><div class="row"><span>Selbstversorgung</span><b style="text-align:right">${fmt(R.autarkie*100)} %</b></div><div class="bar"><i style="width:${R.autarkie*100}%"></i></div>
+      <div class="mut">+ ca. ${eur(R.vergMon)} / Monat Einspeisevergütung für Überschuss · ${eur(R.sparMon*12)} Ersparnis im Jahr</div></div>
+      <button class="big" style="margin-top:12px" id="kundeBtn">👀 Kunden zeigen</button></div>
+      <div class="mut" style="padding:0 4px 12px">Schätzung: ${fmt(verbrauch)} kWh/Jahr Verbrauch aus Abschlag bei ${fmt(S.set.preis,1)} ct/kWh, ${fmt(kwp,1)} kWp × ${fmt(specOf(h))} kWh/kWp${c.speicher?`, Speicher ${speicherVorschlag(verbrauch)} kWh`:""}. Keine verbindliche Zusage.</div>`;
+    res.querySelector("#kundeBtn").onclick=()=>kunde(R,h,kwp,c.speicher);
+  };
+  box.querySelector("#ab").oninput=e=>{c.abschlag=e.target.value;persist();draw()};
+  box.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{c.abschlag=x.dataset.a;box.querySelector("#ab").value=c.abschlag;persist();draw()});
+  box.querySelector("#sp").onchange=e=>{c.speicher=e.target.checked;persist();draw()};
+  const kr=box.querySelector("#kr");if(kr)kr.oninput=()=>{c.kwpPlan=parseFloat(kr.value);box.querySelector("#kv").textContent=fmt(c.kwpPlan,1);persist();draw()};
+  draw();
+}
+function kunde(R,h,kwp,sp){
+  const a=R.autarkie, C=2*Math.PI*78;
+  const w=$("#kundeWrap");w.innerHTML=`<div class="kunde"><button class="close" id="kc">✕</button>
+   <div class="mut">${h.str?esc(h.str+" "+h.hn):"Deine Photovoltaik"}</div>
+   <h3>Deine Ersparnis mit Solarstrom</h3>
+   <div style="margin-top:18px" class="mut">pro Monat ungefähr</div><div class="big">${eur(R.sparMon)}</div>
+   <svg class="ring" viewBox="0 0 180 180"><circle cx="90" cy="90" r="78" fill="none" stroke="#2b3949" stroke-width="16"/><circle cx="90" cy="90" r="78" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*a} ${C}" transform="rotate(-90 90 90)"/><defs><linearGradient id="g"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><text x="90" y="88" text-anchor="middle" fill="#eef3f8" font-size="34" font-weight="800">${fmt(a*100)}%</text><text x="90" y="112" text-anchor="middle" fill="#93a3b5" font-size="13">selbst versorgt</text></svg>
+   <div class="cmp"><div><div class="t">Stromkosten heute</div><div class="n">${eur(R.heuteMon)}</div></div><div><div class="t">mit eigener Anlage</div><div class="n" style="color:var(--ok)">${eur(R.pvMon)}</div></div></div>
+   <div class="cmp"><div><div class="t">Ersparnis im Jahr</div><div class="n" style="color:var(--sun)">${eur(R.sparMon*12)}</div></div><div><div class="t">dazu Einspeisung</div><div class="n">${eur(R.vergMon*12)}/J</div></div></div>
+   <div class="mut" style="margin-top:auto;padding-top:20px;font-size:12px">${fmt(kwp,1)} kWp${sp?" mit Speicher":""}. Unverbindliche Schätzung auf Basis des Solarkatasters NRW und deines aktuellen Abschlags.</div></div>`;
+  $("#kc").onclick=()=>w.innerHTML="";
+}
+
+/* ===================== Detail-Rechnung ===================== */
+function calcDetail(box,h,persist){
+  const c=h.calc=h.calc||{};c.mode="detail";
+  const d=c.d=c.d||{};
+  const ab=parseFloat(c.abschlag)||0;
+  d.haus=d.haus??(ab?Math.round((ab-S.set.grund)*12/(S.set.preis/100)/100)*100:4000);
+  d.kwp=d.kwp??(c.kwpPlan||(h.kwp?Math.round(Math.min(h.kwp,30)*10)/10:10));
+  d.speicher=d.speicher??speicherVorschlag(d.haus);
+  d.wp=d.wp??0;d.km=d.km??0;d.autoTag=d.autoTag??30;d.preis=d.preis??S.set.preis;
+  const F=(k,l,unit,step=1)=>`<label>${l}</label><div class="row"><input data-k="${k}" type="number" inputmode="decimal" step="${step}" value="${d[k]}"><span class="mut" style="flex:0 0 70px">${unit}</span></div>`;
+  box.innerHTML=`<div class="card"><h2>Für den Folgetermin</h2>
+   ${F("haus","Haushaltsstrom","kWh/Jahr",100)}
+   ${F("kwp","Anlagengröße"+(h.kwp?` (Dach max. ${fmt(h.kwp,1)})`:""),"kWp",0.5)}
+   ${F("speicher","Speicher (0 = ohne)","kWh",0.5)}
+   ${F("wp","Wärmepumpe (0 = keine)","kWh/Jahr",100)}
+   ${F("km","E-Auto (0 = keins)","km/Jahr",1000)}
+   ${F("autoTag","davon tagsüber zuhause geladen","%",5)}
+   ${F("preis","Strompreis","ct/kWh",0.1)}
+   <div class="mut" style="margin-top:6px">E-Auto mit 18 kWh/100 km gerechnet. Wärmepumpe: typisch 3.000–6.000 kWh/Jahr im Einfamilienhaus.</div></div><div id="dres"></div>`;
+  const draw=()=>{
+    const auto=d.km*0.18;
+    const R=rechne({kwp:+d.kwp,spec:specOf(h),verbrauch:+d.haus,speicher:+d.speicher,wp:+d.wp,auto,autoTag:(+d.autoTag)/100,preis:+d.preis});
+    box.querySelector("#dres").innerHTML=`<div class="card hero"><div class="lbl">Ersparnis</div><div class="val">${eur(R.sparMon)}<small> / Monat</small></div><div class="mut">${eur(R.sparMon*12)} im Jahr · + ${eur(R.vergMon*12)} Einspeisevergütung</div>
+      <div style="text-align:left;margin-top:12px"><div class="row"><span>Selbstversorgung</span><b style="text-align:right">${fmt(R.autarkie*100)} %</b></div><div class="bar"><i style="width:${R.autarkie*100}%"></i></div></div>
+      <button class="big" id="kb2" style="margin-top:10px">👀 Kunden zeigen</button></div>
+     <div class="card"><h2>Energiebilanz pro Jahr</h2>
+      <div class="kv"><span>Erzeugung PV</span><b>${fmt(R.ertrag)} kWh</b></div>
+      <div class="kv"><span>Verbrauch gesamt</span><b>${fmt(R.gesamt)} kWh</b></div>
+      <div class="kv"><span>davon selbst genutzt</span><b style="color:var(--ok)">${fmt(R.eigen)} kWh</b></div>
+      <div class="kv"><span>noch aus dem Netz</span><b>${fmt(R.bezug)} kWh</b></div>
+      <div class="kv"><span>eingespeist</span><b>${fmt(R.einsp)} kWh × ${fmt(R.ev,2)} ct</b></div>
+      <div class="kv"><span>Stromkosten heute</span><b>${eur(R.heuteMon)} / Monat</b></div>
+      <div class="kv"><span>Stromkosten mit PV</span><b style="color:var(--ok)">${eur(R.pvMon)} / Monat</b></div>
+      <div class="kv"><span>Vorteil inkl. Einspeisung</span><b style="color:var(--sun)">${eur(R.gesamtVorteilMon)} / Monat</b></div></div>
+     <div class="mut" style="padding:0 4px 12px">Schätzmodell, keine verbindliche Zusage. Spezifischer Ertrag ${fmt(specOf(h))} kWh/kWp${h.kwh?" (Solarkataster NRW)":" (Schätzwert)"}.</div>`;
+    box.querySelector("#kb2").onclick=()=>kunde(R,h,+d.kwp,+d.speicher>0);
+  };
+  box.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=()=>{d[inp.dataset.k]=parseFloat(inp.value)||0;persist();draw()});
+  persist();draw();
+}
+
+/* ===================== MEHR ===================== */
+function vMehr(){
+  head("Mehr","Einstellungen & Daten");
+  const s=S.set;
+  $("#view").innerHTML=`<div class="card"><h2>Annahmen für die Rechnung</h2>
+   <label>Strompreis (ct/kWh)</label><input data-s="preis" type="number" inputmode="decimal" step="0.1" value="${s.preis}">
+   <div class="mut">Vorgabe 37,0 ct = BDEW-Durchschnitt Haushalte 2026, Grundpreis anteilig enthalten.</div>
+   <label>Grundpreis separat (€/Monat, 0 = im Preis enthalten)</label><input data-s="grund" type="number" inputmode="decimal" step="0.5" value="${s.grund}">
+   <label>Einspeisevergütung bis 10 kWp (ct/kWh)</label><input data-s="ev10" type="number" inputmode="decimal" step="0.01" value="${s.ev10}">
+   <label>Einspeisevergütung 10–40 kWp (ct/kWh)</label><input data-s="ev40" type="number" inputmode="decimal" step="0.01" value="${s.ev40}">
+   <div class="mut">Vorgabe: Teileinspeisung bei Inbetriebnahme 08/2026–01/2027. Für 2027 ist eine EEG-Reform im Gespräch – Sätze dann prüfen.</div>
+   <label>Ertrag ohne Katasterdaten (kWh pro kWp)</label><input data-s="specFallback" type="number" inputmode="decimal" value="${s.specFallback}">
+   <label>Standard-Filter Route: Dächer ab (kWp)</label><input data-s="minKwp" type="number" inputmode="decimal" value="${s.minKwp}">
+   <button class="sm" id="rstSet" style="margin-top:10px">Auf Vorgaben zurücksetzen</button></div>
+  <div class="card"><h2>GitHub-Verbindung (optional)</h2>
+   <div class="mut">Damit die App neue Gemeinden selbst im Hintergrund bauen lassen kann. Der Schlüssel wird nur auf diesem Gerät gespeichert, nie auf GitHub.</div>
+   <label>Persönlicher Schlüssel (fine-grained token)</label><input id="tok" type="password" placeholder="github_pat_…" value="${esc(s.token)}" autocomplete="off">
+   <details><summary>So erstellst du den Schlüssel</summary><div class="mut">GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: nur <b>${esc(s.repo)}</b>. Permissions: <b>Actions: Read and write</b>. Sonst nichts.</div></details></div>
+  <div class="card"><h2>Daten</h2>
+   <div class="row"><button id="bk">💾 Backup exportieren</button><button id="bi">📂 Backup laden</button></div>
+   <button class="big" id="rf" style="margin-top:8px">🔄 Dachdaten neu laden</button>
+   <button class="big" id="wipe" style="margin-top:8px;color:var(--bad)">Alles auf diesem Gerät löschen</button>
+   <div class="mut" style="margin-top:10px">Routen, Status und Notizen liegen nur auf diesem Gerät. Auf GitHub liegen nur der App-Code und öffentliche Katasterdaten.</div></div>
+  <div class="card mut" style="font-size:12px">Dachdaten: Solarkataster NRW, LANUK (Datenlizenz Deutschland – Zero 2.0). Adressen: © OpenStreetMap-Mitwirkende (ODbL). Alle Werte sind Schätzungen; Statik und Dachzustand werden nicht erfasst.</div>`;
+  document.querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{s[i.dataset.s]=parseFloat(i.value)||0;save();toast("Gespeichert")});
+  $("#rstSet").onclick=()=>{const t=s.token,o=s.owner,r=s.repo;S.set={...DEF,token:t,owner:o,repo:r};save();vMehr()};
+  $("#tok").onchange=()=>{s.token=$("#tok").value.trim();save();toast("Schlüssel gespeichert")};
+  $("#bk").onclick=()=>{const c=JSON.parse(JSON.stringify(S));c.set.token="";download("PV-Haustuer Backup "+new Date().toISOString().slice(0,10)+".json",{typ:"pv-backup",daten:c})};
+  $("#bi").onclick=()=>{const f=$("#fileIn");f.onchange=()=>{const file=f.files[0];if(file)file.text().then(importText);f.value=""};f.click()};
+  $("#rf").onclick=async()=>{await loadIndex(true);for(const k in GCACHE)delete GCACHE[k];toast("Wird beim nächsten Öffnen neu geladen")};
+  $("#wipe").onclick=()=>{if(confirm("Wirklich alle Routen, Notizen und Einstellungen auf diesem Gerät löschen?")){localStorage.removeItem(KEY);indexedDB.deleteDatabase("pvht");location.reload()}};
+}
+function download(name,obj){
+  const blob=new Blob([JSON.stringify(obj)],{type:"application/json"});
+  const file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ===================== Start ===================== */
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+go(S.active?"tour":"route");
+</script>
+</body>
+</html>
