@@ -1,0 +1,73 @@
+name: pv-haustuer-daten
+
+# Baut Dachdaten (Solarkataster NRW + OSM-Adressen) für die PV-Haustür-App.
+# Start: per App (Gemeinde anfordern), per GitHub ("Run workflow") oder durch Ändern von pv-haustuer/gemeinden.txt.
+# Ergebnis landet auf dem Branch pv-haustuer-state (Ordner daten/).
+
+on:
+  workflow_dispatch:
+    inputs:
+      gemeinde:
+        description: "Gemeinde in NRW (z. B. Bochum, Herne, Witten)"
+        required: true
+  push:
+    branches: [main]
+    paths: [pv-haustuer/gemeinden.txt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pv-haustuer-daten
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+
+      - name: State-Branch holen
+        run: |
+          if git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pv-haustuer-state; then
+            git clone --depth 1 --branch pv-haustuer-state "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" state
+          else
+            mkdir state && cd state && git init -b pv-haustuer-state && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          fi
+          mkdir -p state/daten
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pakete
+        run: pip install geopandas pyogrio shapely pandas requests
+
+      - name: Gemeinden bauen
+        env:
+          EINGABE: ${{ github.event.inputs.gemeinde }}
+        run: |
+          if [ -n "$EINGABE" ]; then
+            printf '%s\n' "$EINGABE" > liste.txt
+          else
+            grep -v '^\s*#' main/pv-haustuer/gemeinden.txt | sed '/^\s*$/d' > liste.txt
+          fi
+          fehler=0
+          while IFS= read -r g; do
+            echo "=== $g ==="
+            python main/pv-haustuer/tools/build_gemeinde.py "$g" state/daten || fehler=1
+          done < liste.txt
+          exit $fehler
+
+      - name: Ergebnis speichern
+        if: always()
+        run: |
+          cd state
+          git config user.name "pv-haustuer-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Dachdaten aktualisiert" || echo "nichts zu speichern"
+          git push origin pv-haustuer-state

@@ -1,0 +1,3 @@
+# Gemeinden, für die Dachdaten gebaut werden (eine pro Zeile).
+# Neue Zeile hinzufügen = Daten werden automatisch gebaut.
+Bochum
