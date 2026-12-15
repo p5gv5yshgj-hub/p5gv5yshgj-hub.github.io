@@ -1433,7 +1433,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 143</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 144</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3359,7 +3359,7 @@ function utAct(a,v){const u=S&&S.ut;
   if(a==='utopenall'){if(!u.inv||!u.inv.length)return;UTALL={n:u.inv.length,left:u.inv.length,ids:[]};return utAct('utopen','0')}if(a==='utopen'){const id=u.inv[+v],pk=UTPK.find(x=>x.id===id);if(!pk)return;u.inv.splice(+v,1);u.pend={pk:pk.id,ids:utOpenPack(pk)};u.st.packs++;save();return utPackScreen()}if(a==='utdet')return utDetail(+v);if(a==='utauto'){utAuto();save();render();return toast('Bestes Team mit Chemie aufgestellt')}
   if(a==='utslot')return utPickFor(+v,false);if(a==='utbslot')return utPickFor(+v,true);if(a==='utpick'){return UTPICK&&UTPICK(+v)}
   if(a==='utmore'){UTF_.n+=60;const st=$('#main').scrollTop;render();$('#main').scrollTop=st;return}
-  if(a==='utqsdup'){const val=utDupVal();utZEv('qs',{n:Object.values(u.dup).reduce((x,y)=>x+y,0)});u.coins+=val;u.dup={};save();render();return toast(`+${val.toLocaleString('de-DE')} 🪙`)}
+  if(a==='utqsdup'){const val=utDupVal();u.st.qs=(u.st.qs||0)+1;utZEv('qs',{n:Object.values(u.dup).reduce((x,y)=>x+y,0)});u.coins+=val;u.dup={};save();render();return toast(`+${val.toLocaleString('de-DE')} 🪙`)}
   if(a==='utedit'){UTNEW={name:u.name,k:u.k,c:u.c,c2:u.c2,sh:u.sh,pt:u.pt};return modal(`<h2>Club bearbeiten</h2><label class="lbl">Vereinsname</label><input id="ute-n" class="inp" maxlength="22" value="${esc(u.name)}"><label class="lbl" style="margin-top:8px;display:block">Kürzel</label><input id="ute-k" class="inp" maxlength="3" value="${esc(u.k)}">
     <div class="lbl" style="margin-top:10px">Hauptfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c===c?'on':''}" style="background:${c}" onclick="this.parentNode.querySelectorAll('.utcol').forEach(x=>x.classList.remove('on'));this.classList.add('on');UTNEW.c='${c}'"></button>`).join('')}</div>
     <div class="lbl" style="margin-top:10px">Zweitfarbe</div><div class="utcols">${UTCOL.map(c=>`<button class="utcol ${u.c2===c?'on':''}" style="background:${c}" onclick="this.parentNode.querySelectorAll('.utcol').forEach(x=>x.classList.remove('on'));this.classList.add('on');UTNEW.c2='${c}'"></button>`).join('')}</div>
@@ -6665,7 +6665,7 @@ function utColBackCalc(r,days){const pk={};if(days){utColDailyExtra(r).forEach(k
 function utColR(){return utCol().r}
 const utColMulMatch=()=>{const r=utColR();return r>=13?3:r>=6?1.35:r>=1?1.1:1},utColMulDup=()=>{const r=utColR();return r>=17?5:r>=10?1.5:r>=3?1.25:1};
 /* Prüfungen – reine Formalität */
-const UTCREX=[['pack','Öffne 1 Pack',u=>u.st.packs||0],['win','Gewinne 1 Spiel',u=>u.st.w||0],['qs','Verkaufe 1 Karte schnell',u=>u.st.qs||0]];
+const UTCREX=[['pack','Öffne 1 Pack',u=>u.st.packs||0],['win','Gewinne 1 Spiel',u=>u.st.w||0],['qs','Verkaufe 1 Karte schnell (Karte antippen → Schnellverkauf, oder „Doppelte verkaufen“)',u=>u.st.qs||0]];
 function utColCheck(silent){const u=S.ut,c=utCol(),pts=utColPts();c.pts=pts;
   if(c.r<UTCR.length-1){const nx=UTCR[c.r+1];if(pts>=nx[2]){if(!c.ex){const t=UTCREX[(c.r*7+3)%UTCREX.length];c.ex={k:t[0],b:t[2](u),to:c.r+1};}
       const T=UTCREX.find(x=>x[0]===c.ex.k);if(T&&T[2](u)>c.ex.b){c.r=c.ex.to;c.ex=null;save();const R=UTCR[c.r];if(!silent)setTimeout(()=>celebrate({trophy:1,kick:'SAMMLER-RANG',t:`${R[1]} ${R[0]}`,s:`Neuer Vorteil: ${R[3]}`,col:R[4]}),900);return utColCheck(silent)}}}
@@ -6707,12 +6707,12 @@ function utColView(){utColCheck(true);const c=utCol(),pts=c.pts,top=c.r===UTCR.l
   const T=c.ex&&UTCREX.find(x=>x[0]===c.ex.k);
   return `<button class="quick" data-a="utcrb">← Album</button><div class="card utcr-hero" style="--cc:${b.c}"><div class="utcr-big">${b.ic}</div><small class="lbl">SAMMLER-RANG ${c.r+1}/${UTCR.length}${top?` · STUFE ${c.st}`:''}</small><h2 style="margin:2px 0">${esc(b.t)}</h2>
    <div class="rsc-big">${pts.toLocaleString('de-DE')}<small> Sammlerpunkte</small></div><div class="bar" style="margin-top:8px"><i style="width:${pr}%;background:linear-gradient(90deg,${b.c},#fff)"></i></div>
-   <p class="lbl" style="margin:6px 0 0">${top?`Noch ${(goal-pts).toLocaleString('de-DE')} Punkte bis Sammler-Stufe ${c.st+1} (${esc(utColCos(c.st+1).t)})`:`Noch ${Math.max(0,goal-pts).toLocaleString('de-DE')} Punkte bis ${nx[1]} ${esc(nx[0])}`}</p>
-   ${T?`<div class="utcr-ex">📝 <b>Rang-Prüfung:</b> ${esc(T[1])} – dann steigst du auf.</div>`:''}</div>
+   <p class="lbl" style="margin:6px 0 0">${top?`Noch ${(goal-pts).toLocaleString('de-DE')} Punkte bis Sammler-Stufe ${c.st+1} (${esc(utColCos(c.st+1).t)})`:(pts>=goal?`Punkte für ${nx[1]} ${esc(nx[0])} erreicht`:`Noch ${Math.max(0,goal-pts).toLocaleString('de-DE')} Punkte bis ${nx[1]} ${esc(nx[0])}`)}</p>
+   ${T?`<div class="utcr-ex">✅ <b>Punkte erreicht!</b> Jetzt nur noch die Rang-Prüfung:<br>📝 ${esc(T[1])} – danach steigst du sofort auf.</div>`:''}</div>
    <div class="card"><h2>Punkte pro Karte</h2><p class="lbl" style="margin:0">Jede verschiedene Karte zählt einmal: Bronze 1 · Silber 2 · Gold 4 · seltene doppelt · Sonderkarten 15 · Ikonen & Legenden 40.</p></div>
    <div class="card"><h2>Ränge & Vorteile</h2>${UTCR.map((R,i)=>`<div class="utcr-row ${i<=c.r?'on':''} ${i===c.r?'cur':''}" style="--cc:${R[4]}"><span class="utcr-ic">${R[1]}</span><span style="flex:1"><b>${esc(R[0])}</b><small class="lbl"><br>${R[2].toLocaleString('de-DE')} Punkte · ${esc(R[3])}</small></span>${i<=c.r?'✓':'🔒'}</div>`).join('')}
    <p class="lbl" style="margin:10px 0 0">Danach geht es endlos weiter: alle ${UTCRSTEP.toLocaleString('de-DE')} Punkte eine neue Sammler-Stufe mit eigenem Titel, Abzeichen und Farbe.</p></div>`}
-utAlbum=(f=>function(){const c=utCol(),b=utColBadge();utColCheck(true);const tile=`<button class="utcr-tile" data-a="utcrv" style="--cc:${b.c}"><span class="utcr-ic">${b.ic}</span><span style="flex:1;text-align:left"><small class="lbl">SAMMLER-RANG</small><br><b>${esc(b.t)}</b><br><small class="lbl">${c.pts.toLocaleString('de-DE')} Punkte${c.ex?' · Prüfung offen':''}</small></span><span>›</span></button>`;
+utAlbum=(f=>function(){const c=utCol(),b=utColBadge();utColCheck(true);const tile=`<button class="utcr-tile" data-a="utcrv" style="--cc:${b.c}"><span class="utcr-ic">${b.ic}</span><span style="flex:1;text-align:left"><small class="lbl">SAMMLER-RANG</small><br><b>${esc(b.t)}</b><br><small class="lbl">${c.pts.toLocaleString('de-DE')} Punkte${c.ex?' · ✅ Aufstieg bereit – Prüfung offen':''}</small></span><span>›</span></button>`;
   return tile+f()})(utAlbum);
 
 let UTCRT=0;render=(f=>function(){const r=f.apply(this,arguments);try{if(S&&S.mode==='ut'&&S.ut&&Date.now()-UTCRT>2500){UTCRT=Date.now();utColCheck()}}catch(e){}return r})(render);
