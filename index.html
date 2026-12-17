@@ -1433,7 +1433,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 148</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 149</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6804,8 +6804,12 @@ UTPK.push(
  {id:'85p',hid:1,n:'85+ Spieler-Pick',p:250000,k:'x',c:1,f:{t:'g',min:85},rare:0,hi:1.2,d:'1 Spieler mit Wertung 85 oder höher'},
  {id:'el85',hid:1,n:'Champions-Pack',p:400000,k:'ch',c:6,f:{t:'g',min:85},rare:0,hi:1.3,g87:1,d:'6 Spieler mit 85+, davon 1× 87+ garantiert'},
  {id:'87p',hid:1,n:'87+ Spieler-Pick',p:600000,k:'x87',c:1,f:{t:'g',min:87},rare:0,hi:1.3,d:'1 Spieler mit Wertung 87 oder höher'});
+UTPK.push({id:'wk',hid:1,n:'Weltklasse-Pack',p:900000,k:'wk',c:6,f:{t:'g',min:87},rare:0,hi:1.4,gT:89,gN:1,d:'6 Spieler mit 87+, davon 1× 89+ garantiert'},
+ {id:'90p',hid:1,n:'90+ Spieler-Pick',p:1500000,k:'g90',c:1,f:{t:'g',min:90},rare:0,hi:1.4,d:'1 Spieler mit Wertung 90 oder höher'},
+ {id:'jp',hid:1,n:'Bingo-Jackpot',p:2500000,k:'jp',c:12,f:{t:'g',min:85},rare:0,hi:1.4,gT:87,gN:5,d:'12 Spieler mit 85+, davon 5× 87+ garantiert'});
+UTPKC.wk=['#0d0d0d','#8a6d1a','#fff2b0'];UTPKC.g90=['#001a10','#00a86b','#b6ffe0'];UTPKC.jp=['#2a0000','#e01e37','#ffe14d'];
 UTPKC.el=['#1a0f00','#b8741a','#ffd88a'];UTPKC.ch=['#00101f','#0a5bd6','#9fe0ff'];UTPKC.x87=['#1f0010','#c2185b','#ffb3e0'];
-utOpenPack=(f=>function(pk){if(pk&&(pk.g85||pk.g87)){const top=pk.g87?87:85,n=pk.g87||pk.g85,hi=utPoolF({t:'g',min:top}),lo=utPoolF(pk.f).filter(p=>p.r<top),
+utOpenPack=(f=>function(pk){if(pk&&(pk.g85||pk.g87||pk.gT)){const top=pk.gT||(pk.g87?87:85),n=pk.gN||pk.g87||pk.g85,hi=utPoolF({t:'g',min:top}),lo=utPoolF(pk.f).filter(p=>p.r<top),
   ids=[...utDraw(hi,n,pk.hi),...utDraw(lo.length?lo:hi,pk.c-n,pk.hi)];return ids.sort((a,b)=>utP(b).r-utP(a).r)}return f.apply(this,arguments)})(utOpenPack);
 const utPkNm=id=>{const p=UTPK.find(x=>x.id===id);return p?p.n:id};
 /* Club-Level-Bonus: jede Pack-Belohnung wird je nach Club-Level eine Stufe besser */
@@ -6824,34 +6828,42 @@ utLvView=(f=>function(){UTLVV=1;let h;try{h=f()}finally{UTLVV=0}const L=utClL(),
 utLvPack=(f=>function(l){const k=f(l);return UTLVV&&k?utRwUp(k):k})(utLvPack);
 /* v148: Bingo-Level als eigene Mechanik – Bingo-EP, Level-ups mit Packs, Stufen für die Reihen-Belohnungen */
 const utInvRaw=(...k)=>{const u=S.ut;u.inv=u.inv||[];u.inv["push"](...k)};
-const UTBGT=[[1,'Start',['gd','pg','rp','mg'],['rp','p80'],10000,500],[5,'Einsteiger',['gd','pg','rp','el83'],['mg','84'],20000,600],[10,'Sammler',['gd','pg','mg','el83'],['el83','84'],30000,800],
- [20,'Profi',['gd','rp','mg','85p'],['el83','85p'],50000,1000],[30,'Experte',['pg','rp','el83','85p'],['el85','85p'],75000,1200],[40,'Meister',['pg','mg','el83','el85'],['el85','85p','85p'],100000,1500],
- [50,'Legende',['pg','mg','85p','el85'],['el85','87p'],150000,1800],[65,'Weltklasse',['rp','el83','85p','el85'],['el85','87p','87p'],200000,2200],[80,'Unsterblich',['rp','el83','el85','87p'],['el85','el85','87p','87p'],300000,2700],
- [100,'Bingo-Gott',['mg','85p','el85','87p'],['el85','el85','87p','87p','87p'],400000,3500]];
+const UTBGT=[[1,'Start',['gd','pg','rp','mg'],['rp','p80'],10000,500],[10,'Einsteiger',['gd','pg','rp','el83'],['mg','84'],20000,600],[25,'Sammler',['gd','pg','mg','el83'],['el83','84'],30000,800],
+ [50,'Profi',['gd','rp','mg','85p'],['el83','85p'],50000,1000],[75,'Experte',['pg','rp','el83','85p'],['el85','85p'],75000,1200],[100,'Meister',['pg','mg','el83','el85'],['el85','85p','85p'],100000,1500],
+ [150,'Legende',['pg','mg','85p','el85'],['el85','87p'],150000,1800],[200,'Weltklasse',['rp','el83','85p','el85'],['el85','87p','87p'],200000,2200],[250,'Unsterblich',['rp','el83','el85','87p'],['el85','el85','87p','87p'],300000,2700],
+ [300,'Bingo-Gott',['mg','85p','el85','87p'],['el85','el85','87p','87p','87p'],400000,3500],[375,'Titan',['mg','85p','el85','wk'],['wk','87p','87p'],500000,4000],[450,'Mythos',['el83','85p','87p','wk'],['wk','wk','87p','87p'],600000,4500],
+ [525,'Galaxie',['el83','el85','87p','wk'],['wk','wk','90p'],700000,5000],[600,'Kosmos',['85p','el85','wk','wk'],['wk','wk','90p','87p'],800000,5500],[700,'Ewigkeit',['85p','el85','wk','90p'],['wk','wk','wk','90p'],900000,6000],
+ [800,'Olymp',['el85','87p','wk','90p'],['jp','90p'],1000000,7000],[900,'Pantheon',['el85','wk','90p','jp'],['jp','90p','90p'],1200000,8000],[1000,'Bingo-Unendlich',['87p','wk','jp','jp'],['jp','jp','90p','90p'],1500000,10000]];
+/* dauerhafte Bingo-Upgrades: [Level, Typ, Wert, Text] */
+const UTBGP=[[100,'st',1,'Start-Feld: jedes neue Feld beginnt mit 1 zusätzlich abgehakten Feld'],[150,'cm',1.5,'Münzen aus Reihen ×1,5'],[200,'lk',.15,'Glücks-Reihe: 15 % Chance auf doppeltes Reihen-Pack'],
+ [250,'ep',1.25,'Bingo-EP +25 %'],[300,'st',2,'Start-Feld: 2 zusätzlich abgehakte Felder'],[400,'fx',1,'Volles Feld: +1 Weltklasse-Pack extra'],[500,'lk',.3,'Glücks-Reihe: 30 % Chance'],
+ [600,'st',3,'Start-Feld: 3 zusätzlich abgehakte Felder'],[700,'cm',2.5,'Münzen aus Reihen ×2,5'],[750,'ep',1.5,'Bingo-EP +50 %'],[800,'lk',.5,'Glücks-Reihe: 50 % Chance'],
+ [900,'st',4,'Start-Feld: 4 zusätzlich abgehakte Felder'],[950,'fx',2,'Volles Feld: +1 Bingo-Jackpot extra'],[1000,'lk',1,'Jede Reihe bringt ihr Pack doppelt']];
+const utBgPerk=(t,L=utBgLv().L)=>{let v=t==='cm'||t==='ep'?1:0;UTBGP.forEach(p=>{if(p[1]===t&&L>=p[0])v=p[2]});return v};
 const UTBGSL=['Reihe 1–2','Reihe 3–4','Reihe 5–6','Reihe 7–8','Reihe 9–10','Reihe 11–12'];
-const utBgNeed=L=>100+10*L;
+const utBgNeed=L=>100+Math.floor(L/3);
 function utBgX(){const u=S.ut;if(!u.bgx){const b=u.bg||{n:1,l:[]};u.bgx={ep:Math.max(0,(b.n||1)-1)*170+((b.l||[]).length)*10}}return u.bgx}
 function utBgLv(ep){ep=ep==null?utBgX().ep:ep;let L=1;while(ep>=utBgNeed(L)){ep-=utBgNeed(L);L++}return{L,rest:ep,need:utBgNeed(L)}}
 const utBgTier=(L=utBgLv().L)=>{let t=UTBGT[0];UTBGT.forEach(x=>{if(L>=x[0])t=x});return t};
 const utBgSlotPk=(T,i)=>i<2?'bz':i<4?'sv':utRwUp(T[2][Math.floor((i-4)/2)]);
 const utBgLinePk=(T,n)=>utBgSlotPk(T,n-1);
-function utBgLvRw(L){const pk=L%50===0?'87p':L%25===0?'el85':L%10===0?'85p':L%5===0?'el83':L<20?'gd':L<50?'pg':'rp';return{c:1000*L,pk:utRwUp(pk)}}
+function utBgLvRw(L){const hi=L>=300,pk=L%100===0?(L>=500?'jp':'wk'):L%50===0?(L>=500?'90p':'87p'):L%25===0?(hi?'wk':'el85'):L%10===0?(hi?'el85':'85p'):L%5===0?(hi?'85p':'el83'):L<50?'gd':L<150?'pg':L<300?'rp':L<500?'mg':L<750?'el83':'85p';return{c:500+200*L,pk:utRwUp(pk)}}
 function utBgEP(n){const X=utBgX(),a=utBgLv(X.ep).L;X.ep+=n;const b=utBgLv(X.ep).L;if(b<=a)return;const u=S.ut,got=[];let c=0;for(let L=a+1;L<=b;L++){const r=utBgLvRw(L);c+=r.c;got.push(r.pk);utInvRaw(r.pk)}u.coins+=c;
   const ta=utBgTier(a),tb=utBgTier(b);setTimeout(()=>celebrate({kick:'BINGO-LEVEL '+b,t:tb!==ta?`Neue Bingo-Stufe: ${tb[1]}!`:`Bingo-Level ${b}!`,s:`+${c.toLocaleString('de-DE')} Münzen · ${got.map(utPkNm).join(', ')}${tb!==ta?' · Bingo-Packs werden besser':''}`,col:'#ffd23f'}),2600)}
 utBgFeed=function(ids){const u=S.ut;if(!u.bg)u.bg=utBgNew();utBgX();const b=u.bg,T=utBgTier();let nf=0;ids.forEach(id=>{const p=utP(id);if(!p||p.ico)return;b.c.forEach((x,i)=>{if(!b.d[i]&&utBgMatch(x,p)){b.d[i]=true;nf++}})});
-  const nl=UTBGL.map((L,i)=>i).filter(i=>!b.l.includes(i)&&UTBGL[i].every(j=>b.d[j]));const got=[];nl.forEach(i=>{b.l.push(i);const pk=utBgLinePk(T,b.l.length);got.push(pk);utInvRaw(pk);u.coins+=T[5]*b.l.length;utXP(80,'bingo')});
-  if(nf||nl.length)setTimeout(()=>toast(nl.length?`🔢 BINGO! ${nl.length} Reihe${nl.length>1?'n':''} – ${got.map(utPkNm).join(', ')} unter „Packs“`:`🔢 Bingo: ${nf} Feld${nf>1?'er':''} abgehakt`),1200);
+  const nl=UTBGL.map((L,i)=>i).filter(i=>!b.l.includes(i)&&UTBGL[i].every(j=>b.d[j]));const got=[];nl.forEach(i=>{b.l.push(i);const pk=utBgLinePk(T,b.l.length);const lk=utBgPerk('lk');if(Math.random()<lk){utInvRaw(pk);got.push('🍀'+utPkNm(pk))}got.push(pk);utInvRaw(pk);u.coins+=Math.round(T[5]*b.l.length*utBgPerk('cm'));utXP(80,'bingo')});
+  if(nf||nl.length)setTimeout(()=>toast(nl.length?`🔢 BINGO! ${nl.length} Reihe${nl.length>1?'n':''} – ${got.map(x=>x[0]==='🍀'?x:utPkNm(x)).join(', ')} unter „Packs“`:`🔢 Bingo: ${nf} Feld${nf>1?'er':''} abgehakt`),1200);
   let ep=nl.length*10;
-  if(b.d.every(Boolean)){const fp=T[3].map(k=>utRwUp(k));utInvRaw(...fp);u.coins+=T[4];utXP(600,'bingo');ep+=50;
-    setTimeout(()=>celebrate({trophy:1,kick:'VOLLES BINGO',t:`Feld ${b.n} komplett!`,s:`${fp.map(utPkNm).join(' + ')} + ${T[4].toLocaleString('de-DE')} Münzen – neues Feld gestartet`}),1600);u.bg=utBgNew()}
-  if(ep)utBgEP(ep)};
+  if(b.d.every(Boolean)){const fp=T[3].map(k=>utRwUp(k)),fx=utBgPerk('fx');if(fx>=1)fp.push('wk');if(fx>=2)fp.push('jp');utInvRaw(...fp);u.coins+=T[4];utXP(600,'bingo');ep+=50;
+    setTimeout(()=>celebrate({trophy:1,kick:'VOLLES BINGO',t:`Feld ${b.n} komplett!`,s:`${fp.map(utPkNm).join(' + ')} + ${T[4].toLocaleString('de-DE')} Münzen – neues Feld gestartet`}),1600);u.bg=utBgNew();const st=utBgPerk('st');if(st){const nb=u.bg,fr=nb.d.map((d,i)=>d?-1:i).filter(i=>i>=0).sort(()=>Math.random()-.5).slice(0,st);fr.forEach(i=>nb.d[i]=true)}}
+  if(ep)utBgEP(Math.round(ep*utBgPerk('ep')))};
 function utBgLvModal(){const X=utBgX(),V=utBgLv(X.ep),T=utBgTier(V.L),k=UTBGT.indexOf(T),nx=UTBGT[k+1],row=(a,b,on)=>`<div class="cr"><span>${a}</span><b style="text-align:right">${b}</b></div>`;
   let nxt='';for(let L=V.L+1;L<=V.L+15;L++){const r=utBgLvRw(L);nxt+=row(`Level ${L}`,`${utPkNm(r.pk)} · ${r.c.toLocaleString('de-DE')} 🪙`)}
   modal(`<h2>🔢 Bingo-Level ${V.L} · ${T[1]}</h2><p class="lbl" style="margin:0 0 6px">${V.rest}/${V.need} Bingo-EP · Reihe = 10 EP, volles Feld = +50 EP · ${X.ep.toLocaleString('de-DE')} EP gesamt</p>
    <div class="bar"><i style="width:${Math.min(100,V.rest/V.need*100)}%;background:#ffd23f"></i></div>
-   <h3 style="margin:14px 0 4px">Deine Bingo-Belohnungen</h3>${UTBGSL.map((s,i)=>row(s,utPkNm(utBgSlotPk(T,i*2)))).join('')}${row('Münzen pro Reihe',T[5].toLocaleString('de-DE')+' 🪙 × Reihen')}${row('Volles Feld',T[3].map(x=>utPkNm(utRwUp(x))).join(' + ')+' + '+T[4].toLocaleString('de-DE')+' 🪙')}
+   <h3 style="margin:14px 0 4px">Deine Bingo-Belohnungen</h3>${UTBGSL.map((s,i)=>row(s,utPkNm(utBgSlotPk(T,i*2)))).join('')}${row('Münzen pro Reihe',Math.round(T[5]*utBgPerk('cm',V.L)).toLocaleString('de-DE')+' 🪙 × Reihen')}${row('Volles Feld',T[3].map(x=>utPkNm(utRwUp(x))).join(' + ')+' + '+T[4].toLocaleString('de-DE')+' 🪙')}
    <p class="lbl" style="margin:6px 0 0">Bronze und Silber bleiben immer gleich – je höher dein Bingo-Level, desto stärker werden die Packs ab Reihe 5 und fürs volle Feld.${nx?` Nächste Stufe „${nx[1]}“ ab Level ${nx[0]}.`:''}</p>
-   <h3 style="margin:14px 0 4px">Alle Stufen</h3>${UTBGT.map(t=>row(`${V.L>=t[0]?'✅':'🔒'} Lv ${t[0]} · ${t[1]}`,`R 11–12: ${utPkNm(utRwUp(t[2][3]))}`)).join('')}
+   <h3 style="margin:14px 0 4px">Dauerhafte Upgrades</h3>${UTBGP.map(p=>row(`${V.L>=p[0]?'✅':'🔒'} Lv ${p[0]}`,p[3])).join('')}<h3 style="margin:14px 0 4px">Alle Stufen</h3>${UTBGT.map(t=>row(`${V.L>=t[0]?'✅':'🔒'} Lv ${t[0]} · ${t[1]}`,`R 11–12: ${utPkNm(utRwUp(t[2][3]))}`)).join('')}
    <h3 style="margin:14px 0 4px">Nächste Level-ups</h3>${nxt}`,[['Schließen']])}
 utBg=(f=>function(){utBgX();const h=f(),V=utBgLv(),T=utBgTier(V.L),b=S.ut.bg,nn=(b.l||[]).length+1;
   const btn=`<button data-a="utbglv" style="display:block;width:100%;background:#ffd23f;color:#111;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:12px 14px;margin:0 0 10px;text-align:left;cursor:pointer">🔢 Bingo-Level ${V.L} · ${T[1]} ›</button>`;
