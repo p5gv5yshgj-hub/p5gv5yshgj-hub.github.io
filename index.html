@@ -1439,7 +1439,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 151</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 152</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3332,9 +3332,9 @@ function utReveal(o,walked){const u=S.ut,pd=u.pend,best=utP(pd.ids[0]);o.classLi
   const hl=document.createElement('div');hl.className='utr';hl.innerHTML=`<div class="utr-burst"></div><div class="utr-card">${utCard(best,'l')}</div><div class="utr-cf">${Array.from({length:28},(_,i)=>`<i style="--x:${Math.round(Math.random()*200-100)}vw;--d:${(Math.random()*.6).toFixed(2)}s;--h:${Math.round(Math.random()*360)}"></i>`).join('')}</div><button class="big utr-go">Alle Spieler ansehen</button>`;o.appendChild(hl);
   hl.querySelector('.utr-go').onclick=e=>{e.stopPropagation();utPackList(o)}}
 let UTALL=null;
-function utAutoUp(){const u=S.ut;if(!u||!u.xi)return;const ox=u.xi.slice(),ob=(u.bench||[]).slice(),val=()=>utRating(u.xi)*3+utChem(u.f,u.xi).tot,full=x=>x.filter(i=>i!=null).length,o=val(),of=full(ox);
+function utAutoUp(){const u=S.ut;if(!u||!u.xi)return;const ox=u.xi.slice(),ob=(u.bench||[]).slice(),val=()=>utRating(u.xi)*3+utChem(u.f,u.xi).tot+u.xi.reduce((a,id)=>a+(id!=null?utP(id).r:0),0)*.01,full=x=>x.filter(i=>i!=null).length,o=val(),of=full(ox);
   try{utAuto()}catch(e){u.xi=ox;u.bench=ob;return}const n=val(),nf=full(u.xi);
-  if(nf>of||(nf===of&&n>o+.01)){const r0=utRating(ox),r1=utRating(u.xi),c0=utChem(u.f,ox).tot,c1=utChem(u.f,u.xi).tot;setTimeout(()=>toast(`⚡ Team automatisch verbessert: Wertung ${r0}→${r1} · Chemie ${c0}→${c1}`),900)}else{u.xi=ox;u.bench=ob}}
+  if(nf>of||(nf===of&&n>o+.01)){const r0=utRating(ox),r1=utRating(u.xi),c0=utChem(u.f,ox).tot,c1=utChem(u.f,u.xi).tot;const up=u.xi.filter(id=>id!=null&&!ox.includes(id)).map(id=>utP(id)).sort((a,b)=>b.r-a.r)[0];setTimeout(()=>toast(r1===r0&&c1===c0&&up?`⚡ Team verbessert: ${up.n} (${up.r}) neu in der Startelf`:`⚡ Team automatisch verbessert: Wertung ${r0}→${r1} · Chemie ${c0}→${c1}`),900)}else{u.xi=ox;u.bench=ob}}
 function utPullRec(ids,pkid,luck){const u=S.ut;if(pkid==='start')return;const ps=u.pst=u.pst||{n:0,p85:0,luck:0};ps.n++;if(luck)ps.luck++;const d=utDayKey(),L=u.pulls=u.pulls||[];ids.forEach(id=>{const p=utP(id);if(!p)return;if(p.r>=85)ps.p85++;L.push({id,r:p.r,pk:pkid,d})});L.sort((a,b)=>b.r-a.r);u.pulls=L.filter((x,i,A)=>A.findIndex(y=>y.id===x.id)===i).slice(0,10)}
 function utStadX(i,n){let x=$('#utpx');if(!x){x=document.createElement('div');x.id='utpx';document.body.appendChild(x)}x.className='utpx';x.innerHTML=`<div class="utpx-l l1"></div><div class="utpx-l l2"></div><div class="utpx-stand"></div><div class="utpx-pitch"></div><div class="utpx-t"><small>PACK</small><b>${i} / ${n}</b></div>`}
 function utStadOut(){const x=$('#utpx');if(!x)return;x.classList.add('out');setTimeout(()=>x.remove(),450)}
