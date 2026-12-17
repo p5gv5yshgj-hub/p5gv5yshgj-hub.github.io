@@ -570,6 +570,10 @@ nav.tabs button{min-height:50px!important;border-radius:999px!important;transiti
 .utc.sp-xmas .utrib{background:linear-gradient(90deg,#0b6b2e,#c8102e);color:#ffe9a8}
 .utc.sp-xmas .utc-lg,.utc.sp-xmas .utc-lgc{background:rgba(255,255,255,.1)}
 .utxmc{position:relative;overflow:hidden;background:linear-gradient(150deg,#7a0a1c,#0b3d1e)!important;border:1px solid #ffd76a55}
+
+.hd .utln{display:flex;gap:4px;justify-content:flex-end;margin-top:5px}
+.hd .utln span{font:700 11px/1 'Barlow Condensed',system-ui;padding:3px 6px;border-radius:6px;color:#fff}
+.hd .utln .d{background:#c0392b}.hd .utln .m{background:#2563eb}.hd .utln .a{background:#16a34a}
 </style>
 </head>
 <body>
@@ -1439,7 +1443,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 152</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 153</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3332,7 +3336,7 @@ function utReveal(o,walked){const u=S.ut,pd=u.pend,best=utP(pd.ids[0]);o.classLi
   const hl=document.createElement('div');hl.className='utr';hl.innerHTML=`<div class="utr-burst"></div><div class="utr-card">${utCard(best,'l')}</div><div class="utr-cf">${Array.from({length:28},(_,i)=>`<i style="--x:${Math.round(Math.random()*200-100)}vw;--d:${(Math.random()*.6).toFixed(2)}s;--h:${Math.round(Math.random()*360)}"></i>`).join('')}</div><button class="big utr-go">Alle Spieler ansehen</button>`;o.appendChild(hl);
   hl.querySelector('.utr-go').onclick=e=>{e.stopPropagation();utPackList(o)}}
 let UTALL=null;
-function utAutoUp(){const u=S.ut;if(!u||!u.xi)return;const ox=u.xi.slice(),ob=(u.bench||[]).slice(),val=()=>utRating(u.xi)*3+utChem(u.f,u.xi).tot+u.xi.reduce((a,id)=>a+(id!=null?utP(id).r:0),0)*.01,full=x=>x.filter(i=>i!=null).length,o=val(),of=full(ox);
+function utAutoUp(){const u=S.ut;if(!u||!u.xi)return;const ox=u.xi.slice(),ob=(u.bench||[]).slice(),val=()=>{const L=utLines(u.xi,u.f);return utRating(u.xi)*3+utChem(u.f,u.xi).tot+Math.min(L.d,L.m,L.a)*.08+u.xi.reduce((a,id)=>a+(id!=null?utP(id).r:0),0)*.01},full=x=>x.filter(i=>i!=null).length,o=val(),of=full(ox);
   try{utAuto()}catch(e){u.xi=ox;u.bench=ob;return}const n=val(),nf=full(u.xi);
   if(nf>of||(nf===of&&n>o+.01)){const r0=utRating(ox),r1=utRating(u.xi),c0=utChem(u.f,ox).tot,c1=utChem(u.f,u.xi).tot;const up=u.xi.filter(id=>id!=null&&!ox.includes(id)).map(id=>utP(id)).sort((a,b)=>b.r-a.r)[0];setTimeout(()=>toast(r1===r0&&c1===c0&&up?`⚡ Team verbessert: ${up.n} (${up.r}) neu in der Startelf`:`⚡ Team automatisch verbessert: Wertung ${r0}→${r1} · Chemie ${c0}→${c1}`),900)}else{u.xi=ox;u.bench=ob}}
 function utPullRec(ids,pkid,luck){const u=S.ut;if(pkid==='start')return;const ps=u.pst=u.pst||{n:0,p85:0,luck:0};ps.n++;if(luck)ps.luck++;const d=utDayKey(),L=u.pulls=u.pulls||[];ids.forEach(id=>{const p=utP(id);if(!p)return;if(p.r>=85)ps.p85++;L.push({id,r:p.r,pk:pkid,d})});L.sort((a,b)=>b.r-a.r);u.pulls=L.filter((x,i,A)=>A.findIndex(y=>y.id===x.id)===i).slice(0,10)}
@@ -6946,6 +6950,25 @@ function utXmView(){const u=S.ut,P=utXm(),tier=Math.min(UTXPN,Math.floor(P.t/UTX
 utAdvCard=(f=>function(){return utXmCard()+f.apply(this,arguments)})(utAdvCard);
 /* Sammelbuch: zwei Weihnachtsseiten */
 utBkPages=(f=>function(){const P=f.apply(this,arguments),X=utXmSet(),ts=new Date(Date.UTC(2026,11,17)).getTime();P.push({key:'xm26',t:'Weihnachts-Helden',d:'17.12. – 28.12.2026',ts,ids:X.pk,rw:{c:300000,st:40,pk:['jp']}},{key:'xm26p',t:'Weihnachts-Helden · Pass-Karten',d:'17.12. – 28.12.2026',ts:ts+1,ids:X.ps,rw:{c:200000,st:25,pk:['wk']}});P.sort((a,b)=>(a.ts||9e15)-(b.ts||9e15));return P})(utBkPages);
+
+/* v153: Mannschaftsteile – Abwehr / Mittelfeld / Angriff aus den Spielerwerten, sichtbar oben rechts, wirken im Spiel (±30 %) */
+function utLineOf(slotPos,p){const g=UTPG[slotPos]||UTPG[p.ps];return g}
+function utLines(xi,f,usePlayerPos){const F=f!=null&&UTF[f]?UTF[f][1]:null,acc={ABW:[0,0],MIT:[0,0],STU:[0,0]};
+  (xi||[]).forEach((id,i)=>{if(id==null)return;const p=utP(id);if(!p)return;const g=usePlayerPos||!F?UTPG[p.ps]:UTPG[F[i][0]],a=p.at||[p.r,p.r,p.r,p.r,p.r,p.r];
+    if(g==='TW'){acc.ABW[0]+=p.r*1.5;acc.ABW[1]+=1.5;return}
+    const v={ABW:a[4]*.5+a[5]*.25+a[0]*.15+a[2]*.1,MIT:a[2]*.4+a[3]*.3+a[4]*.15+a[5]*.15,STU:a[1]*.45+a[0]*.25+a[3]*.2+a[5]*.1}[g];if(v==null)return;
+    const fit=p.ps===(F?F[i][0]:p.ps)?1:(typeof utCanPlay==='function'&&F&&utCanPlay(p,F[i][0])?.97:.9);acc[g][0]+=(v*.6+p.r*.4)*fit;acc[g][1]+=1});
+  const r=k=>acc[k][1]?Math.round(acc[k][0]/acc[k][1]):0;return{d:r('ABW'),m:r('MIT'),a:r('STU')}}
+/* Gesamtstärke wirkt schon über die bisherige Spielformel – hier zählt nur das Profil: Wie stark ist ein Mannschaftsteil im Verhältnis zum eigenen Schnitt, verglichen mit dem passenden Teil des Gegners */
+function utLineFac(my,op){const c=(x)=>Math.max(.7,Math.min(1.3,x)),am=(my.d+my.m+my.a)/3,ao=(op.d+op.m+op.a)/3,rel=(x,a)=>x-a;
+  return{u:c(1+.03*(rel(my.a,am)-rel(op.d,ao))+.02*(rel(my.m,am)-rel(op.m,ao))),o:c(1+.03*(rel(op.a,ao)-rel(my.d,am))+.02*(rel(op.m,ao)-rel(my.m,am)))}}
+utHead=(f=>function(){const h=f();try{const u=S.ut;if(!u||!u.xi||!u.xi.some(x=>x!=null))return h;const L=utLines(u.xi,u.f);
+  return h.replace(/<\/div><\/header>$/,`<div class="utln"><span class="d" title="Abwehr">🛡 ${L.d}</span><span class="m" title="Mittelfeld">⚙ ${L.m}</span><span class="a" title="Angriff">⚡ ${L.a}</span></div></div></header>`)}catch(e){return h}})(utHead);
+utPlay=(f=>function(){const r=f.apply(this,arguments);try{if(S&&S.mode==='utm'&&M&&UTS&&UTS.ut){const u=UTS.ut,my=utLines(u.xi,u.f),oxi=S.oxi||[],op=oxi.length?utLines(oxi,null,true):{d:S.teams[M.oi].r,m:S.teams[M.oi].r,a:S.teams[M.oi].r};
+  M.ln={my,op,f:utLineFac(my,op)};const pc=x=>(x>=1?'+':'')+Math.round((x-1)*100)+' %';
+  log(`Mannschaftsteile: Abwehr ${my.d} · Mittelfeld ${my.m} · Angriff ${my.a} – Gegner ${op.d} · ${op.m} · ${op.a}. Eure Torgefahr ${pc(M.ln.f.u)}, gegnerische Torgefahr ${pc(M.ln.f.o)}.`,'g')}}catch(e){}return r})(utPlay);
+mf=(f=>function(side){let v=f(side);try{if(S.mode==='utm'&&M&&M.ln)v*=side===M.u?M.ln.f.u:M.ln.f.o}catch(e){}return v})(mf);
+utStep=(f=>function(){try{if(S.mode==='utm'&&M&&M.ln&&!M.quick){const dm=M.ln.op.m-M.ln.my.m;if(Math.abs(dm)>=2&&Math.random()<Math.min(.06,Math.abs(dm)*.006)){const o=S.teams[M.oi].n;log(dm>0?pick([`Ballverlust im Mittelfeld – ${o} schaltet schnell um.`,`Fehlpass im Aufbau, ${o} erobert den Ball.`,`Das Mittelfeld wird überlaufen – ${o} drückt.`]):pick([`Ballgewinn im Mittelfeld – ihr kontrolliert das Spiel.`,`Starkes Pressing, ${o} verliert den Ball.`,`Euer Mittelfeld lässt den Ball laufen.`]))}}}catch(e){}return f.apply(this,arguments)})(utStep);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
