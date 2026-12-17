@@ -1433,7 +1433,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 149</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 150</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -6868,7 +6868,31 @@ function utBgLvModal(){const X=utBgX(),V=utBgLv(X.ep),T=utBgTier(V.L),k=UTBGT.in
 utBg=(f=>function(){utBgX();const h=f(),V=utBgLv(),T=utBgTier(V.L),b=S.ut.bg,nn=(b.l||[]).length+1;
   const btn=`<button data-a="utbglv" style="display:block;width:100%;background:#ffd23f;color:#111;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:12px 14px;margin:0 0 10px;text-align:left;cursor:pointer">🔢 Bingo-Level ${V.L} · ${T[1]} ›</button>`;
   return h.replace(/<p class="lbl" style="margin:0">Jede Karte[^<]*<\/p>/,'<p class="lbl" style="margin:0">Jede Karte, die du ziehst (auch Doppelte), hakt passende Felder automatisch ab. Reihe 1–2 Bronze, 3–4 Silber, danach werden die Packs mit deinem Bingo-Level immer stärker.</p>')
-   .replace('<div class="utbg">',btn+'<div class="utbg">').replace('<button class="quick" data-a="tab" data-v="utpacks"',`${nn<=12?`<p class="lbl" style="margin:8px 0 0">Nächste Reihe bringt: <b>${utPkNm(utBgLinePk(T,nn))}</b></p>`:''}<button class="quick" data-a="tab" data-v="utpacks"`)})(utBg);
+   .replace('<div class="utbg">',btn+'<div class="utbg">').replace('<button class="quick" data-a="tab" data-v="utpacks"',`${nn<=12?`<p class="lbl" style="margin:8px 0 0">Nächste Reihe bringt: <b>${utPkNm(utBgLinePk(T,nn))}</b></p>`:''}<button class="quick" data-a="tab" data-v="utpacks"`)})(utBg);;
+
+/* v150: Kader-Aufgaben – neue Automatik (erst Anforderungen erfüllen, dann gezielt aufwerten, dann teure Karten wieder einsparen) */
+function utSbSolve(s){const q=s.rq;let pool=utDupIds().map(utP).filter(p=>p&&!p.ico);if(q.t)pool=pool.filter(p=>utTier(p)===q.t);
+  const by=f=>pool.filter(f).sort((a,b)=>a.r-b.r);let ids=[];
+  const take=(arr,n)=>{for(const p of arr){if(ids.length>=s.c||n<=0)break;if(!ids.includes(p.id)){ids.push(p.id);n--}}};
+  const cnt=(L,f)=>L.filter(id=>f(utP(id))).length;
+  /* 1) Pflicht-Kategorien zuerst – bevorzugt Karten, die mehrere Bedingungen gleichzeitig erfüllen */
+  const multi=p=>(q.nt!=null&&p.nat===q.nt?1:0)+(q.lg!=null&&p.lg===q.lg?1:0)+(q.rare&&p.rare?1:0)+(q.sp&&p.sp?1:0);
+  const need=(f,n)=>{const have=cnt(ids,f);if(have<n)take(pool.filter(p=>f(p)&&!ids.includes(p.id)).sort((a,b)=>multi(b)-multi(a)||a.r-b.r),n-have)};
+  if(q.sp)need(p=>p.sp,q.sp);if(q.nt!=null)need(p=>p.nat===q.nt,q.ntn);if(q.lg!=null)need(p=>p.lg===q.lg,q.lgn);if(q.rare)need(p=>p.rare,q.rare);
+  if(q.nats){const seen=new Set(ids.map(id=>utP(id).nat));for(const p of by(()=>true)){if(seen.size>=q.nats||ids.length>=s.c)break;if(!seen.has(p.nat)&&!ids.includes(p.id)){ids.push(p.id);seen.add(p.nat)}}}
+  const tgt=q.rat||q.avg||0;take(pool.filter(p=>!ids.includes(p.id)).sort((a,b)=>Math.abs(a.r-tgt)-Math.abs(b.r-tgt)||a.r-b.r),s.c);
+  const base=x=>utSbCheck(s,x).filter(c=>!/wertung/i.test(c[0])).every(c=>c[1]),score=x=>{const r=x.map(id=>utP(id).r),a=r.reduce((m,v)=>m+v,0)/r.length;return a+r.reduce((m,v)=>m+Math.max(0,v-a),0)/r.length};
+  /* 2) Aufwerten: schwächste Karte gegen die kleinste Karte tauschen, die die Wertung spürbar hebt */
+  for(let it=0;it<200&&!utSbOk(s,ids)&&ids.length===s.c;it++){const cur=score(ids);let best=null;
+    const order=ids.slice().sort((a,b)=>utP(a).r-utP(b).r),cand=pool.filter(p=>!ids.includes(p.id)).sort((a,b)=>b.r-a.r);
+    for(const lo of order){for(const p of cand){if(p.r<=utP(lo).r)break;const nx=ids.map(x=>x===lo?p.id:x);if(!base(nx))continue;const g=score(nx)-cur;if(g<=0)continue;const v=g/(p.r-utP(lo).r+.5);if(!best||v>best.v)best={nx,v}}if(best)break}
+    if(!best)break;ids=best.nx}
+  /* 3) Sparen: teure Karten durch günstigere ersetzen, solange alles erfüllt bleibt */
+  if(utSbOk(s,ids))for(let it=0;it<120;it++){let ch=false;const hiF=ids.slice().sort((a,b)=>utP(b).r-utP(a).r);
+    for(const hi of hiF){const c=pool.filter(p=>!ids.includes(p.id)&&p.r<utP(hi).r).sort((a,b)=>a.r-b.r);for(const p of c){const nx=ids.map(x=>x===hi?p.id:x);if(utSbOk(s,nx)){ids=nx;ch=true;break}}if(ch)break}if(!ch)break}
+  return ids}
+const _utSbFillOld=utSbFill;utSbFill=function(){const s=utSbList().find(x=>x.id===UTSBS.id);if(!s)return;const ids=utSbSolve(s);UTSBS.ids=ids;render();
+  if(!utSbOk(s,ids)){const miss=utSbCheck(s,ids).filter(c=>!c[1]).map(c=>c[0]);toast('Mit deinen Doppelten klappt es nicht: '+miss.join(' · '))}}
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
