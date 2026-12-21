@@ -657,6 +657,16 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .galq{width:96px;height:130px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:rgba(255,255,255,.22);border:2px dashed rgba(255,255,255,.18);border-radius:10px}
 .utgrid3:not(.galg) .hlx::after,.utmiss .hlx{display:none}
 .dmlink{display:block;margin:26px auto 10px;background:none;border:0;color:inherit;opacity:.35;font:inherit;font-size:12px;padding:12px 20px}
+
+/* v161: Schilder sitzen als farbiger Fuß in der Kartenspitze, nie über dem Gesicht */
+.utc.utc .utrib{top:auto;left:0;right:0;bottom:0;height:25px;padding:3px 0 0;border-radius:0;text-align:center;font-size:10px;line-height:1.1;letter-spacing:.07em;white-space:nowrap;z-index:2;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 -2px 5px rgba(0,0,0,.28)}
+.utc.utc-m.utc-m .utrib{height:29px;font-size:12px;padding-top:3px}
+.utc.utc-l.utc-l .utrib{height:38px;font-size:15px;padding-top:4px;letter-spacing:.09em}
+.utc-m .utrib~.utc-ft{padding-bottom:22px;font-size:12px;gap:4px}.utc-l .utrib~.utc-ft{padding-bottom:33px}.utc-m .utc-ft span,.utc-l .utc-ft span{white-space:nowrap}
+.utc-m .utc-name{flex:0 0 auto}.utc-m .utrib~.utc-name{margin:2px 6px 3px;font-size:18px}
+.utslot .utc.utc-s .utrib{height:18px;padding-top:1px;font-size:8.5px}
+.utc-l .utrib~.utc-head{margin-top:-4px}.utc-l .utrib~.utc-name{flex:0 0 auto;margin:0 6px 4px;padding:1px 0}
+.utc-m .utrib~.utc-head{margin-top:-7px;margin-bottom:-2px}.utc-m .utrib~.utc-head svg{width:78px;height:78px}.utc-m .utrib~.utc-head .utc-ovr{transform:scale(.88);transform-origin:0 0}.utc-m .utrib~.utc-name{margin:0 6px 2px;padding:0;font-size:16px}.utc-m .utrib~.utc-st b{font-size:15px}
 </style>
 </head>
 <body>
@@ -1526,7 +1536,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 160</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 161</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -7440,6 +7450,8 @@ dmCard=function(p,h,s='s',big){const c=utCardN(p,s);return h?utHl(c,h,big):c};
 utDemoView=function(){return `<button class="quick" data-a="tab" data-v="utalb">← Album</button><div class="card dmban"><b>🧪 DEMO-LABOR</b><p class="lbl" style="margin:4px 0 0">Hier testest du Ideen, bevor sie ins Spiel kommen. Eigener Test-Spielstand, dein echtes Spiel bleibt unberührt.</p><div class="dmp"><button class="chip" data-a="utdmr">Zurücksetzen</button></div></div>${dmHolo()}`};
 dmDetail=function(id){const h=dm().holo[id]||0;modal(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px">${dmCard(utP(id),h,'l',1)}<b>${h?DMH[h][1]+' '+DMH[h][0]:'Normale Version'}</b></div>`,[['Schließen']])};
 utAct=(f=>function(a,v){const T0=()=>{render();const m=$('#main');if(m)m.scrollTop=0;window.scrollTo(0,0)};if(a==='utgalo'){UTGO=v||null;return T0()}if(a==='utgalf'){UTGF=v;return render()}if(a==='utgalt'){const [k,i]=v.split('|');return utGalTake([[utGalSets().find(x=>x.k===k),+i]])}if(a==='utgala')return utGalTake(utGalOpen());return f.apply(this,arguments)})(utAct);
+
+/* v161 Schild als Kartenfuß */
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
