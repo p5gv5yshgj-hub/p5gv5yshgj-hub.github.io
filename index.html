@@ -602,6 +602,7 @@ nav.tabs::after{background:linear-gradient(155deg,rgba(255,255,255,.75),rgba(255
 .tabind.press,.tabind.drag{transform:none;background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.4),rgba(255,255,255,.08) 60%)!important}
 .tabind::before{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 35%,rgba(255,255,255,.1) 65%,rgba(255,255,255,.6))}
 nav.tabs button svg,nav.tabs button span{transition:transform .28s cubic-bezier(.3,1.4,.5,1)}nav.tabs button.on svg{transform:scale(1.1)}nav.tabs button:not(.on){color:rgba(255,255,255,.78)}
+/* v183 */nav.tabs.gld button.on:not(.gl){color:rgba(255,255,255,.78)!important}nav.tabs.gld button.on:not(.gl) svg{transform:none}nav.tabs.gld button.gl{color:var(--gd)!important}nav.tabs.gld button.gl svg{transform:translateY(-1.5px) scale(1.14)}
 
 /* v158 Übersicht */
 .utpo.ovw{justify-content:flex-start}.utpo.ovw .utpl{width:100%;flex:1;min-height:0;max-height:none}.ovh{margin:18px 0 0;font:800 18px/1.2 'Barlow Condensed',system-ui;text-transform:uppercase;letter-spacing:.05em}.ovs button{font-size:12px!important;letter-spacing:.02em!important;padding:8px 4px!important}
@@ -1651,7 +1652,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 182</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 183</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -7366,12 +7367,15 @@ vfig=function(c,n,arm){const K=skKit(c),gk=c==='#ff9f1c',sk='#e2ae84',sd='#c08a6
 utHub=(f=>function(){let h=f.apply(this,arguments);try{const b=S.ut.bg||{d:[]},V=utBgLv(),T=utBgTier(V.L);h=h.replace('Packs füllen dein Feld',`<span style="color:#ffd23f;font-weight:700">Bingo-Level ${V.L} · ${T[1]}</span>`)}catch(e){}return h})(utHub);
 /* Leiste unten: Glas-Blase mit echter Federbewegung. Zustand liegt außerhalb der Seite und übersteht jeden Neuaufbau */
 const TBS={x:0,w:0,vx:0,vw:0,tx:0,tw:0,s:1,vs:0,ts:1,on:false,drag:false,raf:0,t:0,nav:null};
-function tbApply(){const n=document.querySelector('nav.tabs'),i=n&&n.querySelector('.tabind');if(!i)return;const st=Math.min(.22,Math.abs(TBS.vx)/5200);i.style.width=TBS.w.toFixed(2)+'px';i.style.transform=`translate3d(${TBS.x.toFixed(2)}px,0,0) scale(${(TBS.s*(1+st)).toFixed(4)},${(TBS.s*(1-st*.55)).toFixed(4)})`}
-function tbStep(now){let dt=Math.min(.032,(now-TBS.t)/1000||.016);TBS.t=now;const N=4,h=dt/N,k=TBS.drag?900:360,c=TBS.drag?52:29;for(let j=0;j<N;j++){TBS.vx+=(k*(TBS.tx-TBS.x)-c*TBS.vx)*h;TBS.x+=TBS.vx*h;TBS.vw+=(k*(TBS.tw-TBS.w)-c*TBS.vw)*h;TBS.w+=TBS.vw*h;TBS.vs+=(420*(TBS.ts-TBS.s)-24*TBS.vs)*h;TBS.s+=TBS.vs*h}
-  const rest=Math.abs(TBS.tx-TBS.x)<.15&&Math.abs(TBS.vx)<2&&Math.abs(TBS.tw-TBS.w)<.15&&Math.abs(TBS.ts-TBS.s)<.002&&Math.abs(TBS.vs)<.02;if(rest){Object.assign(TBS,{x:TBS.tx,w:TBS.tw,s:TBS.ts,vx:0,vw:0,vs:0});tbApply();TBS.raf=0;return}tbApply();TBS.raf=requestAnimationFrame(tbStep)}
+/* v183: Pille gleitet – die vordere Kante läuft voraus, die hintere zieht nach; Symbole leuchten auf, sobald die Pille über ihnen ist */
+function tbApply(){const n=document.querySelector('nav.tabs'),i=n&&n.querySelector('.tabind');if(!i)return;const st=TBS.drag?0:Math.max(0,Math.min(.17,(TBS.w/(TBS.tw||1)-1)*.13)),mv=!!TBS.raf;i.style.width=Math.max(8,TBS.w).toFixed(2)+'px';i.style.transform=`translate3d(${TBS.x.toFixed(2)}px,0,0) scale(${TBS.s.toFixed(4)},${(TBS.s*(1-st)).toFixed(4)})`;
+  n.classList.toggle('gld',mv);n.querySelectorAll('button').forEach(b=>{const c=b.offsetLeft+b.offsetWidth/2;b.classList.toggle('gl',mv&&c>TBS.x+4&&c<TBS.x+TBS.w-4)})}
+function tbStep(now){let dt=Math.min(.032,(now-TBS.t)/1000||.016);TBS.t=now;const N=4,h=dt/N,T=TBS;let l=T.x,r=T.x+T.w;const tl=T.tx,tr=T.tx+T.tw;if(!T.drag&&(T.gx!==T.tx)){T.gx=T.tx;T.dir=Math.sign(tl+tr-l-r)||T.dir||1}
+  const F=T.drag?[900,52]:[430,34],B=T.drag?[900,52]:[150,22.5],K1=T.dir>0?B:F,K2=T.dir>0?F:B;T.vl=T.vl||0;T.vr=T.vr||0;for(let j=0;j<N;j++){T.vl+=(K1[0]*(tl-l)-K1[1]*T.vl)*h;l+=T.vl*h;T.vr+=(K2[0]*(tr-r)-K2[1]*T.vr)*h;r+=T.vr*h;T.vs+=(420*(T.ts-T.s)-24*T.vs)*h;T.s+=T.vs*h}
+  T.x=l;T.w=r-l;const rest=Math.abs(tl-l)<.2&&Math.abs(tr-r)<.2&&Math.abs(T.vl)+Math.abs(T.vr)<4&&Math.abs(T.ts-T.s)<.002&&Math.abs(T.vs)<.02;if(rest){Object.assign(T,{x:T.tx,w:T.tw,s:T.ts,vl:0,vr:0,vs:0,raf:0});tbApply();return}tbApply();T.raf=requestAnimationFrame(tbStep)}
 function tbKick(){if(!TBS.raf){TBS.t=performance.now();TBS.raf=requestAnimationFrame(tbStep)}}
 tabIndSync=function(){const nav=document.querySelector('nav.tabs');if(!nav){TBS.on=false;TBS.nav=null;return}let i=nav.querySelector('.tabind');if(!i){i=document.createElement('div');i.className='tabind';nav.prepend(i)}const on=nav.querySelector('button.on');if(!on||!on.offsetWidth){i.style.opacity=0;return}i.style.opacity=1;TBS.nav=nav;
-  const n=nav.querySelectorAll('button').length;TBS.tx=on.offsetLeft;TBS.tw=on.offsetWidth;if(!TBS.on||TBS.n!==n||matchMedia('(prefers-reduced-motion:reduce)').matches){Object.assign(TBS,{x:TBS.tx,w:TBS.tw,vx:0,vw:0,on:true,n});tbApply();return}tbApply();tbKick()};
+  const n=nav.querySelectorAll('button').length;TBS.tx=on.offsetLeft;TBS.tw=on.offsetWidth;if(!TBS.on||TBS.n!==n||matchMedia('(prefers-reduced-motion:reduce)').matches){Object.assign(TBS,{x:TBS.tx,w:TBS.tw,gx:TBS.tx,vl:0,vr:0,on:true,n});tbApply();return}tbApply();tbKick()};
 (function(){const app=document.getElementById('app');if(app&&window.MutationObserver)new MutationObserver(()=>{const n=document.querySelector('nav.tabs');if(n!==TBS.nav)tabIndSync()}).observe(app,{childList:true});
  addEventListener('resize',()=>{TBS.on=false;tabIndSync()});
  document.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('nav.tabs')))return;TBS.x0=e.touches[0].clientX;TBS.t0=1;TBS.ts=1.07;tbKick()},{passive:true});
