@@ -733,6 +733,16 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 #intro.g3i::after{background:linear-gradient(180deg,rgba(3,6,14,.72) 0,rgba(3,6,14,.2) 26%,transparent 44%,transparent 72%,rgba(3,6,14,.72) 100%)}#intro.g3i .iv,#intro.g3i .isub,#intro.g3i .inm{transition:opacity .3s,transform .3s}#intro.g3i:not([data-ph="4"]) .iv,#intro.g3i:not([data-ph="4"]) .isub{opacity:0;transform:translateY(-14px)}#intro.g3i .iv *,#intro.g3i .isub{animation:none!important}
 .inm{position:absolute!important;left:18px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:stretch;opacity:0;transform:translateX(-20px);max-width:86vw}#intro[data-ph="3"] .inm{opacity:1;transform:none}.inm b{background:#d4ff3a;color:#0a0f05;font:800 italic 34px/1 'Barlow Condensed',system-ui;padding:10px 14px;display:flex;align-items:center}.inm span{background:rgba(6,9,16,.86);color:#fff;font:800 24px/1.05 'Barlow Condensed',system-ui;padding:9px 16px;text-transform:uppercase}.inm small{display:block;color:#d4ff3a;font-size:15px;margin-top:3px}
 #intro.g3i>canvas.g3c{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none}#intro.g3i .itap{margin-top:auto}
+
+/* v174: Meistersterne im Bogen direkt über dem Wappen */
+.hm-crest .utcrs{width:auto!important;display:flex;flex-direction:column;align-items:center}
+.hm-crest .utcrs-s{height:auto!important;display:flex;justify-content:center;align-items:flex-end;gap:clamp(3px,.6dvh,6px);margin:0 0 clamp(5px,1dvh,10px);line-height:0}
+.hm-crest .utcrs-s svg{width:clamp(18px,3.2dvh,28px)!important;height:auto!important;margin:0!important;flex:none;filter:drop-shadow(0 2px 6px rgba(245,197,66,.45))}
+.hm-crest .utcrs-s svg:first-child:not(:only-child){transform:translateY(22%) rotate(-12deg)}
+.hm-crest .utcrs-s svg:last-child:not(:only-child){transform:translateY(22%) rotate(12deg)}
+.hm-hof small{font-size:8px!important;letter-spacing:0!important;text-transform:none;font-family:inherit;font-weight:500}
+/* iPhone-Vollbild: Hintergrund bis ganz nach unten */
+@media (display-mode:standalone){html{height:calc(100% + env(safe-area-inset-top))}.hm-bg{bottom:calc(-1*env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -1602,7 +1612,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 173</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 174</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4242,7 +4252,7 @@ const utTitles=u=>(u.tro||[]).filter(t=>t.k==='meister'||t.k==='dm').length;
 const utStarsN=n=>n>=50?5:n>=20?4:n>=10?3:n>=5?2:n>=3?1:0;
 const _utCrestS=utCrest;
 utCrest=function(u,s=40){const svg=_utCrestS(u,s),n=u&&u.tro?utStarsN(utTitles(u)):0;if(!n)return svg;const H=Math.round(s*1.15),hs=Math.round(s*.24),w=hs*n*1.05;
-  const st=Array.from({length:n},(_,i)=>`<svg viewBox="0 0 10 10" width="${hs}" height="${hs}" style="margin:0 ${hs*.025}px"><path d="M5 .4l1.4 3 3.2.3-2.4 2.1.7 3.2L5 7.4 2.1 9l.7-3.2L.4 3.7l3.2-.3Z" fill="#f5c542" stroke="#8a6a12" stroke-width=".5"/></svg>`).join('');
+  const st=Array.from({length:n},(_,i)=>`<svg viewBox="0 0 10 10" width="${hs}" height="${hs}" style="margin:0 ${hs*.025}px"><path d="M5.00 0.85L6.15 3.77L9.28 3.96L6.85 5.95L7.65 8.99L5.00 7.30L2.35 8.99L3.15 5.95L0.72 3.96L3.85 3.77Z" fill="#f5c542" stroke="#8a6a12" stroke-width=".45" stroke-linejoin="round"/></svg>`).join('');
   return `<span class="utcrs" style="width:${Math.max(s,w)}px"><span class="utcrs-s" style="height:${hs}px">${st}</span>${svg}</span>`};
 /* --- Pack-Hintergründe nach Club-Level --- */
 const UTBG=[[1,'Klassik'],[25,'Flutlicht'],[50,'Abendrot'],[100,'Feuerwerk-Nacht'],[200,'Gold-Halle'],[300,'Nordlicht'],[500,'WM-Bühne'],[750,'Kosmos'],[1000,'Diamant']];
