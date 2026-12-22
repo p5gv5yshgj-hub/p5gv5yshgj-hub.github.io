@@ -187,7 +187,7 @@
   }
 
   // ================= KNAST =================
-  function knast(S, n) { S.knast = { von: S.jahr, bis: S.jahr + n }; if (S.unter) { S.unter.nie = 0; S.unter.h = klemm(S.unter.h * .5); S.unter.razzia = 0; } S.f.gesessen = S.jahr; S.fam.gesessen = S.jahr; if (S.job === 'selbst') S.job = null; else if (S.job) { R.intern.merkeJob(S); S.job = null; S.stufe = 0; } S.reihe = S.reihe.filter(q => root.SZENEN.find(z => z.id === q.id).kn); melde(S, `${S.ich.name} muss hinter Gitter: ${n} ${n === 1 ? 'Jahr' : 'Jahre'}.`); if (hatGeheim(S, 'unterwelt')) geheimWeg(S, 'unterwelt'); }
+  function knast(S, n) { S.knast = { von: S.jahr, bis: S.jahr + n }; if (S.unter) { S.unter.nie = 0; S.unter.h = klemm(S.unter.h * .5); S.unter.razzia = 0; } S.f.gesessen = S.jahr; S.fam.gesessen = S.jahr; if (S.job === 'selbst') S.job = null; else if (S.job) { R.intern.merkeJob(S); S.job = null; S.stufe = 0; } S.reihe = S.reihe.filter(q => (q.z || root.SZENEN.find(z => z.id === q.id)).kn); melde(S, `${S.ich.name} muss hinter Gitter: ${n} ${n === 1 ? 'Jahr' : 'Jahre'}.`); if (hatGeheim(S, 'unterwelt')) geheimWeg(S, 'unterwelt'); }
   function frei(S, flucht) { if (!S.knast) return; const n = S.jahr - S.knast.von; S.knast = null; S.f.frei = S.jahr; if (flucht) { S.f.flucht = S.jahr; if (S.unter) S.unter.h = klemm(S.unter.h + 35); } melde(S, flucht ? `${S.ich.name} is ausgebrochen!` : `${S.ich.name} is wieder draußen, nach ${Math.max(1, n)} ${n < 2 ? 'Jahr' : 'Jahren'}.`); }
 
   // ================= RUHM =================
@@ -204,7 +204,7 @@
   }
 
   // ================= ANSCHLUSS AN DIE REGELN =================
-  const jahr = S => { for (const k of R.kinder(S)) kindJahr(S, k); geheimJahr(S); streitJahr(S); immoJahr(S); unterJahr(S); ruhmJahr(S); if (S.knast && S.jahr >= S.knast.bis) frei(S); };
+  const jahr = S => { for (const k of R.kinder(S)) kindJahr(S, k); geheimJahr(S); streitJahr(S); immoJahr(S); unterJahr(S); ruhmJahr(S); if (S.knast && S.jahr >= S.knast.bis) frei(S); if (root.ZW) root.ZW.jahr(S); if (root.NAHE) root.NAHE.jahr(S); };
   function sysWirke(S, w, z) {
     let m;
     if ((m = w.match(/^g\.(\w+)$/))) { if (!hatGeheim(S, m[1])) { (S.geh = S.geh || []).push({ k: m[1], r: GEHEIM[m[1]].r, von: S.jahr }); z('Getz hast du ein Geheimnis', null); } }
@@ -238,13 +238,16 @@
     else if ((m = w.match(/^ruhm\.(\w+)$/))) { if (m[1] === 'weg') S.ruhm = null; else if (!S.ruhm) { S.ruhm = { art: m[1], wert: 14, hoch: 14, von: S.jahr }; S.f.ruhm = S.jahr; z('Dein Name spricht sich rum', true); melde(S, `${S.ich.name} wird bekannt: ${RUHM[m[1]].n}.`); } }
     else if ((m = w.match(/^rw([+-]\d+)$/))) { if (S.ruhm) { S.ruhm.wert = klemm(S.ruhm.wert + +m[1]); S.ruhm.hoch = Math.max(S.ruhm.hoch, S.ruhm.wert); z(`Ruhm ${+m[1] > 0 ? '▲' : '▼'}`, +m[1] > 0); } }
     else if ((m = w.match(/^gro([+-]\d+)$/))) { const f = S.figs[S.fokus]; if (f) f.groll = klemm((f.groll || 0) + +m[1]); }
+    else if ((m = w.match(/^la\.(\w+)$/))) { root.ZW.lageStart(S, m[1]); z(`${root.ZW.LAGE[m[1]][0]} Dat geht getz ne Weile so`, null); }
+    else if (w === 'lage-') root.ZW.lageEnde(S);
     else if (w === 'heimkehr') { const f = S.figs[S.verschwunden]; if (f) { delete f.fort; f.bez = klemm(f.bez + 22); z(`${f.name} is wieder da`, true); } delete S.verschwunden; }
     else if (w === 'fortbleibt') delete S.verschwunden;
-    else return false; return true;
+    else return !!(root.NAHE && root.NAHE.wirke(S, w)); return true;
   }
   // Nach den Pflicht-Szenen der Systeme die Auslöser zurücksetzen
   function nachSzene(S, z) { if (z.id.startsWith('u_razzia') && S.unter) S.unter.razzia = 0; if (z.id === 'u_revier' && S.unter) S.unter.krieg = 0; if (z.id === 'u_verrat' && S.unter) delete S.unter.verrat; if (z.id.startsWith('auf_')) { geheimWeg(S, z.id.slice(4)); delete S.auf; } if (z.k && S.figs[S.fokus] && z.gr === 'heimkehrer') delete S.figs[S.fokus].zurueck; }
   function wort(S, id, k) {
+    const eigen = root.NAHE && root.NAHE.wort(S, id); if (eigen !== undefined) return eigen;
     const X = S.streit, U = S.unter, h = (S.immo || [])[(S.immo || []).length - 1];
     return id === 'gegner' ? (X ? X.name : 'Jemand') : id === 'wunsch' ? (k && k.wunsch ? WUNSCH[k.wunsch][1] : 'wat ganz anderes') : id === 'weg' ? (S.figs[S.verschwunden] || { name: 'Dat Kind' }).name : id === 'bande' ? BANDE(S.jahr) : id === 'komm' ? (U ? U.komm : 'Der Kommissar') : id === 'crew' ? (U && U.leute.length ? LEUTE[U.leute[U.leute.length - 1].i][0] : 'Finger-Paule') : id === 'verrat' ? (U && U.verrat || 'Einer von euch') : id === 'vorher' ? (U && U.vor || 'Vatter') : id === 'immo' ? (h ? h.n : 'Dat Haus') : id === 'mieter' ? (h ? MIETER[h.w][1] : 'der Mieter') : id === 'riss' ? ((S.riss || []).slice(-1)[0] || { n: 'Jemand' }).n : id === 'jahre' ? String(S.knast ? Math.max(1, S.knast.bis - S.jahr) : 1) : id === 'nachlass' ? ((S.nachlass || [])[0] || { wer: 'Vatter' }).wer : '';
   }

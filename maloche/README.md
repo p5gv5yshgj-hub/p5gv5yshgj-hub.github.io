@@ -35,3 +35,9 @@ Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danac
 - **Minispiele**: `js/minispiele.js`. In einer Antwort steht dann statt `'klug'` zum Beispiel `'tresor:klug'`.
 
 `js/szenen-zeit.js` grenzt Kindheit, Jugend und Berufsstart auf ihre Epoche ein.
+
+## Zwischenzeit und Nähe (ab v6)
+
+- `js/zwischenzeit.js` (`ZW`): Meldungen zwischen den Szenen (`S.neu`, echte und erfundene Schlagzeilen, Leute mit eigenem Leben `f.lb`), kurze Momente aus Bausteinen (`BLITZ`), Lebenslagen über Jahre (`S.lage`, Szenen `la_`, `lm_`, `le_` in `szenen-mehr.js`).
+- `js/nahe.js` (`NAHE`): Wesen aus den eigenen Entscheidungen (`S.wesen`, `S.momente`), Gedanken (`S.innen`), Rückblicke, eigene Worte (`wort.x` fragt nach Text, `{w_x}` zeigt ihn wieder).
+- Start: Aussehen (`S.ich.look`), Eigenschaften, eigenes Geburtsjahr, Geschwister, echte Namen. Alles bleibt im Browser.

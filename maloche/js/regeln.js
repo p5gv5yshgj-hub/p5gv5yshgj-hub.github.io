@@ -113,13 +113,16 @@
   const werte = (a, b, streu = 14) => { const o = {}; for (const k of ['klug', 'kraft', 'charme', 'mut']) o[k] = klemm(Math.round((a[k] + b[k]) / 2 + (rnd() - .5) * 2 * streu), 8, 92); return o; };
   const zufallsWerte = () => { const o = {}; for (const k of ['klug', 'kraft', 'charme', 'mut']) o[k] = zwischen(28, 62); return o; };
 
-  function neuesSpiel({ mann, vorname, nach, jahr = 1890 }) {
+  const WESENSTART = { mutig: { mut: 16 }, schlau: { klug: 16 }, stark: { kraft: 16 }, charmant: { charme: 16 }, stur: { mut: 10, kraft: 8, charme: -5 }, schuechtern: { klug: 14, charme: -8, gluck: 5 }, witzig: { charme: 11, gluck: 6 }, vertraeumt: { klug: 8, charme: 6 } };
+  function neuesSpiel({ mann, vorname, nach, jahr = 1890, geschwister, leute = {}, look, art = [] }) {
     const S = { v: 1, jahr, gen: 0, figs: {}, f: {}, fam: {}, ahnen: [], gesehen: {}, chron: [], dinge: [], ruf: 0, geld: 0, lunge: 0, lei: 0, job: null, stufe: 0, haus: 0, frisch: [], omma: 1, phase: 'jahr', reihe: [], aktiv: 0 };
     S.ich = { name: vorname || name(mann, jahr), nach: nach || aus(NACH), mann, geb: jahr, gesund: 85, gluck: 70, haar: zwischen(0, 4), ...zufallsWerte() };
     figur(S, 'vater', true, jahr - zwischen(24, 32), 60); figur(S, 'mutter', false, jahr - zwischen(20, 28), 70); figur(S, 'omma', false, jahr - zwischen(50, 56), 70);
-    for (let i = 1, n = zwischen(1, 3); i <= n; i++) figur(S, 'g' + i, rnd() < .5, jahr + (i % 2 ? -1 : 1) * zwischen(1, 5), 55);
+    for (const k of art) if (WESENSTART[k]) for (const w in WESENSTART[k]) S.ich[w] = klemm(S.ich[w] + WESENSTART[k][w]); if (look) S.ich.look = look;
+    for (let i = 1, n = geschwister === undefined ? zwischen(1, 3) : geschwister; i <= n; i++) figur(S, 'g' + i, rnd() < .5, jahr + (i % 2 ? -1 : 1) * zwischen(1, 5), 55);
     umfeld(S);
-    figur(S, 'rosenbaum', true, jahr - 34, 40, { name: 'Rosenbaum' }); figur(S, 'ruth', false, jahr, 35, { name: 'Ruth' });
+    for (const k of ['vater', 'mutter', 'freund']) if (leute[k]) S.figs[k].name = leute[k];
+    if (jahr < 1906) { figur(S, 'rosenbaum', true, jahr - 34, 40, { name: 'Rosenbaum' }); figur(S, 'ruth', false, jahr, 35, { name: 'Ruth' }); }
     S.chron.push({ j: jahr, t: `${S.ich.name} ${S.ich.nach} kommt in Bochum zur Welt.` });
     jahrBeginnen(S, true); return S;
   }
@@ -257,7 +260,7 @@
       else if (w === 'liebe') { const f = S.figs.neu; if (S.figs.partner) S.figs['ex' + S.jahr] = { ...S.figs.partner, id: 'ex' + S.jahr, rolle: 'ex' }; S.figs.partner = { ...f, id: 'partner', bez: 62, erinn: [] }; delete S.figs.neu; delete S.f.verheiratet; delete S.f.suche; z(`${f.name} ♥`, true); S.chron.push({ j: S.jahr, t: `${S.ich.name} lernt ${f.name} kennen.`, gold: 1 }); }
       else if (w === 'heirat') { S.f.verheiratet = S.jahr; S.figs.partner.bez = klemm(S.figs.partner.bez + 20); z('Verheiratet!', true); S.chron.push({ j: S.jahr, t: `Hochzeit mit ${S.figs.partner.name}.`, gold: 1 }); }
       else if (w === 'trennung') { const f = S.figs.partner; if (f) { S.figs['ex' + S.jahr] = { ...f, id: 'ex' + S.jahr, rolle: 'ex', bez: 20 }; delete S.figs.partner; delete S.f.verheiratet; S.chron.push({ j: S.jahr, t: `Trennung von ${f.name}.` }); } }
-      else if (w === 'kind') { const k = kindDazu(S); z(`Et is ${k.mann ? 'ein Junge' : 'ein Mädken'}: ${k.name}!`, true); }
+      else if (w === 'kind') { const k = kindDazu(S); S.frag = { k: 'kind', id: k.id }; z(`Et is ${k.mann ? 'ein Junge' : 'ein Mädken'}: ${k.name}!`, true); }
       else if (w === 'hausweg') { if (S.haus > 0) { S.haus--; z('Dat Haus is beschädigt', false); } }
       else if (!root.SYS || !root.SYS.wirke(S, w, z)) throw new Error('Unbekannte Wirkung: ' + w);
     }
@@ -301,7 +304,7 @@
       for (const k of kinder(S)) kindAltern(S, k);
       if (stirbtJetzt(S)) return;
     }
-    S.aktiv = 0; S.leute = 0; S.gefragt = 0; planen(S); S.phase = S.reihe.length ? 'szene' : alter(S) >= 6 ? 'zeit' : 'jahr';
+    S.aktiv = 0; S.leute = 0; S.gefragt = 0; planen(S); if (root.NAHE) root.NAHE.planen(S); if (root.ZW) root.ZW.planen(S); S.phase = S.reihe.length ? 'szene' : alter(S) >= 6 ? 'zeit' : 'jahr';
     if (S.phase === 'jahr' && !start) { S.ich.gluck = klemm(S.ich.gluck + 1); jahrBeginnen(S); }
   }
   const lohn = S => S.job === 'selbst' ? (S.firma ? firmaGewinn(S) : 0) : S.job ? JOBS[S.job].st[S.stufe][2] : 0;
@@ -352,7 +355,7 @@
   // Nächste Szene fertig machen: Figuren bereitstellen, Antworten filtern
   function szene(S) {
     while (S.reihe.length) {
-      const q = S.reihe[0], z = root.SZENEN.find(x => x.id === q.id); S.fokus = q.kind;
+      const q = S.reihe[0], z = q.z || root.SZENEN.find(x => x.id === q.id); S.fokus = q.kind;
       const fehlt = ((z.firma || z.o === 'betrieb') && !S.firma) || z.w.some(w => !['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, al(S, w))) || (z.c && z.nochmal && !z.c(sicht(S))) || !!z.kn !== !!S.knast || (q.kind && !lebt(S, q.kind)) || (z.w.includes('neu') && lebt(S, 'partner')) || ((z.id === 'jobsuche') && S.job) || (/arbeit/.test(z.o) && z.w.includes('chef') && !S.job) || (z.antw instanceof Function === false && z.w.includes('partner') && !lebt(S, 'partner'));
       if (fehlt) { S.reihe.shift(); continue; }
       if (z.w.includes('neu') && !S.figs.neu) { figur(S, 'neu', !S.ich.mann, S.ich.geb + zwischen(-3, 4), 50); if (S.jahr - S.figs.neu.geb < 18) S.figs.neu.geb = S.jahr - 18; }
@@ -363,7 +366,7 @@
       const s = sicht(S), alle = q.antw || z.antw, antw = alle.map((o, i) => { const c = o[o.length - 1]; return typeof c === 'function' && !c(s) ? null : { i, t: fuelle(S, o[0]), chance: chance(S, o) }; }).filter(Boolean);
       if (!antw.length) { S.reihe.shift(); continue; }
       const B = z.bogen && root.BOGEN[z.bogen];
-      return { id: z.id, ort: ortVon(S, z.o), ernst: !!z.e, deko: z.deko, bogen: B ? { em: B.em, n: B.n, traum: B.traum, kap: z.kap + 1 } : null, wer: z.w.concat(z.gast ? ['gast'] : []).map(w => w === 'kind' ? q.kind : al(S, w)).filter(w => S.figs[w]), text: fuelle(S, typeof z.t === 'function' ? z.t(s, S.figs[q.kind]) : z.t), antw };
+      return { id: z.id, blitz: z.blitz, ort: ortVon(S, z.o), ernst: !!z.e, deko: z.deko, bogen: B ? { em: B.em, n: B.n, traum: B.traum, kap: z.kap + 1 } : null, wer: z.w.concat(z.gast ? ['gast'] : []).map(w => w === 'kind' ? q.kind : al(S, w)).filter(w => S.figs[w]), text: fuelle(S, typeof z.t === 'function' ? z.t(s, S.figs[q.kind]) : z.t), antw };
     }
     return null;
   }
@@ -373,11 +376,11 @@
   const mitChance = o => typeof o[1] === 'number' || (typeof o[4] === 'string');
   function chance(S, o) { if (!mitChance(o)) return null; const K = S.karten || {}, g = (K.glueck ? .1 : 0) - (K.pech ? .08 : 0) - (K.fluch ? .12 : 0), c = klemm((typeof o[1] === 'number' ? o[1] : .22 + S.ich[wertVon(o)] / 118) + g, .08, .95); return { p: c, wert: wertVon(o), mini: miniVon(o) }; }
   function antworten(S, i, erspielt) {
-    const q = S.reihe.shift(), z = root.SZENEN.find(x => x.id === q.id), o = (q.antw || z.antw)[i]; S.fokus = q.kind;
+    const q = S.reihe.shift(), z = q.z || root.SZENEN.find(x => x.id === q.id), o = (q.antw || z.antw)[i]; S.fokus = q.kind;
     let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = typeof erspielt === 'boolean' ? erspielt : rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
-    const text = fuelle(S, folge), kurz = fuelle(S, o[0]).replace(/^[^\wÄÖÜ„]+/, ''); if (!z.bogen) S.gesehen[(z.gr || z.id) + (z.k && z.p ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr;
+    let text = fuelle(S, folge); const kurz = fuelle(S, o[0]).replace(/^[^\wÄÖÜ„]+/, ''); if (!z.bogen && !z.blitz) S.gesehen[(z.gr || z.id) + (z.k && z.p ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr;
     if (z.p && !['jobsuche', 'befoerdert'].includes(z.gr || z.id)) S.chron.push({ j: S.jahr, t: `${kurz}${/[.!?“]$/.test(kurz) ? '' : '.'} ${text.split(/(?<=[.!?])\s/)[0]}` });
-    delete S.zug; const zeig = wirke(S, wirkung); if (root.SYS) root.SYS.nachSzene(S, z); if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
+    delete S.zug; const zeig = wirke(S, wirkung); if (root.SYS) root.SYS.nachSzene(S, z); if (root.NAHE) { const sagt = root.NAHE.nachAntwort(S, z, fuelle(S, o[0]), text, wirkung, gut); if (sagt) text += '\n\n' + sagt; } if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
     if (S.ich.gesund <= 0) stirbtJetzt(S, true); else if (!S.reihe.length) S.phase = alter(S) >= 6 ? 'zeit' : 'jahr';
     return { text, zeig, gut };
   }
@@ -438,7 +441,7 @@
     if (al < 18 && !(k.enkel || []).length) { N.job = null; } N.eltern = lebend ? { job: S.job ? titel(S) : '' } : null;
     N.karten = {}; N.bogen = {}; for (const b in S.bogen || {}) if (root.BOGEN[b].erb) N.bogen[b] = { ...S.bogen[b], ab: Math.max(S.bogen[b].ab, N.jahr + 1) };
     if (S.firma) { N.firma = { ...S.firma, team: [], gen: S.firma.gen + 1, geerbt: 1, summe: 0 }; }
-    if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw);
+    if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N);
     N.chron.push({ j: N.jahr, t: `${I.name} führt die Familie ${I.nach} weiter, mit ${al} Jahren.`, gold: 1 }); jahrBeginnen(N, true); return N;
   }
   root.REGELN = { zufall: Math.random, intern: { klemm, zwischen, aus, figur, wirke, sterben, sicht, merkeJob, setzeJob, firmaWeg, werte, zufallsWerte, konjunktur }, chanceVon: chance, FIRMEN, PLAENE, firmaSorten, firmaPreis, firmaGruenden, firmaVoll, firmaGewinn, ausbauPreis, ausbauRuf, firmaAusbauen, firmaWert, firmaVerkaufen, teamKandidaten, teamWechsel, neuesSpiel, jahrBeginnen, szene, antworten, zeitListe, zeitNutzen, mitPerson, hausPreis, hausKaufen, dingListe, dingKaufen, befoerderungFragen, kannAufsteigen, wechseln, wechselListe, nachruf, erben, weiterAls, alter, kinder, lebt, nenn, titel, lohn, fak, waehrung, name, fuelle, NACH, JOBS, HAEUSER, DINGE, ERINN };
