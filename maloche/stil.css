@@ -16,8 +16,8 @@ h1,h2,.gross,#wer b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;l
 .balken{display:flex;align-items:center;gap:5px;height:13px}.balken u{font-size:11px;text-decoration:none;width:15px}
 .balken::after{content:"";order:3}.balken i{flex:1;height:7px;border-radius:4px;background:linear-gradient(to right,var(--f,#58c08a) var(--w,50%),#5b484c var(--w,50%))}
 #inhalt{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--nacht);padding:4px 4px max(6px,calc(env(safe-area-inset-bottom) - 6px))}
-#tabs button{background:none;color:#cbb7aa;font-size:13px;min-height:50px;border-radius:12px;line-height:1.2}#tabs u{display:block;font-size:21px;text-decoration:none;line-height:1.2}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);background:var(--nacht);padding:4px 2px max(6px,calc(env(safe-area-inset-bottom) - 6px))}
+#tabs button{background:none;color:#cbb7aa;font-size:12px;padding:1px 0;min-height:50px;border-radius:12px;line-height:1.2}#tabs u{display:block;font-size:21px;text-decoration:none;line-height:1.2}
 #tabs .an{color:#fff;background:var(--stein)}
 .bild{position:relative}.bild canvas{display:block;width:100%;aspect-ratio:400/250;background:#8b7a64}
 .jahr{position:absolute;left:12px;top:10px;background:var(--blut);color:#fff;font:400 21px/1 "Lilita One",sans-serif;padding:7px 12px;border-radius:10px;animation:rein .4s}
@@ -47,6 +47,14 @@ h1,h2,.gross,#wer b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;l
 .werte{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}.werte div{font-size:15px}.werte i,.leiste{display:block;height:9px;border-radius:5px;background:linear-gradient(to right,var(--blut) var(--w),#e4d2b0 var(--w))}
 .leiste{margin:5px 0 12px}
 .zeile{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:6px 0;font-size:15px;line-height:1.35}.zeile b{color:var(--blut)}.zeile.tod{color:#55505c}.zeile.gold span{font-weight:800}
+.leiste.hitze{background:linear-gradient(to right,#e8862a var(--w),#e4d2b0 var(--w))}
+.art{grid-column:1/3;font-size:14px;color:var(--leise)}.art.mies{color:#9a2a18;font-weight:800}.mensch.weg{display:block;color:var(--leise);font-size:15px}
+.reihe.duenn{min-height:44px;padding:4px 12px;opacity:.8;font-size:15px}.reihe.duenn u{font-size:17px}.reihe.duenn small{display:none}.seite>.bild{margin:0 -14px 12px}.seite>.zwei{margin:0 0 14px}
+#app{position:relative}.hinweis{position:absolute;z-index:5;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);background:var(--gold);border-radius:15px;padding:12px 15px;font-weight:800;box-shadow:0 6px 22px rgba(35,26,29,.35);animation:rein .25s}
+.mini{position:fixed;inset:0;z-index:9;background:var(--nacht);color:var(--papier);display:flex;flex-direction:column;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top) + 14px) 14px max(16px,env(safe-area-inset-bottom));overflow-y:auto;touch-action:manipulation}
+.mini>*{width:100%;max-width:452px;flex:none}.mini h2{font-size:27px;color:var(--gold)}.mini p{margin:0;font-size:16px;min-height:46px}.mini .stand{font-size:16px;color:#ffd9a0}.mini canvas{border-radius:16px;aspect-ratio:400/330;display:block;touch-action:none}.mini .feld{display:grid;gap:12px}.mini .w{color:var(--tinte)}.mini .los{color:#fff}.mini .feld .los{min-height:74px;font-size:25px}.mini .still{color:#d8c6b8;margin-top:auto}
+.tisch{min-height:142px;display:flex;justify-content:center;gap:10px;align-items:center;background:#2f6b4a;border-radius:16px;padding:10px}.tisch small{display:block;text-align:center;font-size:14px;color:#e8f3ea;margin-top:3px}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:96px}.karte{background:#fffaf0;color:#231a1d;border-radius:11px;min-height:92px;width:100%;min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;line-height:1.05;box-shadow:0 3px 0 #b9a58a;padding:0}.karte b{font:400 25px "Lilita One",sans-serif}.karte.rot{color:#b8301f}.karte.trumpf{box-shadow:0 3px 0 #b07f0c,inset 0 0 0 3px var(--gold)}.karte:disabled{opacity:.42}
 details{background:var(--karte);border-radius:15px;padding:11px 14px;margin-bottom:9px}summary{cursor:pointer;font-weight:800;min-height:26px}summary small{display:block;color:var(--leise);font-size:14px;font-weight:700}
 #start{min-height:100%;display:flex;flex-direction:column;background:var(--nacht);color:var(--papier);padding-top:env(safe-area-inset-top)}
 #start h1{font-size:62px;color:#f0503a;text-align:center;margin:14px 0 2px}#start>p{text-align:center;margin:0 26px 16px;color:#e4d3c4}

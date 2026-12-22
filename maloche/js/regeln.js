@@ -70,7 +70,7 @@
     getanzt: 'Bis vier Uhr morgens getanzt.', halbzwei: '„Wie heißt du?“ – „Halb zwei!“', papagei: 'Der Papagei mochte dich zuerst.', foto: 'Dein Foto war zehn Jahre alt.', kneipe: 'Ich hab in der Kneipe ans Glas geklopft.', beule: 'Zwei Beulen, eine Ehe.', taube2: 'Die Taube auf deinem Hut.', vordach: 'Dat Ja unterm Vordach.', scheibe2: 'Die Scheibe war dein Schuss.', hof: 'Zwei Wochen Schulhof fegen, zusammen.', flickenball: 'Mein Flickenball, 14:14.', trikot: 'Mein erstes Trikot hängt bei dir.', kassette: 'Die Kassette mit meiner Mutter drauf.', sonderzug: 'Der Sonderzug!',
     zug: 'Der Kohlenzug, weißte noch?', gewarnt: 'Du hast mich vom Zug abgehalten.', verpfiffen: 'Du hast mich verpfiffen.', gedeckt: 'Zehn Schläge für mich.', ausrede: '„Et war windig!“', pass: 'Dein Pass, mein Tor.', buch: 'Du hast dat Buch in zwei Nächten gelesen.', vorgelesen: 'Du hast mir vorgelesen und nich gelacht.', gepflegt: 'Du warst die ganze Nacht da.', geliehen: 'Ich hab et nie aufgeschrieben.', taube: 'Du hast die Kaiserin gesund gemacht.',
     gymnasium: 'Du durftest. Mach wat draus.', verboten: 'Ich hab dir dat Gymnasium verboten.', naehgeld: 'Mein Nähgeld war gut angelegt.', auge: 'Dat blaue Auge tut immer noch weh.', lohn: 'Du hast den ganzen Lohn abgegeben.', zuckerwatte: 'Zuckerwatte im Gesicht.', rose: 'Deine Rose hab ich noch.', fuesse: 'Du bist mir aufe Füße getreten.', geredet: 'Wir haben geredet, bis die Stühle oben waren.', scheibe: 'Mein Ring is ne Unterlegscheibe.', ring: 'Ein Jahr Stullen ohne Wurst, für meinen Ring.',
-    polnisch: 'Du hast für mich „Pierogi“ gebrüllt.', klecks: 'Dein Klecks, mein Klecks.', zugreise: 'Einmal quer durch Europa.', schild: '„Und Kind“ steht aufem Schild.', wand: 'Die Familie anner Küchenwand.', pruegelei: '„Hast du gewonnen?“', schule: 'Du hast mir die Schule bezahlt.', frei: 'Ich durfte machen, wat ich wollte.', treppe: 'Der Abend aufe Treppe.', tisch: '„Solange du deine Füße …“', gelogen: '„Überstunden“, ja?', koffer: 'Der Koffer stand schon.', entschuldigt: 'Du hast dich entschuldigt. Spät, aber doch.', geld: 'Du hast nich gefragt, nur gegeben.', abgewiesen: 'Ich stand im Regen.', spitzel: 'Ich hab den Zettel gesehen.', bank: 'Du hast dich zu mir gesetzt.',
+    schafe: 'Du hast mir dat erste Schaf gekauft.', ausgelachttraum: 'Du hast über meinen Traum gelacht.', gefoerdert: 'Du hast an mich geglaubt, als ich et selber nich tat.', gesucht: 'Du bist die ganze Nacht durch die Stadt gelaufen, um mich zu finden.', nichgesucht: 'Du hast nich nach mir gesucht.', zurueck: 'Die Tür war noch offen.', liebling: 'Du hast den andern immer lieber gehabt.', schwiegersohn: 'Du hast mein Herzblatt am Tisch willkommen geheißen.', rausgeworfen: 'Du hast mein Herzblatt rausgeworfen.', geglaubt: 'Du hast mir geglaubt.', nichgeglaubt: 'Du hast mir nich geglaubt.', gebeichtet: 'Du hast et mir selber gesagt. Dat zählt.', erwischt: 'Ich musste et von andern erfahren.', knastbesuch: 'Ich hab dich im Knast besucht. Jeden Sonntag.', gestanden: 'Du hast für mich gesessen.', verraten: 'Du hast mich verkauft.', vertragen: 'Wir ham uns vertragen. Mit Kuchen.', gericht: 'Du hast mich vor Gericht gezerrt.', polnisch: 'Du hast für mich „Pierogi“ gebrüllt.', klecks: 'Dein Klecks, mein Klecks.', zugreise: 'Einmal quer durch Europa.', schild: '„Und Kind“ steht aufem Schild.', wand: 'Die Familie anner Küchenwand.', pruegelei: '„Hast du gewonnen?“', schule: 'Du hast mir die Schule bezahlt.', frei: 'Ich durfte machen, wat ich wollte.', treppe: 'Der Abend aufe Treppe.', tisch: '„Solange du deine Füße …“', gelogen: '„Überstunden“, ja?', koffer: 'Der Koffer stand schon.', entschuldigt: 'Du hast dich entschuldigt. Spät, aber doch.', geld: 'Du hast nich gefragt, nur gegeben.', abgewiesen: 'Ich stand im Regen.', spitzel: 'Ich hab den Zettel gesehen.', bank: 'Du hast dich zu mir gesetzt.',
     gerettet: 'Vier Stunden, mit bloßen Händen.', hilfe: 'Du bist gerannt und hast Hilfe geholt.', regen: 'Durch den Regen, unterm Mantel.', katze: 'Du hast meine Katze gerettet.', erzaehlt: 'Du hast mir alles erzählt.', brot: 'Dein letztes Brot, mein letztes Brot.', streikbruch: 'Du bist eingefahren. Ich nich.', marcel: 'Du bist raus und hast ihn geholt.', gehalten: 'Du hast mich festgehalten.', gekauft: 'Du bist reingekommen. Vorne.', hintertuer: 'Du kamst durch die Hintertür.', vorbei: 'Du bist vorbeigegangen.',
     versteckt: 'Eine Nacht in deiner Küche.', mantel: 'Du hast mir den Mantel gegeben.', tuer: 'Du hast nich aufgemacht.', bahnhof: 'Du hast mich am Bahnhof festgehalten.', gegraben: 'Du hast mich ausgegraben.', wahrheit: 'Du hast die Wahrheit geschrieben.', schein: 'Du hast mir den Schein gegeben.'
   };
@@ -105,6 +105,8 @@
 
   // ---- Figuren ----
   function figur(S, id, mann, geb, bez, extra = {}) { const ohne = Object.values(S.figs).map(f => f.name).concat(S.ich ? S.ich.name : []); return S.figs[id] = { id, name: name(mann, geb, ohne), mann, geb, bez, lebt: true, erinn: [], haar: zwischen(0, 4), ...extra }; }
+  // Figuren mit wechselnder Besetzung, zum Beispiel der Gegner im Erbstreit
+  const al = (S, w) => w === 'gegner' ? (S.streit ? S.streit.id : '-') : w;
   const lebt = (S, id) => !!S.figs[id] && S.figs[id].lebt && !S.figs[id].fort;
   const kinder = S => Object.values(S.figs).filter(f => f.rolle === 'kind');
   const alter = S => S.jahr - S.ich.geb;
@@ -131,7 +133,7 @@
   // Blick auf den Spielstand für Bedingungen
   function sicht(S) {
     const s = {
-      ich: S.ich, jahr: S.jahr, gen: S.gen, mann: S.ich.mann, alter: alter(S), job: S.job, stufe: S.stufe, lei: S.lei, geld: S.geld, lunge: S.lunge, f: S.f, ruf: S.ruf, fak: fak(S.jahr), kinder: kinder(S), get wurf() { return rnd(); },
+      S, ich: S.ich, jahr: S.jahr, gen: S.gen, mann: S.ich.mann, alter: alter(S), job: S.job, stufe: S.stufe, lei: S.lei, geld: S.geld, lunge: S.lunge, f: S.f, ruf: S.ruf, fak: fak(S.jahr), kinder: kinder(S), get wurf() { return rnd(); },
       fig: { partner: lebt(S, 'partner') ? S.figs.partner : null }, hat: k => S.f[k] !== undefined, hatFam: k => S.fam[k] !== undefined, bez: id => S.figs[id] ? S.figs[id].bez : 0, lebt: id => lebt(S, id), ebenTot: id => S.frisch.some(t => t.id === id),
       firma: S.firma, karte: k => !!(S.karten && S.karten[k]), karten: t => kartenZiehen(S, t), traumAngebote: () => traumAngebote(S), gruendenAngebote: () => gruendenAngebote(S),
       erinnert: (id, k) => !!S.figs[id] && S.figs[id].erinn.some(e => e.k === k), kannAufsteigen: () => kannAufsteigen(S), jobAngebote: () => jobAngebote(S)
@@ -139,6 +141,7 @@
     return s;
   }
   function jobOffen(S, k) {
+    if (S.knast) return false;
     if (S.fam && S.fam.standhaft && S.jahr >= S.fam.standhaft && S.jahr < 1945 && ['polizei', 'amt', 'lehrer'].includes(k)) return false;
     const J = JOBS[k], a = alter(S); if (J.nie) return false; if (S.jahr < J.ab || S.jahr > J.bis || (J.nur === 'm' && !S.ich.mann) || (J.nur === 'f' && S.ich.mann)) return false;
     if (J.frauAb && !S.ich.mann && S.jahr < J.frauAb) return false; if (J.pause && S.jahr >= J.pause[0] && S.jahr < J.pause[1]) return false;
@@ -237,17 +240,17 @@
       else if ((m = w.match(/^zu\.(\d)$/))) S.zug = +m[1];
       else if ((m = w.match(/^-F\.(\w+)$/))) delete S.fam[m[1]];
       else if ((m = w.match(/^b\.(\w+?)([+-]\d+)$/))) {
-        const v = +m[2], ziele = m[1] === 'kinder' ? kinder(S).filter(k => k.lebt).map(k => k.id) : m[1] === 'team' ? (S.firma ? S.firma.team.slice() : []) : [m[1] === 'kind' ? S.fokus : m[1]];
+        const v = +m[2], ziele = m[1] === 'kinder' ? kinder(S).filter(k => k.lebt).map(k => k.id) : m[1] === 'team' ? (S.firma ? S.firma.team.slice() : []) : [m[1] === 'kind' ? S.fokus : al(S, m[1])];
         for (const id of ziele) if (lebt(S, id)) { const f = S.figs[id]; f.bez = klemm(f.bez + v); if (ziele.length === 1) z(`${nenn(S, id)} ${v > 0 ? '▲' : '▼'}`, v > 0); }
         if (ziele.length > 1) z(`${m[1] === 'team' ? 'Dein Team' : 'Die Kinder'} ${v > 0 ? '▲' : '▼'}`, v > 0);
       }
-      else if ((m = w.match(/^m\.(\w+):(\w+)$/))) { const id = m[1] === 'kind' ? S.fokus : m[1], f = S.figs[id]; if (f) { f.erinn.push({ k: m[2], j: S.jahr }); if (f.lebt) z(`${nenn(S, id)} merkt sich dat`, null); } }
+      else if ((m = w.match(/^m\.(\w+):(\w+)$/))) { const id = m[1] === 'kind' ? S.fokus : al(S, m[1]), f = S.figs[id]; if (f) { f.erinn.push({ k: m[2], j: S.jahr }); if (f.lebt) z(`${nenn(S, id)} merkt sich dat`, null); } }
       else if ((m = w.match(/^-f\.(\w+)$/))) delete S.f[m[1]];
       else if ((m = w.match(/^f\.(\w+)$/))) S.f[m[1]] = S.jahr;
       else if ((m = w.match(/^F\.(\w+)$/))) { S.fam[m[1]] = S.jahr; z('Dat bleibt inne Familie', null); }
       else if ((m = w.match(/^z\.(\w+)$/))) { const f = S.figs[S.fokus]; if (f) { f.z = f.z || {}; f.z[m[1]] = (f.z[m[1]] || 0) + 1; } }
       else if ((m = w.match(/^tot\.(\w+)$/))) sterben(S, m[1] === 'kind' ? S.fokus : m[1]);
-      else if ((m = w.match(/^weg\.(\w+)$/))) { if (S.figs[m[1]]) S.figs[m[1]].fort = S.jahr; }
+      else if ((m = w.match(/^weg\.(\w+)$/))) { const f = S.figs[m[1] === 'kind' ? S.fokus : al(S, m[1])]; if (f) { f.fort = S.jahr; z(`${f.name} is weg`, false); } }
       else if ((m = w.match(/^job\.(\w+)$/))) setzeJob(S, m[1]);
       else if ((m = w.match(/^-job\.(\w+)$/))) { if (S.job === m[1]) { S.job = null; S.stufe = 0; } }
       else if (w === 'jobweg') { if (S.job) { merkeJob(S); S.job = null; S.stufe = 0; S.lei = 0; } }
@@ -256,7 +259,7 @@
       else if (w === 'trennung') { const f = S.figs.partner; if (f) { S.figs['ex' + S.jahr] = { ...f, id: 'ex' + S.jahr, rolle: 'ex', bez: 20 }; delete S.figs.partner; delete S.f.verheiratet; S.chron.push({ j: S.jahr, t: `Trennung von ${f.name}.` }); } }
       else if (w === 'kind') { const k = kindDazu(S); z(`Et is ${k.mann ? 'ein Junge' : 'ein Mädken'}: ${k.name}!`, true); }
       else if (w === 'hausweg') { if (S.haus > 0) { S.haus--; z('Dat Haus is beschädigt', false); } }
-      else throw new Error('Unbekannte Wirkung: ' + w);
+      else if (!root.SYS || !root.SYS.wirke(S, w, z)) throw new Error('Unbekannte Wirkung: ' + w);
     }
     return zeig;
   }
@@ -275,11 +278,11 @@
       if (S.jahr === 1923) S.geld = 0;
       if (S.jahr === 1948) S.geld = Math.round(S.geld * .065);
       if (S.jahr === 2002) S.geld = Math.round(S.geld / 1.956);
-      if (S.firma) firmenJahr(S);
+      if (S.firma) firmenJahr(S); if (root.SYS) root.SYS.jahr(S);
       if (S.bogen && S.bogen.chefin && S.firma && S.bogen.chefin.k < 2) { S.bogen.chefin.k = 2; S.bogen.chefin.ab = S.jahr + zwischen(6, 12); }
       if (S.karten && S.karten.tiere) S.ich.gluck = klemm(S.ich.gluck + 1.5); if (S.karten && S.karten.jung) S.ich.gesund = klemm(S.ich.gesund + .7);
       if (S.job === 'selbst') { const klein = kinder(S).filter(k => k.lebt && S.jahr - k.geb < 16).length; S.geld -= Math.round((14 + klein * 7) * fak(S.jahr)); }
-      else if (S.job && a >= 14) {
+      else if (S.knast) { /* Kost und Logis frei */ } else if (S.job && a >= 14) {
         if (S.jahr > JOBS[S.job].bis) { merkeJob(S); S.job = null; S.stufe = 0; }
         else { const klein = kinder(S).filter(k => k.lebt && S.jahr - k.geb < 16).length; S.geld += Math.round((lohn(S) * .05 - (a < 18 ? lohn(S) * .035 : 0) - klein * 7) * fak(S.jahr)); if (S.job === 'zeche' && S.f.uebertage === undefined && S.stufe < 5) S.lunge += S.jahr < 1950 ? 1 : .5; S.lei = klemm(S.lei + 3); }
       } else if (a >= 63 || S.f.rente !== undefined) S.geld += Math.round(12 * fak(S.jahr));
@@ -320,14 +323,14 @@
   // ---- Szenen auswählen ----
   function passt(S, z, s) {
     if (z.bogen) { const b = S.bogen && S.bogen[z.bogen]; if (!b || b.k !== z.kap || S.jahr < b.ab) return null; }
-    const a = s.alter; if (a < z.a[0] || a > z.a[1] || (z.j && (S.jahr < z.j[0] || S.jahr > z.j[1]))) return null;
-    for (const w of z.w) if (!['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, w)) return null;
+    if (!!z.kn !== !!S.knast) return null; const a = s.alter; if (a < z.a[0] || a > z.a[1] || (z.j && (S.jahr < z.j[0] || S.jahr > z.j[1]))) return null;
+    for (const w of z.w) if (!['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, al(S, w))) return null;
     if (z.w.includes('freund') && !z.p && z.id !== 'freundgeld' && S.figs.freund.bez < 24) return null;
     if (/\{freund\}/.test(z.t) && !lebt(S, 'freund')) return null; if (/\{nachbar\}/.test(z.t) && !lebt(S, 'nachbar')) return null;
     if (S.job === 'selbst' && z.w.includes('chef')) return null;
     if (z.bogen) return z.c && !z.c(s) ? null : { id: z.id, kind: null };
     let kind = null; const gz = z.gr || z.id, frei = key => { const g = S.gesehen[key]; return g === undefined || (z.r && !(z.k && z.p) && S.jahr - g >= z.r); };
-    if (z.k) { const l = s.kinder.filter(k => k.lebt && S.jahr - k.geb >= z.k[0] && S.jahr - k.geb <= z.k[1] && (!z.sohn || k.mann) && (!z.enkel || k.enkel.length) && frei(z.p ? gz + k.id : gz)); if (!l.length) return null; kind = aus(l).id; } else if (!frei(gz)) return null;
+    if (z.k) { const l = s.kinder.filter(k => k.lebt && S.jahr - k.geb >= z.k[0] && S.jahr - k.geb <= z.k[1] && (!z.sohn || k.mann) && (!z.enkel || k.enkel.length) && !k.fort && (!z.kc || z.kc(k, s)) && frei(z.p ? gz + k.id : gz)); if (!l.length) return null; kind = aus(l).id; } else if (!frei(gz)) return null;
     if (z.c && !z.c(s)) return null;
     return { id: z.id, kind };
   }
@@ -350,7 +353,7 @@
   function szene(S) {
     while (S.reihe.length) {
       const q = S.reihe[0], z = root.SZENEN.find(x => x.id === q.id); S.fokus = q.kind;
-      const fehlt = ((z.firma || z.o === 'betrieb') && !S.firma) || z.w.some(w => !['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, w)) || (q.kind && !lebt(S, q.kind)) || (z.w.includes('neu') && lebt(S, 'partner')) || ((z.id === 'jobsuche') && S.job) || (/arbeit/.test(z.o) && z.w.includes('chef') && !S.job) || (z.antw instanceof Function === false && z.w.includes('partner') && !lebt(S, 'partner'));
+      const fehlt = ((z.firma || z.o === 'betrieb') && !S.firma) || z.w.some(w => !['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, al(S, w))) || (z.c && z.nochmal && !z.c(sicht(S))) || !!z.kn !== !!S.knast || (q.kind && !lebt(S, q.kind)) || (z.w.includes('neu') && lebt(S, 'partner')) || ((z.id === 'jobsuche') && S.job) || (/arbeit/.test(z.o) && z.w.includes('chef') && !S.job) || (z.antw instanceof Function === false && z.w.includes('partner') && !lebt(S, 'partner'));
       if (fehlt) { S.reihe.shift(); continue; }
       if (z.w.includes('neu') && !S.figs.neu) { figur(S, 'neu', !S.ich.mann, S.ich.geb + zwischen(-3, 4), 50); if (S.jahr - S.figs.neu.geb < 18) S.figs.neu.geb = S.jahr - 18; }
       if (z.w.includes('chef') && !lebt(S, 'chef')) figur(S, 'chef', true, S.jahr - zwischen(40, 55), 45, { name: 'Chef' });
@@ -360,31 +363,32 @@
       const s = sicht(S), alle = q.antw || z.antw, antw = alle.map((o, i) => { const c = o[o.length - 1]; return typeof c === 'function' && !c(s) ? null : { i, t: fuelle(S, o[0]), chance: chance(S, o) }; }).filter(Boolean);
       if (!antw.length) { S.reihe.shift(); continue; }
       const B = z.bogen && root.BOGEN[z.bogen];
-      return { id: z.id, ort: ortVon(S, z.o), ernst: !!z.e, deko: z.deko, bogen: B ? { em: B.em, n: B.n, traum: B.traum, kap: z.kap + 1 } : null, wer: z.w.concat(z.gast ? ['gast'] : []).map(w => w === 'kind' ? q.kind : w).filter(w => S.figs[w]), text: fuelle(S, z.t), antw };
+      return { id: z.id, ort: ortVon(S, z.o), ernst: !!z.e, deko: z.deko, bogen: B ? { em: B.em, n: B.n, traum: B.traum, kap: z.kap + 1 } : null, wer: z.w.concat(z.gast ? ['gast'] : []).map(w => w === 'kind' ? q.kind : al(S, w)).filter(w => S.figs[w]), text: fuelle(S, typeof z.t === 'function' ? z.t(s, S.figs[q.kind]) : z.t), antw };
     }
     return null;
   }
   const ORT = { zeche: 'untertage', stahl: 'werk', opel: 'werk', handwerk: 'werk', energie: 'zukunft', laden: 'laden', naeh: 'laden', haushalt: 'villa', pflege: 'arzt', arzt: 'arzt', amt: 'amt', polizei: 'amt', politik: 'amt', it: 'amt', lehrer: 'schule', selbst: 'betrieb' };
   const ortVon = (S, o) => o === 'arbeit' ? (S.job ? ORT[S.job] : 'strasse') : o;
+  const wertVon = o => typeof o[1] === 'string' ? o[1].split(':').pop() : null, miniVon = o => mitChance(o) && typeof o[1] === 'string' && o[1].includes(':') ? o[1].split(':')[0] : null;
   const mitChance = o => typeof o[1] === 'number' || (typeof o[4] === 'string');
-  function chance(S, o) { if (!mitChance(o)) return null; const K = S.karten || {}, g = (K.glueck ? .1 : 0) - (K.pech ? .08 : 0) - (K.fluch ? .12 : 0), c = klemm((typeof o[1] === 'number' ? o[1] : .22 + S.ich[o[1]] / 118) + g, .08, .95); return { p: c, wert: typeof o[1] === 'string' ? o[1] : null }; }
-  function antworten(S, i) {
+  function chance(S, o) { if (!mitChance(o)) return null; const K = S.karten || {}, g = (K.glueck ? .1 : 0) - (K.pech ? .08 : 0) - (K.fluch ? .12 : 0), c = klemm((typeof o[1] === 'number' ? o[1] : .22 + S.ich[wertVon(o)] / 118) + g, .08, .95); return { p: c, wert: wertVon(o), mini: miniVon(o) }; }
+  function antworten(S, i, erspielt) {
     const q = S.reihe.shift(), z = root.SZENEN.find(x => x.id === q.id), o = (q.antw || z.antw)[i]; S.fokus = q.kind;
-    let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
+    let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = typeof erspielt === 'boolean' ? erspielt : rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
     const text = fuelle(S, folge), kurz = fuelle(S, o[0]).replace(/^[^\wÄÖÜ„]+/, ''); if (!z.bogen) S.gesehen[(z.gr || z.id) + (z.k && z.p ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr;
     if (z.p && !['jobsuche', 'befoerdert'].includes(z.gr || z.id)) S.chron.push({ j: S.jahr, t: `${kurz}${/[.!?“]$/.test(kurz) ? '' : '.'} ${text.split(/(?<=[.!?])\s/)[0]}` });
-    delete S.zug; const zeig = wirke(S, wirkung); if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
+    delete S.zug; const zeig = wirke(S, wirkung); if (root.SYS) root.SYS.nachSzene(S, z); if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
     if (S.ich.gesund <= 0) stirbtJetzt(S, true); else if (!S.reihe.length) S.phase = alter(S) >= 6 ? 'zeit' : 'jahr';
     return { text, zeig, gut };
   }
   function fuelle(S, t) {
     const k = S.figs[S.fokus], p = S.figs.neu || S.figs.partner || { mann: !S.ich.mann }, w = (m, f) => f;
-    return t.replace(/\{(\w+)\}/g, (_, id) => id === 'kind' ? (k ? k.name : '') : id === 'tot' ? (S.frisch.filter(x => ['vater', 'mutter', 'partner'].includes(x.id)).pop() || { name: 'Jemand' }).name : id === 'firma' ? (S.firma ? S.firma.name : 'der Betrieb') : id === 'gruender' ? (S.firma ? S.firma.gruender : '') : id === 'ahn' ? (S.ahnen.length ? S.ahnen[S.ahnen.length - 1].name : S.ich.name) : id === 'vater' ? 'Vatter' : id === 'mutter' ? 'Mutter' : S.figs[id] ? S.figs[id].name : '')
+    return t.replace(/\{(\w+)\}/g, (_, id) => id === 'kind' ? (k ? k.name : '') : id === 'tot' ? (S.frisch.filter(x => ['vater', 'mutter', 'partner'].includes(x.id)).pop() || { name: 'Jemand' }).name : id === 'firma' ? (S.firma ? S.firma.name : 'der Betrieb') : id === 'gruender' ? (S.firma ? S.firma.gruender : '') : id === 'ahn' ? (S.ahnen.length ? S.ahnen[S.ahnen.length - 1].name : S.ich.name) : id === 'vater' ? 'Vatter' : id === 'mutter' ? 'Mutter' : S.figs[al(S, id)] ? S.figs[al(S, id)].name : root.SYS ? root.SYS.wort(S, id, k) : '')
       .replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, m, f) => S.ich.mann ? m : f).replace(/<([^>|]*)\|([^>]*)>/g, (_, m, f) => k && k.mann ? m : f).replace(/«([^»|]*)\|([^»]*)»/g, (_, m, f) => p.mann ? m : f);
   }
 
   // ---- Zeit, Leute, Kaufen ----
-  const zeitListe = S => { const s = sicht(S); return Object.keys(ZEIT).filter(k => ZEIT[k][4](s)).map(k => { const z = zeitArt(S, k); return { k, em: z[0], n: z[1] }; }); };
+  const zeitListe = S => { const s = sicht(S); return Object.keys(ZEIT).filter(k => S.knast ? ['lernen', 'sport', 'ruhe'].includes(k) : ZEIT[k][4](s)).map(k => { const z = zeitArt(S, k); return { k, em: z[0], n: z[1] }; }); };
   function zeitNutzen(S, liste) { const aus2 = liste.map(k => { const z = zeitArt(S, k); return { em: z[0], text: fuelle(S, aus(z[3])), zeig: wirke(S, z[2]) }; }); S.phase = 'jahr'; return aus2; }
   function mitPerson(S, id, was) {
     const f = S.figs[id]; if (!lebt(S, id) || S.leute >= 2) return null; S.leute++;
@@ -402,12 +406,12 @@
 
   // ---- Tod und nächste Generation ----
   function nachruf(S) {
-    const eigen = k => S.fam[k] !== undefined && S.fam[k] >= (S.start || 0), a = alter(S), F = S.f, m = S.ich.mann, k = kinder(S), T = [[eigen('ruth_gerettet') || eigen('ruth_geholfen'), 'Der Mensch, der die Tür aufgemacht hat'], [eigen('held'), m ? 'Der Held vom Schacht' : 'Die Heldin vom Schacht'], [S.job && S.stufe >= JOBS[S.job].st.length - 1 && JOBS[S.job].st.length > 3, 'Von ganz unten nach ganz oben'], [eigen('standhaft'), 'Hat sich nich verbogen'], [eigen('hektor') && S.ruf < 40, 'Hat dat Pferd ins Gras gebracht'], [F.museum, 'Am Förderturm festgekettet'], [S.traum && S.traum.wahr, S.traum && root.BOGEN[S.traum.id].titel], [S.firma && S.firma.stufe >= 3, 'Hat ein Lebenswerk hinterlassen'], [F.politik && S.ruf > 45, 'Die Stimme vom Viertel'], [F.spitzel, 'Der Zettel aufem Tresen'], [k.length >= 4, 'Die halbe Straße war verwandt'], [S.haus >= 4, 'Vonner Zechenwohnung inne Villa'], [S.firma && S.firma.art === 'bude', m ? 'Der König vonner Bude' : 'Die Königin vonner Bude'], [S.ruf > 50, 'Dat ganze Viertel zog den Hut'], [S.ruf < -30, 'Man sprach nich gern drüber'], [S.ich.gluck > 72, 'Et war schön, sagen alle'], [F.tauben || S.dinge.includes('taubenschlag'), 'Die Tauben fliegen noch'], [a > 85, 'Zäh wie Grubenholz'], [a < 45, 'Viel zu früh'], [1, m ? 'Ein ehrlicher Malocher' : 'Eine ehrliche Haut']];
+    const eigen = k => S.fam[k] !== undefined && S.fam[k] >= (S.start || 0), a = alter(S), F = S.f, m = S.ich.mann, k = kinder(S), T = [[eigen('ruth_gerettet') || eigen('ruth_geholfen'), 'Der Mensch, der die Tür aufgemacht hat'], ...(root.SYS ? root.SYS.nachruf(S) : []), [eigen('held'), m ? 'Der Held vom Schacht' : 'Die Heldin vom Schacht'], [S.job && S.stufe >= JOBS[S.job].st.length - 1 && JOBS[S.job].st.length > 3, 'Von ganz unten nach ganz oben'], [eigen('standhaft'), 'Hat sich nich verbogen'], [eigen('hektor') && S.ruf < 40, 'Hat dat Pferd ins Gras gebracht'], [F.museum, 'Am Förderturm festgekettet'], [S.traum && S.traum.wahr, S.traum && root.BOGEN[S.traum.id].titel], [S.firma && S.firma.stufe >= 3, 'Hat ein Lebenswerk hinterlassen'], [F.politik && S.ruf > 45, 'Die Stimme vom Viertel'], [F.spitzel, 'Der Zettel aufem Tresen'], [k.length >= 4, 'Die halbe Straße war verwandt'], [S.haus >= 4, 'Vonner Zechenwohnung inne Villa'], [S.firma && S.firma.art === 'bude', m ? 'Der König vonner Bude' : 'Die Königin vonner Bude'], [S.ruf > 50, 'Dat ganze Viertel zog den Hut'], [S.ruf < -30, 'Man sprach nich gern drüber'], [S.ich.gluck > 72, 'Et war schön, sagen alle'], [F.tauben || S.dinge.includes('taubenschlag'), 'Die Tauben fliegen noch'], [a > 85, 'Zäh wie Grubenholz'], [a < 45, 'Viel zu früh'], [1, m ? 'Ein ehrlicher Malocher' : 'Eine ehrliche Haut']];
     const gaeste = Object.values(S.figs).filter(f => f.lebt && !f.fort && !f.temp && !['chef', 'neu', 'lehrer'].includes(f.id) && f.rolle !== 'ex' && (f.bez > 48 || f.id === 'rivale' && f.erinn.length)).sort((x, y) => y.erinn.length * 20 + y.bez - x.erinn.length * 20 - x.bez).slice(0, 5).map(f => ({ id: f.id, name: nenn(S, f.id), satz: f.erinn.length ? ERINN[f.erinn[f.erinn.length - 1].k] : aus(['„Mach et gut.“', '„Und wer erzählt getz die Witze?“', '„Et war immer Kaffee da.“', '„So [einer|eine] kommt nich wieder.“'].map(t => fuelle(S, t))) }));
     return { titel: T.find(x => x[0])[1], alter: a, grund: S.grund, gaeste };
   }
   function erben(S) {
-    const l = kinder(S).filter(k => k.lebt).map(k => ({ id: k.id, name: k.name, mann: k.mann, alter: S.jahr - k.geb, art: art(k), beruf: k.job ? JOBS[k.job].st[k.stufe][k.mann ? 0 : 1] : S.jahr - k.geb < 6 ? 'Noch ganz klein' : 'Geht zur Schule' }));
+    const l = kinder(S).filter(k => k.lebt && !k.fort).map(k => ({ id: k.id, name: k.name, mann: k.mann, alter: S.jahr - k.geb, art: art(k), beruf: k.job ? JOBS[k.job].st[k.stufe][k.mann ? 0 : 1] : S.jahr - k.geb < 6 ? 'Noch ganz klein' : 'Geht zur Schule' }));
     for (const k of kinder(S)) for (const [i, x] of (k.enkel || []).entries()) l.push({ id: k.id + '/' + i, name: x.name, mann: x.mann, alter: S.jahr - x.geb, art: (x.mann ? 'Enkel' : 'Enkelin') + ' von ' + k.name, beruf: S.jahr - x.geb < 6 ? 'Noch ganz klein' : S.jahr - x.geb < 15 ? 'Geht zur Schule' : 'Will ganz viel' });
     if (!l.length) { if (!S.figs.erbe) { const mann = rnd() < .5; figur(S, 'erbe', mann, S.jahr - zwischen(12, 30), 50, { rolle: 'kind', z: {}, enkel: [], ...zufallsWerte() }); kindAltern(S, S.figs.erbe); } const k = S.figs.erbe; l.push({ id: 'erbe', name: k.name, mann: k.mann, alter: S.jahr - k.geb, art: k.mann ? 'Dein Neffe' : 'Deine Nichte', beruf: k.job ? JOBS[k.job].st[k.stufe][k.mann ? 0 : 1] : 'Geht zur Schule' }); }
     return l;
@@ -427,15 +431,16 @@
     else { if (lebend) alsFig({ name: ich.name, mann: ich.mann, geb: ich.geb, haar: ich.haar }, ich.mann ? 'vater' : 'mutter', k.bez); if (lebt(S, 'mutter')) alsFig(S.figs.mutter, 'omma', 65); }
     if (S.figs.partner && ei === undefined) N.figs[S.figs.partner.mann ? 'vater' : 'mutter'] = { ...S.figs.partner, id: S.figs.partner.mann ? 'vater' : 'mutter', erinn: [], bez: 65 };
     if (S.figs.nachbar) N.figs.nachbar = S.figs.nachbar; if (S.figs.ruth && S.figs.ruth.lebt && !S.figs.ruth.fort) N.figs.ruth = { ...S.figs.ruth, bez: 50 };
-    geschw.slice(0, 3).forEach((g, i) => { N.figs['g' + (i + 1)] = { ...g, id: 'g' + (i + 1), rolle: undefined, bez: 60, erinn: [] }; }); umfeld(N);
+    geschw.slice(0, 3).forEach((g, i) => { N.figs['g' + (i + 1)] = { ...g, id: 'g' + (i + 1), rolle: undefined, bez: 60, erinn: [], fort: undefined }; }); umfeld(N);
     if (k.z && k.z.schule) N.f.gymnasium = k.geb + 10; if (k.job === 'arzt') N.f.studiert = k.geb + 24;
     if (k.job) { N.job = k.job; N.stufe = k.stufe; if (k.job === 'zeche' && k.stufe >= 4) N.f.bergschule = N.jahr; }
     if ((k.enkel || []).length) { figur(N, 'partner', !k.mann, k.geb + zwischen(-3, 3), 65); N.f.verheiratet = Math.min(...k.enkel.map(x => x.geb)) - 1; k.enkel.forEach((x, i) => { N.figs['k' + (i + 1)] = { id: 'k' + (i + 1), name: x.name, mann: x.mann, geb: x.geb, bez: 68, lebt: true, erinn: [], haar: zwischen(0, 4), rolle: 'kind', z: {}, enkel: [], ...werte(k, zufallsWerte()) }; }); }
     if (al < 18 && !(k.enkel || []).length) { N.job = null; } N.eltern = lebend ? { job: S.job ? titel(S) : '' } : null;
     N.karten = {}; N.bogen = {}; for (const b in S.bogen || {}) if (root.BOGEN[b].erb) N.bogen[b] = { ...S.bogen[b], ab: Math.max(S.bogen[b].ab, N.jahr + 1) };
     if (S.firma) { N.firma = { ...S.firma, team: [], gen: S.firma.gen + 1, geerbt: 1, summe: 0 }; }
+    if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw);
     N.chron.push({ j: N.jahr, t: `${I.name} führt die Familie ${I.nach} weiter, mit ${al} Jahren.`, gold: 1 }); jahrBeginnen(N, true); return N;
   }
-  root.REGELN = { zufall: Math.random, FIRMEN, PLAENE, firmaSorten, firmaPreis, firmaGruenden, firmaVoll, firmaGewinn, ausbauPreis, ausbauRuf, firmaAusbauen, firmaWert, firmaVerkaufen, teamKandidaten, teamWechsel, neuesSpiel, jahrBeginnen, szene, antworten, zeitListe, zeitNutzen, mitPerson, hausPreis, hausKaufen, dingListe, dingKaufen, befoerderungFragen, kannAufsteigen, wechseln, wechselListe, nachruf, erben, weiterAls, alter, kinder, lebt, nenn, titel, lohn, fak, waehrung, name, fuelle, NACH, JOBS, HAEUSER, DINGE, ERINN };
+  root.REGELN = { zufall: Math.random, intern: { klemm, zwischen, aus, figur, wirke, sterben, sicht, merkeJob, setzeJob, firmaWeg, werte, zufallsWerte, konjunktur }, chanceVon: chance, FIRMEN, PLAENE, firmaSorten, firmaPreis, firmaGruenden, firmaVoll, firmaGewinn, ausbauPreis, ausbauRuf, firmaAusbauen, firmaWert, firmaVerkaufen, teamKandidaten, teamWechsel, neuesSpiel, jahrBeginnen, szene, antworten, zeitListe, zeitNutzen, mitPerson, hausPreis, hausKaufen, dingListe, dingKaufen, befoerderungFragen, kannAufsteigen, wechseln, wechselListe, nachruf, erben, weiterAls, alter, kinder, lebt, nenn, titel, lohn, fak, waehrung, name, fuelle, NACH, JOBS, HAEUSER, DINGE, ERINN };
   if (typeof module !== 'undefined') module.exports = root.REGELN;
 })(typeof window !== 'undefined' ? window : globalThis);

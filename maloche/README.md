@@ -21,3 +21,17 @@ Lebenssimulator aus dem Ruhrpott: eine Familie ab 1890, beliebig viele Generatio
 | `tools/probelauf.js` | Spielt Hunderte Familien durch und meldet Fehler: `node tools/probelauf.js 400` |
 
 Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danach den Probelauf starten. Bei Updates `C` in `sw.js` hochzählen. Spielstand: `pottblut_v1` (nicht umbenennen).
+
+## Zusatzsysteme (ab v5)
+
+`js/systeme.js` hängt sich als `SYS` an die Regeln (jahr, wirke, wort, erbe, nachSzene, nachruf):
+
+- **Kinder mit eigenem Kopf**: `char`, `wunsch`, `groll` an jeder Kindfigur, Szenen in `szenen-familie.js` (`KS`). Kinder können weglaufen (`fort`) und zurückkommen.
+- **Geheimnisse**: `S.geh` mit Risiko, das jedes Jahr wächst. `auf_…` = fliegt auf, `nach_…` = Erben finden et.
+- **Testament und Erbstreit**: `S.testament`, `S.streit` (Hitze `h`, `fest` = nich zu retten), Ausgänge gut, kalt, aus, tot. `S.riss` wandert durch die Generationen.
+- **Häuser und Viertel**: `S.immo`, Szenen in `szenen-haeuser.js`. Gerettete Orte sind Familien-Flags `F.v_…`.
+- **Unterwelt und Knast**: `S.unter`, `S.knast`, Szenen in `szenen-unterwelt.js`. Szenen mit `kn:1` gibt et nur im Knast.
+- **Ruhm**: `S.ruhm`, Szenen in `szenen-ruhm.js`.
+- **Minispiele**: `js/minispiele.js`. In einer Antwort steht dann statt `'klug'` zum Beispiel `'tresor:klug'`.
+
+`js/szenen-zeit.js` grenzt Kindheit, Jugend und Berufsstart auf ihre Epoche ein.
