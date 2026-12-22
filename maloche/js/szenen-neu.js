@@ -1,6 +1,6 @@
 // Varianten für wiederkehrende Momente und mehr Szenen ab 1950.
 // V(Original, id, Änderungen, Text, Antworten): gleiche Bedingungen wie dat Original, dat Spiel nimmt immer die, die am längsten nich dran war.
-const V = (von, id, b, t, o) => { const z = SZENEN.find(x => x.id === von); z.gr = von; SZENEN.push({ ...z, ...b, id, t, antw: o, gr: von }); };
+const V = window.V = (von, id, b, t, o) => { const z = SZENEN.find(x => x.id === von); z.gr = von; SZENEN.push({ ...z, ...b, id, t, antw: o, gr: von }); };
 
 V('kindkommt', 'kindkommt2', {}, 'Auf dem Küchentisch steht ein einzelner, winziger Schuh. {partner} rührt sehr unauffällig im Kaffee. Seit fünf Minuten. Da is gar kein Zucker drin.', [
   ['Den zweiten Schuh suchen', 'Du kriechst unterm Tisch rum, bis der Groschen fällt. Du haust dir vor Freude den Kopf an.', 'kind gl+15 b.partner+12'],
