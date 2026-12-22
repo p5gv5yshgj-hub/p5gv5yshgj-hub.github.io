@@ -41,3 +41,10 @@ Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danac
 - `js/zwischenzeit.js` (`ZW`): Meldungen zwischen den Szenen (`S.neu`, echte und erfundene Schlagzeilen, Leute mit eigenem Leben `f.lb`), kurze Momente aus Bausteinen (`BLITZ`), Lebenslagen über Jahre (`S.lage`, Szenen `la_`, `lm_`, `le_` in `szenen-mehr.js`).
 - `js/nahe.js` (`NAHE`): Wesen aus den eigenen Entscheidungen (`S.wesen`, `S.momente`), Gedanken (`S.innen`), Rückblicke, eigene Worte (`wort.x` fragt nach Text, `{w_x}` zeigt ihn wieder).
 - Start: Aussehen (`S.ich.look`), Eigenschaften, eigenes Geburtsjahr, Geschwister, echte Namen. Alles bleibt im Browser.
+
+## Folgen, Kapitel und Abrechnung (ab v9)
+
+- `js/folgen.js` (`FOLGEN`): sechs Kapitel mit Zielen, Stärken und Narben (`S.kap`, `S.staerken`, `S.narben`), der Stand auf der Leiter (`stand`), Absturz in drei Stufen (`S.fall`), langsames Wachstum der Werte.
+- `js/szenen-weichen.js`: Weichen (`W`, Antworten als `Text¦wat auf dem Spiel steht`), Folgen Jahre später (`FO`, geplant mit `sp.id:n`), Szenen im Absturz (`FA_`).
+- `js/saga.js` (`SAGA`): 2026 is Schluss, Abrechnung mit acht Kategorien. Grubengold, Herkünfte und Erbstücke liegen getrennt vom Spielstand unter `pottblut_meta`. Wer nach 1940 startet, spielt ein einzelnes Leben.
+- `js/kurz.js`: gekürzte Fassungen langer Szenentexte.

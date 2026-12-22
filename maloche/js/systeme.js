@@ -204,7 +204,7 @@
   }
 
   // ================= ANSCHLUSS AN DIE REGELN =================
-  const jahr = S => { for (const k of R.kinder(S)) kindJahr(S, k); geheimJahr(S); streitJahr(S); immoJahr(S); unterJahr(S); ruhmJahr(S); if (S.knast && S.jahr >= S.knast.bis) frei(S); if (root.ZW) root.ZW.jahr(S); if (root.NAHE) root.NAHE.jahr(S); };
+  const jahr = S => { for (const k of R.kinder(S)) kindJahr(S, k); geheimJahr(S); streitJahr(S); immoJahr(S); unterJahr(S); ruhmJahr(S); if (S.knast && S.jahr >= S.knast.bis) frei(S); if (root.ZW) root.ZW.jahr(S); if (root.NAHE) root.NAHE.jahr(S); if (root.FOLGEN) root.FOLGEN.jahr(S); };
   function sysWirke(S, w, z) {
     let m;
     if ((m = w.match(/^g\.(\w+)$/))) { if (!hatGeheim(S, m[1])) { (S.geh = S.geh || []).push({ k: m[1], r: GEHEIM[m[1]].r, von: S.jahr }); z('Getz hast du ein Geheimnis', null); } }
@@ -242,7 +242,7 @@
     else if (w === 'lage-') root.ZW.lageEnde(S);
     else if (w === 'heimkehr') { const f = S.figs[S.verschwunden]; if (f) { delete f.fort; f.bez = klemm(f.bez + 22); z(`${f.name} is wieder da`, true); } delete S.verschwunden; }
     else if (w === 'fortbleibt') delete S.verschwunden;
-    else return !!(root.NAHE && root.NAHE.wirke(S, w)); return true;
+    else return !!(root.FOLGEN && root.FOLGEN.wirke(S, w, z)) || !!(root.NAHE && root.NAHE.wirke(S, w)); return true;
   }
   // Nach den Pflicht-Szenen der Systeme die Auslöser zurücksetzen
   function nachSzene(S, z) { if (z.id.startsWith('u_razzia') && S.unter) S.unter.razzia = 0; if (z.id === 'u_revier' && S.unter) S.unter.krieg = 0; if (z.id === 'u_verrat' && S.unter) delete S.unter.verrat; if (z.id.startsWith('auf_')) { geheimWeg(S, z.id.slice(4)); delete S.auf; } if (z.k && S.figs[S.fokus] && z.gr === 'heimkehrer') delete S.figs[S.fokus].zurueck; }

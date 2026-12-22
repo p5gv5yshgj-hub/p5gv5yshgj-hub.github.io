@@ -1,5 +1,5 @@
 // Spielt viele Familien automatisch durch und meldet Fehler: node tools/probelauf.js [Anzahl]
-global.window = global; for (const f of ['szenen-kindheit', 'szenen-leben', 'szenen-geschichte', 'szenen-beruf', 'szenen-neu', 'szenen-bogen', 'szenen-betrieb', 'szenen-zeit', 'szenen-familie', 'szenen-haeuser', 'szenen-unterwelt', 'szenen-ruhm', 'szenen-mehr', 'regeln', 'systeme', 'zwischenzeit', 'nahe']) require('../js/' + f + '.js');
+global.window = global; for (const f of ['szenen-kindheit', 'szenen-leben', 'szenen-geschichte', 'szenen-beruf', 'szenen-neu', 'szenen-bogen', 'szenen-betrieb', 'szenen-zeit', 'szenen-familie', 'szenen-haeuser', 'szenen-unterwelt', 'szenen-ruhm', 'szenen-mehr', 'szenen-weichen', 'kurz', 'regeln', 'systeme', 'zwischenzeit', 'nahe', 'folgen', 'saga']) require('../js/' + f + '.js');
 // Benutzt die Zusatzsysteme zufällig, aber plausibel, und sammelt Zahlen dazu
 const Z = { streit: {}, streitN: 0, erbfaelle: 0, u: { leise: [0, 0, 0], laut: [0, 0, 0] }, rang: {}, knast: 0, haeuser: {}, geheim: {}, ruhm: {}, fort: 0, heim: 0, miete: 0, mieteN: 0 };
 function systeme(S) {
@@ -22,7 +22,7 @@ for (let i = 0; i < N; i++) {
     } else if (S.phase === 'zeit') {
       const l = R.zeitListe(S).map(x => x.k).sort(() => Math.random() - .5).slice(0, 2); if (l.length < 2 && R.alter(S) >= 6) leer.push(S.jahr); R.zeitNutzen(S, l).forEach(x => { if (/[{}]/.test(x.text)) throw Error(x.text); });
       if (Math.random() < .2) R.hausKaufen(S); if (S.firma) { const F = S.firma; F.plan = F.ruf > 55 ? 'solide' : 'gas'; R.firmaAusbauen(S); if (Math.random() < .3) { const t = R.teamKandidaten(S); if (t.length) R.teamWechsel(S, t[0].id); } fz.jahre++; fz.max = Math.max(fz.max, F.stufe); fz.st[F.stufe] = (fz.st[F.stufe] || 0) + 1; fz.gen = Math.max(fz.gen, F.gen); if (F.letzter < 0) fz.minus++; } else if (R.alter(S) > 20 && Math.random() < .04) { const k = R.firmaSorten(S); R.firmaGruenden(S, k[Math.floor(Math.random() * k.length)], Math.random() < .6); } if (Math.random() < .1) R.befoerderungFragen(S); jahre++; systeme(S);
-    } else if (S.phase === 'jahr') R.jahrBeginnen(S);
+    } else if (S.phase === 'ende') { SAGA.auswerten(S); S.frei = 1; S.phase = 'jahr'; } else if (S.phase === 'jahr') { if (S.kapKarte) FOLGEN.kapitelWaehlen(S, S.kapKarte.ziele[0], S.kapKarte.alt && S.kapKarte.alt.lohn && S.kapKarte.alt.lohn[0]); R.jahrBeginnen(S); }
     else if (S.phase === 'tod') {
       leben++; const a = R.alter(S); alterSum += a; if (!S.gen) alterG0.push(a); const n = R.nachruf(S); tode[n.titel] = (tode[n.titel] || 0) + 1; jobs[S.job || '-'] = (jobs[S.job || '-'] || 0) + 1;
       if (S.traum) { tr.n++; if (S.traum.wahr) tr.wahr++; if (S.traum.aus) tr.aus++; } (S.fertig || []).forEach(b => bog[b] = (bog[b] || 0) + 1);
