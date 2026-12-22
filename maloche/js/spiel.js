@@ -13,7 +13,7 @@
   const orte = () => Object.keys(GERETTET).filter(k => S.fam[k] !== undefined);
   const viertelBild = () => ({ haus: S.haus, immo: (S.immo || []).map(h => ({ t: h.t, z: Math.round(h.z / 10) * 10 })), orte: orte().map(k => GERETTET[k][0]) });
   const figBild = f => ({ hut: f.hut, id: f.rolle === 'kind' ? 'kind' : f.id, name: f.name, mann: f.mann, alter: Math.max(0, S.jahr - f.geb), haar: f.haar });
-  const inhalt = $('#inhalt'), knopf = (t, k, f, klein) => { const b = el('button', 'w ' + (k || ''), t); if (klein) b.append(el('small', '', klein)); b.onclick = f; return b; };
+  const inhalt = $('#inhalt'), knopf = (t, k, f, klein) => { const b = el('button', 'w ' + (k || ''), t); b.type = 'button'; if (klein) b.append(el('small', '', klein)); b.onclick = f; return b; };
   const chips = l => { const d = el('div', 'chips'); l.forEach(x => d.append(el('span', x.gut === null ? 'n' : x.gut ? 'gut' : 'mies', x.t))); return d; };
 
   function buehne(b, jahr) { const d = el('div', 'bild'), c = el('canvas'); c.setAttribute('aria-hidden', 'true'); d.append(c); if (jahr) d.append(el('div', 'jahr', String(S.jahr))); if (bild) { const v = bild; requestAnimationFrame(() => v.c.isConnected && B.malen(v.c, v.b, 1)); } bild = { c, b }; return d; }
