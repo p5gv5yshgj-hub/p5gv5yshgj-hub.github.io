@@ -30,6 +30,14 @@
   }
   function zeigen(oben = true) { inhalt.textContent = ''; bild = null; kopfzeile(); if (!S) startbild(); else if (S.phase === 'tod' && !erg) tod(); else ({ leben, leute, arbeit, haus, viertel, chronik })[tab](); if (oben) inhalt.scrollTop = 0; }
 
+  // ---- Spielstand mitnehmen: als Text kopieren und woanders wieder einfügen ----
+  function umzug(d, mitKopie) {
+    const m = el('p', '', ''); m.setAttribute('role', 'status'); const feld = t => { let f = d.querySelector('textarea'); if (!f) { f = el('textarea'); f.setAttribute('aria-label', 'Spielstand als Text'); d.append(f); } f.value = t || ''; return f; };
+    if (mitKopie) d.append(knopf('1. Spielstand kopieren', '', async () => { const t = 'POTTBLUT:' + JSON.stringify(S); try { await navigator.clipboard.writeText(t); m.textContent = 'Kopiert! Füg den Text am besten erst ma inne Notizen ein, dann kann nix verloren gehen.'; } catch (e) { const f = feld(t); f.focus(); f.select(); m.textContent = 'Dat automatische Kopieren ging nich. Halt den Text unten gedrückt und kopier ihn.'; } }));
+    const laden = t => { let n = null; try { const i = t.indexOf('{'), j = t.lastIndexOf('}'); n = JSON.parse(t.slice(i, j + 1)); } catch (e) {} if (!n || n.v !== 1 || !n.ich || !n.figs || !Number.isFinite(n.jahr)) { m.textContent = 'Dat is kein kompletter Pottblut-Spielstand. Dein jetziger bleibt, wie er is.'; return; } const alt = S; try { S = n; erg = null; vorher = null; wahl = []; tab = 'leben'; zeigen(); sichern(); hinweis(`Willkommen zurück, ${S.ich.name}!`); } catch (e) { S = alt; tab = 'chronik'; zeigen(); hinweis('Der Spielstand is kaputt. Dein alter bleibt.'); } };
+    let bereit = false; const b = knopf((mitKopie ? '2. ' : '') + 'Spielstand einfügen', '', () => { if (!bereit) { bereit = true; const f = feld(''); f.placeholder = 'Hier den kopierten Text einfügen'; f.focus(); b.firstChild.textContent = 'Diesen Spielstand laden'; m.textContent = mitKopie ? 'Achtung: Der jetzige Spielstand wird dann ersetzt.' : ''; return; } laden(d.querySelector('textarea').value); }); d.append(b, m);
+  }
+
   // ---- Start ----
   const STOFFE = ['#b8301f', '#2f5f96', '#2f7a56', '#c98a1e', '#6a3f78', '#33373f'], FRISUR = { glatt: 'Glatt', kurz: 'Kurz', lang: 'Lang', locken: 'Locken', zopf: 'Zopf', iro: 'Iro', glatze: 'Glatze' };
   // Aussehen basteln: L wird direkt verändert, neu() zeichnet
@@ -52,7 +60,7 @@
     titel('Deine Familie'); wahlzeile([[undefined, 'Zufall'], [0, 'Einzelkind'], [1, '1 Geschwister'], [2, '2'], [3, '3']], w => gesch === w, w => gesch = w); const dt = el('details'); dt.append(el('summary', '', 'Echte Namen einbauen, wenn du magst'), el('p', '', 'Bleibt nur auf deinem Handy.')); const nv = feld('Vatter', '', dt), nm = feld('Mutter', '', dt), nf = feld('Bester Kumpel', '', dt); f.append(dt);
     const los = el('button', 'w los', 'Auf die Welt kommen'); los.type = 'submit'; f.append(los);
     f.onsubmit = e => { e.preventDefault(); jahrLesen(); S = R.neuesSpiel({ mann, jahr, geschwister: gesch, look: L, art, leute: { vater: putz(nv.value, ''), mutter: putz(nm.value, ''), freund: putz(nf.value, '') }, vorname: putz(vor.value, R.name(mann, jahr)), nach: putz(nach.value, 'Schimanek') }); tab = 'leben'; erg = null; sichern(); document.activeElement.blur(); zeigen(); };
-    d.append(f); inhalt.append(d);
+    const ud = el('details', 'umzug'); ud.append(el('summary', '', '📦 Ich hab schon nen Spielstand')); umzug(ud, false); f.append(ud); d.append(f); inhalt.append(d);
   }
 
   // ---- Leben ----
@@ -214,7 +222,7 @@
     if ((S.zeitung || []).length) { const d = el('details'); d.append(el('summary', '', '📰 Wat im Viertel so los war')); S.zeitung.slice().reverse().forEach(x => d.append(chronZeile({ j: x.j, t: `${x.em} ${x.t}` }))); s.append(d); }
     s.append(el('h2', '', 'Dein Leben bis hierher')); S.chron.slice().reverse().forEach(c => s.append(chronZeile(c)));
     if (S.ahnen.length) { s.append(el('h2', '', 'Eure Ahnen')); S.ahnen.slice().reverse().forEach(a => { const d = el('details'), u = el('summary', '', `${a.name} (${a.geb}–${a.tod || '…'})`); u.append(el('small', '', `${a.titel}${a.beruf ? ' · ' + a.beruf : ''}`)); d.append(u); a.chron.forEach(c => d.append(chronZeile(c))); s.append(d); }); }
-    s.append(el('h2', '', 'Sonstiges')); s.append(knopf(sicher ? 'Wirklich? Die ganze Familie wird gelöscht' : 'Ganz neue Familie anfangen', sicher ? 'los' : '', () => { if (!sicher) { sicher = true; zeigen(false); return; } sicher = false; S = null; erg = null; tab = 'leben'; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_bak'); } catch (e) {} zeigen(); }));
+    s.append(el('h2', '', 'Sonstiges')); const ud = el('details', 'umzug'); ud.append(el('summary', '', '📦 Spielstand mitnehmen'), el('p', '', 'Wenn du die App neu aufn Home-Bildschirm legst oder dat Handy wechselst.')); umzug(ud, true); s.append(ud); s.append(knopf(sicher ? 'Wirklich? Die ganze Familie wird gelöscht' : 'Ganz neue Familie anfangen', sicher ? 'los' : '', () => { if (!sicher) { sicher = true; zeigen(false); return; } sicher = false; S = null; erg = null; tab = 'leben'; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_bak'); } catch (e) {} zeigen(); }));
     const p = el('p'), a = el('a', '', 'Zum alten Idle-Game „Maloche“'); a.href = 'idle/'; p.append(a); p.style.marginTop = '16px'; s.append(p); inhalt.append(s);
   }
   const erbeKnopf = (k, lebend) => knopf(`${k.name}, ${k.alter}`, '', () => { S = R.weiterAls(S, k.id, lebend); erg = null; vorher = null; wahl = []; tab = 'leben'; sichern(); zeigen(); }, `${k.beruf} · ${k.art}`);
