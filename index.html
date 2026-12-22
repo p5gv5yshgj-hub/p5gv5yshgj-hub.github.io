@@ -668,6 +668,13 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .utc-l .utrib~.utc-head{margin-top:-4px}.utc-l .utrib~.utc-name{flex:0 0 auto;margin:0 6px 4px;padding:1px 0}
 .utc-m .utrib~.utc-head{margin-top:-7px;margin-bottom:-2px}.utc-m .utrib~.utc-head svg{width:78px;height:78px}.utc-m .utrib~.utc-head .utc-ovr{transform:scale(.88);transform-origin:0 0}.utc-m .utrib~.utc-name{margin:0 6px 2px;padding:0;font-size:16px}.utc-m .utrib~.utc-st b{font-size:15px}
 
+/* v180: im 3D-Modus gibt es die 2D-Ansicht nicht */
+.stad.g3m>svg{display:none!important}.stad.g3m{background:#1d4f2e}.stad.g3m>.gan.g3{animation:none}
+.g3still{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}.stad.g3l>.g3still{display:none}
+.g3msg{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center;background:rgba(5,8,12,.86);color:#fff;font:600 16px/1.35 system-ui}
+.g3msg div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.g3msg button{min-height:44px;padding:8px 16px;border-radius:12px;font-size:15px}
+.hm-cfg{position:absolute;top:80px;left:12px;width:58px;height:58px;border-radius:50%;border:1px solid rgba(212,255,58,.4);background:radial-gradient(circle at 35% 30%,#2b3420,#10140b);color:#d4ff3a;font:800 19px/1 'Barlow Condensed',system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;min-height:0;padding:0}.hm-cfg small{font:600 9px/1 system-ui;letter-spacing:.04em}
+
 /* v162: 3D-Szenen */
 .g3c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 .gan.g3{background:#05070b}.gan.g3.gop{filter:none}.gan.g3 .conf{display:none}.gan.g3 .gtx b{text-shadow:0 3px 0 rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.6)}
@@ -1644,7 +1651,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 179</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 180</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -2634,7 +2641,7 @@ function goalAnim(ours,title,name,o={}){if(!M||M.quick||M.spd===0||M.noGA)return
   const GL=28,GR=372,GT=52,GB=167,left=pc?(pc.t%3===0||(pc.t%3===1&&Math.random()<.5)):Math.random()<.5,top=pc?Math.floor(pc.t/3)<2:Math.random()<.62,tx=pc?utPcX(pc.t):o.post?(left?GL+1:GR-1):o.bar?R(GL+70,GR-70):o.wide?(left?GL-18:GR+18):left?R(GL+22,GL+48):R(GR-48,GR-22),ty=pc?(pc.over?GT-20:utPcY(pc.t)):o.post?R(GT+30,GB-40):o.bar?GT-1:o.wide?R(GT+14,GB-34):top?R(GT+12,GT+26):R(GB-30,GB-16),IM=.5,P=x=>(x*100).toFixed(1)+'%';
   const kt=pc&&pc.k,a=kt?cl((kt.x-200)/172,-1,1)*(kt.y<110?62:96):(left?-1:1)*(top?62:96),ar=a*Math.PI/180,ux=Math.sin(ar),uy=-Math.cos(ar),miss=kt?-3:o.save?-3:o.wide||o.post||o.bar||o.over?28:13,cx=(kt?kt.x:tx)-ux*(56+miss),cy=(kt?kt.y:ty)-uy*(56+miss),fy=GB-9,rot=R(600,980);
   // Fans
-  let fans='';for(let r=0;r<4;r++){const y=22+r*19,n=25-r%2;for(let k=0;k<n;k++){const x=k*16.4+(r%2?8:0)+R(-3,3),j=!o.nojump&&Math.random()<.68,c=j?(Math.random()<.85?fc:'#f4f4f4'):pick([oc,'#3a3f4a','#565c68','#2b2f38']),sk=['#f1c9a5','#e0ac7e','#c68a5b','#8d5a3b'][R(0,3)],dl=Math.round(dur*IM+R(0,260)+r*30);
+  let fans='';for(let r=0;r<(g3Rdy()?0:4);r++){const y=22+r*19,n=25-r%2;for(let k=0;k<n;k++){const x=k*16.4+(r%2?8:0)+R(-3,3),j=!o.nojump&&Math.random()<.68,c=j?(Math.random()<.85?fc:'#f4f4f4'):pick([oc,'#3a3f4a','#565c68','#2b2f38']),sk=['#f1c9a5','#e0ac7e','#c68a5b','#8d5a3b'][R(0,3)],dl=Math.round(dur*IM+R(0,260)+r*30);
     fans+=`<g class="fan${j?' j':''}" style="--dl:${dl}ms"><g class="fb"><rect x="${x-6}" y="${y+5}" width="12" height="15" rx="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="4.6" fill="${sk}"/><path class="ad" d="M${x-6} ${y+8} l-2 9 M${x+6} ${y+8} l2 9" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path class="au" d="M${x-5} ${y+7} l-6 -12 M${x+5} ${y+7} l6 -12" stroke="${c}" stroke-width="3" stroke-linecap="round"/>${j&&Math.random()<.22?`<rect class="au" x="${x-10}" y="${y-16}" width="20" height="5" rx="1" fill="${pick([fc,'#fff'])}"/>`:''}</g></g>`}}
   // Net (back panel perspektivisch kleiner)
   const bl=GL+26,br=GR-26,bt=GT+14,bb=GB-6;
@@ -7563,7 +7570,10 @@ utAct=(f=>function(a,v){const T0=()=>{render();const m=$('#main');if(m)m.scrollT
 
 /* ===== v162: 3D-Regie für normale Spiele – Tore, Paraden, Alu, Jubel und Elfmeter in echtem 3D ===== */
 const G3={st:0,q:2,ms:[],raf:0,sc:null},G3R=.11,G3W=3.66,G3H=2.44;let G3NT=null;
-const g3On=()=>{try{return localStorage.getItem('km-g3')!=='0'}catch(e){return true}};
+/* v180: Ansicht wird in den Einstellungen gewählt und gilt fest für das ganze Spiel */
+const g3Cfg=()=>{try{return localStorage.getItem('km-g3')!=='0'}catch(e){return true}};
+const g3On=()=>{if(M){if(M.g3v==null)M.g3v=g3Cfg();return M.g3v}return g3Cfg()};
+const g3Full=()=>!!(M&&!M.quick&&!M.ref&&S&&S.mode!=='ref'&&g3On()),g3Rdy=()=>G3.st===1&&g3Full();
 const g3S=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},g3L=(a,b,u)=>a+(b-a)*u,g3C=(x,a,b)=>Math.max(a,Math.min(b,x)),g3H=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 stadium=(f=>function(o={}){try{if(M&&o.night==null)o={...o,night:!!(M.nat||(M.c&&M.c.id!=='cup'))||Math.random()<.5};if(M)G3NT={n:!!o.night,w:o.wx??((M.wx&&M.wx.n)||'')}}catch(e){}return f(o)})(stadium);
 /* ---------- Start ---------- */
@@ -7572,7 +7582,8 @@ function g3Tex(w,h,f,o={}){const t=r3Cv(w,h,f);t.anisotropy=8;Object.assign(t,o)
 function g3Build(){if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;const T=THREE,cv=document.createElement('canvas');cv.className='g3c';const ren=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.G3TEST});
   if(!ren.capabilities.isWebGL2)throw Error('WebGL2');ren.outputEncoding=T.LinearEncoding;ren.toneMapping=T.NoToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=true;
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,16/9,.08,260);Object.assign(G3,{cv,ren,sc,cam,U:{t:{value:0},j:{value:0},bl:{value:1.2},wet:{value:0},sn:{value:0},gc:{value:new T.Vector3()}}});
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G3.st=-1;cancelAnimationFrame(G3.raf)});
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G3.st=-1;G3.lost=1;cancelAnimationFrame(G3.raf)});
+  cv.addEventListener('webglcontextrestored',()=>{if(!G3.lost)return;G3.lost=0;G3.st=1;G3.W=0;G3.lerr=0;const p=cv.parentNode;if(p&&!G3.live){g3Mount(p);if(G3.cur)try{g3Play(G3.cur,p)}catch(e){}}});
   g3Env();
   const he=G3.he=new T.HemisphereLight(0xcfe0ff,0x2f5a26,.55);sc.add(he);
   G3.sun=[0,1].map(i=>{const l=new T.DirectionalLight(0xffffff,1);l.castShadow=true;l.shadow.mapSize.set(i?1024:2048,i?1024:2048);const c=l.shadow.camera;c.left=-9;c.right=9;c.top=9;c.bottom=-9;c.near=5;c.far=80;l.shadow.bias=-.0006;l.shadow.normalBias=.02;l.shadow.radius=i?5:3;sc.add(l,l.target);return l});
@@ -7762,8 +7773,8 @@ function g3Frame(sc,t){const S=sc.at(t);G3.U.t.value=t+(sc.off||0);G3.U.j.value=
   const F=S.foc||[C.l[0],C.l[2]];g3Light(F[0],F[1]);const dx=C.l[0]-C.p[0],dz=C.l[2]-C.p[2],dl=Math.hypot(dx,dz)||1,gd=Math.min(dl,C.g||6);G3.gr.im.visible=G3.q>0&&G3.wt!=='s';if(!C.ng)g3Grass(C.p[0]+dx/dl*gd,C.p[2]+dz/dl*gd);else G3.U.gc.value.set(999,0,999);
   G3.U.bl.value=C.bl==null?1.1:C.bl;G3.leds.forEach(()=>0);if(G3.led.map)G3.led.map.offset.x=(t*.014)%1;const J=S.jump||0;G3.fls.forEach(s=>{const u=((G3.U.t.value*.9+s.userData.p)%(J>.3?1.4:4.5));s.scale.setScalar(u<.09?1.5*(1-u/.09)+.2:.001)});
   g3Particles(t,S);G3.post.co.uniforms.fd.value=S.fd||0;g3Render()}
-function g3Play(sc,el){cancelAnimationFrame(G3.raf);G3.cur=sc;const t0=performance.now();let last=t0,n=0;const step=()=>{if(G3.st!==1||G3.cur!==sc||!G3.cv.isConnected){return}const now=performance.now(),t=(now-t0)/1000;if(sc.dur&&t>sc.dur+.3)return;const dt=now-last;last=now;if(++n>4&&!window.G3TEST){G3.ms.push(dt);if(G3.ms.length>=45){const a=G3.ms.slice().sort((x,y)=>x-y)[22];G3.ms=[];if(a>38){if(G3.q>0){G3.q--;G3.W=0;const p=G3.cv.parentNode;if(p)g3Size(p.offsetWidth,p.offsetHeight);if(G3.q===0){G3.sun[1].castShadow=false;G3.gr.im.visible=false}}else if(a>70){try{localStorage.setItem('km-g3','0')}catch(e){}G3.st=-2;return}}}}
-    try{g3Frame(sc,Math.min(t,sc.dur||1e9))}catch(e){console.warn('G3',e);G3.st=-1;G3.cv.remove();return}G3.raf=requestAnimationFrame(step)};if(window.G3TEST){G3.step=t=>g3Frame(sc,t);g3Frame(sc,0);return}step()}
+function g3Play(sc,el){cancelAnimationFrame(G3.raf);G3.cur=sc;const t0=performance.now();let last=t0,n=0;const step=()=>{if(G3.st!==1||G3.cur!==sc||!G3.cv.isConnected){return}const now=performance.now(),t=(now-t0)/1000;if(sc.dur&&t>sc.dur+.3)return;const dt=now-last;last=now;if(++n>4&&!window.G3TEST){G3.ms.push(dt);if(G3.ms.length>=45){const a=G3.ms.slice().sort((x,y)=>x-y)[22];G3.ms=[];if(a>38){if(G3.q>0){G3.q--;G3.W=0;const p=G3.cv.parentNode;if(p)g3Size(p.offsetWidth,p.offsetHeight);if(G3.q===0){G3.sun[1].castShadow=false;G3.gr.im.visible=false}}}}}
+    try{g3Frame(sc,Math.min(t,sc.dur||1e9))}catch(e){console.warn('G3',e);return}G3.raf=requestAnimationFrame(step)};if(window.G3TEST){G3.step=t=>g3Frame(sc,t);g3Frame(sc,0);return}step()}
 /* ---------- Szenen: alles ist eine Funktion der Zeit, deshalb gehen Zeitlupe und Wiederholung ohne Zusatzaufwand ---------- */
 const g3Yaw=(dx,dz)=>Math.atan2(dx,dz),g3Hn=(t,a)=>[Math.sin(t*.8)*a*.45,Math.sin(t*1.05+2)*a*.35];
 /* Läufer von A nach B, bremst am Ende ab */
@@ -7876,8 +7887,7 @@ penAnim=(f=>function(){try{if(G3.st===1&&g3On()&&g3PenRun())return}catch(e){cons
 /* Schon beim Einlaufen laden und einmal unsichtbar durchrechnen, damit das erste Tor nicht ruckelt */
 function g3Warm(){return;if(!g3On())return;setTimeout(()=>g3Boot().then(()=>{if(!M||G3.cv.isConnected)return;G3.pcol=0;g3Teams(kitCols());g3Cast(M.u,'',9,null);g3Size(360,200);const s=g3Goal3({kind:'goal',ty:'',ours:true,dur:2600,T:[2,1]});g3Frame(s,.9)}).catch(()=>{}),350)}
 utPlay=(f=>function(){const r=f.apply(this,arguments);try{if(M&&!M.quick)g3Warm()}catch(e){}return r})(utPlay);
-function g3Tg(){return `<button class="g3tg" data-a="g3tg">🎥 3D-Szenen: ${g3On()?'An':'Aus'}</button>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.g3tg');if(!b)return;e.stopPropagation();const on=!g3On();try{localStorage.setItem('km-g3',on?'1':'0')}catch(_){}if(on){if(G3.st===-2){G3.st=1;G3.q=0}g3Warm()}b.textContent='🎥 3D-Szenen: '+(on?'An':'Aus')},true);
+function g3Tg(){return ''}
 
 /* ===== v163: komplette Simulation in 3D, Ball und Tor klar erkennbar, neue Elfmeter-Felder ===== */
 /* ---------- Ball: Leuchtspur, Schein, Markierung am Einschlag ---------- */
@@ -7992,15 +8002,15 @@ function g3LiveMan(p,now,dt,L,skip){const s=p.s3||(p.s3={w:p.t?0:Math.PI,ph:Math
 function g3LiveOff(){if(!G3.live)return;G3.live=0;document.querySelectorAll('.stad.g3l').forEach(e=>e.classList.remove('g3l'))}
 function g3LiveTick(now){const L=M&&M.le;if(G3.st!==1||!g3On()||!L||!L.root||!L.root.isConnected||G3.nolive||M.quick||(S.mode==='ref')){g3LiveOff();return}const c=G3.cv,pa=c.parentNode;if(!L.root.classList.contains('g3big')){L.root.classList.add('g3big');const v=L.root.querySelector(':scope>svg');if(v)v.setAttribute('preserveAspectRatio','xMidYMid slice')}
   if(c.isConnected&&pa!==L.root&&!(pa.closest&&pa.closest('[hidden]'))){g3LiveOff();return}if(document.hidden)return;const md=document.getElementById('mod');if(md&&!md.hidden&&G3.live)return;
-  if(!G3.live){G3.cur=null;cancelAnimationFrame(G3.raf);try{g3LiveDress()}catch(e){console.warn('G3-Live',e);G3.nolive=1;return}g3Mount(L.root);G3.live=1;L.root.classList.add('g3l');G3.lt=now-33;G3.lc=null;G3.lms=[]}
+  if(!G3.live){G3.cur=null;cancelAnimationFrame(G3.raf);try{g3LiveDress()}catch(e){console.warn('G3-Live',e);G3.lerr=(G3.lerr||0)+1;return}g3Mount(L.root);G3.live=1;L.root.classList.add('g3l');G3.lt=now-33;G3.lc=null;G3.lms=[]}
   if(G3.lkt!==M.g.join()+(S.xi||[]).length){G3.lkt=M.g.join()+(S.xi||[]).length;g3LiveDress()}
   const lq=G3.lq==null?2:G3.lq,el=now-G3.lt;if(lq===0&&el<30)return;const dt=Math.min(.08,el/1000);G3.lt=now;G3.lf=(G3.lf||0)+1;
-  if(!window.G3TEST&&!window.G3NOG){G3.lms.push(el);if(G3.lms.length>=70){const a=G3.lms.slice().sort((x,y)=>x-y)[35];G3.lms=[];if(lq>0&&a>25){G3.lq=lq-1;if(G3.q>1&&G3.lq===0){G3.q=1;G3.W=0;g3Mount(L.root)}}else if(lq===0&&a>75){G3.nolive=1;g3LiveOff();c.remove();return}}}
+  if(!window.G3TEST&&!window.G3NOG){G3.lms.push(el);if(G3.lms.length>=70){const a=G3.lms.slice().sort((x,y)=>x-y)[35];G3.lms=[];if(lq>0&&a>25){G3.lq=lq-1;if(G3.q>1&&G3.lq===0){G3.q=1;G3.W=0;g3Mount(L.root)}}}}
   try{const b=L.ball,[bx,bh,bz]=g3LiveBall(L,now,dt),men=[];let i=0;L.P.forEach((T,t)=>T.forEach(p=>{men.push([G3.lp[t*11+p.i],g3LiveMan(p,now,dt,L,lq<2&&((i++)+G3.lf)%2===1&&G3.lp[t*11+p.i].set1)])}));if(L.ref){L.ref.i=99;L.ref.t=2;men.push([G3.pool[10],g3LiveMan(L.ref,now,dt,L,0)])}
    const hot=Math.abs(b.u-.5)>.30,q=G3.lc||(G3.lc={x:bx*.5,z:bz,f:L.kof?25:16.6,s:0}),dir=(M.att?1:-1),gs=leGS(),fl=b.fl,ax=fl?g3L(bx,(fl.tv-.5)*68,.55):bx,az=fl?g3L(bz,105*(1-fl.tu),.55):bz;if(Math.abs(bz-q.z)>19){q.x=bx*.9-.8;q.z=g3C(bz,5,100);q.vx=q.vz=0}const xf=ax>0?.95:.8,ez=g3S(5,10,Math.abs(bz-q.z)),ex=g3S(2.5,6,Math.abs(bx*xf-q.x));g3Damp(q,'x',ax*xf-.6,g3L(1/gs,.35,ex),g3L(12*gs,45,ex),dt);g3Damp(q,'z',g3C(az+dir*1.5,5,100),g3L(1.05/gs,.38,ez),g3L(15*gs,60,ez),dt);g3Damp(q,'f',L.kof&&L.kof.st!=='cel'?(L.kof.st==='ko'?21:25):hot?15.2:16.6,2.6,3,dt);const cz=52.5+(q.z-52.5)*.70;
    G3.lz=(G3.lz||0)-dt*0;const sv=b.fl&&(b.fl.k==='shot'||b.fl.k==='goal'),lb=G3.lb||(G3.lb=[]);const roll=(G3.lr=(G3.lr||0)+Math.hypot(bx-(G3.lbx??bx),bz-(G3.lbz??bz))/(G3R*2));G3.lbx=bx;G3.lbz=bz;lb.unshift([bx,G3R*2+bh,bz]);if(lb.length>14)lb.pop();const bf=t=>{const f=g3C((now/1000-t)/Math.max(.012,dt),0,lb.length-1.01),i=Math.floor(f),A=lb[i],B=lb[Math.min(i+1,lb.length-1)];return[g3L(A[0],B[0],f-i),g3L(A[1],B[1],f-i),g3L(A[2],B[2],f-i)]};
    const jump=L.cel?.9:hot?.26:.09;q.j=(q.j||.2)+(jump-(q.j||.2))*Math.min(1,dt*2);
-   const st={men,ball:[bx,G3R+bh,bz,-roll,0],bf,q:now/1000,trail:!!b.fl&&(b.fl.k!=='pass'||b.fl.arc>.05)&&lb.length>3,bs:2,gr:bh<.6?1.5:0,live:1,jump:q.j,ss:25,foc:[q.x,q.z],cam:{p:[43,13.2,cz],l:[q.x,.6,q.z],f:q.f,bl:.9,ng:1}};g3Frame({at:()=>st,off:0},now/1000%1000)}catch(e){console.warn('G3-Live',e);G3.nolive=1;g3LiveOff();c.remove()}}
+   const st={men,ball:[bx,G3R+bh,bz,-roll,0],bf,q:now/1000,trail:!!b.fl&&(b.fl.k!=='pass'||b.fl.arc>.05)&&lb.length>3,bs:2,gr:bh<.6?1.5:0,live:1,jump:q.j,ss:25,foc:[q.x,q.z],cam:{p:[43,13.2,cz],l:[q.x,.6,q.z],f:q.f,bl:.9,ng:1}};G3.lst=st;G3.lsn=now/1000%1000;g3Frame({at:()=>st,off:0},G3.lsn);G3.lerr=0}catch(e){console.warn('G3-Live',e);G3.lerr=(G3.lerr||0)+1}}
 leLoop=(f=>function(now){f(now);try{if(M)g3LiveTick(now)}catch(e){console.warn('G3-Live',e)}})(leLoop);
 /* ---------- Szene über dem Spielfeld zeigen ---------- */
 function g3Show(mk,o,cb){const host=document.querySelector('.stad');if(G3.st!==1||!g3On()||!M||M.quick||!M.spd||!host||(M.noGA))return cb(false);const dur=M.spd>=280?(o.d||2800)*1.2:M.spd>=140?(o.d||2800)*.95:(o.d||2800)*.62;
@@ -8259,7 +8269,7 @@ g3Jub=(f=>function(dur){const k=G3.jk;G3.jk=null;return k?g3JubS(dur,k):f(dur)})
 jubAnim=(f=>function(col,name,J){const j=g3JubOf(g3Card(name));G3.jk=j&&j[0];const r=f.apply(this,arguments);G3.jk=null;if(j){const d=[...document.querySelectorAll('.stad>.gan.g3')].pop(),s=d&&d.querySelector('.gtx');if(s)s.insertAdjacentHTML('beforeend',`<em class="jbn">Jubel: ${j[1]}</em>`)}return r})(jubAnim);
 /* Vorschau auf der Karte */
 utDetail=(f=>function(id){const r=f.apply(this,arguments);try{const p=utP(+id),j=g3JubOf(p),m=document.getElementById('mod');if(j&&m&&!m.hidden&&!m.querySelector('.jbb')){const b=document.createElement('button');b.className='quick jbb';b.dataset.a='utjub';b.dataset.v=p.id;b.textContent='▶ Jubel: '+j[1];const k=m.querySelector('.kv')||m.querySelector('.utc');if(k)k.insertAdjacentElement(k.classList.contains('kv')?'beforebegin':'afterend',b)}}catch(e){}return r})(utDetail);
-function g3JubShow(id){const p=utP(+id),j=g3JubOf(p);if(!j)return;if(!g3On())return toast('Schalte zuerst im Spiel die 3D-Szenen ein');if(M)return;const o=document.createElement('div');o.className='jbo';o.innerHTML=`<div class="jbs"></div><b>${esc(p.n)}</b><small>Jubel: ${j[1]}</small><button class="big">Schließen</button>`;document.body.appendChild(o);const host=o.querySelector('.jbs');let iv=0;const end=()=>{clearInterval(iv);G3.cur=null;if(G3.cv&&G3.cv.parentNode===host)G3.cv.remove();o.remove()};o.querySelector('button').onclick=end;
+function g3JubShow(id){const p=utP(+id),j=g3JubOf(p);if(!j)return;if(!g3On())return toast('Stell zuerst auf der Startseite unter „Ansicht“ auf 3D um');if(M)return;const o=document.createElement('div');o.className='jbo';o.innerHTML=`<div class="jbs"></div><b>${esc(p.n)}</b><small>Jubel: ${j[1]}</small><button class="big">Schließen</button>`;document.body.appendChild(o);const host=o.querySelector('.jbs');let iv=0;const end=()=>{clearInterval(iv);G3.cur=null;if(G3.cv&&G3.cv.parentNode===host)G3.cv.remove();o.remove()};o.querySelector('button').onclick=end;
   g3Boot().then(()=>{if(!o.isConnected||G3.st!==1)return;const c=utClub(p)||{},a=c.c||'#1d4fd7';G3NT={n:1,w:''};G3.pcol=1;g3Teams([a,cdist(a,'#ffffff')<90?'#c8102e':'#ffffff']);G3.kit[0]={c:a,c2:c.c2||(lum(a)>.55?'#15181f':'#ffffff'),kp:0};g3Cast(0,p.n,p.num||10,null);g3Dress(G3.pool[1],G3.kit[0],p.num||10,g3Ln(p.n),p);g3Mount(host);const go=()=>{G3.jk=j[0];g3Play(g3Jub(3600),host)};go();iv=setInterval(go,4300)},()=>{host.textContent='3D konnte nicht geladen werden'})}
 utAct=(f=>function(a,v){if(a==='utjub')return g3JubShow(v);return f.apply(this,arguments)})(utAct);
 
@@ -8400,7 +8410,7 @@ utCupAfter=(f=>function(){const b=utTopPo(),r=f.apply(this,arguments),o=utTopPo(
 function utBigRv(cup,home,opp){try{const u=(UTS||S).ut,r=u.dv&&u.dv.rel&&!u.dv.rel.done&&!cup,f=cup&&u.cup&&u.cup.r===4;if(!r&&!f)return null;const k=home?utKit(u):opp;return{st:f||u.dv.rel.leg===2?2:1,gen:1,c:k.c||'#c8102e',c2:k.c2||'#ffffff',txt:f?'FINALE':home?'ALLES GEBEN':'RELEGATION',txt2:f?'HOLT DEN POKAL':'90 MINUTEN FÜR DIE EHRE'}}catch(e){return null}}
 /* Vorschau im Demo-Labor */
 utDemoView=(f=>function(){const h=f.apply(this,arguments),i=h.lastIndexOf('</div>');return h+`<div class="card"><h2>🏆 Große Momente ansehen</h2><p class="lbl">So sehen Pokalsieg, Meisterschaft und Aufstieg jetzt aus.</p><div class="dmb"><button class="quick" data-a="utfei" data-v="cup">Pokalsieg</button><button class="quick" data-a="utfei" data-v="bowl">Meisterschaft</button><button class="quick" data-a="utfei" data-v="auf">Aufstieg</button></div></div>`})(utDemoView);
-utAct=(f=>function(a,v){if(a==='utfei'){if(!g3On())return toast('Schalte zuerst im Spiel die 3D-Szenen ein');if(!utFullXI())return toast('Stelle zuerst 11 Spieler auf');const o=document.createElement('div');o.className='utpo rev t-g';o.innerHTML=`<div class="utpo-bg"></div><div class="utr"><div class="utw-l" style="color:#fff">${v==='auf'?'Aufstieg!':v==='bowl'?'Meister!':'UT-Pokalsieger!'}</div><p class="lbl" style="margin:0">Vorschau</p><button class="big utr-go">Schließen</button></div>`;document.body.appendChild(o);o.querySelector('.utr-go').onclick=()=>o.remove();return g3Feier(o,v==='auf'?{auf:1,t:'AUFSTIEG',t2:'WILLKOMMEN IN DIVISION 1'}:{t:v==='bowl'?'MEISTER':'POKALSIEGER',cup:v})}return f.apply(this,arguments)})(utAct);
+utAct=(f=>function(a,v){if(a==='utfei'){if(!g3On())return toast('Stell zuerst auf der Startseite unter „Ansicht“ auf 3D um');if(!utFullXI())return toast('Stelle zuerst 11 Spieler auf');const o=document.createElement('div');o.className='utpo rev t-g';o.innerHTML=`<div class="utpo-bg"></div><div class="utr"><div class="utw-l" style="color:#fff">${v==='auf'?'Aufstieg!':v==='bowl'?'Meister!':'UT-Pokalsieger!'}</div><p class="lbl" style="margin:0">Vorschau</p><button class="big utr-go">Schließen</button></div>`;document.body.appendChild(o);o.querySelector('.utr-go').onclick=()=>o.remove();return g3Feier(o,v==='auf'?{auf:1,t:'AUFSTIEG',t2:'WILLKOMMEN IN DIVISION 1'}:{t:v==='bowl'?'MEISTER':'POKALSIEGER',cup:v})}return f.apply(this,arguments)})(utAct);
 
 /* ===== v169: Ladebildschirm, neuer Einlauf, mehr Spielsituationen ===== */
 /* ---------- Ladebildschirm: alles vor dem Einlauf aufbauen und einmal unsichtbar zeichnen ---------- */
@@ -8746,7 +8756,7 @@ function g3Tanz(dur,k){const D=dur/1000,R=Math.random,s=R()<.5?-1:1,E=[s*11.4,6.
 g3Jub=function(dur){const k=G3.jk;G3.jk=null;return g3Tanz(dur,G3TZ[k]?k:G3TK[Math.random()*G3TK.length|0])};
 jubAnim=(f=>function(col,name,J){if(!g3Card(name)&&!G3.jk)G3.jk=G3TK[g3H('tz'+name)%G3TK.length];return f.apply(this,arguments)})(jubAnim);
 /* ---------- Vorschau und Auswahl ---------- */
-g3JubShow=function(id){const p=utP(+id);if(!p)return;if(!g3On())return toast('Schalte zuerst im Spiel die 3D-Szenen ein');if(M)return;const u=S.ut,own=!!u.own[p.id];let cur=g3JubOf(p)[0];const o=document.createElement('div');o.className='jbo tzo';const L=[...(g3TzTop(p)?['legende']:[]),...G3TK],kn=k=>`<button data-tz="${k}">${G3TZ[k][0]}</button>`;
+g3JubShow=function(id){const p=utP(+id);if(!p)return;if(!g3On())return toast('Stell zuerst auf der Startseite unter „Ansicht“ auf 3D um');if(M)return;const u=S.ut,own=!!u.own[p.id];let cur=g3JubOf(p)[0];const o=document.createElement('div');o.className='jbo tzo';const L=[...(g3TzTop(p)?['legende']:[]),...G3TK],kn=k=>`<button data-tz="${k}">${G3TZ[k][0]}</button>`;
   o.innerHTML=`<div class="jbs"><span class="tzl">Tanzfläche wird aufgebaut …</span></div><b>${esc(p.n)}</b><small id="tzn"></small>${own?`<div class="tzr"><div class="tzg">${L.map(kn).join('')}</div><i>Ruhrpott-Tänze</i><div class="tzg">${G3TPott.map(kn).join('')}</div></div>`:'<small>Du kannst den Jubel ändern, sobald dir die Karte gehört.</small>'}<button class="big">Fertig</button>`;document.body.appendChild(o);const host=o.querySelector('.jbs'),mark=()=>{o.querySelector('#tzn').textContent='Torjubel: '+G3TZ[cur][0];o.querySelectorAll('[data-tz]').forEach(b=>b.classList.toggle('on',b.dataset.tz===cur))};mark();let iv=0,play=null;
   const end=()=>{clearInterval(iv);G3.cur=null;if(G3.cv&&G3.cv.parentNode===host)G3.cv.remove();o.remove();const e=document.querySelector('[data-cd=jb]');if(e)e.textContent='🕺 '+g3JubOf(p)[1]};o.querySelector('.big').onclick=end;
   o.querySelectorAll('[data-tz]').forEach(b=>b.onclick=()=>{cur=b.dataset.tz;(u.jub=u.jub||{})[p.id]=cur;save();mark();if(play)play()});
@@ -9481,7 +9491,7 @@ function leLoop(now){const L=M&&M.le;if(!L||!L.root||!L.root.isConnected){if(L){
   M.pp=[L.P[0].map(p=>[p.u,p.v]),L.P[1].map(p=>[p.u,p.v])];
   // Render
   const meI=S.mode==='car'&&M.on&&!M.nat?({TW:0,ABW:2,MIT:6,STU:9})[ME().pos]:null;
-  const draw=(p)=>{const pr=PJ(p.u,p.v);if(typeof G3!=='undefined'&&G3.live)return pr;p.el.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`);p.el.style.transform='';
+  const draw=(p)=>{const pr=PJ(p.u,p.v);if(typeof G3!=='undefined'&&(G3.live||g3Full()))return pr;p.el.setAttribute('transform',`translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) scale(${pr[2].toFixed(3)})`);p.el.style.transform='';
     let k,view='s';if(p.pu>now)k=p.pose;else if(p.sp<.012)k=slow||L.cel?(L.cel&&p.t===L.cel.t&&leD(p,L.cel)<.06?'cheer':'idle'):'stand';else{const ax=Math.abs(p.mvx),ay=Math.abs(p.mvy);let cv=ay>ax*1.6&&!p.bw&&p.sp>.03?(p.mvy>0?'f':'b'):'s';if(cv!==(p.vw||'s')){p.vt=(p.vt||0)+.016;if(p.vt>.35){p.vw=cv;p.vt=0}}else p.vt=0;view=p.vw||'s';k=view==='s'?'stand':view+'0'}
     if(k==='dive'&&p.i!==0)k='slide';const key=p.kid+'_'+k;if(key!==p.cur){p.cur=key;p.use.setAttribute('href','#'+key);if(p.bn)p.bn.style.display=view==='b'?'inline':'none'}
     const fl=view==='s'&&p.face<0?-1:1;if(p.fl!==fl){p.fl=fl;p.use.setAttribute('transform',fl<0?'scale(-1 1)':'')}return pr};
@@ -9674,6 +9684,32 @@ function act(a,v){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.stopPropagation();act(b.dataset.a,b.dataset.v)});
 document.addEventListener('input',e=>{if(e.target.id==='cname')CN.name=e.target.value;if(e.target.tagName==='INPUT'&&e.target.dataset.ut)utInput(e.target)});document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.ut)utInput(e.target)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.pr[data-a]'))act('tog',e.target.dataset.v)});
+
+/* ===== v180: 3D bleibt 3D – kein 2D im Hintergrund, kein Umspringen, Auswahl auf der Startseite ===== */
+/* Statt des kompletten 2D-Stadions nur leere Platzhalter, an denen die Spiellogik hängt */
+const G3STUB='<svg viewBox="0 0 400 190" aria-hidden="true"><g id="pls">'+[0,1].map(t=>Array.from({length:11},(_,i)=>`<g class="pl" id="pl${t}_${i}"><use class="fb"/><g class="bn"></g></g>`).join('')).join('')+'<g class="pl" id="refp"><use class="fb"/></g></g><g id="bl"><g class="bh"></g></g><g id="meMk"></g></svg>';
+stadium=(f=>function(o={}){const h=f(o);if(!g3Full())return h;const a=h.indexOf('<svg');if(a<0)return h;const re=/<svg\b|<\/svg>/g;re.lastIndex=a;let d=0,m,e=-1;while((m=re.exec(h))){d+=m[0]==='</svg>'?-1:1;if(!d){e=re.lastIndex;break}}
+  return e<0?h:(h.slice(0,a)+G3STUB+h.slice(e)).replace(/class="([^"]*\bstad\b)/,'class="$1 g3m g3big')})(stadium);
+/* Standbild der Live-Kamera, solange eine Szene oder Entscheidung läuft */
+g3Mount=(f=>function(host,before){const c=G3.cv,p=c&&c.parentNode;
+  if(G3.live&&p&&p!==host&&p.classList.contains('stad')&&G3.lst&&G3.W)try{const st=G3.lst;g3Frame({at:()=>st,off:0},G3.lsn);let k=p.querySelector(':scope>.g3still');if(!k){k=document.createElement('canvas');k.className='g3still';p.insertBefore(k,p.firstChild)}if(k.width!==G3.W||k.height!==G3.H){k.width=G3.W;k.height=G3.H}k.getContext('2d').drawImage(c,0,0)}catch(e){console.warn('G3-Standbild',e)}
+  return f(host,before)})(g3Mount);
+/* Klappt 3D nicht, sagt das Spiel es und fragt – es schaltet nie selbst um */
+function g3Msg(now){const L=M&&M.le,r=L&&L.root;if(!r||!r.isConnected)return;let k=0;
+  if(g3Full()&&!G3.ldg){if(G3.st===0){k=1;if(!G3P)g3Boot().catch(()=>{})}else if(G3.st!==1||(G3.lerr||0)>30)k=2}
+  if(k!==G3.mk){G3.mk=k;G3.mt=now}const wait=k===1?600:2500,sh=k&&now-G3.mt>wait?k:0,o=r.querySelector(':scope>.g3msg');
+  if(!sh){if(o)o.remove();return}if(o&&+o.dataset.k===sh)return;if(o)o.remove();const d=document.createElement('div');d.className='g3msg';d.dataset.k=sh;
+  d.innerHTML=sh===1?'3D wird geladen …':'3D läuft gerade nicht.<div><button data-g3="re">Nochmal versuchen</button><button data-g3="2d">Auf 2D wechseln</button></div>';r.appendChild(d)}
+leLoop=(f=>function(now){f(now);try{g3Msg(now)}catch(e){}})(leLoop);
+function g3Pick(on){try{localStorage.setItem('km-g3',on?'1':'0')}catch(e){}}
+function g3To2D(){g3Pick(false);if(!M)return;g3LiveOff();cancelAnimationFrame(G3.raf);if(G3.cv)G3.cv.remove();M.g3v=false;const st=M.le&&M.le.root;if(!st||!st.isConnected)return;const t=document.createElement('div');t.innerHTML=stadium();const n=t.querySelector('.stad');if(n){st.replaceWith(n);leInit()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g3]');if(!b)return;e.stopPropagation();e.preventDefault();const v=b.dataset.g3;
+  if(v==='cfg'){g3CfgView();return}if(v==='2d'){g3To2D();return}
+  if(v==='re'){G3.lerr=0;G3.mk=0;if(G3.lost){try{G3.ren.forceContextRestore()}catch(_){}}else if(G3.st<0){G3P=null;G3.lp=null;G3.wm=0;G3.st=0}}},true);
+function g3CfgView(){const on=g3Cfg();modal(`<h2>Ansicht im Spiel</h2><p>Aktuell: <b>${on?'3D':'2D'}</b></p><p class="lbl"><b>3D:</b> Das ganze Spiel läuft in 3D. Es wird nicht automatisch auf 2D gewechselt.</p><p class="lbl"><b>2D:</b> 3D wird gar nicht geladen. Das spart Akku und hilft, wenn 3D ruckelt.</p><p class="lbl">Gilt ab dem nächsten Spiel.</p>`,
+  [['3D'+(on?' ✓':''),()=>{g3Pick(true);if(HOME)render();toast('Ansicht: 3D')},on?'pri':''],['2D'+(on?'':' ✓'),()=>{g3Pick(false);if(HOME)render();toast('Ansicht: 2D')},on?'':'pri'],['Schließen',null]])}
+homeView2=(f=>function(){return f().replace('<button class="hm-hof"',`<button class="hm-cfg" data-g3="cfg" aria-label="Ansicht im Spiel: ${g3Cfg()?'3D':'2D'}">${g3Cfg()?'3D':'2D'}<small>Ansicht</small></button><button class="hm-hof"`)})(homeView2);
+
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
