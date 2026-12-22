@@ -7,7 +7,7 @@ Lebenssimulator aus dem Ruhrpott: eine Familie ab 1890, beliebig viele Generatio
 
 | Datei | Inhalt |
 |---|---|
-| `js/szenen-*.js` | Alle Szenen mit Antworten und Folgen (Schreibweise oben in `szenen-kindheit.js`) |
+| `js/szenen-*.js` | Alle Szenen mit Antworten und Folgen, Varianten mit `V(…)` in `szenen-neu.js` (Schreibweise oben in `szenen-kindheit.js`) |
 | `js/regeln.js` | Leben, Figuren, Erinnerungen, Berufe, Geld, Tod, Erbe |
 | `js/bild.js` | Zeichnet Orte und Menschen |
 | `js/spiel.js` | Bedienung und Speichern |

@@ -1,5 +1,5 @@
 // Spielt viele Familien automatisch durch und meldet Fehler: node tools/probelauf.js [Anzahl]
-global.window = global; for (const f of ['szenen-kindheit', 'szenen-leben', 'szenen-geschichte', 'szenen-beruf', 'regeln']) require('../js/' + f + '.js');
+global.window = global; for (const f of ['szenen-kindheit', 'szenen-leben', 'szenen-geschichte', 'szenen-beruf', 'szenen-neu', 'regeln']) require('../js/' + f + '.js');
 const R = REGELN, N = +process.argv[2] || 300; let leben = 0, alterSum = 0, szenen = 0, jahre = 0, wdh = 0, g0 = 0; const zahl = {}, tode = {}, jobs = {}, alterG0 = [], leer = [];
 for (let i = 0; i < N; i++) {
   let S = R.neuesSpiel({ mann: i % 2 === 0 }), vor = {}, schutz = 0;

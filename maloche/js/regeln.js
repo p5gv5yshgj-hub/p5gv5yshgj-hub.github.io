@@ -42,6 +42,7 @@
   };
   const ERINN = {
     erster: 'Du hast dich danebengesetzt, als keiner wollte.', ausgelacht: 'Du hast damals mitgelacht.', raeder: 'Du hast mir Räder geschnitzt. Viereckige.', bonbon: 'Du hast ein Bonbon geklaut und ich hab geschwiegen.', geschenkt: 'Fragen is besser als klauen.', gefegt: 'Du hast unsern Laden gefegt.', pfuetze: 'Du hast mich inne Pfütze geschubst.', nase: '„Ne Nase mit Schuhen dran.“', murmeln: 'Du hast mit mir Murmeln gespielt.',
+    getanzt: 'Bis vier Uhr morgens getanzt.', halbzwei: '„Wie heißt du?“ – „Halb zwei!“', papagei: 'Der Papagei mochte dich zuerst.', foto: 'Dein Foto war zehn Jahre alt.', kneipe: 'Ich hab in der Kneipe ans Glas geklopft.', beule: 'Zwei Beulen, eine Ehe.', taube2: 'Die Taube auf deinem Hut.', vordach: 'Dat Ja unterm Vordach.', scheibe2: 'Die Scheibe war dein Schuss.', hof: 'Zwei Wochen Schulhof fegen, zusammen.', flickenball: 'Mein Flickenball, 14:14.', trikot: 'Mein erstes Trikot hängt bei dir.', kassette: 'Die Kassette mit meiner Mutter drauf.', sonderzug: 'Der Sonderzug!',
     zug: 'Der Kohlenzug, weißte noch?', gewarnt: 'Du hast mich vom Zug abgehalten.', verpfiffen: 'Du hast mich verpfiffen.', gedeckt: 'Zehn Schläge für mich.', ausrede: '„Et war windig!“', pass: 'Dein Pass, mein Tor.', buch: 'Du hast dat Buch in zwei Nächten gelesen.', vorgelesen: 'Du hast mir vorgelesen und nich gelacht.', gepflegt: 'Du warst die ganze Nacht da.', geliehen: 'Ich hab et nie aufgeschrieben.', taube: 'Du hast die Kaiserin gesund gemacht.',
     gymnasium: 'Du durftest. Mach wat draus.', verboten: 'Ich hab dir dat Gymnasium verboten.', naehgeld: 'Mein Nähgeld war gut angelegt.', auge: 'Dat blaue Auge tut immer noch weh.', lohn: 'Du hast den ganzen Lohn abgegeben.', zuckerwatte: 'Zuckerwatte im Gesicht.', rose: 'Deine Rose hab ich noch.', fuesse: 'Du bist mir aufe Füße getreten.', geredet: 'Wir haben geredet, bis die Stühle oben waren.', scheibe: 'Mein Ring is ne Unterlegscheibe.', ring: 'Ein Jahr Stullen ohne Wurst, für meinen Ring.',
     wand: 'Die Familie anner Küchenwand.', pruegelei: '„Hast du gewonnen?“', schule: 'Du hast mir die Schule bezahlt.', frei: 'Ich durfte machen, wat ich wollte.', treppe: 'Der Abend aufe Treppe.', tisch: '„Solange du deine Füße …“', gelogen: '„Überstunden“, ja?', koffer: 'Der Koffer stand schon.', entschuldigt: 'Du hast dich entschuldigt. Spät, aber doch.', geld: 'Du hast nich gefragt, nur gegeben.', abgewiesen: 'Ich stand im Regen.', spitzel: 'Ich hab den Zettel gesehen.', bank: 'Du hast dich zu mir gesetzt.',
@@ -212,19 +213,22 @@
     for (const w of z.w) if (!['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, w)) return null;
     if (z.w.includes('freund') && !z.p && z.id !== 'freundgeld' && S.figs.freund.bez < 24) return null;
     if (/\{freund\}/.test(z.t) && !lebt(S, 'freund')) return null; if (/\{nachbar\}/.test(z.t) && !lebt(S, 'nachbar')) return null;
-    let kind = null; const frei = key => { const g = S.gesehen[key]; return g === undefined || (z.r && !(z.k && z.p) && S.jahr - g >= z.r); };
-    if (z.k) { const l = s.kinder.filter(k => k.lebt && S.jahr - k.geb >= z.k[0] && S.jahr - k.geb <= z.k[1] && (!z.sohn || k.mann) && (!z.enkel || k.enkel.length) && frei(z.p ? z.id + k.id : z.id)); if (!l.length) return null; kind = aus(l).id; } else if (!frei(z.id)) return null;
-    if (z.id === 'elterntod' || z.id === 'partnertod' || z.id === 'ommatod' ? !z.c(s) : z.c && !z.c(s)) return null;
+    let kind = null; const gz = z.gr || z.id, frei = key => { const g = S.gesehen[key]; return g === undefined || (z.r && !(z.k && z.p) && S.jahr - g >= z.r); };
+    if (z.k) { const l = s.kinder.filter(k => k.lebt && S.jahr - k.geb >= z.k[0] && S.jahr - k.geb <= z.k[1] && (!z.sohn || k.mann) && (!z.enkel || k.enkel.length) && frei(z.p ? gz + k.id : gz)); if (!l.length) return null; kind = aus(l).id; } else if (!frei(gz)) return null;
+    if (z.c && !z.c(s)) return null;
     return { id: z.id, kind };
   }
   function planen(S) {
-    const s = sicht(S), a = s.alter, max = a < 6 ? 1 : 2, enge = z => Math.min(z.j ? z.j[1] - z.j[0] : 99, z.a[1] - z.a[0]) - (S.frisch.length && /tod$/.test(z.id) ? 200 : 0);
-    const moegl = root.SZENEN.map(z => [z, passt(S, z, s)]).filter(x => x[1]);
+    const s = sicht(S), a = s.alter, enge = z => Math.min(z.j ? z.j[1] - z.j[0] : 99, z.a[1] - z.a[0]) - (S.frisch.length && /tod\d?$/.test(z.id) ? 200 : 0);
+    // Von Varianten bleibt nur die, die in der Familie am längsten nich dran war
+    const zuletzt = id => Math.max((S.gesehen[id + '*'] || 0), (S.alt && S.alt[id + '*']) || 0), gruppen = {};
+    const moegl = root.SZENEN.map(z => [z, passt(S, z, s), rnd()]).filter(x => x[1]).filter(x => { const g = x[0].gr; if (!g) return true; const b = gruppen[g]; if (b && (zuletzt(b[0].id) < zuletzt(x[0].id) || (zuletzt(b[0].id) === zuletzt(x[0].id) && b[2] < x[2]))) return false; gruppen[g] = x; return true; }).filter(x => !x[0].gr || gruppen[x[0].gr] === x);
     S.reihe = moegl.filter(x => x[0].p).sort((x, y) => enge(x[0]) - enge(y[0])).slice(0, 3).map(x => x[1]);
-    const gesehen = x => S.gesehen[x[0].id] !== undefined; let rest = moegl.filter(x => !x[0].p && !gesehen(x));
-    if (!rest.length && !S.reihe.length && rnd() < .55) { rest = moegl.filter(x => !x[0].p).sort((x, y) => S.gesehen[x[0].id] - S.gesehen[y[0].id]).slice(0, 4); }
-    if (S.gesehen[(rest[0] || [{}])[0].id] !== undefined) rest = rest.slice(0, 4); const nurEine = rest.length && gesehen(rest[0]);
-    while (S.reihe.length < (nurEine ? 1 : max) && rest.length) { const g = rest.map(x => (x[0].g || 1) * (S.gesehen[x[0].id] === undefined ? 3 : 1) * (x[0].j ? 2 : 1)); let r = rnd() * g.reduce((p, q) => p + q, 0), i = 0; while ((r -= g[i]) > 0 && i < rest.length - 1) i++; S.reihe.push(rest.splice(i, 1)[0][1]); }
+    // Alltagsszenen: erst Neues, wat die Familie noch nie hatte. Wat Eltern erlebt haben, kommt frühestens nach 110 Jahren wieder.
+    const alt = S.alt || {}, neu = moegl.filter(x => !x[0].p && S.gesehen[x[0].id] === undefined && !(alt[x[0].id] !== undefined && S.jahr - alt[x[0].id] < 110)), gewicht = z => (z.g || 1) * (z.j ? 3 : 1) * (alt[z.id] === undefined ? 1 : .15);
+    let n = a < 6 ? (S.reihe.length ? 0 : 1) : S.reihe.length ? (rnd() < .4 ? 1 : 0) : rnd() < .4 ? 2 : 1;
+    while (n-- > 0 && neu.length) { const g = neu.map(x => gewicht(x[0])); let r = rnd() * g.reduce((p, q) => p + q, 0), i = 0; while ((r -= g[i]) > 0 && i < g.length - 1) i++; S.reihe.push(neu.splice(i, 1)[0][1]); }
+    if (!S.reihe.length && rnd() < .12) { const w = moegl.filter(x => !x[0].p && S.gesehen[x[0].id] !== undefined && S.jahr - S.gesehen[x[0].id] > 14).sort((x, y) => S.gesehen[x[0].id] - S.gesehen[y[0].id])[0]; if (w) S.reihe.push(w[1]); }
   }
   const TEMP = { arzt: 'Doktor Brinkmann', lehrer2: 'Der Lehrer' };
   // Nächste Szene fertig machen: Figuren bereitstellen, Antworten filtern
@@ -250,8 +254,8 @@
   function antworten(S, i) {
     const q = S.reihe.shift(), z = root.SZENEN.find(x => x.id === q.id), o = (q.antw || z.antw)[i]; S.fokus = q.kind;
     let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
-    const text = fuelle(S, folge), kurz = fuelle(S, o[0]).replace(/^[^\wÄÖÜ„]+/, ''); S.gesehen[z.k && z.p ? z.id + q.kind : z.id] = S.jahr;
-    if (z.p && !['jobsuche', 'befoerdert'].includes(z.id)) S.chron.push({ j: S.jahr, t: `${kurz}${/[.!?“]$/.test(kurz) ? '' : '.'} ${text.split(/(?<=[.!?])\s/)[0]}` });
+    const text = fuelle(S, folge), kurz = fuelle(S, o[0]).replace(/^[^\wÄÖÜ„]+/, ''); S.gesehen[(z.gr || z.id) + (z.k && z.p ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr;
+    if (z.p && !['jobsuche', 'befoerdert'].includes(z.gr || z.id)) S.chron.push({ j: S.jahr, t: `${kurz}${/[.!?“]$/.test(kurz) ? '' : '.'} ${text.split(/(?<=[.!?])\s/)[0]}` });
     const zeig = wirke(S, wirkung); delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
     if (S.ich.gesund <= 0) stirbtJetzt(S, true); else if (!S.reihe.length) S.phase = alter(S) >= 6 ? 'zeit' : 'jahr';
     return { text, zeig, gut };
@@ -296,7 +300,7 @@
   function weiterAls(S, id, lebend) {
     const [kid, ei] = id.split('/'), eltern = S.figs[kid]; let k = eltern;
     if (ei !== undefined) { const x = eltern.enkel[ei]; k = { ...x, haar: zwischen(0, 4), z: {}, enkel: [], ...werte(eltern, zufallsWerte()) }; const T = { ...S, figs: { k } }; for (let j = x.geb + 18; j <= S.jahr; j++) kindAltern({ ...T, jahr: j, job: null, haus: 0, geld: 0 }, Object.assign(k, { lebt: true })); }
-    const ich = S.ich, geschw = ei !== undefined ? eltern.enkel.filter((x, i) => i !== +ei).map(x => ({ ...x, haar: zwischen(0, 4), lebt: true, erinn: [], bez: 60 })) : kinder(S).filter(x => x.id !== id && x.lebt), N = { v: 1, start: S.jahr, jahr: S.jahr, gen: S.gen + 1, figs: {}, f: {}, fam: S.fam, gesehen: {}, chron: [], dinge: S.dinge.filter(d => ['taubenschlag', 'garten', 'buecher', 'klavier'].includes(d)), ruf: Math.round(S.ruf * .4), lunge: 0, lei: 35, job: null, stufe: 0, haus: S.haus, frisch: [], omma: 1, phase: 'jahr', reihe: [], aktiv: 0 };
+    const ich = S.ich, geschw = ei !== undefined ? eltern.enkel.filter((x, i) => i !== +ei).map(x => ({ ...x, haar: zwischen(0, 4), lebt: true, erinn: [], bez: 60 })) : kinder(S).filter(x => x.id !== id && x.lebt), N = { v: 1, start: S.jahr, jahr: S.jahr, gen: S.gen + 1, figs: {}, f: {}, fam: S.fam, gesehen: {}, alt: { ...S.alt, ...S.gesehen }, chron: [], dinge: S.dinge.filter(d => ['taubenschlag', 'garten', 'buecher', 'klavier'].includes(d)), ruf: Math.round(S.ruf * .4), lunge: 0, lei: 35, job: null, stufe: 0, haus: S.haus, frisch: [], omma: 1, phase: 'jahr', reihe: [], aktiv: 0 };
     const nr = nachruf(S); N.ahnen = S.ahnen.concat([{ name: ich.name, nach: ich.nach, mann: ich.mann, geb: ich.geb, tod: lebend ? null : S.jahr, titel: nr.titel, beruf: S.job ? titel(S) : S.letzterJob || '', kinder: kinder(S).length, chron: S.chron.filter(c => c.gold || c.tod).slice(-14) }]);
     N.ich = { name: k.name, nach: ich.nach, mann: k.mann, geb: k.geb, gesund: klemm(92 - Math.max(0, S.jahr - k.geb - 30) * .8), gluck: 55, haar: k.haar, klug: k.klug, kraft: k.kraft, charme: k.charme, mut: k.mut };
     const e = art(k), I = N.ich; if (e === 'herzlich') { I.charme = klemm(I.charme + 12); I.gluck += 12; } if (e === 'diszipliniert') { I.klug = klemm(I.klug + 10); N.lei += 15; I.gluck -= 8; } if (e === 'eigensinnig') I.mut = klemm(I.mut + 14); if (e === 'verwöhnt') { I.mut = klemm(I.mut - 10); I.charme = klemm(I.charme + 6); }

@@ -43,21 +43,34 @@
   function leben() {
     if (erg) return ergebnis();
     if (S.phase === 'szene') { const z = R.szene(S); if (z) return szene(z); S.phase = R.alter(S) >= 6 ? 'zeit' : 'jahr'; }
-    if (S.phase === 'zeit') return zeit(); weiter(true);
+    if (S.phase === 'zeit') { if (!routineGilt()) return zeit(); alltag(); return weiter(); } weiter();
   }
-  function weiter(still) { R.jahrBeginnen(S); wahl = []; vorher = null; sichern(); zeigen(); }
+  // Der Alltag läuft weiter wie zuletzt gewählt. Gefragt wird nur, wenn sich im Leben wat Großes ändert.
+  const GROSS = ['arbeit', 'partner', 'kinder', 'liebe', 'grosse'];
+  function routineGilt() {
+    if (S.zeitErg || S.fragen || !S.routine) return false; const l = R.zeitListe(S).map(x => x.k); S.bekannt = S.bekannt.filter(k => l.includes(k));
+    return S.routine.every(k => l.includes(k)) && !GROSS.some(k => l.includes(k) && !S.bekannt.includes(k));
+  }
+  function alltag() { const r = R.zeitNutzen(S, S.routine); if (r.length) { const x = r[Math.floor(Math.random() * r.length)]; S.satz = `${x.em} ${x.text}`; } }
+  // Wat seit der letzten Szene passiert is
+  function inzwischen() {
+    const von = (S.letzte || S.jahr) + 1, bis = S.jahr - 1, neu = S.chron.slice(S.chronBis === undefined ? S.chron.length : S.chronBis).filter(c => c.tod || c.gold).map(c => c.t), ruhig = bis >= von;
+    if (!ruhig && !neu.length) return null; const d = el('div', 'zwischen'); if (ruhig) d.append(el('b', '', von === bis ? `${von}: ein ruhiges Jahr. ` : `${von} bis ${bis}: ruhige Jahre. `)); d.append(el('span', '', (ruhig && S.satz ? S.satz + ' ' : '') + neu.join(' '))); return d;
+  }
+  function weiter() { R.jahrBeginnen(S); wahl = []; vorher = null; sichern(); zeigen(); }
   const leuteBilder = (z, st) => [{ ...ichBild(), stimmung: st }].concat(z.wer.map(w => ({ ...figBild(S.figs[w]), stimmung: st })));
   function szene(z) {
     const d = el('div', z.ernst ? 'ernst' : ''); d.append(buehne({ ort: z.ort, jahr: S.jahr, ernst: z.ernst, haus: S.haus, dinge: S.dinge, leute: leuteBilder(z) }, true));
-    const t = el('div', 'text'); t.append(el('p', '', z.text)); const k = el('div', 'knoepfe');
+    const t = el('div', 'text'), iz = inzwischen(); if (iz) t.append(iz); t.append(el('p', '', z.text)); const k = el('div', 'knoepfe');
     z.antw.forEach(a => k.append(knopf(a.t, '', () => {
-      vorher = JSON.stringify(S); const vorBild = bild.b, r = R.antworten(S, a.i); erg = { ...r, ernst: z.ernst, wahl: a.t, bild: { ...vorBild, leute: vorBild.leute.map(m => ({ ...m, stimmung: z.ernst ? 'ernst' : r.gut === false ? 'normal' : 'froh' })) } }; sichern(); zeigen();
+      vorher = JSON.stringify(S); const vorBild = bild.b, r = R.antworten(S, a.i); S.letzte = S.jahr; S.chronBis = S.chron.length; delete S.satz; erg = { ...r, ernst: z.ernst, wahl: a.t, bild: { ...vorBild, leute: vorBild.leute.map(m => ({ ...m, stimmung: z.ernst ? 'ernst' : r.gut === false ? 'normal' : 'froh' })) } }; sichern(); zeigen();
     }, a.chance ? (a.chance.wert ? `${WERTN[a.chance.wert]}: ` : 'Glück: ') + wieGut(a.chance.p) : '')));
     d.append(t, k); inhalt.append(d);
   }
   function ergebnis() {
     const d = el('div', erg.ernst ? 'ernst' : ''); d.append(buehne(erg.bild, true)); const t = el('div', 'text'); t.append(el('p', 'gewaehlt', erg.wahl), el('p', '', erg.text), chips(erg.zeig)); const k = el('div', 'knoepfe');
     k.append(knopf('Weiter', 'los', () => { erg = null; vorher = null; if (S.phase === 'jahr') weiter(); else zeigen(); }));
+    if (S.phase === 'zeit' && routineGilt()) { const l = R.zeitListe(S).filter(x => S.routine.includes(x.k)); k.append(knopf('Alltag ändern', '', () => { S.fragen = 1; erg = null; vorher = null; sichern(); zeigen(); }, 'Grad: ' + l.map(x => `${x.em} ${x.n}`).join(' und '))); }
     if (vorher && JSON.parse(vorher).omma > 0) k.append(knopf('„Omma erzählt dat anders“', 'omma', () => { S = JSON.parse(vorher); S.omma = 0; vorher = null; erg = null; sichern(); zeigen(); }, 'Einmal pro Leben: diese Entscheidung nochma treffen'));
     d.append(t, k); inhalt.append(d);
   }
@@ -65,9 +78,9 @@
     const fam = [ichBild()].concat(['partner'].filter(i => R.lebt(S, i)).map(i => figBild(S.figs[i])), R.kinder(S).filter(k => k.lebt && S.jahr - k.geb < 19).slice(0, 3).map(figBild)); if (fam.length === 1) for (const i of R.alter(S) < 18 ? ['mutter', 'vater', 'freund'] : ['freund']) if (R.lebt(S, i)) fam.push(figBild(S.figs[i]));
     const d = el('div'); d.append(buehne({ ort: 'siedlung', jahr: S.jahr, haus: S.haus, dinge: S.dinge, leute: fam.map(m => ({ ...m, stimmung: S.ich.gluck > 60 ? 'froh' : 'normal' })) }, true));
     const t = el('div', 'text'); d.append(t);
-    if (S.zeitErg) { S.zeitErg.forEach(z => { t.append(el('p', '', `${z.em} ${z.text}`), chips(z.zeig.slice(0, 5))); }); const k = el('div', 'knoepfe'); k.append(knopf(`Weiter ins Jahr ${S.jahr + 1}`, 'los', () => { delete S.zeitErg; S.phase = 'jahr'; weiter(); })); d.append(k); inhalt.append(d); return; }
-    const liste = R.zeitListe(S), noetig = Math.min(2, liste.length); t.append(el('p', '', noetig === 2 ? `Wofür nimmst du dir ${S.jahr} Zeit? Such dir zwei Sachen aus.` : 'Dat Jahr geht zu Ende.'));
-    const z = el('div', 'zeit'), k = el('div', 'knoepfe'), los = knopf('So machen wir dat', 'los', () => { S.zeitErg = R.zeitNutzen(S, wahl); S.phase = 'zeit'; wahl = []; sichern(); zeigen(); }); wahl = wahl.filter(w => liste.some(l => l.k === w));
+    if (S.zeitErg) { S.zeitErg.forEach(z => { t.append(el('p', '', `${z.em} ${z.text}`), chips(z.zeig.slice(0, 5))); }); const k = el('div', 'knoepfe'); k.append(knopf('Weiter', 'los', () => { delete S.zeitErg; S.phase = 'jahr'; weiter(); })); d.append(k); inhalt.append(d); return; }
+    const liste = R.zeitListe(S), noetig = Math.min(2, liste.length); t.append(el('p', '', noetig === 2 ? (S.routine ? 'Dein Leben ändert sich. ' : '') + 'Wofür nimmst du dir ab getz Zeit? Such dir zwei Sachen aus. Dat gilt, bis du wat änderst.' : 'Dat Jahr geht zu Ende.'));
+    const z = el('div', 'zeit'), k = el('div', 'knoepfe'), los = knopf('So machen wir dat', 'los', () => { S.routine = wahl.slice(); S.bekannt = liste.map(l => l.k); delete S.fragen; S.zeitErg = R.zeitNutzen(S, wahl); S.phase = 'zeit'; wahl = []; sichern(); zeigen(); }); if (!wahl.length && S.routine) wahl = S.routine.slice(); wahl = wahl.filter(w => liste.some(l => l.k === w));
     const an = () => { [...z.children].forEach((b, i) => { b.classList.toggle('an', wahl.includes(liste[i].k)); b.setAttribute('aria-pressed', wahl.includes(liste[i].k)); }); los.disabled = wahl.length < noetig; };
     liste.forEach(l => { const b = el('button', 'w'); b.append(el('u', '', l.em), el('span', '', l.n)); b.onclick = () => { if (wahl.includes(l.k)) wahl = wahl.filter(w => w !== l.k); else { wahl.push(l.k); if (wahl.length > 2) wahl.shift(); } an(); }; z.append(b); });
     k.append(los); d.append(z, k); an(); inhalt.append(d);
