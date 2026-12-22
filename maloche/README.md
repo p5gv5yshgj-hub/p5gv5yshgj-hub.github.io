@@ -5,6 +5,13 @@ Lebenssimulator aus dem Ruhrpott: eine Familie ab 1890, beliebig viele Generatio
 - Spielen: https://p5gv5yshgj-hub.github.io/maloche/
 - Altes Idle-Game „Maloche“: https://p5gv5yshgj-hub.github.io/maloche/idle/
 
+## Systeme
+
+- **Alltag:** zwei Schwerpunkte, gelten bis zur nächsten großen Änderung.
+- **Betriebe:** 17 Sorten, fünf Ausbaustufen, Plan, Team, Erbe (`FIRMEN` in `js/regeln.js`, Szenen in `js/szenen-betrieb.js`).
+- **Träume und lange Geschichten:** Kapitel über Jahre, `G(…)` in `js/szenen-bogen.js`. Geschichten mit `erb: 1` gehen in der nächsten Generation weiter.
+- **Schicksalskarten:** `SCHICKSAL` in `js/szenen-bogen.js`.
+
 | Datei | Inhalt |
 |---|---|
 | `js/szenen-*.js` | Alle Szenen mit Antworten und Folgen, Varianten mit `V(…)` in `szenen-neu.js` (Schreibweise oben in `szenen-kindheit.js`) |

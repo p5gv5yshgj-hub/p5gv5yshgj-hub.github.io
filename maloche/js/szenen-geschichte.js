@@ -96,7 +96,7 @@ S('gastarbeiter', { j: [1961, 1973], a: [18, 80], o: 'siedlung', w: ['nachbar'],
 S('zechensterben', { j: [1958, 1972], a: [18, 64], o: 'zeche', w: ['freund', 'chef'], p: 1, c: s => s.job === 'zeche' && (s.jahr > 1970 || s.wurf < .15) }, 'Auf dem Zechenplatz hängen schwarze Fahnen. „Wird stillgelegt“, sagt der Betriebsführer ins Mikrofon, und dann geht dat Mikrofon aus. Als hätt et auch genug.', [
   ['Umschulen', 'klug', 'Mit lauter jungen Leuten in ner Schulbank. Du passt kaum rein. Aber du kannst getz wat Neues.', 'jobweg kl+7 f.umgeschult gl+3 job.opel', 'Du bestehst nich, aber der Lehrer kennt jemanden. Im Pott kennt immer einer einen.', 'jobweg kl+3 job.opel', s => s.jahr >= 1962],
   ['Mit den andern durch die Stadt ziehen', 'Tausende, alle inne Kluft, still. Selbst die Autos halten an.', 'jobweg ru+12 gl-10 mk+50'],
-  ['Abfindung nehmen und wat Eigenes machen', 'Ne Bude, vier Quadratmeter Freiheit. Dat erste Bier geht aufs Haus.', 'jobweg mk+80 job.laden stufe+2 f.bude f.selbst gl+4']]);
+  ['Abfindung nehmen und wat Eigenes machen', 'Ne Bude, vier Quadratmeter Freiheit. Dat erste Bier geht aufs Haus.', 'jobweg mk+80 firma.bude fi+8 gl+4', s => !s.firma]]);
 S('opel', { j: [1962, 1964], a: [18, 55], o: 'zeche', w: ['nachbar'], p: 1 }, 'Wo früher ne Zeche stand, baut getz Opel Autos. Zwanzigtausend Leute sollen da arbeiten. „Tageslicht!“, sagt {nachbar} andächtig. „Bei der Arbeit!“', [
   ['Bewerben', 'Du schraubst Türen an. Hunderte am Tag. Nachts im Traum auch.', 'jobweg job.opel gl+6'],
   ['Da bleiben, wo du bist', 'Man weiß, wat man hat. Meistens.', 'lei+5'],
