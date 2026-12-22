@@ -1,8 +1,10 @@
 // Alle Kapitel, Sprüche und Ereignisse. knopf: [Emoji, Name] für Leute, Werkzeug, Transport, Lager
 window.TEXTE = {
+  // Klassiker, kommen in jedem Kapitel vor
+  pott: ['Wat willse machen, nützt ja nix.', 'Mein lieber Kokoschinski!', 'Komma bei mich bei!', 'Hasse noch alle Latten am Zaun?', 'Dat kannze knicken.', 'Butter bei die Fische!', 'Da kriegse Plaque!', 'Ich glaub, et hackt!', 'Geh mich wech damit!', 'Ker, wat is dat schön hier!', 'Anne Castroper brennt noch Licht!', 'Einmal Mantaplatte, aber zackig!', 'Hol ma Bömskes vonne Bude!', 'Gemischte Tüte für ne Mark!', 'Steh nich rum wie Falschgeld!', 'Getz aber ma inne Pötte kommen!', 'Kumma, wat der da macht!', 'Da kannze nich meckern.', 'Hömma, bisse bekloppt?', 'Hasse Töne!', 'Du hass den Schuss nich gehört!', 'Nach Schicht erst ma n Pilsken.', 'Tu ma die Omma winken!', 'Samma, wo is Kalle?', 'Kalle is anne Bude.', 'Boah ey, glaubse dat?', 'Dat is mich Latte.', 'Ich hab Rücken.', 'Ich hab Füße.', 'Wat ne Plackerei!', 'Mach hinne, ich will nach Hause!', 'Nich lang schnacken, zupacken!', 'Der Trainer muss wech!', 'Früher war mehr Staub.', 'Sachma, hasse ma Feuer?', 'Dat ham wir immer schon so gemacht.', 'Schön is dat nich, aber meins.', 'Omma ihr klein Häusken is größer als dat hier.', 'Malochen, Pilsken, Bett. Läuft.', 'Tach auch!', 'Wie isset? Muss.', 'Muss, ne? Und selbs?'],
   namen: ['Heinz', 'Uschi', 'Günni', 'Bärbel', 'Kalle', 'Moni', 'Detlef', 'Gabi', 'Manni', 'Jacqueline'],
   start: ['Glück auf, {name}!', 'Bochum, 1955. Du bist 15, hast Kohldampf und keinen Pfennig inne Tasche. Friedhelm von Protz, der Sohn vom Direktor, lacht dich am Werkstor aus: „Aus dir wird nie wat!“\n\nDat wollen wir doch mal sehen. Tipp auf den Schacht und hau rein!', 'Ran anne Maloche'],
-  erbe: ['Glück auf, {name}!', '{alt} sitzt jetzt mit Bierchen im Schrebergarten auffem Mond. Du willst et selbst schaffen und fängst wieder ganz unten an. Dat Talent liegt aber inne Familie:\n\n**Alles bringt ab jetzt {bonus}-mal so viel.** Dat Lager darfste behalten.', 'Ran anne Maloche'],
+  erbe: ['Glück auf, {name}!', '{alt} sitzt getz mit Bierchen im Schrebergarten auffem Mond. Du willst et selbst schaffen und fängst wieder ganz unten an. Dat Talent liegt aber inne Familie:\n\n**Alles bringt ab getz {bonus}-mal so viel.** Dat Lager darfste behalten.', 'Ran anne Maloche'],
   kapitel: [
     { rang: 'Lehrling', knopf: [['👦', 'Lehrlinge'], ['🥄', 'Schaufeln'], ['🛒', 'Loren'], ['🪣', 'Schuppen']],
       sprueche: ['Boah, is dat früh.', 'Hömma, wo is hier dat Klo?', 'Meister, die Schaufel is krumm!', 'Hasse ma ne Stulle?'],
@@ -11,7 +13,7 @@ window.TEXTE = {
       knopf: [['👷', 'Hauer'], ['⛏️', 'Abbauhämmer'], ['🛗', 'Förderkorb'], ['🪨', 'Kohlenlager']],
       sprueche: ['Vor der Hacke is et duster.', 'Glück auf, Jungs!', 'Mach ma Licht an!', 'Datt Flöz läuft wie Butter.'],
       ereignis: [['Schacht 3 knirscht. Wat nu?', 'Weitermachen!', 'Erst abstützen'], ['Hinter der Wand klingt et hohl. Durchhauen?', 'Hau drauf!', 'Lass ma lieber']] },
-    { rang: 'Steiger', titel: 'Jetzt hasse wat zu sagen!', text: 'Weißer Helm, eigene Truppe. Ab heute malochen andere für dich. Friedhelm steht im Büro am Fenster und verschüttet seinen Kaffee.',
+    { rang: 'Steiger', titel: 'Getz hasse wat zu sagen!', text: 'Weißer Helm, eigene Truppe. Ab heute malochen andere für dich. Friedhelm steht im Büro am Fenster und verschüttet seinen Kaffee.',
       knopf: [['👨‍🔧', 'Kolonnen'], ['🪚', 'Kohlenhobel'], ['🏗️', 'Förderturm'], ['⛰️', 'Halde']],
       sprueche: ['Der Steiger kommt!', 'Nich quatschen, malochen!', 'Wer hat mein Butterbrot?', 'Läuft bei uns, Chef.'],
       ereignis: [['Die Jungs wollen Extraschicht gegen Freibier.', 'Fass aufmachen', 'Nur Mettbrötchen'], ['Der neue Hobel macht komische Geräusche.', 'Vollgas!', 'Erst ölen']] },
@@ -23,19 +25,19 @@ window.TEXTE = {
       knopf: [['🏘️', 'Zechen'], ['🔥', 'Hochöfen'], ['🚂', 'Güterzüge'], ['⚓', 'Hafen']],
       sprueche: ['Der Himmel glüht, die Kasse auch.', 'Stahl is geil.', 'Zug nach Duisburg fährt ab!', 'Is dat heiß hier!'],
       ereignis: [['Hochofen 2 könnte noch ne Schüppe drauf vertragen.', 'Schüppe drauf!', 'Runterkühlen'], ['Ne alte Zeche steht zum Verkauf. Keiner weiß, warum.', 'Kaufen!', 'Finger weg']] },
-    { rang: 'Strukturwandler', titel: 'Schicht im Schacht?', text: 'Die Kohle geht zu Ende. Am letzten Tag stehen alle still am Schacht, und manch einer hat wat im Auge. Dann sagst du: „So. Und jetz machen wir da wat draus.“ Aus der Zeche wird die größte Bühne vom Pott.',
+    { rang: 'Strukturwandler', titel: 'Schicht im Schacht?', text: 'Die Kohle geht zu Ende. Am letzten Tag stehen alle still am Schacht, und manch einer hat wat im Auge. Dann sagst du: „So. Und getz machen wir da wat draus.“ Aus der Zeche wird die größte Bühne vom Pott.',
       knopf: [['🎟️', 'Museumsführer'], ['🎸', 'Bühnen'], ['🎡', 'Besucherbahn'], ['🅿️', 'Parkplätze']],
       sprueche: ['Und hier malochte mein Oppa!', 'Zugabe!', 'Bitte nich die Kohle anfassen.', 'Einmal Kombiticket, bitte.'],
       ereignis: [['Ne Punkband will im Schacht spielen.', 'Lauter drehen!', 'Nur unplugged'], ['Kletterpark anner Kokerei?', 'Hoch hinaus!', 'Erst Gutachten']] },
-    { rang: 'Energieboss', titel: 'Sonne statt Kohle!', text: 'Solar auf jeder Halde, Windräder am Kanal, warmes Grubenwasser inne Heizung. Friedhelm fragt, ob du nen Job für ihn hast. Er putzt jetz die Module.',
+    { rang: 'Energieboss', titel: 'Sonne statt Kohle!', text: 'Solar auf jeder Halde, Windräder am Kanal, warmes Grubenwasser inne Heizung. Friedhelm fragt, ob du nen Job für ihn hast. Er putzt getz die Module.',
       knopf: [['👩‍🔧', 'Techniker'], ['☀️', 'Solarfelder'], ['⚡', 'Stromtrassen'], ['🔋', 'Großspeicher']],
       sprueche: ['Die Sonne schickt keine Rechnung.', 'Akku voll, Chef!', 'Heute wieder Strom ohne Ende.', 'Friedhelm, da is noch Taubenkacke!'],
       ereignis: [['Strompreis steigt. Alles auf einmal verkaufen?', 'Alles raus!', 'Halb und halb'], ['Sturm zieht auf. Windräder laufen lassen?', 'Lass jucken!', 'Bremse rein']] },
-    { rang: 'Tech-Boss', titel: 'Silicon Ruhrpott!', text: 'Unten isset kühl, also ab mit den Servern in den Stollen. Die ganze Welt speichert ihre Urlaubsfotos jetz unter Bochum. Dat Passwort is „Currywurst123“.',
+    { rang: 'Tech-Boss', titel: 'Silicon Ruhrpott!', text: 'Unten isset kühl, also ab mit den Servern in den Stollen. Die ganze Welt speichert ihre Urlaubsfotos getz unter Bochum. Dat Passwort is „Currywurst123“.',
       knopf: [['🧑‍💻', 'Programmierer'], ['🖥️', 'Server'], ['🌐', 'Glasfaser'], ['💾', 'Datenspeicher']],
       sprueche: ['Hasse ma neu gestartet?', 'Dat is kein Bug, dat is Pott.', 'Cloud? Is doch unter Tage!', 'Wer hat den Stecker gezogen?'],
       ereignis: [['Update am Freitagnachmittag?', 'Wat soll passieren!', 'Montag reicht'], ['Ne KI will Steiger werden.', 'Einstellen!', 'Erst Praktikum']] },
-    { rang: 'Weltkonzern-Chef', titel: 'Der Pott geht umme Welt!', text: 'Currywurst in Tokio, Pommes Schranke in New York. In 90 Ländern sagen se jetz „Glück auf“. Friedhelm leitet die Bude in Paris und is richtig nett geworden.',
+    { rang: 'Weltkonzern-Chef', titel: 'Der Pott geht umme Welt!', text: 'Currywurst in Tokio, Pommes Schranke in New York. In 90 Ländern sagen se getz „Glück auf“. Friedhelm leitet die Bude in Paris und is richtig nett geworden.',
       knopf: [['🍟', 'Pommesbuden'], ['🌶️', 'Geheimsoße'], ['🚢', 'Frachter'], ['🧊', 'Kühlhäuser']],
       sprueche: ['Einmal Pommes Schranke!', 'Mit oder ohne scharf?', 'Tokio will Nachschub!', 'Dat is Weltküche, hömma.'],
       ereignis: [['Extra scharfe Soße aufen Markt bringen?', 'Feuer frei!', 'Mild lassen'], ['Paris will die Currywurst mit Trüffel.', 'Von mir aus!', 'Niemals']] },
@@ -44,8 +46,8 @@ window.TEXTE = {
       sprueche: ['Boah, is dat leicht hier.', 'Bochum, wir haben kein Problem.', 'Wo is hier die nächste Bude?', 'Kleiner Schritt, dicke Schicht.'],
       ereignis: [['Dat Mondgestein leuchtet lila.', 'Reinhauen!', 'Handschuhe an'], ['Ein Alien fragt nach ner Currywurst.', 'Geschäft machen!', 'Eine ausgeben']] }
   ],
-  gut: ['Volltreffer, hömma!', 'Dat hat sich gelohnt!', 'Läuft bei dir!'],
-  schlecht: ['Dat war wohl nix.', 'Au Backe!', 'Da ham wir den Salat.'],
-  sicher: ['Sicher is sicher.', 'Kluger Kopf.', 'Solide Arbeit.'],
+  gut: ['Volltreffer, hömma!', 'Ker, dat hat gescheppert!', 'Läuft bei dich!', 'Mein lieber Scholli!', 'Da lachse dich kaputt!'],
+  schlecht: ['Dat war wohl nix.', 'Au Backe!', 'Da hasse den Salat.', 'Siehse, dat hasse getz davon!', 'Allet im Eimer!'],
+  sicher: ['Sicher is sicher.', 'Kluget Köpfken.', 'Kannze nich meckern.', 'Immer sachte mit die Pferde.'],
   rente: ['Feierabend, {name}!', 'Vonne Schaufel bis zum Mond: mehr geht nich. Friedhelm steht mit nem Pils anner Rakete und sagt: „Aus dir is ja doch wat geworden.“\n\nZeit für die Rente. {neu} übernimmt die Familienehre.', 'Ab inne Rente']
 };

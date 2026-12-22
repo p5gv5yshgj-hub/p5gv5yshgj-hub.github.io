@@ -4,7 +4,7 @@
   const TURBO = /[?&]turbo/.test(location.search), TEMPO = TURBO ? 60 : 1;
   const KEY = TURBO ? 'maloche_turbo_v1' : 'maloche_save_v1';
   const gueltig = d => d && d.v === 1 && Array.isArray(d.n) && d.n.length === 3 && [d.c, d.gen, d.geld, d.verdient, d.lager, d.erbe, d.zeit, ...d.n].every(Number.isFinite) && d.c >= 0 && d.c < L.STUFEN.length;
-  const lesen = k => { try { const d = JSON.parse(localStorage.getItem(k)); return gueltig(d) ? d : null; } catch (e) { return null; } };
+  const lesen = k => { try { const d = JSON.parse(localStorage.getItem(k)); return gueltig(d) ? L.umrechnen(d) : null; } catch (e) { return null; } };
   let S = Object.assign(L.neu(), lesen(KEY) || lesen(KEY + '_bak') || {});
   const sichern = () => { S.zeit = Date.now(); try { const alt = localStorage.getItem(KEY); if (alt) localStorage.setItem(KEY + '_bak', alt); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -109,6 +109,8 @@
   $('#sicher').onclick = () => { if (!er) return; ereignisWeg(); bonus(45, wahl(T.sicher)); };
   $('#mutig').onclick = () => { if (!er) return; ereignisWeg(); if (Math.random() < .5) bonus(180, wahl(T.gut)); else { kaputt = 45; melden(wahl(T.schlecht), true); } };
 
+  let zuletzt = [];
+  function spruch() { const f = [...kap().sprueche, ...T.pott].filter(t => !zuletzt.includes(t)), t = Math.random() < .4 ? wahl(f.filter(t => kap().sprueche.includes(t)).concat(f.slice(0, 1))) : wahl(f); zuletzt = [t, ...zuletzt].slice(0, 25); return t; }
   function sagen(t) { const b = $('#blase'); b.className = Math.random() < .5 ? 'l' : 'r'; b.textContent = t; b.hidden = false; blaseZeit = 3.4; }
 
   function zeigen() {
@@ -148,7 +150,7 @@
         if ((naechsteTaube -= dt) < 0) { Z.taubeLos(); naechsteTaube = 70 + Math.random() * 50; }
         if (!er && (naechstesEreignis -= dt) < 0) ereignis();
       }
-      if (!er && (naechsterSpruch -= dt) < 0) { if (!blaseZeit) sagen(S.n[0] ? wahl(kap().sprueche) : 'Tipp auf den Schacht, Junge!'.replace('Junge', name(S.gen))); naechsterSpruch = 14 + Math.random() * 12; }
+      if (!er && (naechsterSpruch -= dt) < 0) { if (!blaseZeit) sagen(S.n[0] ? spruch() : 'Tipp auf den Schacht, Junge!'.replace('Junge', name(S.gen))); naechsterSpruch = 10 + Math.random() * 9; }
     }
     if (blaseZeit && (blaseZeit -= dt) <= 0) { blaseZeit = 0; $('#blase').hidden = true; }
     if (meldung > 0) { if ((meldung -= dt) <= 0) $('#lage').hidden = true; }
