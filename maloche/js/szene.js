@@ -16,7 +16,7 @@
   const zufall = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const ton = (hex, f) => { const v = parseInt(hex.slice(1), 16), z = x => Math.max(0, Math.min(255, Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f))); return `rgb(${z(v >> 16)},${z(v >> 8 & 255)},${z(v & 255)})`; };
   const cv = document.getElementById('szene'), x = cv.getContext('2d'), fest = document.createElement('canvas');
-  let W = 0, H = 0, D = 1, gy = 0, cx = 0, rh = 0, kap = -1, reihen = 0;
+  let W = 0, H = 0, D = 1, gy = 0, cx = 0, rh = 0, kap = -1, reihen = 0, raeume = [], hinweis = '', stand = '';
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const teile = [], zahlen = [];
   let korb = { y: 0, ziel: 0, auf: false, warte: 0, voll: false }, rad = 0, taube = null, stoss = 0, haufen = 0;
@@ -72,6 +72,15 @@
     c.restore();
   }
 
+  // Einrichtung für alles, was kein Abbau ist
+  function moebel(c, q, y, h, s, rm) {
+    const f = { werkstatt: '#5b6b7c', kantine: '#b5523b', bahnhof: '#4d5a48', buero: '#7a5a3a', nacht: '#2f3566', taube: '#8a7a55' }[rm.t], e = window.TEXTE.aufgaben[rm.t][0], w = 62;
+    const a = s > 0 ? q : q - w; c.globalAlpha = rm.b > 0 ? .45 : 1;
+    c.fillStyle = ton(f, -.35); R(c, a, y, w, h); c.fillStyle = f; R(c, a, y + h * .62, w, h * .38, 3); c.fillStyle = ton(f, .3); R(c, a, y + h * .58, w, 5, 2);
+    c.font = `${Math.min(34, h * .5)}px sans-serif`; c.textAlign = 'center'; c.fillText(e, a + w / 2, y + h * .56); c.textAlign = 'start'; c.globalAlpha = 1;
+    if (rm.b > 0) for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? '#26222c' : '#ffc629'; P(c, [a + i * 13, y + h * .7], [a + 13 + i * 13, y + h * .7], [a + 8 + i * 13, y + h * .85], [a - 5 + i * 13, y + h * .85]); }
+  }
+
   const kante = i => gy + 12 + i * rh;
   const sohle = i => kante(i) + rh - 12;               // Bodenhöhe der Strecke
   const strecken = () => [[8, cx - 38], [cx + 30, W - 8]];
@@ -101,11 +110,12 @@
     for (let i = 0; i < reihen; i++) {
       const y = kante(i) + 3, h = sohle(i) - y;
       strecken().forEach(([a, b], li) => {
+        const rm = raeume[i * 2 + li]; if (!rm) return;
         const w = b - a, hin = !li;
         g = c.createLinearGradient(hin ? a : b, 0, hin ? b : a, 0); g.addColorStop(0, ton(k.g, -.42)); g.addColorStop(1, ton(k.g, -.7));
         c.fillStyle = g; R(c, a, y, w, h, [8, 8, 0, 0]);
         c.fillStyle = '#121016'; R(c, hin ? b - 1 : a - 12, y + h * .22, 13, h * .78);
-        c.save(); c.beginPath(); c.roundRect(a, y, w, h, [8, 8, 0, 0]); c.clip(); wand(c, a, y, w, h, hin, r); c.restore();
+        c.save(); c.beginPath(); c.roundRect(a, y, w, h, [8, 8, 0, 0]); c.clip(); if (rm.t === 'abbau') wand(c, a, y, w, h, hin, r); else moebel(c, hin ? a : b, y, h, hin ? 1 : -1, rm); c.restore();
         const holz = kap < 4 ? '#8a6238' : kap === 9 ? '#c9cde2' : '#6d7688';
         for (let q = 1; q < 3; q++) { const p = a + w * (hin ? .2 + q * .27 : .8 - q * .27); c.fillStyle = holz; R(c, p - 2, y, 4, h); c.fillStyle = '#fff2c4'; O(c, p, y + 6, 2.6); schein(c, p, y + 7, h * .8, k.g, .5); }
         c.fillStyle = holz; R(c, a, y - 2, w, 4, 2);
@@ -113,6 +123,12 @@
         L(c, 'rgba(255,255,255,.28)', 1.4, [a + 4, y + h + .5], [b - 2, y + h + .5]);
       });
       c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '800 10px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText(`${(i + 1) * 200} m`, cx, y + 9); c.textAlign = 'start';
+    }
+    // Wo die nächste Strecke hinkommt
+    if (hinweis) {
+      const i = raeume.length, re = i >> 1, [a, b] = strecken()[i & 1], y = kante(re) + 3, h = rh - 15, m = (a + b) / 2;
+      c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,243,220,.4)'; c.lineWidth = 2; c.beginPath(); c.roundRect(a + 2, y + 2, b - a - 4, h - 4, 8); c.stroke(); c.setLineDash([]);
+      c.fillStyle = 'rgba(255,243,220,.85)'; c.textAlign = 'center'; c.font = '800 13px Nunito,sans-serif'; c.fillText('Neue Strecke', m, y + h / 2 - 2); c.font = '700 13px Nunito,sans-serif'; c.fillText(hinweis, m, y + h / 2 + 14); c.textAlign = 'start';
     }
     // Förderturm
     const t = gy - turm();
@@ -124,7 +140,7 @@
   }
   const turm = () => gy * .74;
 
-  function kumpel(c, a, b, s, blick, ph, kp = kap, held) {
+  function kumpel(c, a, b, s, blick, ph, kp = kap, held, gold) {
     const k = K[kp]; c.save(); c.translate(a, b); c.scale(s * blick, s);
     const hub = Math.max(0, Math.sin(ph)), y = -hub * 1.5;
     c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 0, 11, 2.6, 0, 0, TAU); c.fill();
@@ -138,6 +154,7 @@
     if (kp === 9) { c.fillStyle = 'rgba(160,215,255,.32)'; O(c, 1, -28 + y, 11); L(c, '#fff', 1.4, [-8, -34 + y], [-10, -42 + y]); c.fillStyle = '#ff5f6d'; O(c, -10, -43 + y, 2); }
     c.fillStyle = k.helm; c.beginPath(); c.arc(0.5, -30 + y, 8.6, Math.PI, 0); c.fill(); R(c, -8.5, -31 + y, 20, 2.8, 1.4);
     c.fillStyle = '#fff7c8'; O(c, 8.4, -34 + y, 2.3);
+    if (gold) { c.fillStyle = gold; c.beginPath(); c.arc(0.5, -30 + y, 8.6, Math.PI, 0); c.fill(); R(c, -8.5, -31 + y, 20, 2.8, 1.4); c.fillStyle = '#fff'; R(c, 3, -20 + y, 6, 8, 1); c.restore(); return; }
     // Arm mit Werkzeug
     c.translate(1, -17 + y); c.rotate(-1.15 + hub * 1.45);
     c.lineCap = 'round'; L(c, ton(k.hemd, .12), 5, [0, 0], [9, 0]); c.fillStyle = '#f0bb94'; O(c, 10.5, 0, 2.7);
@@ -158,9 +175,9 @@
     W = r.width; H = r.height; D = Math.min(devicePixelRatio || 1, 2.5); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
     gy = Math.min(150, H * .37); cx = W / 2; rh = (H - gy - 14) / 4; korb.y = gy; if (kap >= 0) malen();
   }
-  function stellen(c, leute) {
-    const n = leute >= 50 ? 4 : leute >= 25 ? 3 : leute >= 10 ? 2 : 1;
-    if (c !== kap || n !== reihen) { kap = c; reihen = n; malen(); }
+  function stellen(c, rs, text) {
+    const st = c + text + rs.map(r => r.t + (r.b > 0)).join();
+    raeume = rs; if (st !== stand) { stand = st; kap = c; hinweis = text; reihen = Math.ceil(rs.length / 2); if (W) malen(); }
   }
   function splitter(a, b, n = 6) { if (ruhig) return; for (let i = 0; i < n && teile.length < 90; i++) teile.push({ a, b, vx: (Math.random() - .5) * 130, vy: -50 - Math.random() * 110, t: .55, s: 1.5 + Math.random() * 2.5 }); }
   function zahl(a, b, text, gross) { if (zahlen.length > 14) zahlen.shift(); zahlen.push({ a: Math.max(34, Math.min(W - 34, a)), b, text, t: 1, gross }); }
@@ -202,15 +219,16 @@
     if (korb.voll) for (let i = 0; i < 5; i++) brocken(x, cx - 7 + (i % 3) * 7, korb.y - 7 - (i > 2) * 6, 4.6);
     // Leute
     haufen += ((z.stau ? 1 : 0) - haufen) * Math.min(1, dt * 2);
-    const s = Math.min(1.12, rh / 58), voll = Math.min(z.leute, reihen * 6), wege = strecken();
+    const s = Math.min(1.12, rh / 58), wege = strecken(), plaetze = raeume.flatMap((r, i) => r.t === 'abbau' ? [[i, 0]] : []).concat(raeume.map((r, i) => [i, 1]), raeume.flatMap((r, i) => r.t === 'abbau' ? [[i, 2]] : [])).filter(([i, p]) => !(p === 2 && raeume[i].v)), voll = Math.min(z.leute, plaetze.length);
     for (let i = 0; i < Math.max(voll, z.leute ? 0 : 1); i++) {
-      const r = i % reihen, q = Math.floor(i / reihen), li = q % 2 === 0, pl = Math.floor(q / 2), [a, b] = wege[li ? 0 : 1], w = b - a;
+      const [ra, pl] = plaetze[i] || [0, 0], r = ra >> 1, li = ra % 2 === 0, [a, b] = wege[ra & 1], w = b - a;
       const px = li ? a + 34 + pl * (w - 48) / 3 : b - 34 - pl * (w - 48) / 3, held = i === 0;
       const ph = held && !z.leute ? (stoss > 0 ? 1.4 : 0) : (ruhig ? .6 : u * (5 + (i * 7 % 5) * .35) + i * 1.9);
       kumpel(x, px, sohle(r), s, li ? -1 : 1, ph, kap, held);
       if (!ruhig && Math.sin(ph) > .985 && Math.random() < .3) splitter(px + (li ? -20 : 20) * s, sohle(r) - 14, 2);
     }
-    if (haufen > .05) for (let r = 0; r < reihen; r++) for (const v of [-1, 1]) for (let i = 0; i < 6; i++) brocken(x, cx + v * (33 + (i % 3) * 8), sohle(r) - 4 - (i > 2) * 7 * haufen, 5.4 * haufen);
+    raeume.forEach((rm, i) => { if (!rm.v) return; const li = i % 2 === 0, [a, b] = wege[i & 1], px = li ? b - 26 : a + 26; schein(x, px, sohle(i >> 1) - 18 * s, 30 * s, '#ffd84a', .45); kumpel(x, px, sohle(i >> 1), s * 1.1, li ? -1 : 1, ruhig ? 0 : u * 1.6 + i, kap, false, '#ffd84a'); });
+    if (haufen > .05) for (let r = 0; r < reihen; r++) for (const v of raeume[r * 2 + 1] ? [-1, 1] : [-1]) for (let i = 0; i < 6; i++) brocken(x, cx + v * (33 + (i % 3) * 8), sohle(r) - 4 - (i > 2) * 7 * haufen, 5.4 * haufen);
     // Teilchen, Taube, Zahlen
     for (let i = teile.length; i--;) { const p = teile[i]; p.t -= dt; if (p.t <= 0) { teile.splice(i, 1); continue; } p.vy += (kap === 9 ? 90 : 420) * dt; p.a += p.vx * dt; p.b += p.vy * dt; brocken(x, p.a, p.b, p.s); }
     if (taube) {
@@ -228,7 +246,7 @@
     if (z.doppelt) { x.strokeStyle = `rgba(255,216,74,${.6 + .3 * Math.sin(u * 6)})`; x.lineWidth = 6; x.strokeRect(0, 0, W, H); }
     if (z.kaputt) { x.fillStyle = 'rgba(200,30,30,.16)'; x.fillRect(0, 0, W, H); }
   }
-  window.SZENE = { groesse, stellen, bild, splitter, zahl, kumpel, K,
+  window.SZENE = { orte: () => raeume.map((_, i) => { const [a, b] = strecken()[i & 1]; return [i & 1 ? a + 4 : b - 4, kante(i >> 1) + 7]; }), breite: () => W, groesse, stellen, bild, splitter, zahl, kumpel, K,
     ruck() { stoss = .16; },
     taubeLos() { const re = Math.random() < .5; taube = { a: re ? W + 30 : -30, b: 26 + Math.random() * gy * .25, v: re ? -52 : 52 }; },
     taubeTreffer(a, b) { if (taube && Math.hypot(a - taube.a, b - (taube.y ?? taube.b)) < 46) { splitter(a, b, 12); taube = null; return true; } return false; },

@@ -2,7 +2,7 @@
 window.TEXTE = {
   // Klassiker, kommen in jedem Kapitel vor
   pott: ['Wat willse machen, nützt ja nix.', 'Mein lieber Kokoschinski!', 'Komma bei mich bei!', 'Hasse noch alle Latten am Zaun?', 'Dat kannze knicken.', 'Butter bei die Fische!', 'Da kriegse Plaque!', 'Ich glaub, et hackt!', 'Geh mich wech damit!', 'Ker, wat is dat schön hier!', 'Anne Castroper brennt noch Licht!', 'Einmal Mantaplatte, aber zackig!', 'Hol ma Bömskes vonne Bude!', 'Gemischte Tüte für ne Mark!', 'Steh nich rum wie Falschgeld!', 'Getz aber ma inne Pötte kommen!', 'Kumma, wat der da macht!', 'Da kannze nich meckern.', 'Hömma, bisse bekloppt?', 'Hasse Töne!', 'Du hass den Schuss nich gehört!', 'Nach Schicht erst ma n Pilsken.', 'Tu ma die Omma winken!', 'Samma, wo is Kalle?', 'Kalle is anne Bude.', 'Boah ey, glaubse dat?', 'Dat is mich Latte.', 'Ich hab Rücken.', 'Ich hab Füße.', 'Wat ne Plackerei!', 'Mach hinne, ich will nach Hause!', 'Nich lang schnacken, zupacken!', 'Der Trainer muss wech!', 'Früher war mehr Staub.', 'Sachma, hasse ma Feuer?', 'Dat ham wir immer schon so gemacht.', 'Schön is dat nich, aber meins.', 'Omma ihr klein Häusken is größer als dat hier.', 'Malochen, Pilsken, Bett. Läuft.', 'Tach auch!', 'Wie isset? Muss.', 'Muss, ne? Und selbs?'],
-  namen: ['Heinz', 'Uschi', 'Günni', 'Bärbel', 'Kalle', 'Moni', 'Detlef', 'Gabi', 'Manni', 'Jacqueline'],
+  namen: ['Heinz', 'Uschi', 'Günni', 'Bärbel', 'Jürgen', 'Moni', 'Detlef', 'Gabi', 'Manni', 'Jacqueline'],
   start: ['Glück auf, {name}!', 'Bochum, 1955. Du bist 15, hast Kohldampf und keinen Pfennig inne Tasche. Friedhelm von Protz, der Sohn vom Direktor, lacht dich am Werkstor aus: „Aus dir wird nie wat!“\n\nDat wollen wir doch mal sehen. Tipp auf den Schacht und hau rein!', 'Ran anne Maloche'],
   erbe: ['Glück auf, {name}!', '{alt} sitzt getz mit Bierchen im Schrebergarten auffem Mond. Du willst et selbst schaffen und fängst wieder ganz unten an. Dat Talent liegt aber inne Familie:\n\n**Alles bringt ab getz {bonus}-mal so viel.** Dat Lager darfste behalten.', 'Ran anne Maloche'],
   kapitel: [
@@ -46,6 +46,48 @@ window.TEXTE = {
       sprueche: ['Boah, is dat leicht hier.', 'Bochum, wir haben kein Problem.', 'Wo is hier die nächste Bude?', 'Kleiner Schritt, dicke Schicht.'],
       ereignis: [['Dat Mondgestein leuchtet lila.', 'Reinhauen!', 'Handschuhe an'], ['Ein Alien fragt nach ner Currywurst.', 'Geschäft machen!', 'Eine ausgeben']] }
   ],
+  // Aufgaben für Strecken: [Emoji, Name, Wirkung]
+  aufgaben: {
+    abbau: ['⛏️', 'Abbau', 'Mehr Kohle: +50 %'],
+    werkstatt: ['🔧', 'Werkstatt', 'Jeder Abbau direkt daneben bringt 50 % mehr'],
+    kantine: ['🍲', 'Kantine', 'Abbau, Werkstatt und Bahnhof direkt daneben wirken 50 % stärker'],
+    bahnhof: ['🛤️', 'Lorenbahnhof', 'Transport schafft 80 % mehr weg. Hilft bei Stau'],
+    buero: ['📋', 'Steigerbüro', 'Vorarbeiter direkt daneben sind doppelt so stark'],
+    nacht: ['🌙', 'Nachtschicht', 'Offline kommt 50 % mehr rein'],
+    taube: ['🕊️', 'Taubenschlag', 'Brieftauben kommen 60 % öfter']
+  },
+  // Vorarbeiter: [Emoji, Name, Wirkung auf Stufe 1, Spruch beim Finden]
+  leute: {
+    kalle: ['🧔', 'Kalle', 'Im Abbau: bringt doppelt so viel', 'Hömma, ich wollt eigentlich nur anne Bude. Aber wo ich schomma da bin …'],
+    jupp: ['👨‍🔧', 'Schrauber-Jupp', 'Inne Werkstatt: wirkt doppelt', 'Wat nich passt, wird passend gekloppt!'],
+    hilde: ['👵', 'Omma Hilde', 'Inne Kantine: wirkt doppelt', 'Kind, du bist ja nur Haut und Knochen! Setz dich, et gibt Frikadellen.'],
+    erna: ['👩‍✈️', 'Loren-Erna', 'Im Lorenbahnhof: wirkt doppelt', 'Alles einsteigen, Klappe halten, Abfahrt!'],
+    norbert: ['🦉', 'Nachteule Norbert', 'Egal wo: von 22 bis 6 Uhr +50 % auf alles', 'Tachsüber? Nä. Weck mich um zehn.'],
+    willi: ['🕊️', 'Tauben-Willi', 'Egal wo: Taubenbonus hält 15 Sek. länger', 'Meine Täubkes fliegen bis Wanne-Eickel und zurück!'],
+    gisela: ['🍀', 'Glücks-Gisela', 'Egal wo: mutige Entscheidungen klappen 10 % öfter', 'Ich hab im Leben noch nie verloren. Außer Heinz, im Kaufhaus.'],
+    murat: ['💪', 'Muckibuden-Murat', 'Egal wo: Tippen bringt dreimal so viel', 'Gib ma her dat Ding, ich mach dat eben!'],
+    siggi: ['🪙', 'Sparfuchs Siggi', 'Egal wo: Ausbauen wird fast 30 % billiger', 'Wat soll dat kosten? Da lachen ja die Tauben!'],
+    traudel: ['🔦', 'Tiefen-Traudel', 'Je tiefer, desto besser: +15 % auf alles pro Sohle', 'Hier oben is mir dat zu hell. Wo geht et runter?'],
+    egon: ['😤', 'Einzelgänger Egon', '+60 % auf alles, wenn kein Vorarbeiter direkt daneben steht', 'Lass mich in Ruhe. Dann läuft dat auch.'],
+    renate: ['🗣️', 'Quasselstrippe Renate', '+20 % auf alles für jeden Vorarbeiter direkt daneben', 'Hasse schon gehört, wat der Kalle wieder gemacht hat?']
+  },
+  // Wahl bei der Beförderung: [Emoji, Name, Wirkung]
+  wege: {
+    arme: ['💪', 'Dicke Arme', '+40 % auf alles'],
+    loren: ['🛒', 'Flotte Loren', 'Transport schafft doppelt so viel'],
+    kueche: ['🍲', 'Ommas Rezepte', 'Kantinen wirken 50 % stärker'],
+    meister: ['🔧', 'Meisterbrief', 'Werkstätten wirken 50 % stärker'],
+    floez: ['⛏️', 'Dickes Flöz', 'Abbau-Strecken bringen 50 % mehr'],
+    nacht: ['🌙', 'Nachtschwärmer', 'Offline kommt 75 % mehr rein'],
+    tauben: ['🕊️', 'Taubenvatter', 'Tauben kommen öfter und bringen mehr'],
+    zocker: ['🎲', 'Zocker', 'Mutige Entscheidungen bringen mehr Bonus'],
+    finger: ['👆', 'Schnelle Finger', 'Tippen bringt dreimal so viel'],
+    netz: ['🤝', 'Vitamin B', 'Alle Vorarbeiter 50 % stärker'],
+    frueh: ['🌅', 'Frühaufsteher', 'Jedes neue Kapitel startet mit 10 Leuten und Technik'],
+    vitamin: ['📣', 'Anwerber', 'Sofort 2 Vorarbeiter finden'],
+    lager: ['📦', 'Dicke Hose, dickes Lager', '3 Std. mehr Offline-Zeit'],
+    spar: ['🪙', 'Knauserig', 'Ausbauen 30 % billiger']
+  },
   gut: ['Volltreffer, hömma!', 'Ker, dat hat gescheppert!', 'Läuft bei dich!', 'Mein lieber Scholli!', 'Da lachse dich kaputt!'],
   schlecht: ['Dat war wohl nix.', 'Au Backe!', 'Da hasse den Salat.', 'Siehse, dat hasse getz davon!', 'Allet im Eimer!'],
   sicher: ['Sicher is sicher.', 'Kluget Köpfken.', 'Kannze nich meckern.', 'Immer sachte mit die Pferde.'],
