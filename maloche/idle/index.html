@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maloche">
+<meta name="theme-color" content="#1c1a22">
+<meta name="description" content="Maloche: Idle-Game aus dem Ruhrpott. Vom Lehrling anne Schaufel bis zum Mondkumpel.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Maloche</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <div class="geld"><b id="geld">0</b><span id="sek">Kohle</span></div>
+    <div class="rang"><b id="rang"></b><span id="wer"></span></div>
+  </header>
+  <section id="buehne">
+    <canvas id="szene" aria-label="Schacht im Querschnitt, antippen bringt Kohle"></canvas>
+    <div id="schilder"></div>
+    <div id="blase" hidden></div>
+    <div id="lage" hidden></div>
+    <div id="ereignis" hidden>
+      <p></p>
+      <div><button id="mutig"><b></b><span>50 : 50 · fetter Bonus oder Störung</span></button><button id="sicher"><b></b><span>Kleiner Bonus, garantiert</span></button></div>
+    </div>
+  </section>
+  <button id="hoch"><i></i><b></b><span></span></button>
+  <nav id="knoepfe" aria-label="Ausbauen"></nav>
+</main>
+<div id="karte" hidden role="dialog" aria-modal="true"><div><canvas width="280" height="240"></canvas><small></small><h1></h1><p></p><div id="wahl" hidden></div><button id="ok"></button></div></div>
+<div id="fenster" hidden role="dialog" aria-modal="true"><div><header><b></b><button id="zu">Fertig</button></header><h2>Wat soll hier hin?</h2><div id="aufgaben"></div><h2>Wer passt hier auf?</h2><p id="keiner">Noch kein Vorarbeiter da. Der erste kommt, wenn du 15 Leute hast.</p><div id="leute"></div></div></div>
+<script src="js/logik.js"></script>
+<script src="js/texte.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/spiel.js"></script>
+</body>
+</html>

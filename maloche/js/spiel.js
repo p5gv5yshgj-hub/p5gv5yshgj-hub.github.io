@@ -1,265 +1,132 @@
-// Verbindet Regeln, Texte und Bild. ?turbo in der Adresse = 60-faches Tempo mit eigenem Spielstand (zum Testen).
+// Bedienung und Speichern von „Pottblut“
 (function () {
-  const L = LOGIK, T = TEXTE, Z = SZENE, $ = s => document.querySelector(s);
-  const TURBO = /[?&]turbo/.test(location.search), TEMPO = TURBO ? 60 : 1;
-  const KEY = TURBO ? 'maloche_turbo_v1' : 'maloche_save_v1';
-  const gueltig = d => d && d.v === 1 && Array.isArray(d.n) && d.n.length === 3 && [d.c, d.gen, d.geld, d.verdient, d.lager, d.erbe, d.zeit, ...d.n].every(Number.isFinite) && d.c >= 0 && d.c < L.STUFEN.length && (d.bal !== 3 || (Array.isArray(d.raeume) && d.raeume.length >= 2 && d.raeume.length <= 8 && d.raeume.every(r => r && r.t in L.AB && Number.isFinite(r.b) && (r.v === null || r.v in T.leute)) && d.va && d.wege));
-  const lesen = k => { try { const d = JSON.parse(localStorage.getItem(k)); return gueltig(d) ? L.umrechnen(d) : null; } catch (e) { return null; } };
-  let S = Object.assign(L.neu(), lesen(KEY) || lesen(KEY + '_bak') || {});
-  const sichern = () => { S.zeit = Date.now(); try { const alt = localStorage.getItem(KEY); if (alt) localStorage.setItem(KEY + '_bak', alt); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const R = REGELN, B = BILD, $ = s => document.querySelector(s), KEY = 'pottblut_v1';
+  const el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
+  const lesen = k => { try { const d = JSON.parse(localStorage.getItem(k)); return d && d.v === 1 && d.ich && d.figs && Number.isFinite(d.jahr) ? d : null; } catch (e) { return null; } };
+  let S = lesen(KEY) || lesen(KEY + '_bak'), tab = 'leben', erg = null, vorher = null, wahl = [], meld = '', bild = null, sicher = false;
+  const sichern = () => { try { const a = localStorage.getItem(KEY); if (a) localStorage.setItem(KEY + '_bak', a); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const geldText = v => `${v < 0 ? '−' : ''}${Math.abs(Math.round(v)).toLocaleString('de-DE')} ${R.waehrung(S.jahr)}`;
+  const ichBild = () => ({ id: 'ich', name: S.ich.name, mann: S.ich.mann, alter: R.alter(S), haar: S.ich.haar, stoff: '#b8301f' });
+  const figBild = f => ({ id: f.rolle === 'kind' ? 'kind' : f.id, name: f.name, mann: f.mann, alter: Math.max(0, S.jahr - f.geb), haar: f.haar });
+  const inhalt = $('#inhalt'), knopf = (t, k, f, klein) => { const b = el('button', 'w ' + (k || ''), t); if (klein) b.append(el('small', '', klein)); b.onclick = f; return b; };
+  const chips = l => { const d = el('div', 'chips'); l.forEach(x => d.append(el('span', x.gut === null ? 'n' : x.gut ? 'gut' : 'mies', x.t))); return d; };
 
-  const EIN = ['Mio', 'Mrd', 'Bio', 'Brd', 'Trio', 'Trd', 'Quadrio', 'Quadrd', 'Quintio', 'Quintrd', 'Sextio', 'Sextrd', 'Septio', 'Septrd', 'Oktio', 'Oktrd', 'Nonio', 'Nonrd', 'Dezio', 'Dezrd', 'Undezio', 'Undezrd', 'Dodezio', 'Dodezrd'];
-  function zahl(v) {
-    if (v < 1e6) return v < 10 && v % 1 > .05 ? v.toFixed(1).replace('.', ',') : Math.floor(v + 1e-9).toLocaleString('de-DE');
-    let e = Math.floor(Math.log10(v) / 3 + 1e-9); if (e - 2 >= EIN.length) return v.toExponential(2).replace('.', ',').replace('e+', ' · 10^');
-    const m = v / 1000 ** e, st = m >= 100 ? 0 : m >= 10 ? 1 : 2, f = 10 ** st;
-    return (Math.floor(m * f + 1e-6) / f).toFixed(st).replace('.', ',') + ' ' + EIN[e - 2];
+  function buehne(b, jahr) { const d = el('div', 'bild'), c = el('canvas'); c.setAttribute('aria-hidden', 'true'); d.append(c); if (jahr) d.append(el('div', 'jahr', String(S.jahr))); bild = { c, b }; return d; }
+  const laut = !matchMedia('(prefers-reduced-motion: reduce)').matches; let zuletzt = 0;
+  (function takt(t) { requestAnimationFrame(takt); if (!bild || document.hidden || t - zuletzt < 60 || !bild.c.isConnected || (!laut && bild.fertig)) return; zuletzt = t || 0; B.malen(bild.c, bild.b, laut ? (t || 0) / 1000 : 1); bild.fertig = 1; })(0);
+
+  function kopfzeile() {
+    const da = S && S.phase !== 'tod'; $('#kopf').hidden = $('#tabs').hidden = !da; if (!da) return;
+    B.kopf($('#ichbild'), ichBild()); $('#wer b').textContent = `${S.ich.name} ${S.ich.nach}`; const a = R.alter(S);
+    $('#wer span').textContent = `${a} ${a === 1 ? 'Jahr' : 'Jahre'} · ${S.job ? R.titel(S) : S.f.rente !== undefined ? 'Rente' : a < 6 ? 'Klein, aber laut' : a < 14 || (a < 19 && S.f.gymnasium !== undefined) ? 'Schulkind' : 'Ohne Arbeit'}`;
+    const g = $('#geld'); g.textContent = geldText(S.geld); g.className = S.geld < 0 ? 'minus' : '';
+    for (const [i, v] of [['#ge', S.ich.gesund], ['#gl', S.ich.gluck]]) { $(i).style.setProperty('--w', v + '%'); $(i).style.setProperty('--f', v > 55 ? '#58c08a' : v > 28 ? '#ffc629' : '#ff6b52'); }
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('an', b.dataset.t === tab));
   }
-  const dauer = s => s < 90 ? Math.ceil(s) + ' Sek.' : s < 5400 ? Math.round(s / 60) + ' Min.' : s < 172800 ? (s / 3600).toFixed(1).replace('.', ',') + ' Std.' : Math.round(s / 86400) + ' Tage';
-  const wahl = a => a[Math.floor(Math.random() * a.length)];
-  const name = g => T.namen[g % T.namen.length];
-  const nachtUm = t => { const h = new Date(t).getHours(); return h >= 22 || h < 6 ? 1 : 0; }, nacht = () => nachtUm(Date.now());
-  const kap = () => T.kapitel[S.c];
-  const text = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  function zeigen(oben = true) { inhalt.textContent = ''; bild = null; kopfzeile(); if (!S) startbild(); else if (S.phase === 'tod' && !erg) tod(); else ({ leben, leute, arbeit, chronik })[tab](); if (oben) inhalt.scrollTop = 0; }
 
-  let stauPause = 0, doppelt = 0, kaputt = 0, naechsteTaube = 35, naechstesEreignis = 100, naechsterSpruch = 6, blaseZeit = 0, meldung = 0, oben = 0;
-  const faktor = () => (doppelt > 0 ? L.W(S).taubeMal : 1) * (kaputt > 0 ? .5 : 1);
-  const einkommen = () => L.proSek(S, S.n, nacht()) * faktor();
-  const minBonus = () => L.STUFEN[S.c].s * L.bonus(S) * 15;
-
-  // Karte (Start, Beförderung, Rückkehr)
-  let weiter = null;
-  function karte(klein, titel, inhalt, knopf, dann, k = S.c, gold) {
-    const c = $('#karte canvas'), x = c.getContext('2d'), f = Z.K[k];
-    const g = x.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, f.h[0]); g.addColorStop(1, f.h[1]); x.fillStyle = g; x.fillRect(0, 0, 280, 240);
-    x.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6; x.beginPath(); x.moveTo(140, 130); x.arc(140, 130, 240, w, w + .26); x.fill(); }
-    x.fillStyle = f.e; x.fillRect(0, 184, 280, 60); Z.kumpel(x, 132, 188, 2.9, 1, 1.2, k, false, gold ? '#ffd84a' : null);
-    text($('#karte small'), klein); text($('#karte h1'), titel); text($('#ok'), knopf);
-    const p = $('#karte p'); p.textContent = ''; inhalt.split('**').forEach((t, i) => { const e = document.createElement(i % 2 ? 'strong' : 'span'); e.textContent = t; p.append(e); });
-    weiter = dann || (() => {}); $('#karte').hidden = false; $('#wahl').hidden = true; $('#ok').hidden = false; $('#ok').focus({ preventScroll: true });
-  }
-  $('#ok').onclick = () => { $('#karte').hidden = true; const w = weiter; weiter = null; w && w(); sichern(); if (!offen()) naechsteWahl(); };
-  const offen = () => !$('#karte').hidden || !$('#fenster').hidden;
-
-  // Baustein für Auswahllisten
-  function eintrag([em, name, wirkung], extra, minus) {
-    const b = document.createElement('button'); b.className = 'w'; const teil = (t, x) => { const e = document.createElement(t); e.textContent = x; b.append(e); return e; };
-    teil('u', em); teil('b', name); if (extra) teil('em', extra).className = minus ? 'minus' : ''; teil('span', wirkung); return b;
+  // ---- Start ----
+  function startbild() {
+    let mann = Math.random() < .5; const d = el('div'); d.id = 'start';
+    d.append(buehne({ ort: 'siedlung', jahr: 1890, haus: 0, leute: [{ id: 'omma', name: 'a', mann: false, alter: 58, haar: 1 }, { id: 'vater', name: 'b', mann: true, alter: 30, haar: 0 }, { id: 'mutter', name: 'c', mann: false, alter: 26, haar: 2 }, { id: 'kind', name: 'd', mann: true, alter: 7, haar: 2, stimmung: 'froh' }] }), el('h1', '', 'Pottblut'), el('p', '', 'Bochum, 1890. Eine Familie, viele Generationen. Und du entscheidest.'));
+    const f = el('form'), z = el('div', 'zwei'), jm = [el('button', 'w', 'Junge'), el('button', 'w', 'Mädken')]; jm.forEach((b, i) => { b.type = 'button'; b.onclick = () => { mann = !i; vor.value = R.name(mann, 1890); an(); }; z.append(b); }); const an = () => jm.forEach((b, i) => b.classList.toggle('an', mann === !i));
+    const feld = (t, v) => { const l = el('label', '', t), i = el('input'); i.value = v; i.maxLength = 16; i.autocomplete = 'off'; i.id = t; l.append(i); f.append(l); return i; }; f.append(z);
+    const vor = feld('Vorname', R.name(mann, 1890)), nach = feld('Familienname', R.NACH[Math.floor(Math.random() * R.NACH.length)]); an();
+    const los = el('button', 'w los', 'Auf die Welt kommen'); los.type = 'submit'; f.append(los);
+    const putz = (s, e) => s.replace(/[^\p{L} .'-]/gu, '').trim() || e;
+    f.onsubmit = e => { e.preventDefault(); S = R.neuesSpiel({ mann, vorname: putz(vor.value, R.name(mann, 1890)), nach: putz(nach.value, 'Schimanek') }); tab = 'leben'; erg = null; sichern(); document.activeElement.blur(); zeigen(); };
+    d.append(f); inhalt.append(d);
   }
 
-  // Beförderung: einer von drei Dauerboni
-  function wahlZeigen() {
-    const w = $('#wahl'); w.textContent = '';
-    for (const k of L.angebot(S)) {
-      const b = eintrag(T.wege[k]); w.append(b);
-      b.onclick = () => {
-        if (!L.waehlen(S, k)) return; $('#karte').hidden = true; weiter = null; melden(T.wege[k][1] + '!');
-        const neue = k === 'vitamin' ? [L.finden(S), L.finden(S)] : [];
-        if (k === 'frueh') { S.n = S.n.map((n, i) => Math.max(n, [10, 5, 8][i])); }
-        sichern(); zeigen(); gefunden(neue, naechsteWahl);
-      };
-    }
-    w.hidden = false; $('#ok').hidden = true;
+  // ---- Leben ----
+  const WERTN = { klug: 'Klugheit', kraft: 'Kraft', charme: 'Charme', mut: 'Mut' }, wieGut = p => p > .72 ? 'sehr gute Chance' : p > .55 ? 'gute Chance' : p > .4 ? 'kann klappen' : p > .2 ? 'riskant' : 'sehr riskant';
+  function leben() {
+    if (erg) return ergebnis();
+    if (S.phase === 'szene') { const z = R.szene(S); if (z) return szene(z); S.phase = R.alter(S) >= 6 ? 'zeit' : 'jahr'; }
+    if (S.phase === 'zeit') return zeit(); weiter(true);
   }
-  function naechsteWahl() { if (S.offen > 0) { karte('Beförderung', 'Such dir wat aus!', 'Der Bonus gilt bis zur Rente.' + (S.offen > 1 ? ` Du hast noch ${S.offen} gut.` : ''), ''); wahlZeigen(); } }
-
-  // Vorarbeiter tauchen auf
-  function gefunden(liste, dann) {
-    const v = liste.shift(); if (!v) { if (liste.length) gefunden(liste, dann); else dann && dann(); return; }
-    const [em, n, w, sp] = T.leute[v], st = S.va[v];
-    karte(st > 1 ? `Vorarbeiter jetz Stufe ${st}`.replace('jetz', 'getz') : 'Neuer Vorarbeiter!', `${em} ${n}`, `„${sp}“\n\n**${w}**` + (st > 1 ? `\nWirkt getz ${(100 * (st + 1) / 2).toLocaleString('de-DE')} % so stark wie am Anfang.` : '\n\nTipp auf dat Schild vonner Strecke und setz da wen hin.'), 'Komm rein!', () => gefunden(liste, dann), S.c, true);
+  function weiter(still) { R.jahrBeginnen(S); wahl = []; vorher = null; sichern(); zeigen(); }
+  const leuteBilder = (z, st) => [{ ...ichBild(), stimmung: st }].concat(z.wer.map(w => ({ ...figBild(S.figs[w]), stimmung: st })));
+  function szene(z) {
+    const d = el('div', z.ernst ? 'ernst' : ''); d.append(buehne({ ort: z.ort, jahr: S.jahr, ernst: z.ernst, haus: S.haus, dinge: S.dinge, leute: leuteBilder(z) }, true));
+    const t = el('div', 'text'); t.append(el('p', '', z.text)); const k = el('div', 'knoepfe');
+    z.antw.forEach(a => k.append(knopf(a.t, '', () => {
+      vorher = JSON.stringify(S); const vorBild = bild.b, r = R.antworten(S, a.i); erg = { ...r, ernst: z.ernst, wahl: a.t, bild: { ...vorBild, leute: vorBild.leute.map(m => ({ ...m, stimmung: z.ernst ? 'ernst' : r.gut === false ? 'normal' : 'froh' })) } }; sichern(); zeigen();
+    }, a.chance ? (a.chance.wert ? `${WERTN[a.chance.wert]}: ` : 'Glück: ') + wieGut(a.chance.p) : '')));
+    d.append(t, k); inhalt.append(d);
   }
-
-  // Fenster einer Strecke
-  let strecke = -1;
-  function fenster(i) {
-    strecke = i; const r = S.raeume[i], jetzt = L.proSek(L.probe(S, i, { t: r.t })), f = $('#fenster');
-    const heute = L.W(L.probe(S, i, { t: r.t }));
-    const diff = was => { const P = L.probe(S, i, was), w = L.W(P), d = (L.proSek(P) / jetzt - 1) * 100;
-      if (Math.abs(d) < .5) for (const [k, n] of [['prod', 'Abbau'], ['trans', 'Transport']]) { const q = Math.round((w[k] / heute[k] - 1) * 100); if (q) return [`${q > 0 ? '+' : '−'}${Math.abs(q)} % ${n}`, q < 0]; }
-      return !isFinite(d) || Math.abs(d) < .5 ? ['', false] : [`${d > 0 ? '+' : '−'}${Math.abs(d) < 1000 ? Math.round(Math.abs(d)) : zahl(Math.abs(d))} % Kohle`, d < 0]; };
-    text(f.querySelector('header b'), `Strecke ${i + 1}, ${((i >> 1) + 1) * 200} m`);
-    const a = $('#aufgaben'); a.textContent = '';
-    for (const [k, d] of Object.entries(T.aufgaben)) {
-      if (L.AB[k] > L.hoechstes(S)) continue;
-      const an = r.t === k, b = eintrag(d, ...(an ? [r.b > 0 ? `Umbau ${dauer(r.b / TEMPO)}` : 'Läuft'] : diff({ t: k }))); b.classList.toggle('an', an); a.append(b);
-      b.onclick = () => { if (L.einrichten(S, i, k)) { melden(`${d[1]} is in 2 Min. fertig`); sichern(); fenster(i); } };
-    }
-    if (L.hoechstes(S) < 4) { const p = document.createElement('p'); p.textContent = 'Neue Aufgaben kommen mit den nächsten Beförderungen.'; a.append(p); }
-    const l = $('#leute'); l.textContent = ''; const da = L.VORARBEITER.filter(v => S.va[v]); $('#keiner').hidden = da.length > 0;
-    da.sort((x, y) => (r.v === y) - (r.v === x));
-    for (const v of da) {
-      const an = r.v === v, wo = S.raeume.findIndex(q => q.v === v), d = T.leute[v];
-      const [t, m] = an ? ['Is hier'] : diff({ v });
-      const b = eintrag([d[0], d[1] + (S.va[v] > 1 ? ` · Stufe ${S.va[v]}` : ''), d[2] + (!an && wo >= 0 ? ` (steht grad in Strecke ${wo + 1})` : '')], t, m); b.classList.toggle('an', an); l.append(b);
-      b.onclick = () => { L.einsetzen(S, i, v); sichern(); fenster(i); };
-    }
-    if (f.hidden) { f.hidden = false; f.firstElementChild.scrollTop = 0; }
-    zeigen();
+  function ergebnis() {
+    const d = el('div', erg.ernst ? 'ernst' : ''); d.append(buehne(erg.bild, true)); const t = el('div', 'text'); t.append(el('p', 'gewaehlt', erg.wahl), el('p', '', erg.text), chips(erg.zeig)); const k = el('div', 'knoepfe');
+    k.append(knopf('Weiter', 'los', () => { erg = null; vorher = null; if (S.phase === 'jahr') weiter(); else zeigen(); }));
+    if (vorher && JSON.parse(vorher).omma > 0) k.append(knopf('„Omma erzählt dat anders“', 'omma', () => { S = JSON.parse(vorher); S.omma = 0; vorher = null; erg = null; sichern(); zeigen(); }, 'Einmal pro Leben: diese Entscheidung nochma treffen'));
+    d.append(t, k); inhalt.append(d);
   }
-  const zu = () => { $('#fenster').hidden = true; strecke = -1; if (S.erklaert < 2) S.erklaert = 2; sichern(); };
-  $('#zu').onclick = zu; $('#fenster').addEventListener('click', e => { if (e.target.id === 'fenster') zu(); });
-
-  // Schilder an den Strecken
-  const schilder = $('#schilder');
-  function schilderZeigen() {
-    const orte = S.n[0] > 0 && (S.raeume.length > 2 || S.erklaert) ? Z.orte() : [], w = L.W(S), frei = L.VORARBEITER.some(v => S.va[v] && !S.raeume.some(r => r.v === v));
-    while (schilder.children.length > orte.length) schilder.lastChild.remove();
-    while (schilder.children.length < orte.length) { const b = document.createElement('button'), i = schilder.children.length; b.append(document.createElement('span'), document.createElement('b')); b.onclick = () => { if (!offen()) fenster(i); }; schilder.append(b); }
-    orte.forEach(([x, y], i) => {
-      const b = schilder.children[i], r = S.raeume[i], bau = r.b > 0;
-      b.className = bau ? 'bau' : S.erklaert < 2 ? 'neu' : ''; b.style.top = y + 'px'; if (i & 1) b.style.left = x + 'px'; else b.style.right = Z.breite() - x + 'px';
-      b.setAttribute('aria-label', `Strecke ${i + 1}: ${T.aufgaben[r.t][1]}, einrichten`);
-      text(b.children[0], T.aufgaben[r.t][0] + (r.v ? T.leute[r.v][0] : ''));
-      text(b.children[1], bau ? dauer(r.b / TEMPO).replace(' Sek.', ' s').replace(' Min.', ' min') : r.t === 'buero' ? '×2' : `+${Math.round(w.raum[i] * 100)} %` ); b.classList.toggle('frei', !r.v && frei);
-    });
+  function zeit() {
+    const fam = [ichBild()].concat(['partner'].filter(i => R.lebt(S, i)).map(i => figBild(S.figs[i])), R.kinder(S).filter(k => k.lebt && S.jahr - k.geb < 19).slice(0, 3).map(figBild)); if (fam.length === 1) for (const i of R.alter(S) < 18 ? ['mutter', 'vater', 'freund'] : ['freund']) if (R.lebt(S, i)) fam.push(figBild(S.figs[i]));
+    const d = el('div'); d.append(buehne({ ort: 'siedlung', jahr: S.jahr, haus: S.haus, dinge: S.dinge, leute: fam.map(m => ({ ...m, stimmung: S.ich.gluck > 60 ? 'froh' : 'normal' })) }, true));
+    const t = el('div', 'text'); d.append(t);
+    if (S.zeitErg) { S.zeitErg.forEach(z => { t.append(el('p', '', `${z.em} ${z.text}`), chips(z.zeig.slice(0, 5))); }); const k = el('div', 'knoepfe'); k.append(knopf(`Weiter ins Jahr ${S.jahr + 1}`, 'los', () => { delete S.zeitErg; S.phase = 'jahr'; weiter(); })); d.append(k); inhalt.append(d); return; }
+    const liste = R.zeitListe(S), noetig = Math.min(2, liste.length); t.append(el('p', '', noetig === 2 ? `Wofür nimmst du dir ${S.jahr} Zeit? Such dir zwei Sachen aus.` : 'Dat Jahr geht zu Ende.'));
+    const z = el('div', 'zeit'), k = el('div', 'knoepfe'), los = knopf('So machen wir dat', 'los', () => { S.zeitErg = R.zeitNutzen(S, wahl); S.phase = 'zeit'; wahl = []; sichern(); zeigen(); }); wahl = wahl.filter(w => liste.some(l => l.k === w));
+    const an = () => { [...z.children].forEach((b, i) => { b.classList.toggle('an', wahl.includes(liste[i].k)); b.setAttribute('aria-pressed', wahl.includes(liste[i].k)); }); los.disabled = wahl.length < noetig; };
+    liste.forEach(l => { const b = el('button', 'w'); b.append(el('u', '', l.em), el('span', '', l.n)); b.onclick = () => { if (wahl.includes(l.k)) wahl = wahl.filter(w => w !== l.k); else { wahl.push(l.k); if (wahl.length > 2) wahl.shift(); } an(); }; z.append(b); });
+    k.append(los); d.append(z, k); an(); inhalt.append(d);
   }
 
-  function begruessen() {
-    const t = S.gen ? T.erbe : T.start, w = { name: name(S.gen), alt: name(S.gen + 9), bonus: zahl(L.bonus(S)) };
-    const f = s => s.replace(/\{(\w+)\}/g, (_, k) => w[k]);
-    karte(S.gen ? `Generation ${S.gen + 1}` : 'Maloche', f(t[0]), f(t[1]), t[2], () => { S.intro = 2; });
+  // ---- Leute ----
+  const ROLLE = { vater: 'Vatter', mutter: 'Mutter', omma: 'Omma', g1: 'Geschwister', g2: 'Geschwister', g3: 'Geschwister', freund: 'Bester Freund', rivale: 'Rivale', nachbar: 'Nachbar', lehrer: 'Lehrer', ruth: 'Freundin aus dem Laden', rosenbaum: 'Ladenbesitzer', partner: 'Dein Herzblatt' };
+  const rolle = f => f.rolle === 'kind' ? (f.mann ? 'Sohn' : 'Tochter') : f.id === 'partner' && S.f.verheiratet !== undefined ? (f.mann ? 'Ehemann' : 'Ehefrau') : /^g\d/.test(f.id) ? (f.mann ? 'Bruder' : 'Schwester') : ROLLE[f.id];
+  const kennt = f => R.alter(S) >= 5 || ['vater', 'mutter', 'omma', 'g1', 'g2', 'g3'].includes(f.id);
+  function leute() {
+    const s = el('div', 'seite'); s.append(el('h1', '', 'Deine Leute')); if (meld) { s.append(el('div', 'meld', meld)); meld = ''; }
+    const klein = R.alter(S) < 6, rest = 2 - (S.leute || 0); s.append(el('p', '', klein ? 'Du bist noch zu klein, um wat zu unternehmen.' : rest ? `Dieses Jahr kannst du noch ${rest === 2 ? 'zweimal' : 'einmal'} wat mit jemandem machen.` : 'Für dieses Jahr is dat Pensum voll. Nächstes Jahr wieder.'));
+    const ord = ['partner', 'kind', 'freund', 'vater', 'mutter', 'omma', 'g1', 'g2', 'g3', 'ruth', 'rosenbaum', 'rivale', 'nachbar', 'lehrer'], platz = f => { const i = ord.indexOf(f.rolle === 'kind' ? 'kind' : f.id); return i < 0 ? 99 : i; };
+    Object.values(S.figs).filter(f => R.lebt(S, f.id) && platz(f) < 99 && kennt(f) && f.geb <= S.jahr && !(f.id === 'lehrer' && R.alter(S) > 25)).sort((a, b) => platz(a) - platz(b)).forEach(f => {
+      const m = el('div', 'mensch'), c = el('canvas'), t = el('div'), h = el('i', 'herz'); h.style.cssText = `display:block;background:linear-gradient(to right,${f.bez > 55 ? '#2f9a6a' : f.bez > 30 ? '#e0a21c' : '#c8402c'} ${f.bez}%,#e4d2b0 ${f.bez}%)`; t.append(el('b', '', f.name), el('br'), el('span', '', `${rolle(f)}, ${S.jahr - f.geb}${f.job ? ' · ' + R.JOBS[f.job].st[f.stufe][f.mann ? 0 : 1] : ''}${(f.enkel || []).length ? ` · ${f.enkel.length} ${f.enkel.length === 1 ? 'Kind' : 'Kinder'}` : ''}`), h); m.append(c, t);
+      f.erinn.slice(-2).forEach(e => m.append(el('q', '', `💭 ${R.ERINN[e.k]} (${e.j})`)));
+      if (!klein) { const w = el('div', 'tut'), tu = (n, a) => { const b = el('button', '', n); b.disabled = !rest; b.onclick = () => { meld = R.mitPerson(S, f.id, a) || ''; sichern(); zeigen(); }; w.append(b); }; tu('Zeit verbringen', 'zeit'); tu(`Schenken (${geldText(8 * R.fak(S.jahr))})`, 'geschenk'); if (f.bez < 45) tu('Aussprechen', 'aussprechen'); m.append(w); }
+      s.append(m); requestAnimationFrame(() => B.kopf(c, figBild(f)));
+    }); inhalt.append(s);
   }
 
-  // Abwesenheit
-  function nachholen() {
-    const weg = Math.max(0, (Date.now() - S.zeit) / 1000) * TEMPO, max = L.stunden(S) * 3600, zeit = Math.min(weg, max);
-    S.zeit = Date.now();
-    const start = Date.now() - weg * 1000 / TEMPO; let nz = 0; for (let i = 0; i < 48; i++) nz += nachtUm(start + zeit * 1000 / TEMPO * (i + .5) / 48);
-    const plus = L.proSek(S, S.n, nz / 48) * zeit * (weg >= 60 * TEMPO ? L.W(S).offline : 1);
-    L.zeitLaeuft(S, weg);
-    if (!(plus > 0)) return;
-    L.gewinn(S, plus);
-    if (weg >= 60 * TEMPO && !offen()) karte('Du warst ' + dauer(weg) + ' weg', '+' + zahl(plus) + ' Kohle',
-      weg > max ? `Deine Leute ham ${dauer(max)} malocht, dann war dat Lager voll. Bau „${kap().knopf[3][1]}“ aus, dann geht da mehr.` : 'Deine Leute ham einfach weitermalocht. Stark, oder?', 'Einsacken');
+  // ---- Arbeit, Haus, Sachen ----
+  function arbeit() {
+    const s = el('div', 'seite'), a = R.alter(S); s.append(el('h1', '', 'Hab und Gut')); if (meld) { s.append(el('div', 'meld', meld)); meld = ''; }
+    s.append(el('h2', '', 'Du')); const w = el('div', 'werte'); for (const k in WERTN) { const d = el('div', '', WERTN[k]), i = el('i'); i.style.setProperty('--w', S.ich[k] + '%'); d.append(i); w.append(d); } s.append(w); const ruf = S.ruf > 50 ? 'Dat Viertel zieht den Hut.' : S.ruf > 15 ? 'Man grüßt dich gern.' : S.ruf > -15 ? 'Du bist einer von vielen.' : S.ruf > -40 ? 'Hinter deinem Rücken wird geredet.' : 'Wenn du kommst, wird et still.'; const rp = el('p', '', 'Dein Ruf: ' + (S.ich.mann ? ruf : ruf.replace('einer von', 'eine von'))); rp.style.marginTop = '12px'; s.append(rp);
+    s.append(el('h2', '', 'Arbeit')); const zeile = (em, n, k, e, f, aus) => { const b = el(f ? 'button' : 'div', 'reihe'), t = el('div', '', n); if (k) t.append(el('small', '', k)); b.append(el('u', '', em), t); if (e) b.append(el('em', '', e)); if (f) { b.onclick = f; b.disabled = !!aus; } s.append(b); };
+    if (S.job) { zeile(R.JOBS[S.job].em, R.titel(S), `Ansehen im Beruf`, geldText(R.lohn(S) * R.fak(S.jahr)) + '/Jahr'); const l = el('i', 'leiste'); l.style.setProperty('--w', S.lei + '%'); s.append(l);
+      if (R.kannAufsteigen(S)) zeile('📈', 'Nach Beförderung fragen', S.gefragt ? 'Dieses Jahr schon gefragt' : S.lei > 70 ? 'Deine Karten sind gut' : S.lei > 45 ? 'Könnte klappen' : 'Häng dich erst ma rein', '', () => { const r = R.befoerderungFragen(S); meld = r ? `Et hat geklappt! Du bist getz ${R.titel(S)}.` : '„Nächstes Jahr vielleicht“, sagt der Chef. Dat hat er letztes Jahr auch gesagt.'; sichern(); zeigen(); }, S.gefragt); else if (R.JOBS[S.job].sperre && S.stufe === R.JOBS[S.job].sperre[0] - 1) s.append(el('p', '', 'Für den nächsten Posten brauchst du die Bergschule. Klugheit hilft.')); }
+    else s.append(el('p', '', a < 14 ? 'Erst ma groß werden.' : S.f.rente !== undefined ? 'Verdient is verdient. Du kriegst Rente.' : 'Grad keine Arbeit. Schau dich um.'));
+    const l = a >= 14 && S.f.rente === undefined && a < 66 && !(a < 18 && S.f.gymnasium !== undefined) ? R.wechselListe(S) : []; if (l.length) { const d = el('details'); d.append(el('summary', '', S.job ? 'Wat anderes anfangen' : 'Arbeit suchen')); l.forEach(x => { const b = el('button', 'reihe'), t = el('div', '', x.n); t.append(el('small', '', R.JOBS[x.k].n)); b.append(el('u', '', x.em), t, el('em', '', geldText(x.lohn))); b.disabled = !!S.gefragt; b.onclick = () => { if (R.wechseln(S, x.k)) meld = `Neuer Anfang: ${R.titel(S)}!`; sichern(); zeigen(); }; d.append(b); }); s.append(d); }
+    s.append(el('h2', '', 'Zuhause')); zeile('🏠', R.HAEUSER[S.haus][0], a < 18 ? 'Bei deinen Eltern' : ''); const hp = R.hausPreis(S); if (hp && a >= 18) zeile('🔑', 'Umziehen: ' + R.HAEUSER[S.haus + 1][0], S.geld < hp ? 'Da musst du noch für sparen' : 'Dat Geld reicht!', geldText(hp), () => { if (R.hausKaufen(S)) meld = `Willkommen zu Hause: ${R.HAEUSER[S.haus][0]}!`; sichern(); zeigen(); }, S.geld < hp);
+    if (a >= 14) { s.append(el('h2', '', 'Sich wat gönnen')); R.dingListe(S).forEach(x => zeile(x.em, x.n, '', geldText(x.p), () => { const r = R.dingKaufen(S, x.k); if (r) meld = `${x.n}: ${r.map(y => y.t).join(', ')}`; sichern(); zeigen(); }, S.geld < x.p)); if (S.dinge.length) s.append(el('p', '', 'Dat hast du schon: ' + S.dinge.map(k => R.DINGE[k][0] + ' ' + R.DINGE[k][1]).join(', '))); }
+    inhalt.append(s);
   }
 
-  // Knöpfe
-  const nav = $('#knoepfe'), K = [];
-  for (let i = 0; i < 4; i++) {
-    const b = document.createElement('button'); b.className = 'k'; b.innerHTML = '<u></u><b></b><span></span><em></em><i></i>'; nav.append(b);
-    K.push({ b, u: b.children[0], n: b.children[1], s: b.children[2], p: b.children[3], m: b.children[4] });
-    let halt = 0;
-    const kauf = () => {
-      if (offen()) return false;
-      const vor = i < 3 ? L.meilen(S.n[i]) : 0; if (!L.kaufen(S, i)) return false;
-      if (i < 3 && L.meilen(S.n[i]) > vor) melden(`Stufe ${S.n[i]}: ${kap().knopf[i][1]} ×${i === 2 ? 4 : 2}!`);
-      zeigen(); return true;
-    };
-    const stopp = () => { clearTimeout(halt); halt = 0; };
-    const serie = () => { halt = kauf() ? setTimeout(serie, 85) : 0; };
-    b.addEventListener('pointerdown', e => { if (e.button) return; stopp(); if (kauf()) halt = setTimeout(serie, 380); });
-    for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, stopp);
-    b.addEventListener('click', e => { if (e.detail === 0) kauf(); });
+  // ---- Familie ----
+  const chronZeile = c => { const z = el('div', 'zeile' + (c.tod ? ' tod' : '') + (c.gold ? ' gold' : '')); z.append(el('b', '', String(c.j)), el('span', '', c.t)); return z; };
+  function chronik() {
+    const s = el('div', 'seite'); s.append(el('h1', '', `Familie ${S.ich.nach}`), el('p', '', `Generation ${S.gen + 1}. ${S.omma ? 'Omma kann noch einmal wat anders erzählen.' : 'Omma hat für dieses Leben schon wat anders erzählt.'}`));
+    const kids = R.erben(JSON.parse(JSON.stringify(S))).filter(k => k.id !== 'erbe' && k.alter >= 6);
+    if (kids.length && !erg && S.phase !== 'tod') { const d = el('details'); d.append(el('summary', '', 'Ab hier als dein Kind weiterspielen'), el('p', '', 'Du bleibst als Elternteil dabei, aber die Entscheidungen trifft ab getz die nächste Generation. Dat geht nich zurück.')); kids.forEach(k => d.append(erbeKnopf(k, true))); s.append(d); }
+    s.append(el('h2', '', 'Dein Leben bis hierher')); S.chron.slice().reverse().forEach(c => s.append(chronZeile(c)));
+    if (S.ahnen.length) { s.append(el('h2', '', 'Eure Ahnen')); S.ahnen.slice().reverse().forEach(a => { const d = el('details'), u = el('summary', '', `${a.name} (${a.geb}–${a.tod || '…'})`); u.append(el('small', '', `${a.titel}${a.beruf ? ' · ' + a.beruf : ''}`)); d.append(u); a.chron.forEach(c => d.append(chronZeile(c))); s.append(d); }); }
+    s.append(el('h2', '', 'Sonstiges')); s.append(knopf(sicher ? 'Wirklich? Die ganze Familie wird gelöscht' : 'Ganz neue Familie anfangen', sicher ? 'los' : '', () => { if (!sicher) { sicher = true; zeigen(false); return; } sicher = false; S = null; erg = null; tab = 'leben'; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_bak'); } catch (e) {} zeigen(); }));
+    const p = el('p'), a = el('a', '', 'Zum alten Idle-Game „Maloche“'); a.href = 'idle/'; p.append(a); p.style.marginTop = '16px'; s.append(p); inhalt.append(s);
   }
-  addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('gesturestart', e => e.preventDefault());
+  const erbeKnopf = (k, lebend) => knopf(`${k.name}, ${k.alter}`, '', () => { S = R.weiterAls(S, k.id, lebend); erg = null; vorher = null; wahl = []; tab = 'leben'; sichern(); zeigen(); }, `${k.beruf} · ${k.art}`);
 
-  function melden(t, mies) { const l = $('#lage'); l.className = mies ? 'mies' : ''; l.textContent = t; l.hidden = false; meldung = 2.4; }
-
-  $('#hoch').onclick = () => {
-    if (offen()) return;
-    if (!L.bereit(S)) { sagen('Erst ma malochen, dann befördern!'); return; }
-    ereignisWeg(); doppelt = kaputt = 0;
-    if (S.c === L.STUFEN.length - 1) {
-      const f = s => s.replace('{name}', name(S.gen)).replace('{neu}', name(S.gen + 1));
-      karte('Et is geschafft', f(T.rente[0]), f(T.rente[1]), T.rente[2], () => { L.befoerdern(S, nacht()); buehne(); begruessen(); });
-      return;
-    }
-    L.befoerdern(S, nacht()); L.angebot(S); buehne(); zeigen(); sichern();
-    const k = kap(); karte('Befördert: ' + k.rang, k.titel, k.text + '\n\n**Such dir wat aus. Dat bleibt bis zur Rente:**', ''); wahlZeigen();
-  };
-
-  // Tippen auf den Schacht
-  $('#szene').addEventListener('pointerdown', e => {
-    if (offen()) return;
-    const r = e.currentTarget.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top;
-    if (Z.taubeTreffer(a, b)) { const w = L.W(S); doppelt = w.taubeZeit; melden(`Brieftaube! ${Math.round(doppelt)} Sek. Kohle ×${w.taubeMal}`); return; }
-    const g = L.tipp(S, nacht()) * faktor(); L.gewinn(S, g); Z.ruck(); Z.splitter(a, b, 5); Z.zahl(a, b - 12, '+' + zahl(g));
-  });
-
-  // Ereignisse
-  let er = null;
-  function ereignis() { er = wahl(kap().ereignis); const e = $('#ereignis'); text(e.querySelector('p'), er[0]); text($('#mutig b'), er[1]); text($('#sicher b'), er[2]); text($('#mutig span'), `Klappt zu ${Math.round(L.W(S).chance * 100)} % · sonst Störung`); $('#blase').hidden = true; e.hidden = false; }
-  function ereignisWeg() { er = null; $('#ereignis').hidden = true; naechstesEreignis = 130 + Math.random() * 60; }
-  function bonus(sek, spruch) { const g = Math.max(minBonus(), L.proSek(S) * sek); L.gewinn(S, g); melden(`${spruch} +${zahl(g)}`); Z.splitter(innerWidth / 2, 120, 20); }
-  $('#sicher').onclick = () => { if (!er) return; ereignisWeg(); bonus(45, wahl(T.sicher)); };
-  $('#mutig').onclick = () => { if (!er) return; ereignisWeg(); if (Math.random() < L.W(S).chance) { bonus(180 * L.W(S).risiko, wahl(T.gut)); if (S.c > 0 && Math.random() < .2) { gefunden([L.finden(S)]); } } else { kaputt = 45; melden(wahl(T.schlecht), true); } };
-
-  let zuletzt = [];
-  function spruch() { const f = [...kap().sprueche, ...T.pott].filter(t => !zuletzt.includes(t)), t = Math.random() < .4 ? wahl(f.filter(t => kap().sprueche.includes(t)).concat(f.slice(0, 1))) : wahl(f); zuletzt = [t, ...zuletzt].slice(0, 25); return t; }
-  function sagen(t) { const b = $('#blase'); b.className = Math.random() < .5 ? 'l' : 'r'; b.textContent = t; b.hidden = false; blaseZeit = 3.4; }
-
-  function zeigen() {
-    const k = kap(), e = einkommen(), stau = L.engpass(S);
-    text($('#geld'), zahl(S.geld)); text($('#sek'), e > 0 ? `Kohle · +${zahl(e)} pro Sek.` : 'Kohle');
-    text($('#rang'), k.rang); text($('#wer'), name(S.gen) + (S.gen ? ` · ×${zahl(L.bonus(S))}` : ''));
-    const h = $('#hoch'), z = L.ziel(S), los = L.bereit(S), letzt = S.c === L.STUFEN.length - 1;
-    h.classList.toggle('los', los); h.firstChild.style.transform = `scaleX(${Math.min(1, S.verdient / z)})`;
-    text(h.children[1], los ? (letzt ? 'Ab inne Rente!' : 'Befördern!') : letzt ? 'Bis zur Rente' : 'Nächster Rang: ' + T.kapitel[S.c + 1].rang);
-    text(h.children[2], los ? 'Hier tippen' : `${Math.floor(S.verdient / z * 100)} %` + (e > 0 ? ` · ${dauer((z - S.verdient) / e)}` : ''));
-    K.forEach((q, i) => {
-      const [em, n] = k.knopf[i]; text(q.u, em); text(q.n, n);
-      const ja = L.kannKaufen(S, i); q.b.classList.toggle('ja', ja);
-      if (i < 3) {
-        const st = S.n[i], ne = L.naechste(st), v = [0, ...L.MEILEN].filter(m => m <= st).pop(), pl = L.plus(S, i, nacht()) * faktor();
-        text(q.s, `Stufe ${st} · ` + (pl > 0 ? `+${zahl(pl)}/s` : i === 2 ? 'schafft mehr weg' : S.n[0] ? 'Stau!' : 'braucht Leute'));
-        text(q.p, zahl(Math.ceil(L.preis(S, i)))); q.m.style.width = (ne ? (st - v) / (ne - v) * 100 : 100) + '%';
-        q.b.classList.toggle('eng', i === 2 && stau);
-      } else {
-        const voll = S.lager >= L.lagerMax(S), st = x => x.toFixed(1).replace('.', ',').replace(',0', '');
-        text(q.s, `Offline ${st(L.stunden(S))}` + (voll ? '' : ` → ${st(L.stunden(S) + .5)}`) + ' Std.'); text(q.p, voll ? 'Voll ausgebaut' : zahl(Math.ceil(L.preis(S, i)))); q.m.style.width = '0';
-      }
-    });
-    schilderZeigen();
-    if (stau && S.c < 2 && S.n[0] && stauPause <= 0 && !blaseZeit) { stauPause = 40; sagen(`Hier staut sich dat! Bau ma „${k.knopf[2][1]}“ aus!`); }
+  function tod() {
+    const n = R.nachruf(S), d = el('div', 'kreuz'); d.append(buehne({ ort: 'friedhof', jahr: S.jahr, ernst: true, leute: n.gaeste.slice(0, 4).map(g => ({ ...figBild(S.figs[g.id]), stimmung: 'ernst' })) }, true));
+    const s = el('div', 'seite'); s.append(el('h1', '', `${S.ich.name} ${S.ich.nach}`), el('p', '', `${S.ich.geb} bis ${S.jahr}, ${n.alter} Jahre. ${n.grund}`), el('h2', '', `„${n.titel}“`));
+    if (n.gaeste.length) { s.append(el('h2', '', 'Am Grab sagen sie')); n.gaeste.forEach(g => { const m = el('div', 'mensch'), c = el('canvas'), t = el('div'); t.append(el('b', '', g.name), el('br'), el('span', '', g.satz)); m.append(c, t); s.append(m); requestAnimationFrame(() => B.kopf(c, { ...figBild(S.figs[g.id]), stimmung: 'ernst' })); }); }
+    s.append(el('h2', '', 'Wer führt die Familie weiter?')); const k = el('div', 'knoepfe'); k.style.padding = '0'; R.erben(S).forEach(e => k.append(erbeKnopf(e, false))); s.append(k); d.append(s); inhalt.append(d); sichern();
   }
 
-  function buehne() {
-    const o = L.naechsterRaum(S);
-    Z.stellen(S.c, S.raeume, !o || !S.n[0] ? '' : o[0] > S.c ? `ab ${T.kapitel[o[0]].rang}` : `ab ${o[1]} ${kap().knopf[0][1]}`);
-  }
-  let letzte = performance.now(), ui = 0, speichern = 0;
-  function takt(jetzt) {
-    requestAnimationFrame(takt);
-    if (document.hidden) return;
-    const dt = Math.min(1, (jetzt - letzte) / 1000); letzte = jetzt; if (dt <= 0) return;
-    if (S.intro === 2) {
-      const t = dt * TEMPO; L.gewinn(S, einkommen() * t); L.zeitLaeuft(S, t);
-      if (strecke >= 0) { const q = S.raeume[strecke], e = $('#aufgaben .an em'); if (e) text(e, q.b > 0 ? `Umbau ${dauer(q.b / TEMPO)}` : 'Läuft'); }
-    }
-    if (!offen()) {
-      const auf = L.raumOeffnen(S);
-      if (auf || (!S.erklaert && S.raeume.length > 2)) {
-        if (!S.erklaert) { S.erklaert = 1; karte('Dat wird langsam wat', 'Neue Strecke!', 'Getz wird et spannend: Tipp auf dat Schild vonner Strecke und such aus, wat da passieren soll.\n\n**Et kommt drauf an, wat nebeneinander liegt.** Ne Werkstatt macht jeden Abbau direkt daneben, drüber oder drunter stärker.', 'Zeig her!'); }
-        else melden(`Strecke ${S.raeume.length} is offen!`);
-        sichern();
-      } else if (L.vaBereit(S)) { S.vf = S.c; gefunden([L.finden(S)]); }
-      if (doppelt > 0) doppelt -= dt; if (kaputt > 0) kaputt -= dt;
-      if (S.n[0] > 0) {
-        if ((naechsteTaube -= dt) < 0) { Z.taubeLos(); naechsteTaube = (70 + Math.random() * 50) / L.W(S).taubeOft; }
-        if (!er && (naechstesEreignis -= dt) < 0) ereignis();
-      }
-      if (!er && (naechsterSpruch -= dt) < 0) { if (!blaseZeit) sagen(S.n[0] ? spruch() : 'Tipp auf den Schacht, Junge!'.replace('Junge', name(S.gen))); naechsterSpruch = 10 + Math.random() * 9; }
-    }
-    stauPause -= dt;
-    if (blaseZeit && (blaseZeit -= dt) <= 0) { blaseZeit = 0; $('#blase').hidden = true; }
-    if (meldung > 0) { if ((meldung -= dt) <= 0) $('#lage').hidden = true; }
-    else if (kaputt > 0) { melden(`Störung! Halbe Kohle: ${Math.ceil(kaputt)} Sek.`, true); meldung = .3; }
-    else if (doppelt > 0) { melden(`Kohle ×${L.W(S).taubeMal}: ${Math.ceil(doppelt)} Sek.`); meldung = .3; }
-    buehne(); oben = Math.min(8, oben + dt);
-    Z.bild(Math.min(dt, .05), { leute: S.n[0], aktiv: S.n[0] > 0, stau: L.engpass(S), doppelt: doppelt > 0, kaputt: kaputt > 0, oben(a, b) { Z.zahl(a, b, '+' + zahl(einkommen() * oben * TEMPO), true); oben = 0; } });
-    if ((ui -= dt) <= 0) { ui = .1; zeigen(); }
-    if ((speichern -= dt) <= 0) { speichern = 5; if (S.intro === 2) sichern(); }
-  }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) sichern(); else { nachholen(); letzte = performance.now(); } });
-  addEventListener('pagehide', () => { if (!document.hidden) sichern(); });
-  new ResizeObserver(() => Z.groesse()).observe($('#szene'));
-
-  Z.groesse(); buehne(); zeigen();
-  if (S.intro !== 2) begruessen(); else { nachholen(); if (!offen()) naechsteWahl(); }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; meld = ''; sicher = false; zeigen(); });
+  new ResizeObserver(() => { if (bild) bild.fertig = 0; }).observe(inhalt);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (TURBO) window.MALOCHE = { get S() { return S; }, ereignis, taube: Z.taubeLos };
-  requestAnimationFrame(takt);
+  if (/[?&]test/.test(location.search)) window.POTT = { get S() { return S; }, set S(x) { S = x; erg = null; tab = 'leben'; zeigen(); }, zeigen };
+  zeigen();
 })();

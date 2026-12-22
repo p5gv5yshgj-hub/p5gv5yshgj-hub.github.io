@@ -6,7 +6,8 @@ Alle Apps laufen über GitHub Pages unter **https://p5gv5yshgj-hub.github.io/**.
 |---|---|---|---|
 | Kick Manager (Fußball-Manager) | `/` (Hauptordner) | https://p5gv5yshgj-hub.github.io/ | – |
 | Glück Auf! (Zechen-Defense) | `zechen-defense/` | https://p5gv5yshgj-hub.github.io/zechen-defense/ | – |
-| Maloche (Idle-Game) | `maloche/` | https://p5gv5yshgj-hub.github.io/maloche/ | – |
+| Pottblut (Lebenssimulator) | `maloche/` | https://p5gv5yshgj-hub.github.io/maloche/ | – |
+| Maloche (altes Idle-Game) | `maloche/idle/` | https://p5gv5yshgj-hub.github.io/maloche/idle/ | – |
 | PV-Haustür | `pv-haustuer/` | https://p5gv5yshgj-hub.github.io/pv-haustuer/ | `pv-haustuer-daten.yml` → Branch `pv-haustuer-state` |
 
 ## Ordnung im Repository

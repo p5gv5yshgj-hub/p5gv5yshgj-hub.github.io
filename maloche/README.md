@@ -1,22 +1,16 @@
-# Maloche
+# Pottblut
 
-Idle-Game aus dem Ruhrpott: vom Lehrling anne Schaufel bis zum Mondkumpel. Ein Bildschirm, 4 Knöpfe, 10 Kapitel.
+Lebenssimulator aus dem Ruhrpott: eine Familie ab 1890, beliebig viele Generationen. Läuft im Ordner `maloche/`, damit Link und Home-Bildschirm-Icon gleich bleiben.
 
 - Spielen: https://p5gv5yshgj-hub.github.io/maloche/
-- Schnelltest: `…/maloche/?turbo` läuft 60-mal so schnell und hat einen eigenen Spielstand.
-
-## Spielprinzip
-
-- **Strecken:** 8 Räume, jeder mit einer Aufgabe. Nachbarn (gegenüber, drüber, drunter) verstärken sich. Umbau dauert 2 Minuten.
-- **Vorarbeiter:** 12 Leute, einer pro Strecke, doppelt gefundene steigen eine Stufe. Bleiben über Generationen.
-- **Beförderung:** einer von drei Dauerboni, gilt bis zur Rente.
+- Altes Idle-Game „Maloche“: https://p5gv5yshgj-hub.github.io/maloche/idle/
 
 | Datei | Inhalt |
 |---|---|
-| `js/logik.js` | Regeln, Preise, Kapitelgrößen |
-| `js/texte.js` | Story, Sprüche, Namen der Knöpfe, Ereignisse |
-| `js/szene.js` | Zeichnung und Animation |
-| `js/spiel.js` | Bedienung, Speichern, Ablauf |
-| `tools/balance.js` | Spieltempo prüfen (`node tools/balance.js`) oder neu berechnen (`--schreiben`) |
+| `js/szenen-*.js` | Alle Szenen mit Antworten und Folgen (Schreibweise oben in `szenen-kindheit.js`) |
+| `js/regeln.js` | Leben, Figuren, Erinnerungen, Berufe, Geld, Tod, Erbe |
+| `js/bild.js` | Zeichnet Orte und Menschen |
+| `js/spiel.js` | Bedienung und Speichern |
+| `tools/probelauf.js` | Spielt Hunderte Familien durch und meldet Fehler: `node tools/probelauf.js 400` |
 
-Bei Updates `C` in `sw.js` hochzählen. Der Spielstand liegt im Gerät unter `maloche_save_v1`; diesen Schlüssel nicht ändern. Ändern sich die Kapitelgrößen, die alten Werte in `ALT` (`js/logik.js`) aufheben und `bal` hochzählen.
+Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danach den Probelauf starten. Bei Updates `C` in `sw.js` hochzählen. Spielstand: `pottblut_v1` (nicht umbenennen).
