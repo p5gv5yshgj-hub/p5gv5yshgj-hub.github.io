@@ -743,6 +743,12 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .hm-hof small{font-size:8px!important;letter-spacing:0!important;text-transform:none;font-family:inherit;font-weight:500}
 /* iPhone-Vollbild: Hintergrund bis ganz nach unten */
 @media (display-mode:standalone){html{height:calc(100% + env(safe-area-inset-top))}.hm-bg{bottom:calc(-1*env(safe-area-inset-top))}}
+
+/* v176: Wahl-Packs */
+.utwl{padding-bottom:20px}.utwr{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 8px;margin:0 0 10px}
+.utwh{display:flex;justify-content:space-between;align-items:center;font:700 13px/1.2 'Barlow Condensed',system-ui;letter-spacing:.03em;padding:0 4px 8px;color:#c9d2dd}.utwh b{color:#9aa3ad}.utwh b.n{color:#7dff9a}
+.utwc{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.utwk{position:relative;background:none;border:0;padding:4px;margin:0;min-height:0;border-radius:12px;opacity:.42;transition:opacity .15s,transform .15s}.utwk.on{opacity:1;box-shadow:0 0 0 2px var(--ac),0 0 18px rgba(212,255,58,.35)}
+.utwk>em{font-style:normal;position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font:800 11px/1.5 'Barlow Condensed',system-ui;color:#08120b;background:#7dff9a;border-radius:6px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -1612,7 +1618,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 175</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 176</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3449,7 +3455,7 @@ function utTeam(){const u=S.ut,F=UTF[u.f][1],c=utChem(u.f,u.xi),PL=utPitchLay(F)
 let UTPKV=null;function utNews(){return `${utAdvCard()}${utMpCard()}${utWmgCard()}${utLlCard()}${utDailyCard()}${utTotwCard()}<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">✨ Sonderkarten</h2><small class="lbl">Zukunftsstars ab Div 25 · Helden ab Div 15 · Saison-Highlights nach jeder Saison</small></div><button class="chip on" data-a="tab" data-v="utser">Ansehen</button></div></div>${utLegNewsCard()}`}
 function utNewsDot(){try{const s=utDailyState();return !!(s&&s.can)}catch(e){return false}}
 function utPacks(){const u=S.ut,n=(u.inv||[]).length,v=UTPKV||(n?'mine':'store');const seg=`<div class="seg" style="margin-bottom:12px"><button data-a="utpkv" data-v="mine" class="${v==='mine'?'on':''}">Meine Packs${n?` (${n})`:''}</button><button data-a="utpkv" data-v="store" class="${v==='store'?'on':''}">Store</button></div>`;
-  if(v==='mine')return seg+(n?`${n>1?`<button class="big" data-a="utopenall" style="margin-bottom:12px">Alle ${n} Packs öffnen</button>`:''}<div class="card"><h2>Deine Packs · ${n}</h2><p class="lbl" style="margin:0 0 8px">Belohnungen aus Aufstiegen, Titeln, Minispielen und Aufgaben.</p>${u.inv.map((id,i)=>{const pk=UTPK.find(x=>x.id===id);return `<div class="utpkrow" style="margin-bottom:8px"><div class="utpk">${utPackArt(pk,'sm2')}</div><div style="flex:1"><b>${esc(pk.n)}</b><p class="lbl" style="margin:2px 0 6px">${pk.d}</p><button class="chip on" data-a="utopen" data-v="${i}">Öffnen</button></div></div>`}).join('')}</div>`:`<div class="card" style="text-align:center"><p class="lbl">Du hast gerade keine ungeöffneten Packs.</p><button class="chip on" data-a="utpkv" data-v="store">Zum Store</button></div>`);
+  if(v==='mine')return seg+(n?`${utWCard()}${n-utWCnt()>1?`<button class="big" data-a="utopenall" style="margin-bottom:12px">Alle ${Math.min(n-utWCnt(),UTBMAX)} ${utWCnt()?'anderen ':''}Packs öffnen</button>`:''}<div class="card"><h2>Deine Packs · ${n}</h2><p class="lbl" style="margin:0 0 8px">Belohnungen aus Aufstiegen, Titeln, Minispielen und Aufgaben.</p>${utMyPacks(u)}</div>`:`<div class="card" style="text-align:center"><p class="lbl">Du hast gerade keine ungeöffneten Packs.</p><button class="chip on" data-a="utpkv" data-v="store">Zum Store</button></div>`);
   const row=pk=>`<div class="card utpkrow"><div class="utpk k-${pk.k}">${utPackArt(pk,'sm2')}</div><div style="flex:1"><b>${pk.n}</b>${pk.sp?' <span class="badge">SPEZIAL</span>':''}<p class="lbl" style="margin:2px 0 8px">${pk.d}</p><button class="chip on" data-a="utbuy" data-v="${pk.id}" ${u.coins<pk.p||(pk.legx&&!utLegLeft())?'disabled':''}>${pk.legx&&!utLegLeft()?'Alle Legenden gesammelt':pk.p.toLocaleString('de-DE')+' 🪙'}</button>${pk.legx?`<small class="lbl" style="display:block;margin-top:6px">Noch ${utLegLeft()} von ${utLegs().length} Legenden offen</small>`:''}</div></div>`,L=UTPK.filter(pk=>!pk.hid),grp=(t,a)=>a.length?`<h2 class="utpkh">${t}</h2>${a.map(row).join('')}`:'';
   const pd=utPDay();return seg+`<div class="card"><h2 style="margin:0">Store</h2><p class="lbl" style="margin:4px 0 0">Dein Guthaben: <b style="color:var(--ink)">${u.coins.toLocaleString('de-DE')} 🪙</b></p></div><h2 class="utpkh">⭐ Pack des Tages</h2><div class="utpdw">${row(pd).replace('<b>'+pd.n+'</b>','<b>'+pd.n+'</b> <span class="badge" style="background:#f5c542;color:#1a1200">NUR HEUTE</span>')}</div>${grp('🎄 Weihnachts-Helden · nur bis 28.12.',L.filter(p=>p.xm))}${grp('🎆 Feuerwerk-Stars · nur bis 17.01.',L.filter(p=>p.sv))}${grp(utMs().ic+' '+utMs().n+' · nur diesen Monat',L.filter(p=>p.msx2))}${grp('🌟 Legenden',L.filter(p=>p.legx))}${grp('Standard-Packs',L.filter(p=>!p.sp&&!p.pick&&!p.legx&&!p.msx2))}${grp('Spielerwahl',L.filter(p=>p.pick&&!p.legx))}${grp('Spezial-Packs',L.filter(p=>p.sp&&!p.pick&&!p.legx&&!p.xm&&!p.sv))}`}
 function utPackArt(pk,cls=''){const [c0,c1,c2]=UTPKC[pk.k];return `<div class="utpa ${cls}" style="--p0:${c0};--p1:${c1};--p2:${c2}"><div class="utpa-foil"></div><div class="utpa-shine"></div><div class="utpa-logo">UT</div><div class="utpa-t">${esc(pk.n.replace('-Pack','').replace('Pack',''))}</div><div class="utpa-c">${pk.c} ${pk.c>1?'Spieler':'Spieler'}</div></div>`}
@@ -7785,7 +7791,7 @@ function g3Goal3(o){const{kind,ty,ours}=o,D=o.dur/1000,ti=D*.5,T=o.T,R=Math.rand
   else if(ty==='fk'){const wx=wx0,wz=twz;for(let i=0;i<4;i++)men.push([5+i,t=>{const j=g3S(tc,tc+.18,t)*(1-g3S(tc+.42,tc+.62,t));return{x:wx+(i-1.5)*.56,z:wz,w:g3Yaw(C[0]-wx,C[1]-wz),P:g3P({ax:-.55,bx:-.55,az:-.12,bz:-.12,ae:-.75,be:-.75,Rk:.1,Lk:.1,hx:.05,hy:.2}),y:j*.42}}])}
   else{/* Verteidiger grätscht oder blockt, andere laufen mit */
     const s2=ty==='d'?-sg:Math.sign(C[0]||1)*(R()<.5?1:-1),blk=kind==='cut'?[C[0]+Math.sign(wing[0]-C[0])*2.4,C[1]-.75]:[C[0]+dir[0]*(1.9+R())+s2*(ty==='d'?1.5:.85),C[1]+dir[1]*(1.9+R())];const run=g3Go([blk[0]+s2*2.6,blk[1]-1.8],blk,tc-1.1,tc-.08);
-    men.push([5,t=>{const a=run(Math.min(t,tc-.08));const k=g3S(tc-.24,tc+.02,t),R_=g3Slide(t-tc-.06,a.P,good?G3K.headh:G3K.hips,s2<0,1.15);const b={x:a.x-s2*(.55*k+.8*(1-Math.exp(-Math.max(0,t-tc)*2.6))),z:a.z+.35*k,w:g3Yaw(C[0]-blk[0]-s2*.3,C[1]-blk[1]),P:R_.P,y:R_.y};return b}]);
+    if(ty==='h'&&kind!=='cut')men.push([5,g3Heads([C[0]-dir[1]*.62*s2+dir[0]*.10,C[1]+dir[0]*.62*s2+dir[1]*.10,2.24],[Math.sin(g3Yaw(dir[0],dir[1])+.35*s2),Math.cos(g3Yaw(dir[0],dir[1])+.35*s2)],tc,{low:.16,late:.05})]);else men.push([5,t=>{const a=run(Math.min(t,tc-.08));const k=g3S(tc-.24,tc+.02,t),R_=g3Slide(t-tc-.06,a.P,good?G3K.headh:G3K.hips,s2<0,1.15);const b={x:a.x-s2*(.55*k+.8*(1-Math.exp(-Math.max(0,t-tc)*2.6))),z:a.z+.35*k,w:g3Yaw(C[0]-blk[0]-s2*.3,C[1]-blk[1]),P:R_.P,y:R_.y};return b}]);
     const e1=t=>good?G3K.headh:G3K.hips;men.push([6,g3Go([sg*-5.2,10.5],[sg*-2.4,3.4],tc-1,ti+.2,{ease:1,end:e1})]);men.push([7,g3Go([sg*7.4,C[1]-2],[sg*3.4,4.6],tc-1,ti+.3,{ease:1,ph:2,end:e1})]);men.push([2,g3Go([-sg*8.6,15],[-sg*4,6.6],tc-1,ti+.3,{ease:1,ph:1,end:()=>good?G3K.fists:G3K.headh})]);
     if(ty==='p'){men.push([3,g3Go([wing[0]*1.12,8],[wing[0]*.86,4.2],-.4,tc-.5,{ease:1,ph:3,end:()=>good?G3K.fists:G3K.headh})])}}
   /* Kameraführung mit Schnitt in die Zeitlupe */
@@ -8597,6 +8603,58 @@ g3LiveMan=(f=>function(p,now,dt,L,skip){const act=p.pu>now?p.pose:'',big=act==='
   if(act==='slide'){const R=g3Slide(e-.30,A.P,A.P,p.lf,.42);A.P=R.P;if(R.y!=null)A.y=R.y;return A}
   const R=g3Trip(e,A.P,'foul',p.i%2),up=g3S(1.35,1.7,e);A.P=up>0?g3Mx(R.P,A.P,up):R.P;if(R.y!=null&&up<1)A.y=up>0?g3Hip(A.P,g3L(.18,.84,up)):R.y;return A})(g3LiveMan);
 g3LiveBall=(f=>function(L,now,dt){const c=L.car;if(c&&!L.ball.fl&&c.pose==='dive'&&c.pu>now&&c.s3&&c.s3.hb&&c.s3.hb[1]!=null){const h=c.s3.hb,r=g3BallAt(L,now,dt,h[0],h[2]);r[1]=Math.max(r[1],.12);return r}return f(L,now,dt)})(g3LiveBall);
+
+/* ===== v176: neue Kopfbälle, Wahl-Packs automatisch öffnen ===== */
+/* ---------- Kopfball: Absprung mit einem Bein, Bogenspannung, Kopfstoß, weiche Landung ---------- */
+const G3HK={
+ pre:g3P({Rx:-.55,Rk:1.05,Lx:-.35,Lk:.75,rx:.10,sx:.22,ax:.75,az:.35,ae:-.55,bx:.75,bz:.35,be:-.55,hx:-.30}),
+ off:g3P({Rx:-1.20,Rk:1.45,Lx:.18,Lk:.12,rx:.02,sx:-.10,ax:-1.35,az:.55,ae:-.95,bx:-1.15,bz:.60,be:-.95,hx:-.35,fL:.75,fR:.3}),
+ bow:g3P({Rx:.12,Rk:1.05,Lx:.32,Lk:1.20,rx:-.14,sx:-.42,ax:-.95,az:1.05,ae:-1.15,bx:-.95,bz:1.05,be:-1.15,hx:-.40,fL:.8,fR:.8}),
+ nod:g3P({Rx:-.38,Rk:.55,Lx:-.22,Lk:.60,rx:.10,sx:.34,ax:.35,az:.85,ae:-1.25,bx:.35,bz:.85,be:-1.25,hx:.30,fL:.6,fR:.5}),
+ thru:g3P({Rx:-.45,Rk:.45,Lx:-.30,Lk:.45,rx:.14,sx:.55,ax:.55,az:.80,ae:-.90,bx:.55,bz:.80,be:-.90,hx:.38,fL:.4,fR:.4}),
+ land:g3P({Rx:-.72,Rk:1.10,Lx:-.55,Lk:1.05,Rz:-.10,Lz:.10,rx:.16,sx:.28,ax:-.2,az:.75,ae:-.6,bx:-.2,bz:.75,be:-.6,hx:-.15}),
+ look:g3P({Rx:-.10,Rk:.22,Lx:.06,Lk:.20,rx:.04,sx:.06,ax:-.05,az:.25,ae:-.5,bx:-.05,bz:.25,be:-.5,hx:-.05})};
+/* o.low: springt tiefer (verlorenes Duell), o.late: kommt später hoch */
+g3Heads=function(C,dir,tc,o){o=o||{};const yw=g3Yaw(dir[0],dir[1]),h=Math.max(.12,C[2]-1.70-(o.low||0)),tp=tc+(o.late||0),tf=Math.sqrt(2*h/9.8)*1.12,tj=tp-tf,tl=tp+tf,H=G3HK,v=4.4;
+  return t=>{const a=t-tj,b=t-tl;let s;/* Weg vor dem Ball: Anlauf, Flug, Auslauf */if(a<0)s=2.1*tf+v*(-a);else if(b<0)s=2.1*(tp-t);else s=-2.1*tf-.55*(1-Math.exp(-b*3.5));const x=C[0]-dir[0]*(s+.25),z=C[1]-dir[1]*(s+.25);let P,y=null;
+   if(a<-.20)P=g3Gait((v*a)*g3Cad(v)/v,v,0);else if(a<0)P=g3Mx(g3Gait((v*a)*g3Cad(v)/v,v,0),H.pre,g3S(-.20,-.05,a));
+   else if(b<0){const u=(t-tp)/tf;P=g3Key([[-1,H.pre],[-.72,H.off],[-.28,H.bow],[-.10,H.bow],[.06,o.low?H.bow:H.nod],[.40,o.low?H.nod:H.thru],[1,H.land]],u);y=h*(1-u*u);/* beim Abdruck und Landen hält der Fuß Bodenkontakt */const g=g3S(.82,1,Math.abs(u));y=y*(1-g)+g3Hip(P,.78)*g}
+   else{P=g3Key([[0,H.land],[.16,H.land],[.55,H.look]],b);const k=g3S(0,.35,b)*(1-g3S(.5,1.1,b));if(k>0)P.y+=.0}
+   return y==null?{x,z,w:yw,P}:{x,z,w:yw,P,y}}};
+/* Laufendes Spiel */
+lePose=(f=>function(p,k,ms){f(p,k,k==='head'?700:ms)})(lePose);
+g3LiveMan=(f=>function(p,now,dt,L,skip){if(!(p.pu>now&&p.pose==='head'))return f(p,now,dt,L,skip);p.pose='';let A;try{A=f(p,now,dt,L,false)}finally{p.pose='head'}const e=(now-(p.p0||now))/1000*leGS(),H=G3HK,u=(e-.24)/.26;if(u>-1&&u<1)A.y=.38*(1-u*u);A.P=g3Key([[0,A.P],[.05,H.off],[.16,H.bow],[.25,H.nod],[.34,H.thru],[.50,H.land],[.70,A.P]],e);if(A.y!=null&&Math.abs(u)>.75){const g=g3S(.75,1,Math.abs(u));A.y=A.y*(1-g)+g3Hip(A.P,.78)*g}return A})(g3LiveMan);
+
+/* ---------- Wahl-Packs automatisch öffnen ---------- */
+const UTWR=[['neu','Neue zuerst','Nimmt die stärkste Karte, die dir noch fehlt. Sind alle doppelt, die stärkste.'],['top','Stärkste','Nimmt immer die höchste Wertung, auch wenn du sie schon hast.'],['team','Fürs Team','Nimmt die Karte, die deine Startelf am meisten verstärkt. Hilft keine, gilt „Neue zuerst“.']];
+const utWrN=()=>UTWR.some(r=>r[0]===S.ut.pkm)?S.ut.pkm:'neu',utIsW=id=>!!(UTPK.find(x=>x.id===id)||{}).pick,utWCnt=()=>(S.ut.inv||[]).filter(utIsW).length;
+const utWV=p=>p.r+(p.leg?.6:p.sp?.4:0)+(p.rare?.1:0);
+/* Verstärkung: Wertung gegen den schwächsten Startspieler auf einer passenden Position */
+function utWGain(p){const u=S.ut,F=UTF[u.f][1];let g=0;if(u.xi.includes(p.id))return 0;F.forEach((s,i)=>{if(s[0]!==p.ps&&!(p.alt||[]).includes(s[0]))return;const q=u.xi[i]!=null&&utP(u.xi[i]);g=Math.max(g,p.r-(q?q.r:0))});return g}
+function utWPick(ids,rule,seen){const u=S.ut,isN=id=>!u.own[id]&&!(seen&&seen[id]),b=(fn)=>ids.slice().sort((x,y)=>fn(utP(y),y)-fn(utP(x),x))[0];if(rule==='top')return b((p,id)=>utWV(p)*10+(isN(id)?1:0));if(rule==='team'){const c=b((p,id)=>isN(id)?utWGain(p)*100+utWV(p):0);if(isN(c)&&utWGain(utP(c))>0)return c}return b((p,id)=>(isN(id)?1000:0)+utWV(p))}
+/* Alle Vorschläge der Reihe nach, damit dieselbe Karte nicht zweimal als „neu“ gilt */
+function utWAll(pd,rule){const seen={};pd.packs.forEach(q=>{if(q.fix==null)q.ch=utWPick(q.ids,rule,seen);seen[q.ch]=1})}
+function utWBulk(){const u=S.ut,inv=u.inv||[],packs=[],rest=[],tmp=[];try{inv.forEach(id=>{if(!utIsW(id)||packs.length>=UTBMAX)return void rest.push(id);const pk=UTPK.find(x=>x.id===id),ids=utOpenPack(pk);UTLUCK=null;if(!ids||!ids.length)return void rest.push(id);if(pk.legw)ids.forEach(i=>{if(!u.own[i]){u.own[i]=1;tmp.push(i)}});packs.push({pk:id,ids})})}finally{tmp.forEach(i=>delete u.own[i])}
+  if(!packs.length)return toast('Keine Wahl-Packs offen');u.inv=rest;u.st.packs+=packs.length;const pd=u.pend={pk:'bulk',wahl:1,ids:[],packs};utWAll(pd,utWrN());pd.ids=packs.map(q=>q.ch);save();utPackScreen()}
+/* knapp: mehrere neue Karten fast gleich stark, oder eine deutlich stärkere blieb liegen */
+function utWTight(q){const u=S.ut,c=utP(q.ch);return q.ids.some(id=>{if(id===q.ch)return false;const p=utP(id);return p.r>=c.r+3||(!u.own[id]&&!u.own[q.ch]&&Math.abs(p.r-c.r)<=1&&p.r>=84)||((p.sp||p.leg)&&!u.own[id]&&!(c.sp||c.leg))})}
+let UTWLIM=20,UTWF='all';
+function utWList(o){const u=S.ut,pd=u.pend;UTWLIM=20;UTWF='all';const tight=pd.packs.map(utWTight),nT=tight.filter(Boolean).length;
+  const draw=()=>{const old=o.querySelector('.utpl'),st=old?old.scrollTop:0,seen={};let nN=0;const rows=pd.packs.map((q,i)=>{const nw=!u.own[q.ch]&&!seen[q.ch];seen[q.ch]=1;if(nw)nN++;return{q,i,nw,r:utP(q.ch).r}}),V=rows.filter(r=>UTWF==='all'||tight[r.i]).sort((a,b)=>b.r-a.r||a.i-b.i),rule=utWrN();
+   o.innerHTML=`<div class="utpo-bg"></div><div class="utpo-th"></div><div class="utpl utwl"><h2>${pd.packs.length} Wahl-Pack${pd.packs.length>1?'s':''}</h2><p class="lbl"><b style="color:#7dff9a">${nN} neu</b> · ${pd.packs.length-nN} doppelt · Tippe eine andere Karte an, um die Wahl zu ändern.</p>
+    <div class="seg ovs">${UTWR.map(([k,n])=>`<button data-wr="${k}" class="${rule===k?'on':''}">${n}</button>`).join('')}</div>${nT?`<div class="seg ovs"><button data-wf="all" class="${UTWF==='all'?'on':''}">Alle (${pd.packs.length})</button><button data-wf="t" class="${UTWF==='t'?'on':''}">Knappe Wahl (${nT})</button></div>`:''}
+    ${V.slice(0,UTWLIM).map(({q,i,nw})=>`<div class="utwr"><div class="utwh"><span>${esc(UTPK.find(x=>x.id===q.pk).n)}</span><b class="${nw?'n':''}">${nw?'NEU':'DOPPELT'}</b></div><div class="utwc">${q.ids.map(id=>`<button class="utwk ${id===q.ch?'on':''}" data-w="${i}|${id}" aria-label="${esc(utP(id).n)} ${utP(id).r}">${utCard(utP(id),'s')}${id!==q.ch&&!u.own[id]?'<em>neu</em>':''}</button>`).join('')}</div></div>`).join('')}${V.length>UTWLIM?`<button class="quick" data-wm="1">Weitere ${V.length-UTWLIM} zeigen</button>`:''}</div>
+    <div class="utpl-b"><button class="big" id="utwok">Auswahl übernehmen</button></div>`;
+   const L=o.querySelector('.utpl');if(st)L.scrollTop=st;o.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>{u.pkm=b.dataset.wr;pd.packs.forEach(q=>delete q.fix);utWAll(pd,u.pkm);save();draw()});o.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{UTWF=b.dataset.wf;UTWLIM=20;L.scrollTop=0;draw()});o.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{UTWLIM+=30;draw()});
+   o.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.w.split('|').map(Number);pd.packs[i].ch=id;pd.packs[i].fix=1;save();draw()});
+   o.querySelector('#utwok').onclick=()=>{/* ab hier normale Übersicht: Neue behalten, Doppelte behalten oder verkaufen */pd.packs=pd.packs.map(q=>({pk:q.pk,ids:[q.ch]}));pd.ids=pd.packs.map(q=>q.ids[0]);delete pd.wahl;save();const p=utBestNew(pd.ids);if(p)utPackScreen();else utPackList(o)}};draw()}
+utPackScreen=(f=>function(){const pd=S.ut.pend;if(pd&&pd.wahl){let o=$('#utpo');if(!o){o=document.createElement('div');o.id='utpo';document.body.appendChild(o)}o.onclick=null;const sx=$('#utpx');if(sx)sx.remove();o.className='utpo ovw '+utPkBg();try{utFPre(pd.ids)}catch(e){}return utWList(o)}return f.apply(this,arguments)})(utPackScreen);
+utAct=(f=>function(a,v){if(a==='utwall')return utWBulk();if(a==='utwrul'){S.ut.pkm=v;save();const m=$('#main'),st=m.scrollTop;render();$('#main').scrollTop=st;return}return f.apply(this,arguments)})(utAct);
+/* Karte in „Meine Packs“ */
+function utWCard(){const n=utWCnt();if(n<2)return '';const r=utWrN();return `<div class="card utwcard"><h2>Wahl-Packs · ${n}</h2><p class="lbl" style="margin:0 0 8px">Alle auf einmal öffnen. Das Spiel wählt vor, du kannst danach jede Wahl noch ändern.</p><div class="seg">${UTWR.map(([k,t])=>`<button data-a="utwrul" data-v="${k}" class="${r===k?'on':''}">${t}</button>`).join('')}</div><p class="lbl" style="margin:8px 0 10px">${UTWR.find(x=>x[0]===r)[2]}</p><button class="big" data-a="utwall">Alle ${Math.min(n,UTBMAX)} Wahl-Packs öffnen</button></div>`}
+/* gleiche Packs zusammenfassen */
+function utMyPacks(u){const M_=new Map();u.inv.forEach((id,i)=>{const e=M_.get(id);if(e)e.c++;else M_.set(id,{i,c:1})});return [...M_].map(([id,{i,c}])=>{const pk=UTPK.find(x=>x.id===id);return pk?`<div class="utpkrow" style="margin-bottom:8px"><div class="utpk">${utPackArt(pk,'sm2')}</div><div style="flex:1"><b>${esc(pk.n)}</b>${c>1?` <span class="badge">${c}×</span>`:''}<p class="lbl" style="margin:2px 0 6px">${pk.d}</p><button class="chip on" data-a="utopen" data-v="${i}">${c>1?'Eins öffnen':'Öffnen'}</button></div></div>`:''}).join('')}
+g3Set=(f=>function(p,A){G3.tv=G3.tv||new THREE.Vector3();return f(p,A)})(g3Set);
 
 const _utZEvMP=utZEv;utZEv=function(k,ctx){_utZEvMP(k,ctx);try{if(k==='match'&&ctx)utMpAdd((ctx.res==='S'?3:ctx.res==='U'?2:1)+(ctx.op===0?1:0),'match');else if(k==='pack')utMpAdd(1,'pack');else if(k==='sbc')utMpAdd(3,'sbc')}catch(e){}};
 function utMpCard(){const s=utMs(),P=utMp(),tier=Math.min(UTMPN,Math.floor(P.t/UTMPT)),f=tier>=UTMPN?100:(P.t%UTMPT)/UTMPT*100;
