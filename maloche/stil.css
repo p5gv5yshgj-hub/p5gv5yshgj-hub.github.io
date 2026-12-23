@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blut);outline-offset:2px}
 h1,h2,.gross,#wer b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.1;margin:0}
-#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--papier)}
+#app{max-width:480px;margin:0 auto;height:var(--hoehe,100dvh);display:flex;flex-direction:column;background:var(--papier)}
 #kopf{flex:none;display:flex;align-items:center;gap:10px;background:var(--nacht);color:var(--papier);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
 #ichbild{width:46px;height:46px;border-radius:50%;flex:none}
 #wer{flex:1}#wer b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wer span{font-size:14px;color:#d8c6b8}
@@ -16,7 +16,7 @@ h1,h2,.gross,#wer b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;l
 .balken{display:flex;align-items:center;gap:5px;height:13px}.balken u{font-size:11px;text-decoration:none;width:15px}
 .balken::after{content:"";order:3}.balken i{flex:1;height:7px;border-radius:4px;background:linear-gradient(to right,var(--f,#58c08a) var(--w,50%),#5b484c var(--w,50%))}
 #inhalt{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);background:var(--nacht);padding:4px 2px max(6px,calc(env(safe-area-inset-bottom) - 6px))}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);background:var(--nacht);padding:4px 2px max(6px,calc(env(safe-area-inset-bottom) - 14px))}
 #tabs button{background:none;color:#cbb7aa;font-size:12px;padding:1px 0;min-height:50px;border-radius:12px;line-height:1.2}#tabs u{display:block;font-size:21px;text-decoration:none;line-height:1.2}
 #tabs .an{color:#fff;background:var(--stein)}
 .bild{position:relative}.bild canvas{display:block;width:100%;aspect-ratio:400/250;background:#8b7a64}
@@ -51,7 +51,7 @@ h1,h2,.gross,#wer b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;l
 .art{grid-column:1/3;font-size:14px;color:var(--leise)}.art.mies{color:#9a2a18;font-weight:800}.mensch.weg{display:block;color:var(--leise);font-size:15px}
 .reihe.duenn{min-height:44px;padding:4px 12px;opacity:.8;font-size:15px}.reihe.duenn u{font-size:17px}.reihe.duenn small{display:none}.seite>.bild{margin:0 -14px 12px}.seite>.zwei{margin:0 0 14px}
 #app{position:relative}.hinweis{position:absolute;z-index:5;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);background:var(--gold);border-radius:15px;padding:12px 15px;font-weight:800;box-shadow:0 6px 22px rgba(35,26,29,.35);animation:rein .25s}
-.mini{position:fixed;inset:0;z-index:9;background:var(--nacht);color:var(--papier);display:flex;flex-direction:column;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top) + 14px) 14px max(16px,env(safe-area-inset-bottom));overflow-y:auto;touch-action:manipulation}
+.mini{position:fixed;inset:0;height:var(--hoehe,auto);box-sizing:border-box;z-index:9;background:var(--nacht);color:var(--papier);display:flex;flex-direction:column;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top) + 14px) 14px max(16px,env(safe-area-inset-bottom));overflow-y:auto;touch-action:manipulation}
 .mini>*{width:100%;max-width:452px;flex:none}.mini h2{font-size:27px;color:var(--gold)}.mini p{margin:0;font-size:16px;min-height:46px}.mini .stand{font-size:16px;color:#ffd9a0}.mini canvas{border-radius:16px;aspect-ratio:400/330;display:block;touch-action:none}.mini .feld{display:grid;gap:12px}.mini .w{color:var(--tinte)}.mini .los{color:#fff}.mini .feld .los{min-height:74px;font-size:25px}.mini .still{color:#d8c6b8;margin-top:auto}
 .tisch{min-height:142px;display:flex;justify-content:center;gap:10px;align-items:center;background:#2f6b4a;border-radius:16px;padding:10px}.tisch small{display:block;text-align:center;font-size:14px;color:#e8f3ea;margin-top:3px}
 .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;min-height:96px}.karte{background:#fffaf0;color:#231a1d;border-radius:11px;min-height:92px;width:100%;min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;line-height:1.05;box-shadow:0 3px 0 #b9a58a;padding:0}.karte b{font:400 25px "Lilita One",sans-serif}.karte.rot{color:#b8301f}.karte.trumpf{box-shadow:0 3px 0 #b07f0c,inset 0 0 0 3px var(--gold)}.karte:disabled{opacity:.42}
@@ -87,3 +87,5 @@ details .w{background:var(--gold);box-shadow:0 3px 0 #b07f0c;margin-top:8px}
 .bogen.kumpel{background:#1f5f5a;color:#fff}.mensch.kumpel{border:2px solid #2f8a80}.mensch q.mies{color:#a8322a}
 .reihe.offen{opacity:.62}.auftrag .still{display:block;width:100%;margin-top:6px}
 .kreuz .reihe{color:var(--tinte)}.reihe.offen{opacity:.8}
+/* iPhone, vom Home-Bildschirm: iOS rechnet die Seite um die Statusleiste zu kurz. --hoehe setzt js/hoehe.js */
+html.voll{min-height:calc(100% + env(safe-area-inset-top))}html.voll body{height:var(--hoehe)}

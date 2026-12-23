@@ -16,6 +16,7 @@ Lebenssimulator aus dem Ruhrpott: eine Familie ab 1890, beliebig viele Generatio
 |---|---|
 | `js/szenen-*.js` | Alle Szenen mit Antworten und Folgen, Varianten mit `V(…)` in `szenen-neu.js` (Schreibweise oben in `szenen-kindheit.js`) |
 | `js/regeln.js` | Leben, Figuren, Erinnerungen, Berufe, Geld, Tod, Erbe |
+| `js/hoehe.js` | Volle Bildschirmhöhe als App auf dem iPhone (iOS rechnet die Statusleiste ab) |
 | `js/bild.js` | Zeichnet Orte und Menschen |
 | `js/spiel.js` | Bedienung und Speichern |
 | `tools/probelauf.js` | Spielt Hunderte Familien durch und meldet Fehler: `node tools/probelauf.js 400` |
