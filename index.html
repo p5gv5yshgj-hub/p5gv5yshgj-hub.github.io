@@ -1668,7 +1668,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 197</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 198</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -7630,7 +7630,7 @@ function g3Pitch(){const T=THREE,m=new T.MeshStandardMaterial({color:0xffffff,ro
    float w=exp(-dot((p-vec2(0,1.2))/vec2(4.,1.7),(p-vec2(0,1.2))/vec2(4.,1.7)))*.6+exp(-dot((p-vec2(0,11.)),(p-vec2(0,11.)))*.7)*.35;w*=.45+.8*n2;g=mix(g,vec3(.17,.135,.065)*(.7+.6*n3),clamp(w,0.,.7));
    if(abs(p.x)>35.6||p.y<-1.8||p.y>106.8)g=mix(g*.62,vec3(.05,.12,.035),.4);
    float aa=max(fwidth(p.x)+fwidth(p.y),.012)*.7;float L=1.-smoothstep(.055-aa*.3,.055+aa,ln(p));L*=.78+.22*n3;g=mix(g,vec3(.80,.83,.78),L*.93);
-   float snw=uSn*smoothstep(.30,.75,n1*.5+n2*.5+.12);g=mix(g,vec3(.78,.83,.9),snw*(1.-L*.3)*.85);diffuseColor.rgb=g;`)
+   float snw=uSn*smoothstep(.30,.75,n1*.5+n2*.5+.12);g=mix(g,vec3(.78,.83,.9),snw*(1.-L*.3)*.85);g=mix(vec3(dot(g,vec3(.3,.6,.1))),g,.88)*vec3(.87,.86,.92);diffuseColor.rgb=g;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;roughnessFactor=mix(roughnessFactor,.32+.3*vn(vW.xz*3.),uWet*.75);')};
   const o=new T.Mesh(new T.PlaneGeometry(170,170),m);o.rotation.x=-Math.PI/2;o.position.set(0,0,45);o.receiveShadow=true;G3.sc.add(o);
   /* Halme rund um die Kamera */
@@ -7725,7 +7725,7 @@ function g3KitCv(k,num,name,gk){const W=256,lt=c=>{const a=gxRgb(c);return(a[0]*
     x.fillStyle=c2;x.fillRect(0,0,15,W);x.fillRect(W-15,0,15,W);x.globalAlpha=.9;x.fillRect(0,W-7,W,7);x.globalAlpha=1;const g=x.createLinearGradient(0,0,W,0);g.addColorStop(.22,'rgba(0,0,0,.22)');g.addColorStop(.36,'rgba(0,0,0,0)');g.addColorStop(.64,'rgba(0,0,0,0)');g.addColorStop(.78,'rgba(0,0,0,.22)');x.fillStyle=g;x.fillRect(50,0,156,W);
     x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const tx=(t,y,f,lw,mw)=>{x.font=f;x.strokeStyle=k.kp&&!gk?(lt(ink)>.5?'#0c1018':'#ffffff'):out;x.lineWidth=lw;if(k.kp&&!gk&&!s)x.strokeText(t,W/2,y,mw);x.fillStyle=ink;x.fillText(t,W/2,y,mw)};
     if(s&&kp){x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(66,44,124,152,10):x.rect(66,44,124,152);x.fill()}if(s){tx(String(name||'').toUpperCase(),62,"800 25px 'Barlow Condensed',Arial Narrow,system-ui",4,108);tx(String(num),134,"800 112px 'Barlow Condensed',Arial Narrow,system-ui",13,112)}
-    else{tx('KICK',120,"italic 800 34px 'Barlow Condensed',Arial Narrow,system-ui",4,96);tx(String(num),76,"800 24px 'Barlow Condensed',system-ui",3,40);x.fillStyle=c2;x.beginPath();x.moveTo(150,62);x.lineTo(170,62);x.lineTo(170,78);x.quadraticCurveTo(168,88,160,93);x.quadraticCurveTo(152,88,150,78);x.fill();x.strokeStyle=c;x.lineWidth=2;x.stroke()}
+    else if(!k.fe){tx('KICK',120,"italic 800 34px 'Barlow Condensed',Arial Narrow,system-ui",4,96);tx(String(num),76,"800 24px 'Barlow Condensed',system-ui",3,40);x.fillStyle=c2;x.beginPath();x.moveTo(150,62);x.lineTo(170,62);x.lineTo(170,78);x.quadraticCurveTo(168,88,160,93);x.quadraticCurveTo(152,88,150,78);x.fill();x.strokeStyle=c;x.lineWidth=2;x.stroke()}
     x.restore()}})}
 function g3Cloth(tex,o={}){const T=THREE,m=new T.MeshStandardMaterial({color:0xffffff,roughness:.78,metalness:0,envMapIntensity:.55});m.userData.u={uK:{value:tex}};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);s.vertexShader='varying vec3 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
@@ -10532,6 +10532,26 @@ utPacks=(f=>function(){let h=f.apply(this,arguments);try{h=utBgBar()+h}catch(e){
 /* Alter Ort: wer noch dort steht, landet auf der Pack-Seite */
 utDiv=(f=>function(){if(UTSPL==='bg')UTSPL='hub';return f.apply(this,arguments)})(utDiv);
 utAct=(f=>function(a,v){if(a==='utbgo'){UTBGO=UTBGO?0:1;const m=$('#main'),y=m?m.scrollTop:0;render();const k=$('#main');if(k)k.scrollTop=UTBGO?0:y;return}return f.apply(this,arguments)})(utAct);
+/* ===== v198: Teams auf einen Blick unterscheiden ===== */
+/* Farben so vergleichen, wie das Auge sie sieht (CIE-Lab), Helligkeit zählt aus der Ferne am meisten */
+const g3KtL=(()=>{const C={};return h=>{h=String(h||'#ffffff');if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];if(C[h])return C[h];const n=parseInt(h.slice(1,7),16)||0,[r,g,b]=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92}),f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);return C[h]=[116*y-16,500*(x-y),200*(y-z)]}})();
+const g3KtD=(a,b)=>{const p=g3KtL(a),q=g3KtL(b);return Math.hypot((p[0]-q[0])*1.15,(p[1]-q[1])*.8,(p[2]-q[2])*.8)};
+const G3KTG='#4f8a34',G3KTA=['#f4f6f8','#ffd60a','#1d4fd7','#e3202e','#12151c','#ff7a12','#35c4f2'];
+/* Reicht der Unterschied zum anderen Team und zum Rasen? */
+const g3KtOk=(c,o)=>g3KtD(c,o)>=72&&g3KtD(c,G3KTG)>=42;
+function g3KtAw(c,c2,o){const hl=x=>g3KtL(x)[0]>=22;if(g3KtOk(c,o)&&hl(c))return c;if(c2&&g3KtOk(c2,o)&&hl(c2))return c2;const w=x=>Math.min(g3KtD(x,o),g3KtD(x,G3KTG)*1.5)-(hl(x)?0:25);return G3KTA.slice().sort((x,y)=>w(y)-w(x))[0]}
+/* Der Gegner weicht aus, dein eigenes Trikot bleibt, wie du es gewählt hast */
+kitCols=(f=>function(){const r=f.apply(this,arguments);try{if(!M||M.u==null)return r;const u=M.u;let own=null,o2=null,o1=null;if(M.nat){const n=(NATL.find(x=>x[1]===M.oname)||[])[8]||[];o1=n[0];o2=n[1];const me=nown()[8]||[];own=me[1]&&lum(me[0])<.08?me[1]:me[0]}else{const T=i=>S.teams[i]||{},m=T(u?M.a:M.h),o=T(u?M.h:M.a);own=S.mode==='utm'&&UTS&&UTS.ut?utKit(UTS.ut).c||m.c:m.c;o1=o.c;o2=o.c2}
+  if(!own||!o1)return r;const k=[own,o1,o2].join();if(kitCols.k!==k){kitCols.k=k;kitCols.v=g3KtAw(o1,o2,own)}return u?[kitCols.v,own]:[own,kitCols.v]}catch(e){return r}})(kitCols);
+/* Hose und Stutzen gehören sichtbar zum Trikot; Schiri und Torhüter heben sich von beiden Teams ab */
+g3Teams=(f=>function(cols){f(cols);try{const K=G3.kit,u=M&&!G3.pcol?M.u||0:0,m=K[u],o=K[1-u];o.so=o.sh=o.c;if(g3KtD(o.c2,m.c)<50)o.kp=0;m.so=m.c;m.sh=g3KtD(m.c2,o.c)<62?m.c:m.c2;
+  const mn=(x,L)=>Math.min(...L.map(y=>g3KtD(x,y))),R=['#15171c','#e9ff3a','#35c4f2','#ff5fa2'];G3.rk=R.find(x=>mn(x,[m.c,o.c])>=58)||R.slice().sort((x,y)=>mn(y,[m.c,o.c])-mn(x,[m.c,o.c]))[0];
+  G3.gk=['#36e07f','#ffb21e','#29c5ff','#ff5fa2','#b38bff'].sort((x,y)=>mn(y,[m.c,o.c,G3.rk,G3KTG])-mn(x,[m.c,o.c,G3.rk,G3KTG])).slice(0,2)}catch(e){console.warn('Trikots',e)}})(g3Teams);
+g3Dress=(f=>function(p,k,num,name,card){if(card&&card.id===991&&G3.rk){const d=lum(G3.rk)<.3;k={c:G3.rk,c2:d?'#ffd23f':'#15171c',kp:0,sh:'#15171c',so:d?G3.rk:'#15171c'}}
+  if(p.lod&&!k.fe)k={...k,fe:1};const s=[k.sh,k.so,k.fe].join();if(p.ktk!==s){p.ktk=s;p.key=null}const r=f(p,k,num,name,card);
+  /* In der Ferne leuchten die Trikotfarben etwas nach, damit sie im Schatten nicht grau werden */
+  if(p.lod){const e=(m,c,w)=>{if(m&&m.emissive)m.emissive.set(c).multiplyScalar(w)},w=G3KTE;e(p.ms.cloth,k.c,w);e(p.ms.sho,k.sh||k.c2||k.c,p.gk&&!k.sh?0:w);e(p.sock.material,k.so||k.c,0)}return r})(g3Dress);
+const G3KTE=.22;
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
