@@ -283,7 +283,7 @@
       if (S.jahr === 1923) S.geld = 0;
       if (S.jahr === 1948) S.geld = Math.round(S.geld * .065);
       if (S.jahr === 2002) S.geld = Math.round(S.geld / 1.956);
-      if (S.firma) firmenJahr(S); if (root.SYS) root.SYS.jahr(S); if (root.KUMPEL) root.KUMPEL.jahr(S);
+      if (S.firma) firmenJahr(S); if (root.SYS) root.SYS.jahr(S); if (root.KUMPEL) root.KUMPEL.jahr(S); if (root.AUFTRAG) root.AUFTRAG.jahr(S);
       if (S.bogen && S.bogen.chefin && S.firma && S.bogen.chefin.k < 2) { S.bogen.chefin.k = 2; S.bogen.chefin.ab = S.jahr + zwischen(6, 12); }
       if (S.karten && S.karten.tiere) S.ich.gluck = klemm(S.ich.gluck + 1.5); if (S.karten && S.karten.jung) S.ich.gesund = klemm(S.ich.gesund + .7);
       if (S.job === 'selbst') { const klein = kinder(S).filter(k => k.lebt && S.jahr - k.geb < 16).length; S.geld -= Math.round((14 + klein * 7) * fak(S.jahr)); }
@@ -358,7 +358,7 @@
   function szene(S) {
     while (S.reihe.length) {
       const q = S.reihe[0], z = q.z || root.SZENEN.find(x => x.id === q.id); S.fokus = q.kind;
-      const fehlt = ((z.firma || z.o === 'betrieb') && !S.firma) || z.w.some(w => !['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, al(S, w))) || (z.c && z.nochmal && !z.c(sicht(S))) || !!z.kn !== !!S.knast || (q.kind && !lebt(S, q.kind)) || (z.w.includes('neu') && lebt(S, 'partner')) || ((z.gr || z.id) === 'jobsuche' && S.job) || (/arbeit/.test(z.o) && z.w.includes('chef') && !S.job) || (z.antw instanceof Function === false && z.w.includes('partner') && !lebt(S, 'partner'));
+      const fehlt = ((z.firma || z.o === 'betrieb') && !S.firma) || z.w.some(w => !['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, al(S, w))) || (z.c && z.nochmal && q.r === undefined && !z.c(sicht(S))) || !!z.kn !== !!S.knast || (q.kind && !lebt(S, q.kind)) || (z.w.includes('neu') && lebt(S, 'partner')) || ((z.gr || z.id) === 'jobsuche' && S.job) || (/arbeit/.test(z.o) && z.w.includes('chef') && !S.job) || (z.antw instanceof Function === false && z.w.includes('partner') && !lebt(S, 'partner'));
       if (fehlt) { S.reihe.shift(); continue; }
       if (z.w.includes('neu') && !S.figs.neu) { figur(S, 'neu', !S.ich.mann, S.ich.geb + zwischen(-3, 4), 50); if (S.jahr - S.figs.neu.geb < 18) S.figs.neu.geb = S.jahr - 18; }
       if (z.w.includes('chef') && !lebt(S, 'chef')) figur(S, 'chef', true, S.jahr - zwischen(40, 55), 45, { name: 'Chef' });
@@ -443,7 +443,7 @@
     if (al < 18 && !(k.enkel || []).length) { N.job = null; } N.eltern = lebend ? { job: S.job ? titel(S) : '' } : null;
     N.karten = {}; N.bogen = {}; for (const b in S.bogen || {}) if (root.BOGEN[b].erb) N.bogen[b] = { ...S.bogen[b], ab: Math.max(S.bogen[b].ab, N.jahr + 1) };
     if (S.firma) { N.firma = { ...S.firma, team: [], gen: S.firma.gen + 1, geerbt: 1, summe: 0 }; }
-    if (root.WECHSEL) root.WECHSEL.erbe(S, N, k); if (root.KUMPEL) root.KUMPEL.erbe(S, N, k); if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N); if (root.FOLGEN) root.FOLGEN.erbe(S, N);
+    if (root.WECHSEL) root.WECHSEL.erbe(S, N, k); if (root.KUMPEL) root.KUMPEL.erbe(S, N, k); if (root.AUFTRAG) root.AUFTRAG.erbe(S, N, lebend); if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N); if (root.FOLGEN) root.FOLGEN.erbe(S, N);
     N.chron.push({ j: N.jahr, t: `${I.name} führt die Familie ${I.nach} weiter, mit ${al} Jahren.`, gold: 1 }); jahrBeginnen(N, true); return N;
   }
   root.REGELN = { zufall: Math.random, intern: { klemm, zwischen, aus, figur, wirke, sterben, sicht, merkeJob, setzeJob, firmaWeg, werte, zufallsWerte, konjunktur }, chanceVon: chance, FIRMEN, PLAENE, firmaSorten, firmaPreis, firmaGruenden, firmaVoll, firmaGewinn, ausbauPreis, ausbauRuf, firmaAusbauen, firmaWert, firmaVerkaufen, teamKandidaten, teamWechsel, neuesSpiel, jahrBeginnen, szene, antworten, zeitListe, zeitNutzen, mitPerson, hausPreis, hausKaufen, dingListe, dingKaufen, befoerderungFragen, kannAufsteigen, wechseln, wechselListe, nachruf, erben, weiterAls, alter, kinder, lebt, nenn, titel, lohn, fak, waehrung, name, fuelle, NACH, JOBS, HAEUSER, DINGE, ERINN };

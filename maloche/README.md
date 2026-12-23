@@ -58,3 +58,7 @@ Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danac
 ## Der Kumpel
 
 `js/kumpel.js`: Der beste Freund (`S.figs.freund.ku`) hat Charakter (`TYP`), eigene Lage 0 bis 4, ein Vertrauenskonto von -100 bis 100 und ein Gedächtnis (`taten`), aus dem er wörtlich zitiert. Davon hängen Rettung, verschlossene Tür, Verrat und Versöhnung ab. Sein Sohn wird der Freund deines Erben und erbt einen Teil des Kontos (`erbe`). Wirkungen: `ku+N`, `kul+1`, `kuf.x`, `kukind`.
+
+## Aufträge
+
+`js/auftraege.js`: ein Familienauftrag (`S.auftrag.fam`) und je Leben ein kleiner (`S.auftrag.leb`), freiwillig aus drei Angeboten. Geschaffte zählen in `pottblut_meta.auftrag` als Sammlung und bringen Grubengold. Achtung: `S.auf` ist etwas anderes (aufgeflogenes Geheimnis).

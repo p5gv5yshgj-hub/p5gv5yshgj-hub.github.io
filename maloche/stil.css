@@ -85,3 +85,5 @@ details .w{background:var(--gold);box-shadow:0 3px 0 #b07f0c;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.sz{animation:none}}
 #start select{display:block;-webkit-appearance:none;appearance:none;padding-right:44px;background:var(--papier) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b8321f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center/14px}
 .bogen.kumpel{background:#1f5f5a;color:#fff}.mensch.kumpel{border:2px solid #2f8a80}.mensch q.mies{color:#a8322a}
+.reihe.offen{opacity:.62}.auftrag .still{display:block;width:100%;margin-top:6px}
+.kreuz .reihe{color:var(--tinte)}.reihe.offen{opacity:.8}

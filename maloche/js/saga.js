@@ -5,7 +5,7 @@
   let fluechtig = null; const leer = () => ({ gold: 0, frei: [], laeufe: [] });
   function meta() { if (fluechtig) return fluechtig; let m = null; try { m = JSON.parse(root.localStorage.getItem(KEY)); } catch (e) {} return fluechtig = { ...leer(), ...(m || {}) }; }
   function merken() { try { root.localStorage.setItem(KEY, JSON.stringify(fluechtig)); } catch (e) {} }
-  function mischen(m) { if (!m || !Array.isArray(m.frei)) return; const a = meta(); a.gold = Math.max(a.gold, +m.gold || 0); a.frei = [...new Set(a.frei.concat(m.frei.filter(x => HERKUNFT[x] || STUECK[x])))]; if ((m.laeufe || []).length > a.laeufe.length) a.laeufe = m.laeufe.slice(-30); merken(); }
+  function mischen(m) { if (!m || !Array.isArray(m.frei)) return; const a = meta(); a.gold = Math.max(a.gold, +m.gold || 0); a.frei = [...new Set(a.frei.concat(m.frei.filter(x => HERKUNFT[x] || STUECK[x])))]; if ((m.laeufe || []).length > a.laeufe.length) a.laeufe = m.laeufe.slice(-30); if (m.auftrag) { a.auftrag = a.auftrag || {}; for (const k in m.auftrag) a.auftrag[k] = Math.max(a.auftrag[k] || 0, +m.auftrag[k] || 0); } merken(); }
 
   // Herkunft: wie dein Leben losgeht. [Emoji, Name, Satz, Preis, tun]
   const kann = (S, k) => (S.staerken = S.staerken || []).push(k), narbe = (S, k) => (S.narben = S.narben || []).push(k);
@@ -52,8 +52,9 @@
     const roh = P.reduce((a, p) => a + p.s, 0), summe = Math.round(roh * (S.bonus || 1)), T = P.slice().sort((a, b) => b.s - a.s)[0];
     const TITEL = { Wohlstand: 'Die Reichen vonner Ruhr', Zusammenhalt: 'Die, die zusammenhalten', Glück: 'Die Glückspilze vom Pott', Ansehen: 'Die mit dem guten Namen', Viertel: 'Die Seele vom Viertel', Haltung: 'Die Aufrechten', Abenteuer: 'Die Legenden', Ziele: 'Die Unaufhaltsamen' }, titel = roh < 7 ? 'Die, die einfach da waren' : g.unter > 3 && T.n === 'Abenteuer' ? 'Die Könige unter Tage' : TITEL[T.n];
     const e = S.abgerechnet = { P, summe, roh, bonus: S.bonus || 1, titel, gen: S.gen, von: S.erste || (S.ahnen[0] ? S.ahnen[0].geb : S.ich.geb), bis: S.jahr, note: summe >= 32 ? 'Eine Familie, über die man singt' : summe >= 24 ? 'Ganz großes Kino' : summe >= 16 ? 'Da kann man stolz drauf sein' : summe >= 9 ? 'Ordentlich malocht' : 'Et war nich immer leicht' };
-    if (n('vfl') && (S.vflz || 0) >= 6) e.vfl = { seit: fam.vfl, z: S.vflz, gold: S.vflz >= 14 ? 3 : 2 }; const m = meta(); if ((fam.kugen || 1) > 1) e.ku = { gen: fam.kugen, gold: fam.kugen > 2 ? 3 : 1 }; m.gold += summe + (e.vfl ? e.vfl.gold : 0) + (e.ku ? e.ku.gold : 0); m.laeufe = m.laeufe.concat([{ n: S.ich.nach, t: titel, s: summe, v: e.von, b: S.jahr, g: S.gen + 1 }]).slice(-30); merken(); return e;
+    if (n('vfl') && (S.vflz || 0) >= 6) e.vfl = { seit: fam.vfl, z: S.vflz, gold: S.vflz >= 14 ? 3 : 2 }; const m = meta(); if ((fam.kugen || 1) > 1) e.ku = { gen: fam.kugen, gold: fam.kugen > 2 ? 3 : 1 }; if (root.AUFTRAG) e.auf = root.AUFTRAG.schluss(S, true).concat((S.auftrag || {}).alt || []).filter((x, i, l) => l.indexOf(x) === i); m.gold += summe + (e.vfl ? e.vfl.gold : 0) + (e.ku ? e.ku.gold : 0); m.laeufe = m.laeufe.concat([{ n: S.ich.nach, t: titel, s: summe, v: e.von, b: S.jahr, g: S.gen + 1 }]).slice(-30); merken(); return e;
   }
-  root.SAGA = { ENDE, HERKUNFT, STUECK, meta, merken, mischen, frei, kaufen, anwenden, jahr, erbe, fertig, auswerten };
+  const haltung = S => HALTUNG.filter(k => S.fam[k] !== undefined).length;
+  root.SAGA = { haltung, ENDE, HERKUNFT, STUECK, meta, merken, mischen, frei, kaufen, anwenden, jahr, erbe, fertig, auswerten };
   if (typeof module !== 'undefined') module.exports = root.SAGA;
 })(typeof window !== 'undefined' ? window : globalThis);
