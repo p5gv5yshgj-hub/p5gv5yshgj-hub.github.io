@@ -245,6 +245,7 @@
       else if ((m = w.match(/^-F\.(\w+)$/))) delete S.fam[m[1]];
       else if ((m = w.match(/^b\.(\w+?)([+-]\d+)$/))) {
         const v = +m[2], ziele = m[1] === 'kinder' ? kinder(S).filter(k => k.lebt).map(k => k.id) : m[1] === 'team' ? (S.firma ? S.firma.team.slice() : []) : [m[1] === 'kind' ? S.fokus : al(S, m[1])];
+        if (ziele[0] === 'freund' && root.KUMPEL) root.KUMPEL.bez(S, v);
         for (const id of ziele) if (lebt(S, id)) { const f = S.figs[id]; f.bez = klemm(f.bez + (v > 0 ? v * Math.max(.2, 1.1 - f.bez / 105) * (root.FOLGEN && root.FOLGEN.narbe(S, 'misstrau') ? .8 : 1) : v * 1.15)); if (ziele.length === 1) z(`${nenn(S, id)} ${v > 0 ? '▲' : '▼'}`, v > 0); }
         if (ziele.length > 1) z(`${m[1] === 'team' ? 'Dein Team' : 'Die Kinder'} ${v > 0 ? '▲' : '▼'}`, v > 0);
       }
@@ -263,7 +264,7 @@
       else if (w === 'trennung') { const f = S.figs.partner; if (f) { S.figs['ex' + S.jahr] = { ...f, id: 'ex' + S.jahr, rolle: 'ex', bez: 20 }; delete S.figs.partner; delete S.f.verheiratet; S.chron.push({ j: S.jahr, t: `Trennung von ${f.name}.` }); } }
       else if (w === 'kind') { const k = kindDazu(S); S.frag = { k: 'kind', id: k.id }; z(`Et is ${k.mann ? 'ein Junge' : 'ein Mädken'}: ${k.name}!`, true); }
       else if (w === 'hausweg') { if (S.haus > 0) { S.haus--; z('Dat Haus is beschädigt', false); } }
-      else if (root.WECHSEL && root.WECHSEL.wirke(S, w, z)) { /* VfL */ } else if (!root.SYS || !root.SYS.wirke(S, w, z)) throw new Error('Unbekannte Wirkung: ' + w);
+      else if (root.KUMPEL && root.KUMPEL.wirke(S, w, z)) { /* Kumpel */ } else if (root.WECHSEL && root.WECHSEL.wirke(S, w, z)) { /* VfL */ } else if (!root.SYS || !root.SYS.wirke(S, w, z)) throw new Error('Unbekannte Wirkung: ' + w);
     }
     return zeig;
   }
@@ -282,7 +283,7 @@
       if (S.jahr === 1923) S.geld = 0;
       if (S.jahr === 1948) S.geld = Math.round(S.geld * .065);
       if (S.jahr === 2002) S.geld = Math.round(S.geld / 1.956);
-      if (S.firma) firmenJahr(S); if (root.SYS) root.SYS.jahr(S);
+      if (S.firma) firmenJahr(S); if (root.SYS) root.SYS.jahr(S); if (root.KUMPEL) root.KUMPEL.jahr(S);
       if (S.bogen && S.bogen.chefin && S.firma && S.bogen.chefin.k < 2) { S.bogen.chefin.k = 2; S.bogen.chefin.ab = S.jahr + zwischen(6, 12); }
       if (S.karten && S.karten.tiere) S.ich.gluck = klemm(S.ich.gluck + 1.5); if (S.karten && S.karten.jung) S.ich.gesund = klemm(S.ich.gesund + .7);
       if (S.job === 'selbst') { const klein = kinder(S).filter(k => k.lebt && S.jahr - k.geb < 16).length; S.geld -= Math.round((14 + klein * 7) * fak(S.jahr)); }
@@ -301,7 +302,7 @@
         if (rnd() < p) { S.frisch.push({ id: f.id, name: nenn(S, f.id) }); sterben(S, f.id); if (f.id === 'partner') { S.figs['ex' + S.jahr] = { ...f, id: 'ex' + S.jahr, rolle: 'witwe' }; delete S.figs.partner; delete S.f.verheiratet; } }
       }
       if (!lebt(S, 'nachbar')) figur(S, 'nachbar', true, S.jahr - zwischen(25, 45), 45, { name: aus(NACH.filter(n => n !== S.ich.nach)) });
-      if (!lebt(S, 'freund') && a > 6 && rnd() < .3) { figur(S, 'freund', true, I.geb + zwischen(-3, 3), 45); for (const k of ['verpfiffen', 'gedeckt']) delete S.f[k]; }
+      if (!lebt(S, 'freund') && a > 6 && !(S.figs.freund && S.jahr - S.figs.freund.tod < 3) && a < 48 && rnd() < .16) { figur(S, 'freund', true, I.geb + zwischen(-3, 3), 45); for (const k of ['verpfiffen', 'gedeckt']) delete S.f[k]; }
       for (const k of kinder(S)) kindAltern(S, k);
       if (stirbtJetzt(S)) return;
     }
@@ -367,7 +368,7 @@
       const s = sicht(S), alle = q.antw || z.antw, antw = alle.map((o, i) => { const c = o[o.length - 1]; return typeof c === 'function' && !c(s) ? null : { i, t: fuelle(S, o[0].split('¦')[0]), hin: fuelle(S, o[0].split('¦')[1] || ''), chance: chance(S, o) }; }).filter(Boolean); if (q.r === undefined) q.r = rnd(); const ord = x => (q.r * 7919 * (x.i + 3)) % 1; antw.sort((x, y) => ord(x) - ord(y)); // Antworten stehen jedes Ma woanders
       if (!antw.length) { S.reihe.shift(); continue; }
       const B = z.bogen && root.BOGEN[z.bogen];
-      return { id: z.id, blitz: z.id === 'bau' ? 0 : z.blitz, gross: z.gross, folge: z.folge, fall: z.fall, ort: ortVon(S, z.o), ernst: !!z.e, deko: z.deko, bogen: B ? { em: B.em, n: B.n, traum: B.traum, kap: z.kap + 1 } : null, wer: z.w.concat(z.gast ? ['gast'] : []).map(w => w === 'kind' ? q.kind : al(S, w)).filter(w => S.figs[w]), text: fuelle(S, typeof z.t === 'function' ? z.t(s, S.figs[q.kind]) : z.t), antw };
+      return { id: z.id, blitz: z.id === 'bau' ? 0 : z.blitz, ku: z.ku && S.figs.freund ? S.figs.freund.name : 0, gross: z.gross, folge: z.folge, fall: z.fall, ort: ortVon(S, z.o), ernst: !!z.e, deko: z.deko, bogen: B ? { em: B.em, n: B.n, traum: B.traum, kap: z.kap + 1 } : null, wer: z.w.concat(z.gast ? ['gast'] : []).map(w => w === 'kind' ? q.kind : al(S, w)).filter(w => S.figs[w]), text: fuelle(S, typeof z.t === 'function' ? z.t(s, S.figs[q.kind]) : z.t), antw };
     }
     return null;
   }
@@ -378,10 +379,10 @@
   function chance(S, o) { if (!mitChance(o)) return null; const K = S.karten || {}, g = (K.glueck ? .1 : 0) - (K.pech ? .08 : 0) - (K.fluch ? .12 : 0) + (root.FOLGEN ? root.FOLGEN.chancePlus(S, wertVon(o)) : 0), c = klemm((typeof o[1] === 'number' ? o[1] : .22 + S.ich[wertVon(o)] / 118) + g, .08, .95); return { p: c, wert: wertVon(o), mini: miniVon(o) }; }
   function antworten(S, i, erspielt) {
     const q = S.reihe.shift(), z = q.z || root.SZENEN.find(x => x.id === q.id), o = (q.antw || z.antw)[i]; S.fokus = q.kind;
-    let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = typeof erspielt === 'boolean' ? erspielt : rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
+    const kv = root.KUMPEL && lebt(S, 'freund') ? [root.KUMPEL.ku(S).konto, S.figs.freund.erinn.length] : null; let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = typeof erspielt === 'boolean' ? erspielt : rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
     let text = fuelle(S, folge); const kurz = fuelle(S, o[0].split('¦')[0]).replace(/^[^\wÄÖÜ„]+/, ''); if (!z.bogen && !z.blitz) S.gesehen[(z.gr || z.id) + (z.k && z.p && !z.gross ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr; if (root.WECHSEL && !z.bogen) { root.WECHSEL.merken(S, z.id); if (z.gr) root.WECHSEL.merken(S, 'gr:' + z.gr); root.WECHSEL.nachSzene(S, z); }
     if (z.p && !['jobsuche', 'befoerdert'].includes(z.gr || z.id)) S.chron.push({ j: S.jahr, t: `${kurz}${/[.!?“]$/.test(kurz) ? '' : '.'} ${text.split(/(?<=[.!?])\s/)[0]}` });
-    delete S.zug; const zeig = wirke(S, wirkung); if (root.SYS) root.SYS.nachSzene(S, z); if (root.FOLGEN) root.FOLGEN.nachSzene(S, z, fuelle(S, o[0]), gut); if (root.NAHE) { const sagt = root.NAHE.nachAntwort(S, z, fuelle(S, o[0].split('¦')[0]), text, wirkung, gut); if (sagt) text += '\n\n' + sagt; } if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
+    delete S.zug; const zeig = wirke(S, wirkung); if (kv) root.KUMPEL.nachSzene(S, z, kurz, kv[0], kv[1]); if (root.SYS) root.SYS.nachSzene(S, z); if (root.FOLGEN) root.FOLGEN.nachSzene(S, z, fuelle(S, o[0]), gut); if (root.NAHE) { const sagt = root.NAHE.nachAntwort(S, z, fuelle(S, o[0].split('¦')[0]), text, wirkung, gut); if (sagt) text += '\n\n' + sagt; } if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
     if (S.ich.gesund <= 0) stirbtJetzt(S, true); else if (!S.reihe.length) S.phase = alter(S) >= 6 ? 'zeit' : 'jahr';
     return { text, zeig, gut };
   }
@@ -442,7 +443,7 @@
     if (al < 18 && !(k.enkel || []).length) { N.job = null; } N.eltern = lebend ? { job: S.job ? titel(S) : '' } : null;
     N.karten = {}; N.bogen = {}; for (const b in S.bogen || {}) if (root.BOGEN[b].erb) N.bogen[b] = { ...S.bogen[b], ab: Math.max(S.bogen[b].ab, N.jahr + 1) };
     if (S.firma) { N.firma = { ...S.firma, team: [], gen: S.firma.gen + 1, geerbt: 1, summe: 0 }; }
-    if (root.WECHSEL) root.WECHSEL.erbe(S, N, k); if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N); if (root.FOLGEN) root.FOLGEN.erbe(S, N);
+    if (root.WECHSEL) root.WECHSEL.erbe(S, N, k); if (root.KUMPEL) root.KUMPEL.erbe(S, N, k); if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N); if (root.FOLGEN) root.FOLGEN.erbe(S, N);
     N.chron.push({ j: N.jahr, t: `${I.name} führt die Familie ${I.nach} weiter, mit ${al} Jahren.`, gold: 1 }); jahrBeginnen(N, true); return N;
   }
   root.REGELN = { zufall: Math.random, intern: { klemm, zwischen, aus, figur, wirke, sterben, sicht, merkeJob, setzeJob, firmaWeg, werte, zufallsWerte, konjunktur }, chanceVon: chance, FIRMEN, PLAENE, firmaSorten, firmaPreis, firmaGruenden, firmaVoll, firmaGewinn, ausbauPreis, ausbauRuf, firmaAusbauen, firmaWert, firmaVerkaufen, teamKandidaten, teamWechsel, neuesSpiel, jahrBeginnen, szene, antworten, zeitListe, zeitNutzen, mitPerson, hausPreis, hausKaufen, dingListe, dingKaufen, befoerderungFragen, kannAufsteigen, wechseln, wechselListe, nachruf, erben, weiterAls, alter, kinder, lebt, nenn, titel, lohn, fak, waehrung, name, fuelle, NACH, JOBS, HAEUSER, DINGE, ERINN };
