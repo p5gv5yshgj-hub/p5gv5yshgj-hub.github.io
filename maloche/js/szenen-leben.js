@@ -172,7 +172,7 @@ S('heldenkel', { a: [16, 60], o: 'arbeit', w: ['chef'], p: 1, c: s => s.gen > 0 
   ['„Ich mach meinen eigenen Namen.“', '„Genau dat hätt {ahn} auch gesagt.“', 'mu+5 lei+10']]);
 
 // --- Arbeit suchen und aufsteigen (Antworten kommen aus den Regeln) ---
-S('jobsuche', { a: [15, 62], o: 'strasse', w: [], p: 1, r: 1, c: s => !s.job && !s.hat('rente') && !(s.alter < 18 && s.hat('gymnasium')) && !s.hat('front2') }, 'Du brauchst Arbeit. An der Litfaßsäule hängen drei Zettel, einer davon sucht nen entlaufenen Dackel. Bleiben die andern.', s => s.jobAngebote());
+S('jobsuche', { a: [15, 62], o: 'strasse', w: [], p: 1, r: 1, c: s => !s.job && !s.hat('rente') && !(s.alter < 18 && s.hat('gymnasium')) && !s.hat('front2') }, 'Du brauchst Arbeit. An der Litfaßsäule hängen lauter Zettel. Der Wind nimmt die meisten mit. Bleiben die hier.', s => s.jobAngebote());
 S('befoerdert', { a: [16, 62], o: 'arbeit', w: ['chef'], p: 1, r: 2, c: s => !!s.job && s.lei >= 75 && s.kannAufsteigen() }, 'Der Chef räuspert sich. Dat macht er sonst nur bei Beerdigungen. „Sie machen dat gut hier. Ich hätt da wat für Sie. Mehr Geld, mehr Ärger.“', [
   ['Annehmen', 'Neues Schild anner Tür, neuer Kaffeepott. Die alten Kollegen salutieren zum Spaß.', 'stufe+1 gl+10 ru+4'],
   ['Mehr Geld raushandeln', 'charme', '„Sie sind ja frech.“ Er schreibt ne höhere Zahl auf.', 'stufe+1 mk+60 gl+12 ch+2', '„Dann eben nich.“ Autsch. Nächstes Mal erst Ja sagen.', 'lei-30 gl-8'],

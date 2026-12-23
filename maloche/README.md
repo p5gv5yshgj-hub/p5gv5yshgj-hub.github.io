@@ -52,3 +52,5 @@ Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danac
 ## Abwechslung und VfL
 
 `js/szenen-anfang.js`: Töpfe für Geburt, 1, 2 und 3 bis 5 Jahre, Freundschaft, erster Schultag. `js/wechsel.js` merkt sich in `pottblut_meta` (`sehn`, `lauf`), was in den letzten Runden dran war, und lost pro Leben aus, welche früher festen Szenen überhaupt kommen (`LOS`). `js/szenen-vfl.js`: Wer als Kind VfL-Fan wird (`S.f.vfl`), bekommt den Faden durchs ganze Leben, einen Schal auf jedem Bild und vererbt es (`k.vfl`, `S.fam.vfl`).
+
+`js/szenen-bunt.js`: weitere Fassungen für alles, was in jedem Leben vorkommt (Verlieben, Kinder, Arbeit, Abschiede, große Weichen). `js/bausteine.js`: setzt Szenen aus Wer × Was × Ausgang frisch zusammen und merkt sich verbrauchte Bausteine. Die Reihenfolge der Antworten wechselt.

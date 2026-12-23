@@ -4,9 +4,9 @@
   // Früher feste Punkte. Zahl = Chance pro Leben. Wat hier nich steht, kommt wie gehabt.
   const LOS = {
     kartenlegen: .45, ziege: .3, zeitbild: .4, bonbon: .6, protz: .65, n_wunsch: .45, ommageheimnis: .55, aepfel: .45, fensterschuss: .45, zeitkapsel: .45, n_brief: .45, la_hund: .4, schicksalspaet: .6, n_motto: .5, n_enkel: .55, vfl_start: 1, traumwahl: 1, u_rein1: 1, v_baum: .8, v_schrebergarten: .8, v_bad: .8, v_kino: .8, v_denkmal: .8, v_siedlung: .85,
-    protzangebot: .5, protzangebot2: .5, protzalt: .55, gruenden: .7, schutzgeld: .7, testament2: .65, la_baustelle: .55, m_nobelpreis: .5, persilschein: .65, schwarzmarkt: .6, truemmerladen: .65,
+    protzangebot: .5, protzangebot2: .5, protzalt: .55, gruenden: .6, w_schluessel: .5, schutzgeld: .7, testament2: .65, la_baustelle: .55, m_nobelpreis: .5, persilschein: .65, schwarzmarkt: .6, truemmerladen: .65,
     radbod: .55, streik1905: .75, revolution: .7, inflation: .75, steckrueben: .75, waehrung: .6, wm54: .6, gastarbeiter: .55, opel: .5, uni: .4, mondlandung: .5, strukturwandel: .6, letztezeche: .7, oelkrise: .5, tschernobyl: .5, mauerfall: .65, smog: .4, internet: .5, euro: .5, sommermaerchen: .55, prosper: .6, opelende: .6, corona: .75, kriegsende: .8, bomben: .85, zwangsarbeiter: .8,
-    vh_fusion: .8, vh_finale68: .65, vh_stadion79: .6, vh_finale88: .6, vh_abstieg93: .7, vh_uefa: .7, vh_luettich: .5, vh_abstieg10: .6, vh_abstieg25: .75,
+    zukunft1: .55, zukunft2: .55, vh_fusion: .8, vh_finale68: .65, vh_stadion79: .6, vh_finale88: .6, vh_abstieg93: .7, vh_uefa: .7, vh_luettich: .5, vh_abstieg10: .6, vh_abstieg25: .75,
     bogen_rothut: .45, bogen_taube: .45, bogen_stollending: .45, bogen_republik: .55, bogen_tresor: .6, bogen_briefe: .6, bogen_doppel: .6, bogen_fehde: .55
   };
   // Vor wie vielen Runden war dat zuletzt dran? 99 = noch nie
@@ -15,7 +15,7 @@
   // z: Szene, damit der Zeitpunkt auch mal später liegt (höchstens acht Jahre)
   function raus(S, id, z) {
     const p = LOS[id]; if (p === undefined) return false; const L = S.los || (S.los = {});
-    if (L[id] === undefined) L[id] = rnd() < p * (p < 1 && [1, .5, .8][vorher(S, id)] || 1) ? 1 + rnd() : 0; if (!L[id]) return true;
+    if (L[id] === undefined) L[id] = rnd() < p * (p < 1 && [1, .5, .8][Math.min(vorher(S, id), vorher(S, 'gr:' + id))] || 1) ? 1 + rnd() : 0; if (!L[id]) return true;
     if (!z || !z.a || (z.j && z.j[1] - z.j[0] < 9)) return false; return S.jahr - S.ich.geb < Math.floor(z.a[0] + (L[id] - 1) * Math.min(9, (z.a[1] - z.a[0]) * .6));
   }
   function merken(S, id) { const m = meta(); (m.sehn = m.sehn || {})[id] = S.lauf || 0; root.SAGA.merken(); }
@@ -34,6 +34,6 @@
     return true;
   }
   const nachSzene = (S, z) => { if (/^v[fh]_/.test(z.id)) S.vflz = (S.vflz || 0) + 1; };
-  function erbe(S, N, k) { for (const x of ['lauf', 'vflz', 'vflt']) if (S[x] !== undefined) N[x] = S[x]; if (typeof k.vfl === 'number') N.f.vfl = k.vfl; else if (k.vfl === 's04') N.f.schalke = N.jahr; }
+  function erbe(S, N, k) { for (const x of ['lauf', 'vflz', 'vflt', 'bau', 'bauP']) if (S[x] !== undefined) N[x] = S[x]; if (typeof k.vfl === 'number') N.f.vfl = k.vfl; else if (k.vfl === 's04') N.f.schalke = N.jahr; }
   root.WECHSEL = { LOS, vorher, faktor, raus, merken, start, altbestand, wirke, vflJahr, nachSzene, erbe };
 })(typeof window !== 'undefined' ? window : globalThis);
