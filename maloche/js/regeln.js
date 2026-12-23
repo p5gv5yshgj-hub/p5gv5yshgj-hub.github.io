@@ -66,7 +66,7 @@
     klavier: ['🎹', 'Klavier', 150, 1890, 'ch+6 ru+4'], radio: ['📻', 'Radio', 80, 1926, 'gl+7'], fernseher: ['📺', 'Fernseher', 120, 1953, 'gl+7 ru+3'], auto: ['🚗', 'Auto', 300, 1950, 'gl+10 ru+6'], urlaub: ['🏖️', 'Urlaub in Italien', 100, 1955, 'gl+14 b.partner+8'], computer: ['🖥️', 'Computer', 100, 1985, 'kl+5 gl+4']
   };
   const ERINN = {
-    erster: 'Du hast dich danebengesetzt, als keiner wollte.', ausgelacht: 'Du hast damals mitgelacht.', raeder: 'Du hast mir Räder geschnitzt. Viereckige.', bonbon: 'Du hast ein Bonbon geklaut und ich hab geschwiegen.', geschenkt: 'Fragen is besser als klauen.', gefegt: 'Du hast unsern Laden gefegt.', pfuetze: 'Du hast mich inne Pfütze geschubst.', nase: '„Ne Nase mit Schuhen dran.“', murmeln: 'Du hast mit mir Murmeln gespielt.',
+    baum: 'Wir zwei, kopfüber im Baum.', hose: 'Ich bin dir auf den Kopf gefallen.', zaun: 'Dat Auge im Zaun.', groschen: 'Der Groschen. Halbe-halbe.', herbert: 'Herbert, der Frosch.', tonne: 'Die Regentonne!', sand: 'Dat ganze Viertel im Sand.', bellen: 'Du hast mit mir gebellt.', erster: 'Du hast dich danebengesetzt, als keiner wollte.', ausgelacht: 'Du hast damals mitgelacht.', raeder: 'Du hast mir Räder geschnitzt. Viereckige.', bonbon: 'Du hast ein Bonbon geklaut und ich hab geschwiegen.', geschenkt: 'Fragen is besser als klauen.', gefegt: 'Du hast unsern Laden gefegt.', pfuetze: 'Du hast mich inne Pfütze geschubst.', nase: '„Ne Nase mit Schuhen dran.“', murmeln: 'Du hast mit mir Murmeln gespielt.',
     getanzt: 'Bis vier Uhr morgens getanzt.', halbzwei: '„Wie heißt du?“ – „Halb zwei!“', papagei: 'Der Papagei mochte dich zuerst.', foto: 'Dein Foto war zehn Jahre alt.', kneipe: 'Ich hab in der Kneipe ans Glas geklopft.', beule: 'Zwei Beulen, eine Ehe.', taube2: 'Die Taube auf deinem Hut.', vordach: 'Dat Ja unterm Vordach.', scheibe2: 'Die Scheibe war dein Schuss.', hof: 'Zwei Wochen Schulhof fegen, zusammen.', flickenball: 'Mein Flickenball, 14:14.', trikot: 'Mein erstes Trikot hängt bei dir.', kassette: 'Die Kassette mit meiner Mutter drauf.', sonderzug: 'Der Sonderzug!',
     zug: 'Der Kohlenzug, weißte noch?', gewarnt: 'Du hast mich vom Zug abgehalten.', verpfiffen: 'Du hast mich verpfiffen.', gedeckt: 'Zehn Schläge für mich.', ausrede: '„Et war windig!“', pass: 'Dein Pass, mein Tor.', buch: 'Du hast dat Buch in zwei Nächten gelesen.', vorgelesen: 'Du hast mir vorgelesen und nich gelacht.', gepflegt: 'Du warst die ganze Nacht da.', geliehen: 'Ich hab et nie aufgeschrieben.', taube: 'Du hast die Kaiserin gesund gemacht.',
     gymnasium: 'Du durftest. Mach wat draus.', verboten: 'Ich hab dir dat Gymnasium verboten.', naehgeld: 'Mein Nähgeld war gut angelegt.', auge: 'Dat blaue Auge tut immer noch weh.', lohn: 'Du hast den ganzen Lohn abgegeben.', zuckerwatte: 'Zuckerwatte im Gesicht.', rose: 'Deine Rose hab ich noch.', fuesse: 'Du bist mir aufe Füße getreten.', geredet: 'Wir haben geredet, bis die Stühle oben waren.', scheibe: 'Mein Ring is ne Unterlegscheibe.', ring: 'Ein Jahr Stullen ohne Wurst, für meinen Ring.',
@@ -124,7 +124,7 @@
     for (const k of ['vater', 'mutter', 'freund']) if (leute[k]) S.figs[k].name = leute[k];
     if (jahr < 1906) { figur(S, 'rosenbaum', true, jahr - 34, 40, { name: 'Rosenbaum' }); figur(S, 'ruth', false, jahr, 35, { name: 'Ruth' }); }
     S.chron.push({ j: jahr, t: `${S.ich.name} ${S.ich.nach} kommt in Bochum zur Welt.` });
-    jahrBeginnen(S, true); return S;
+    if (root.WECHSEL) root.WECHSEL.start(S); jahrBeginnen(S, true); return S;
   }
   function umfeld(S) {
     const a = S.ich.geb;
@@ -211,7 +211,7 @@
   }
   function geschichtBeginnen(S, s) {
     const offen = Object.keys(S.bogen || {}).filter(k => !root.BOGEN[k].traum); if (offen.length > 1 || s.alter < 6 || rnd() > (offen.length ? .1 : .3)) return;
-    const l = Object.values(root.BOGEN).filter(b => !b.traum && !(S.bogen && S.bogen[b.id]) && S.gesehen['bogen_' + b.id] === undefined && !(S.alt && S.jahr - S.alt['bogen_' + b.id] < 130) && s.alter >= b.a[0] && s.alter <= b.a[1] && (!b.j || (S.jahr >= b.j[0] && S.jahr <= b.j[1])) && (!b.c || b.c(s))); if (l.length) bogenStarten(S, aus(l).id);
+    const l = Object.values(root.BOGEN).filter(b => !b.traum && !(S.bogen && S.bogen[b.id]) && S.gesehen['bogen_' + b.id] === undefined && !(S.alt && S.jahr - S.alt['bogen_' + b.id] < 130) && s.alter >= b.a[0] && s.alter <= b.a[1] && (!b.j || (S.jahr >= b.j[0] && S.jahr <= b.j[1])) && (!b.c || b.c(s)) && !(root.WECHSEL && root.WECHSEL.raus(S, 'bogen_' + b.id))); if (l.length) { const id = aus(l).id; bogenStarten(S, id); if (root.WECHSEL) root.WECHSEL.merken(S, 'bogen_' + id); }
   }
 
   // ---- Wirkungen ----
@@ -262,7 +262,7 @@
       else if (w === 'trennung') { const f = S.figs.partner; if (f) { S.figs['ex' + S.jahr] = { ...f, id: 'ex' + S.jahr, rolle: 'ex', bez: 20 }; delete S.figs.partner; delete S.f.verheiratet; S.chron.push({ j: S.jahr, t: `Trennung von ${f.name}.` }); } }
       else if (w === 'kind') { const k = kindDazu(S); S.frag = { k: 'kind', id: k.id }; z(`Et is ${k.mann ? 'ein Junge' : 'ein Mädken'}: ${k.name}!`, true); }
       else if (w === 'hausweg') { if (S.haus > 0) { S.haus--; z('Dat Haus is beschädigt', false); } }
-      else if (!root.SYS || !root.SYS.wirke(S, w, z)) throw new Error('Unbekannte Wirkung: ' + w);
+      else if (root.WECHSEL && root.WECHSEL.wirke(S, w, z)) { /* VfL */ } else if (!root.SYS || !root.SYS.wirke(S, w, z)) throw new Error('Unbekannte Wirkung: ' + w);
     }
     return zeig;
   }
@@ -326,7 +326,7 @@
   // ---- Szenen auswählen ----
   function passt(S, z, s) {
     if (z.bogen) { const b = S.bogen && S.bogen[z.bogen]; if (!b || b.k !== z.kap || S.jahr < b.ab) return null; }
-    if (!!z.kn !== !!S.knast || (root.FOLGEN && root.FOLGEN.sperrt(S, z))) return null; const a = s.alter; if (a < z.a[0] || a > z.a[1] || (z.j && (S.jahr < z.j[0] || S.jahr > z.j[1]))) return null;
+    if (root.WECHSEL && root.WECHSEL.raus(S, z.gr && root.WECHSEL.LOS[z.gr] ? z.gr : z.id, z)) return null; if (!!z.kn !== !!S.knast || (root.FOLGEN && root.FOLGEN.sperrt(S, z))) return null; const a = s.alter; if (a < z.a[0] || a > z.a[1] || (z.j && (S.jahr < z.j[0] || S.jahr > z.j[1]))) return null;
     for (const w of z.w) if (!['neu', 'kind', 'lehrer2', 'arzt', 'chef'].includes(w) && !lebt(S, al(S, w))) return null;
     if (z.w.includes('freund') && !z.p && z.id !== 'freundgeld' && S.figs.freund.bez < 24) return null;
     if (/\{freund\}/.test(z.t) && !lebt(S, 'freund')) return null; if (/\{nachbar\}/.test(z.t) && !lebt(S, 'nachbar')) return null;
@@ -341,11 +341,11 @@
     const s = sicht(S), a = s.alter, enge = z => Math.min(z.j ? z.j[1] - z.j[0] : 99, z.a[1] - z.a[0]) - (S.frisch.length && /tod\d?$/.test(z.id) ? 200 : 0);
     geschichtBeginnen(S, s);
     // Von Varianten bleibt nur die, die in der Familie am längsten nich dran war
-    const zuletzt = id => Math.max((S.gesehen[id + '*'] || 0), (S.alt && S.alt[id + '*']) || 0), gruppen = {};
-    const moegl = root.SZENEN.map(z => [z, passt(S, z, s), rnd()]).filter(x => x[1]).filter(x => { const g = x[0].gr; if (!g) return true; const b = gruppen[g]; if (b && (zuletzt(b[0].id) < zuletzt(x[0].id) || (zuletzt(b[0].id) === zuletzt(x[0].id) && b[2] < x[2]))) return false; gruppen[g] = x; return true; }).filter(x => !x[0].gr || gruppen[x[0].gr] === x);
+    const WE = root.WECHSEL, runde = id => WE ? WE.vorher(S, id) : 0, zuletzt = id => Math.max((S.gesehen[id + '*'] || 0), (S.alt && S.alt[id + '*']) || 0), gruppen = {};
+    const moegl = root.SZENEN.map(z => [z, passt(S, z, s), rnd()]).filter(x => x[1]).filter(x => { const g = x[0].gr; if (!g) return true; const b = gruppen[g]; if (b) { const A = zuletzt(b[0].id), B = zuletzt(x[0].id), va = runde(b[0].id), vb = runde(x[0].id); if (A < B || (A === B && (va > vb || (va === vb && b[2] < x[2])))) return false; } gruppen[g] = x; return true; }).filter(x => !x[0].gr || gruppen[x[0].gr] === x);
     S.reihe = moegl.filter(x => x[0].p).sort((x, y) => enge(x[0]) - enge(y[0])).filter((x, i, l) => !x[0].bogen || l.findIndex(y => y[0].bogen) === i).slice(0, 3).map(x => x[1]);
     // Alltagsszenen: erst Neues, wat die Familie noch nie hatte. Wat Eltern erlebt haben, kommt frühestens nach 110 Jahren wieder.
-    const alt = S.alt || {}, neu = moegl.filter(x => !x[0].p && S.gesehen[x[0].id] === undefined && !(alt[x[0].id] !== undefined && S.jahr - alt[x[0].id] < 110)), gewicht = z => (z.g || 1) * (z.j ? 3 : 1) * (alt[z.id] === undefined ? 1 : .15);
+    const alt = S.alt || {}, neu = moegl.filter(x => !x[0].p && S.gesehen[x[0].id] === undefined && !(alt[x[0].id] !== undefined && S.jahr - alt[x[0].id] < 110)), gewicht = z => (z.g || 1) * (z.j ? 3 : 1) * (alt[z.id] === undefined ? 1 : .15) * (WE ? WE.faktor(S, z.id) : 1);
     let n = a < 6 ? (S.reihe.length ? 0 : 1) : S.reihe.length ? (rnd() < (a < 19 ? .6 : .4) ? 1 : 0) : rnd() < (a < 19 ? .7 : .4) ? 2 : 1;
     while (n-- > 0 && neu.length) { const g = neu.map(x => gewicht(x[0])); let r = rnd() * g.reduce((p, q) => p + q, 0), i = 0; while ((r -= g[i]) > 0 && i < g.length - 1) i++; S.reihe.push(neu.splice(i, 1)[0][1]); }
     if (!S.reihe.length && rnd() < .12) { const w = moegl.filter(x => !x[0].p && S.gesehen[x[0].id] !== undefined && S.jahr - S.gesehen[x[0].id] > 14).sort((x, y) => S.gesehen[x[0].id] - S.gesehen[y[0].id])[0]; if (w) S.reihe.push(w[1]); }
@@ -378,7 +378,7 @@
   function antworten(S, i, erspielt) {
     const q = S.reihe.shift(), z = q.z || root.SZENEN.find(x => x.id === q.id), o = (q.antw || z.antw)[i]; S.fokus = q.kind;
     let folge = o[1], wirkung = o[2], gut = null; if (mitChance(o)) { gut = typeof erspielt === 'boolean' ? erspielt : rnd() < chance(S, o).p; folge = gut ? o[2] : o[4]; wirkung = gut ? o[3] : o[5]; }
-    let text = fuelle(S, folge); const kurz = fuelle(S, o[0].split('¦')[0]).replace(/^[^\wÄÖÜ„]+/, ''); if (!z.bogen && !z.blitz) S.gesehen[(z.gr || z.id) + (z.k && z.p && !z.gross ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr;
+    let text = fuelle(S, folge); const kurz = fuelle(S, o[0].split('¦')[0]).replace(/^[^\wÄÖÜ„]+/, ''); if (!z.bogen && !z.blitz) S.gesehen[(z.gr || z.id) + (z.k && z.p && !z.gross ? q.kind : '')] = S.jahr; S.gesehen[z.id + '*'] = S.jahr; if (root.WECHSEL && !z.bogen) { root.WECHSEL.merken(S, z.id); if (z.gr) root.WECHSEL.merken(S, z.gr); root.WECHSEL.nachSzene(S, z); }
     if (z.p && !['jobsuche', 'befoerdert'].includes(z.gr || z.id)) S.chron.push({ j: S.jahr, t: `${kurz}${/[.!?“]$/.test(kurz) ? '' : '.'} ${text.split(/(?<=[.!?])\s/)[0]}` });
     delete S.zug; const zeig = wirke(S, wirkung); if (root.SYS) root.SYS.nachSzene(S, z); if (root.FOLGEN) root.FOLGEN.nachSzene(S, z, fuelle(S, o[0]), gut); if (root.NAHE) { const sagt = root.NAHE.nachAntwort(S, z, fuelle(S, o[0].split('¦')[0]), text, wirkung, gut); if (sagt) text += '\n\n' + sagt; } if (z.bogen) bogenWeiter(S, z, S.zug); delete S.zug; delete S.figs.gast; delete S.figs.arzt; delete S.figs.lehrer2; delete S.figs.neu;
     if (S.ich.gesund <= 0) stirbtJetzt(S, true); else if (!S.reihe.length) S.phase = alter(S) >= 6 ? 'zeit' : 'jahr';
@@ -409,7 +409,7 @@
 
   // ---- Tod und nächste Generation ----
   function nachruf(S) {
-    const eigen = k => S.fam[k] !== undefined && S.fam[k] >= (S.start || 0), a = alter(S), F = S.f, m = S.ich.mann, k = kinder(S), T = [[eigen('ruth_gerettet') || eigen('ruth_geholfen'), 'Der Mensch, der die Tür aufgemacht hat'], ...(root.FOLGEN ? root.FOLGEN.nachruf(S) : []), ...(root.SYS ? root.SYS.nachruf(S) : []), [eigen('held'), m ? 'Der Held vom Schacht' : 'Die Heldin vom Schacht'], [S.job && S.stufe >= JOBS[S.job].st.length - 1 && JOBS[S.job].st.length > 3, 'Von ganz unten nach ganz oben'], [eigen('standhaft'), 'Hat sich nich verbogen'], [eigen('hektor') && S.ruf < 40, 'Hat dat Pferd ins Gras gebracht'], [F.museum, 'Am Förderturm festgekettet'], [S.traum && S.traum.wahr, S.traum && root.BOGEN[S.traum.id].titel], [S.firma && S.firma.stufe >= 3, 'Hat ein Lebenswerk hinterlassen'], [F.politik && S.ruf > 45, 'Die Stimme vom Viertel'], [F.spitzel, 'Der Zettel aufem Tresen'], [k.length >= 4, 'Die halbe Straße war verwandt'], [S.haus >= 4, 'Vonner Zechenwohnung inne Villa'], [S.firma && S.firma.art === 'bude', m ? 'Der König vonner Bude' : 'Die Königin vonner Bude'], [S.ruf > 50, 'Dat ganze Viertel zog den Hut'], [S.ruf < -30, 'Man sprach nich gern drüber'], [S.ich.gluck > 72, 'Et war schön, sagen alle'], [F.tauben || S.dinge.includes('taubenschlag'), 'Die Tauben fliegen noch'], [a > 85, 'Zäh wie Grubenholz'], [a < 45, 'Viel zu früh'], [1, m ? 'Ein ehrlicher Malocher' : 'Eine ehrliche Haut']];
+    const eigen = k => S.fam[k] !== undefined && S.fam[k] >= (S.start || 0), a = alter(S), F = S.f, m = S.ich.mann, k = kinder(S), T = [[eigen('ruth_gerettet') || eigen('ruth_geholfen'), 'Der Mensch, der die Tür aufgemacht hat'], ...(root.FOLGEN ? root.FOLGEN.nachruf(S) : []), ...(root.SYS ? root.SYS.nachruf(S) : []), [eigen('held'), m ? 'Der Held vom Schacht' : 'Die Heldin vom Schacht'], [S.job && S.stufe >= JOBS[S.job].st.length - 1 && JOBS[S.job].st.length > 3, 'Von ganz unten nach ganz oben'], [eigen('standhaft'), 'Hat sich nich verbogen'], [eigen('hektor') && S.ruf < 40, 'Hat dat Pferd ins Gras gebracht'], [F.museum, 'Am Förderturm festgekettet'], [S.traum && S.traum.wahr, S.traum && root.BOGEN[S.traum.id].titel], [S.firma && S.firma.stufe >= 3, 'Hat ein Lebenswerk hinterlassen'], [F.vfl !== undefined && (S.vflz || 0) > 7 && (S.vflz + S.ich.geb) % 2 === 0, 'Blau-weiß bis zum Schluss'], [F.politik && S.ruf > 45, 'Die Stimme vom Viertel'], [F.spitzel, 'Der Zettel aufem Tresen'], [k.length >= 4, 'Die halbe Straße war verwandt'], [S.haus >= 4, 'Vonner Zechenwohnung inne Villa'], [S.firma && S.firma.art === 'bude', m ? 'Der König vonner Bude' : 'Die Königin vonner Bude'], [S.ruf > 50, 'Dat ganze Viertel zog den Hut'], [S.ruf < -30, 'Man sprach nich gern drüber'], [S.ich.gluck > 72, 'Et war schön, sagen alle'], [F.tauben || S.dinge.includes('taubenschlag'), 'Die Tauben fliegen noch'], [a > 85, 'Zäh wie Grubenholz'], [a < 45, 'Viel zu früh'], [1, m ? 'Ein ehrlicher Malocher' : 'Eine ehrliche Haut']];
     const gaeste = Object.values(S.figs).filter(f => f.lebt && !f.fort && !f.temp && !['chef', 'neu', 'lehrer'].includes(f.id) && f.rolle !== 'ex' && (f.bez > 48 || f.id === 'rivale' && f.erinn.length)).sort((x, y) => y.erinn.length * 20 + y.bez - x.erinn.length * 20 - x.bez).slice(0, 5).map(f => ({ id: f.id, name: nenn(S, f.id), satz: f.erinn.length ? ERINN[f.erinn[f.erinn.length - 1].k] : aus(['„Mach et gut.“', '„Und wer erzählt getz die Witze?“', '„Et war immer Kaffee da.“', '„So [einer|eine] kommt nich wieder.“'].map(t => fuelle(S, t))) }));
     return { titel: T.find(x => x[0])[1], alter: a, grund: S.grund, gaeste };
   }
@@ -441,7 +441,7 @@
     if (al < 18 && !(k.enkel || []).length) { N.job = null; } N.eltern = lebend ? { job: S.job ? titel(S) : '' } : null;
     N.karten = {}; N.bogen = {}; for (const b in S.bogen || {}) if (root.BOGEN[b].erb) N.bogen[b] = { ...S.bogen[b], ab: Math.max(S.bogen[b].ab, N.jahr + 1) };
     if (S.firma) { N.firma = { ...S.firma, team: [], gen: S.firma.gen + 1, geerbt: 1, summe: 0 }; }
-    if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N); if (root.FOLGEN) root.FOLGEN.erbe(S, N);
+    if (root.WECHSEL) root.WECHSEL.erbe(S, N, k); if (root.SYS) root.SYS.erbe(S, N, id, lebend, geschw); if (root.ZW) root.ZW.erbe(S, N); if (root.NAHE) root.NAHE.erbe(S, N); if (root.FOLGEN) root.FOLGEN.erbe(S, N);
     N.chron.push({ j: N.jahr, t: `${I.name} führt die Familie ${I.nach} weiter, mit ${al} Jahren.`, gold: 1 }); jahrBeginnen(N, true); return N;
   }
   root.REGELN = { zufall: Math.random, intern: { klemm, zwischen, aus, figur, wirke, sterben, sicht, merkeJob, setzeJob, firmaWeg, werte, zufallsWerte, konjunktur }, chanceVon: chance, FIRMEN, PLAENE, firmaSorten, firmaPreis, firmaGruenden, firmaVoll, firmaGewinn, ausbauPreis, ausbauRuf, firmaAusbauen, firmaWert, firmaVerkaufen, teamKandidaten, teamWechsel, neuesSpiel, jahrBeginnen, szene, antworten, zeitListe, zeitNutzen, mitPerson, hausPreis, hausKaufen, dingListe, dingKaufen, befoerderungFragen, kannAufsteigen, wechseln, wechselListe, nachruf, erben, weiterAls, alter, kinder, lebt, nenn, titel, lohn, fak, waehrung, name, fuelle, NACH, JOBS, HAEUSER, DINGE, ERINN };

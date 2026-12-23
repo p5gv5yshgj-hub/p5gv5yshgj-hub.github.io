@@ -58,7 +58,7 @@
   function jahr(S) {
     if (S.neuJ === S.jahr) return; S.neuJ = S.jahr; const neu = [], a = alter(S), K = krieg(S.jahr); S.neu = S.neu || [];
     if (ECHT[S.jahr] && a > 2) neu.push(['📰', ECHT[S.jahr], 1]); else if (K) { if (a > 4 && rnd() < .3) neu.push(['🕯️', aus(ERNST[S.jahr < 1930 ? 14 : 39]), 1]); } else if (a > 2 && rnd() < .3) { const l = LOKAL.map((x, i) => i).filter(i => S.jahr >= LOKAL[i][0] && S.jahr <= LOKAL[i][1] && !((S.lokal || {})[i] > S.jahr - 45)); if (l.length) { const i = aus(l); (S.lokal = S.lokal || {})[i] = S.jahr; neu.push(['📰', LOKAL[i][2]]); } }
-    if (!K && !S.knast && a > 4) leuteJahr(S, neu, rnd() < .3 ? 2 : rnd() < .75 ? 1 : 0);
+    if (root.WECHSEL) root.WECHSEL.vflJahr(S, neu); if (!K && !S.knast && a > 4) leuteJahr(S, neu, rnd() < .3 ? 2 : rnd() < .75 ? 1 : 0);
     if (!K && !S.knast && a > 5 && rnd() < .28) { const l = DU.map((x, i) => i).filter(i => { const d = DU[i]; return a >= d[1] && a <= d[2] && S.jahr >= d[3] && S.jahr <= d[4] && !((S.duAlt || {})[i] > S.jahr - 50); }); if (l.length) { const d = DU[aus(l)]; (S.duAlt = S.duAlt || {})[DU.indexOf(d)] = S.jahr; wirke(S, d[6]); neu.push([d[0], d[5]]); } }
     const L = S.lage; if (L && LAGE[L.k] && !S.knast) { const D = LAGE[L.k]; wirke(S, D[4]); const l = D[3].map((x, i) => i).filter(i => !L.l.includes(i)); if (S.jahr > L.von && l.length && rnd() < .6) { L.l.push(l[0]); neu.push([D[0], D[3][l[0]]]); } if (L.k === 'schwieger' && !lebt(S, 'partner')) lageEnde(S); }
     for (const x of neu) S.neu.push({ j: S.jahr, em: x[0], t: x[1], g: x[2] || 0 }); S.neu = S.neu.slice(-14); S.zeitung = (S.zeitung || []).concat(neu.map(x => ({ j: S.jahr, em: x[0], t: x[1] }))).slice(-40);

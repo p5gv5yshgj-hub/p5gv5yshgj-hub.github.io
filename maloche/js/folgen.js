@@ -49,7 +49,7 @@
   // Auf der Straße gibt et keine Szenen mit Sofa und Chef
   const OFFEN = ['strasse', 'park', 'bahnhof', 'kneipe', 'bude', 'nacht', 'amt', 'arzt', 'kirche', 'friedhof', 'kirmes', 'feld'];
   // Welche Weiche dran is, wird vorher ausgesucht: am liebsten eine, die die Familie noch nie hatte
-  function weiche(S, gr) { const W = S.weiche || (S.weiche = {}); if (!W[gr]) { const l = root.SZENEN.filter(z => z.gr === gr && S.gesehen[z.id + '*'] === undefined), alt = z => (S.alt || {})[z.id + '*'] || 0; if (!l.length) return ''; const m = Math.min(...l.map(alt)); W[gr] = aus(l.filter(z => alt(z) === m)).id; } return W[gr]; }
+  function weiche(S, gr) { const W = S.weiche || (S.weiche = {}); if (!W[gr]) { const l = root.SZENEN.filter(z => z.gr === gr && S.gesehen[z.id + '*'] === undefined), alt = z => (S.alt || {})[z.id + '*'] || 0; if (!l.length) return ''; const m = Math.min(...l.map(alt)), v = z => root.WECHSEL ? Math.min(4, root.WECHSEL.vorher(S, z.id)) : 0, L = l.filter(z => alt(z) === m), mv = Math.max(...L.map(v)); W[gr] = aus(L.filter(z => v(z) === mv)).id; } return W[gr]; }
   function sperrt(S, z) { if (z.gross && !armsein(S)) { if (S.gesehen[z.id + '*'] !== undefined) return true; if (weiche(S, z.gr) !== z.id && alter(S) < z.a[0] + (z.a[1] - z.a[0]) * .6) return true; } if (z.fall && !S.fall) return true; if (!armsein(S) || z.fall || z.folge) return false; return !!z.gross || !OFFEN.includes(z.o) || z.firma || /^(la_|r_|u_|freundtreffen|liebe|jobsuche)/.test(z.gr || z.id) || z.w.includes('kind') || z.w.includes('partner'); }
 
   // ---- Jahr ----

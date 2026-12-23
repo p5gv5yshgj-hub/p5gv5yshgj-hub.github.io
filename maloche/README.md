@@ -48,3 +48,7 @@ Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danac
 - `js/szenen-weichen.js`: Weichen (`W`, Antworten als `Text¦wat auf dem Spiel steht`), Folgen Jahre später (`FO`, geplant mit `sp.id:n`), Szenen im Absturz (`FA_`).
 - `js/saga.js` (`SAGA`): 2026 is Schluss, Abrechnung mit acht Kategorien. Grubengold, Herkünfte und Erbstücke liegen getrennt vom Spielstand unter `pottblut_meta`. Drei Modi am Start: 1890 bis 2026, 1940 bis 2026 (kleinere Hürden) und dat eigene Leben ab 1941.
 - `js/kurz.js`: gekürzte Fassungen langer Szenentexte.
+
+## Abwechslung und VfL
+
+`js/szenen-anfang.js`: Töpfe für Geburt, 1, 2 und 3 bis 5 Jahre, Freundschaft, erster Schultag. `js/wechsel.js` merkt sich in `pottblut_meta` (`sehn`, `lauf`), was in den letzten Runden dran war, und lost pro Leben aus, welche früher festen Szenen überhaupt kommen (`LOS`). `js/szenen-vfl.js`: Wer als Kind VfL-Fan wird (`S.f.vfl`), bekommt den Faden durchs ganze Leben, einen Schal auf jedem Bild und vererbt es (`k.vfl`, `S.fam.vfl`).
