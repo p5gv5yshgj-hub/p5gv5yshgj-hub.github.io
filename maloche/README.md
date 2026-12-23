@@ -46,5 +46,5 @@ Neue Szenen einfach mit `S('name', {…}, 'Text', [Antworten])` ergänzen, danac
 
 - `js/folgen.js` (`FOLGEN`): sechs Kapitel mit Zielen, Stärken und Narben (`S.kap`, `S.staerken`, `S.narben`), der Stand auf der Leiter (`stand`), Absturz in drei Stufen (`S.fall`), langsames Wachstum der Werte.
 - `js/szenen-weichen.js`: Weichen (`W`, Antworten als `Text¦wat auf dem Spiel steht`), Folgen Jahre später (`FO`, geplant mit `sp.id:n`), Szenen im Absturz (`FA_`).
-- `js/saga.js` (`SAGA`): 2026 is Schluss, Abrechnung mit acht Kategorien. Grubengold, Herkünfte und Erbstücke liegen getrennt vom Spielstand unter `pottblut_meta`. Wer nach 1940 startet, spielt ein einzelnes Leben.
+- `js/saga.js` (`SAGA`): 2026 is Schluss, Abrechnung mit acht Kategorien. Grubengold, Herkünfte und Erbstücke liegen getrennt vom Spielstand unter `pottblut_meta`. Drei Modi am Start: 1890 bis 2026, 1940 bis 2026 (kleinere Hürden) und dat eigene Leben ab 1941.
 - `js/kurz.js`: gekürzte Fassungen langer Szenentexte.

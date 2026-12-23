@@ -35,17 +35,17 @@
 
   // ---- Die Abrechnung ----
   const stern = (w, g) => g.filter(x => w >= x).length, mittel = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0;
-  const HALTUNG = ['ruth_gerettet', 'ruth_geholfen', 'katz', 'tunnel_gerettet', 'standhaft', 'bild_zurueck', 'held', 'stolperstein', 'friede_protz', 'hektor', 'versoehnt', 'familie_ganz'];
+  const HALTUNG = ['ruth_gerettet', 'ruth_geholfen', 'katz', 'tunnel_gerettet', 'standhaft', 'bild_zurueck', 'held', 'stolperstein', 'friede_protz', 'hektor', 'versoehnt', 'familie_ganz', 'v_siedlung', 'v_wg'];
   function auswerten(S) {
     if (S.abgerechnet) return S.abgerechnet; abschluss(S); const g = saga(S), fam = S.fam, n = k => fam[k] !== undefined, orte = Object.keys(fam).filter(k => /^v_/.test(k)).length + ['bolzplatz', 'linde', 'museum'].filter(n).length, wahr = Object.keys(fam).filter(k => /^wahr_/.test(k)).length, risse = (S.riss || []).filter(x => x.art === 'aus' || x.art === 'kalt').length, gut = HALTUNG.filter(n).length - (n('tunnel_verraten') ? 2 : 0) - (n('gesessen') ? .5 : 0), E = S.einzel;
-    const x = (l, f = .5) => E ? l.map(v => v * f) : l;
+    const kurz = (S.erste || 1890) >= 1930, x = (l, f = .5) => E ? l.map(v => v * f) : kurz ? l.map(v => v * (f + 1) / 2) : l; // kürzere Strecke, kleinere Hürden
     const P = [
       ['💰', 'Wohlstand', stern(g.v, x([350, 1400, 4500, 13000, 32000])), ['Ihr hattet nie viel. Aber immer Pommes.', 'Et hat gereicht. Meistens.', 'Man konnte sich wat leisten.', 'Da staunt sogar die Sparkasse.', 'Der alte Protz müsste bei euch klingeln.', 'So viel Geld gibt et im Pott eigentlich gar nich.']],
       ['💛', 'Zusammenhalt', Math.max(0, stern(mittel(g.bez), [34, 47, 57, 66, 75]) - Math.min(2, risse)), ['Jeder isst allein.', 'Man sieht sich auf Beerdigungen.', 'Zu Weihnachten sind alle da. Kurz.', 'Bei euch steht immer ein Teller mehr.', 'Ihr streitet laut und vertragt euch lauter.', 'Wer euch einen wegnimmt, kriegt et mit allen zu tun.']],
       ['☀️', 'Glück', stern(mittel(g.gluck), [40, 53, 64, 73, 81]), ['Gelacht wurde woanders.', 'Et gab gute Tage. Einzelne.', 'Et war, wie et war.', 'Man hat euch oft pfeifen hören.', 'Ihr habt et gut gehabt, und ihr habt et gemerkt.', 'So glücklich, dat die Nachbarn gefragt ham, wat ihr nehmt.']],
       ['📯', 'Ansehen', stern(g.ruf, x([25, 48, 68, 84, 94], .8)), ['„Wer?“', 'Man kennt euch vom Sehen.', 'Man grüßt euch zuerst.', 'Euer Name öffnet Türen.', 'Wenn ihr kommt, rückt man zusammen.', 'Nach euch heißt ne Straße. Die lange.']],
       ['🏘️', 'Viertel', stern(orte, x([1, 3, 5, 8, 11], .35)), ['Dat Viertel stand auch ohne euch rum.', 'Eine Sache steht noch wegen euch.', 'Ein paar Ecken gibt et nur, weil ihr da wart.', 'Ohne euch wär hier alles Parkhaus.', 'Die Stadt müsste euch Miete zahlen.', 'Dat hier IS euer Viertel.']],
-      ['🕯️', 'Haltung', stern(gut, x([1, 2.5, 4.5, 6.5, 9], .35)), ['Wenn et drauf ankam, habt ihr weggeguckt.', 'Einmal habt ihr et richtig gemacht.', 'Meistens habt ihr gewusst, wat richtig is.', 'Et gibt Leute, die leben, weil ihr da wart.', 'Ihr habt euch nich verbogen. Nie lange jedenfalls.', 'In den dunkelsten Jahren war bei euch Licht.']],
+      ['🕯️', 'Haltung', stern(gut, !E && kurz ? [1, 2, 3, 4, 5] : x([1, 2.5, 4.5, 6.5, 9], .35)), ['Wenn et drauf ankam, habt ihr weggeguckt.', 'Einmal habt ihr et richtig gemacht.', 'Meistens habt ihr gewusst, wat richtig is.', 'Et gibt Leute, die leben, weil ihr da wart.', 'Ihr habt euch nich verbogen. Nie lange jedenfalls.', 'In den dunkelsten Jahren war bei euch Licht.']],
       ['🎭', 'Abenteuer', stern(wahr * 1.6 + g.ruhm / 34 + g.unter * .75 + (g.auf ? 1 : 0), x([1, 2.2, 3.8, 5.5, 7.5])), ['Et war ein ruhiges Jahrhundert.', 'Einmal war richtig wat los.', 'Da gibt et wat zu erzählen.', 'Dat glaubt euch keiner.', 'Man sollte nen Film draus machen.', 'Der Film würd zu lang.']],
       ['🏔️', 'Ziele', stern(g.ziele, x([1, 3, 5, 8, 11], .45)), ['Pläne waren da.', 'Eins habt ihr geschafft.', 'Ihr habt euch wat vorgenommen und et gemacht.', 'Wat ihr anpackt, wird wat.', 'Ihr gebt nich auf.', 'Unaufhaltsam. Mit Pausen für Kaffee.']]
     ].map(p => ({ em: p[0], n: p[1], s: p[2], t: p[3][p[2]] }));
