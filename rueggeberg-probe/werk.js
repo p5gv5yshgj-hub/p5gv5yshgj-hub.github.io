@@ -25,7 +25,7 @@ export const REZ = {
   brett: { an: 'werkbank', l: 1, c: { holz: 4 }, i: ['brett', 2], t: 'Für fast alle größeren Ausbauten.' },
   axt2: { an: 'werkbank', l: 1, c: { brett: 3, stein: 6 }, w: ['axt', 2], n: 'Gute Axt', t: 'Bäume fallen nach zwei Schlägen statt drei.' },
   hacke2: { an: 'werkbank', l: 1, c: { brett: 3, stein: 6 }, w: ['hacke', 2], n: 'Gute Spitzhacke', t: 'Felsen brechen nach zwei Schlägen statt drei.' },
-  ofen: { an: 'werkbank', l: 1, c: { stein: 10, brett: 2 }, s: 'ofen', t: 'Macht Ziegel, Eisenbarren und Glas.' },
+  ofen: { an: 'werkbank', l: 1, c: { stein: 10, brett: 2 }, s: 'ofen', haus: 1, t: 'Macht Ziegel, Eisenbarren und Glas.' },
   werkbank2: { an: 'werkbank', l: 1, c: { brett: 6, ziegel: 3 }, u: ['werkbank', 2], n: 'Werkbank Stufe 2', t: 'Neue Rezepte, zum Beispiel Herd und gute Angel.' },
   netz2: { an: 'werkbank', l: 2, c: { brett: 2, glas: 1 }, w: ['netz', 2], n: 'Großer Kescher', von: ['ottilie', 1], t: 'Nimmt alles mit, was in der Nähe liegt, krabbelt oder flattert.' },
   angel2: { an: 'werkbank', l: 2, c: { brett: 4, barren: 1 }, w: ['angel', 2], n: 'Gute Angel', von: ['ottilie', 2], t: 'Fische beißen schneller, und seltene öfter.' },
