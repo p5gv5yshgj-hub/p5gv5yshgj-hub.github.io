@@ -9,7 +9,7 @@ const { H, HOME, PLAZA, BRUNO, FIPS, KAS, TOWER, BRIDGEZ, GATE1, GATE2, PITS, ri
 const $ = i => document.getElementById(i), rnd = Math.random, pick = a => a[rnd() * a.length | 0], clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 // Version: Kapitel.Update – bei jedem Update hochzählen (steht nur in den Einstellungen)
-const VERSION = '1.40', NEWS = ['Rund 45 neue Orte und Spiele auf der ganzen Karte', 'Dorfküche mit fünf Rezepten', 'Sechs neue Geheimnisse', 'Volles Bild auf dem iPhone, ohne blauen Streifen'];
+const VERSION = '1.41', NEWS = ['Aktionsknopf wieder auf Daumenhöhe', 'Rund 45 neue Orte und Spiele auf der ganzen Karte', 'Dorfküche mit fünf Rezepten', 'Sechs neue Geheimnisse', 'Volles Bild auf dem iPhone, ohne blauen Streifen'];
 // ---------- Spielstand ----------
 const KEY = 'rueggeberg1';
 const fresh = () => ({ v: 1, day: 1, min: 495, coins: 0, hearts: 0, shards: [], kraft: 5, inv: {}, book: {}, tools: {}, q: 0, house: 0, rep: {}, proj: {}, garden: Array.from({ length: 6 }, () => ({})), furn: [], box: { stuhl: 1, topf: 1 }, fr: {}, req: {}, got: [], bare: [], hit: {}, pages: [], fishN: 0, claim: 0, lager: {}, sack: 0, drops: [], eggs: {}, gn: [], bush: [], letter: 0, mail: 0, wish: 0, catDay: 0, catN: 0, tre: 0, bot: 0, fire: 0, xmas: 0, daily: {}, look: [0, 0], x: 3, z: 16, gfx: 1, buy: {} });
@@ -33,7 +33,9 @@ const add = (o, x, z, y) => { o.position.set(x, y ?? H(x, z), z); out.add(o); re
 const thing = (x, z, r, l, f, o = {}) => { const t = { x, z, r, l, f, ...o }; things.push(t); return t; };
 
 // ---------- Figuren ----------
+const CM = toon(); CM.userData.see = 0; // Figuren werden nie durchsichtig
 function char(id) {
+  const mesh = (p, m = CM, c) => W.mesh(p, m === MAT ? CM : m, c);
   const c = CHARS[id], g = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(), ey = mesh(c.eyes, MAT, false), L = [], A = []; g.add(body);
   const s = id === 'kasimir' ? .36 : .29; body.position.y = .32; body.add(mesh(c.body)); head.position.y = .42; head.add(mesh(c.head), ey); body.add(head);
   for (const k of [-1, 1]) {
@@ -364,7 +366,7 @@ const T0 = new THREE.Vector3(); let snap = 1; const camSnap = () => { snap = 1; 
 function camera(dt) { const pt = cam.aspect < 1, z = (pt ? 1.24 : 1) * lerp(.5, 1, ((P.tz ?? 1) - .36) / .64), k = snap ? 1 : 1 - Math.exp(-dt * 7); snap = 0; T0.x += (P.x - T0.x) * k; T0.z += (P.z - T0.z) * k; T0.y += (P.y - T0.y) * k; const y = Math.max(T0.y, -.4); U.c.value.set(T0.x, T0.z); U.k.value = inside ? 0 : .0042; cam.position.set(T0.x, y + (inside ? 7.4 : 6.1) * z, T0.z + 9 * z); cam.lookAt(T0.x, y + .75, T0.z - (pt ? .2 : .8)); if (!inside) W.cull(T0.x, T0.z, Math.tan(cam.fov * .00873) * cam.aspect); U.d.value = inside ? 0 : Math.hypot(cam.position.y - P.y - .8, cam.position.z - P.z); const d = sun.userData.d; sun.target.position.set(T0.x, 0, T0.z - 4); sun.position.set(T0.x + d[0], d[1], T0.z - 4 + d[2]); }
 
 // ---------- Hauptschleife ----------
-const arrow = mesh([['k', '#ffc93c', [0, 0, 0], [.34, .6, .34], [3.14, 0, 0]], ['s', '#fff3c0', [-.1, .12, .2], [.06, .12, .05]]], toon({ emissive: 0x664400 }), false); scene.add(arrow);
+const arrow = mesh([['k', '#ffc93c', [0, 0, 0], [.34, .6, .34], [3.14, 0, 0]], ['s', '#fff3c0', [-.1, .12, .2], [.06, .12, .05]]], toon({ emissive: 0x664400 }), false); arrow.material.userData.see = 0; scene.add(arrow);
 let started = false, tt = 0, slow = 0, acc = 0, sv = 0;
 function step(dt) {
   tt += dt; U.t.value = tt; lock -= dt; P.inv -= dt; const go = started && !paused && !busy;
