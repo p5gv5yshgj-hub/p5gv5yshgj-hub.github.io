@@ -1,0 +1,211 @@
+// Landschaft, Wasser, Bäume, Häuser, Licht
+import * as THREE from 'three';
+import { mk } from './data.js';
+export const R = 70, WL = -.45;
+export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const HOME = [-14, 12], PLAZA = [8, 10], BRUNO = [19, 2], FIPS = [-3, -2], KAS = [56, 10], TOWER = [0, -55], BRIDGEZ = 8, GATE1 = [7, -18], GATE2 = [0, -40];
+export const riverX = z => 34 + 3.4 * Math.sin(z * .09) + 1.4 * Math.sin(z * .21);
+const ridges = [[-18, 7], [-40, 0]], ridgeZ = (i, x) => ridges[i][0] + 1.8 * Math.sin((x - ridges[i][1]) * .13);
+export const ridge = (x, z) => { let m = 0; for (let i = 0; i < 2; i++) { const d = Math.abs(z - ridgeZ(i, x)); if (d < 3.4) m = Math.max(m, (1 - sm(1.3, 3.2, d)) * sm(2.6, 4.4, Math.abs(x - ridges[i][1]))); } return m; };
+export const H = (x, z) => {
+  let h = (Math.sin(x * .11 + z * .05) * Math.sin(z * .09 - x * .03) + .4 * Math.sin(x * .23) * Math.sin(z * .2)) * .55;
+  h *= sm(14, 26, Math.hypot(x - 5, z - 7)) * sm(7, 13, Math.hypot(x + 15, z - 13));
+  h = h * .55 + .12;
+  const moor = sm(41, 45, x) * sm(-15, -9, z) * (1 - sm(34, 40, z)); h = lerp(h, .1 + h * .25, moor);
+  if (z < -40) h += 3.4 * (1 - sm(5, 15, Math.hypot(x - TOWER[0], z - TOWER[1])));
+  h += ridge(x, z) * 3.6;
+  h += (sm(57, 63, Math.abs(x)) + sm(57, 63, -z)) * 7 * (1 - sm(40, 56, z) * .4);
+  h = lerp(h, -3.2, sm(45.5, 57, z));
+  h = lerp(h, -1.9, 1 - sm(.72, 1.12, Math.hypot((x + 40) / 13, (z - 4) / 11)));
+  return lerp(h, -1.8, 1 - sm(1.9, 4.3, Math.abs(x - riverX(z))));
+};
+export const zone = (x, z) => x > riverX(z) ? 'Moor' : z < -40 ? 'Turm' : z < -18 ? 'Wald' : z > 41 ? 'Strand' : 'Dorf';
+export const waterKind = (x, z) => z > 45 ? 'Meer' : x < -20 ? 'See' : 'Fluss';
+const paths = [[HOME[0], HOME[1] + 4, -4, 14], [-4, 14, 8, 10], [8, 10, 7, -18], [7, -18, 4, -29], [4, -29, 0, -40], [0, -40, 0, -50], [8, 10, 32, 8], [32, 8, 44, 8], [44, 8, 55, 14], [8, 10, 10, 28], [10, 28, 5, 46], [-14, 16, -27, 6], [8, 6, 19, 5.5], [7, 2, -3, 1.6]];
+export const pathD = (x, z) => { let m = 99; for (const [a, b, c, d] of paths) { const t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - t * (c - a), z - b - t * (d - b))); } return m; };
+const pr = rng(77); export const PITS = []; while (PITS.length < 17) { const x = 43 + pr() * 14, z = -8 + pr() * 40, r = 1.3 + pr() * 1.1; if (pathD(x, z) > r + 1 && Math.hypot(x - KAS[0], z - KAS[1]) > r + 4 && PITS.every(p => Math.hypot(p[0] - x, p[1] - z) > p[2] + r + .9)) PITS.push([x, z, r]); }
+
+// ---------- Materialien mit gewölbter Welt ----------
+export const U = { c: { value: new THREE.Vector2() }, t: { value: 0 }, k: { value: .0042 }, d: { value: 11 }, n: { value: 0 }, tex: { value: null } };
+const ramp = new THREE.DataTexture(new Uint8Array([120, 160, 212, 240, 255]), 5, 1, THREE.RedFormat); ramp.minFilter = ramp.magFilter = THREE.LinearFilter; ramp.needsUpdate = true;
+// Vier handgemalte Muster in einem Bild: R Laub, G Holz, B Schindeln, A Putz
+(() => {
+  const N = 256, r = rng(9), lay = f => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, N, N); f(g); return g.getImageData(0, 0, N, N).data; }, wrap = (x, y, f, g) => { for (const a of [-N, 0, N]) for (const b of [-N, 0, N]) if (x + a > -60 && x + a < N + 60 && y + b > -60 && y + b < N + 60) { g.save(); g.translate(x + a, y + b); f(); g.restore(); } }, gr = v => `rgb(${v},${v},${v})`;
+  const L = [lay(g => { for (let i = 0; i < 230; i++) { const x = r() * N, y = r() * N, a = r() * 6.28, s = 15 + r() * 9, v = 84 + (i / 230) * 66 + r() * 26 | 0; wrap(x, y, () => { g.rotate(a); g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * .85, -s * .1, 0, s); g.quadraticCurveTo(-s * .85, -s * .1, 0, -s); g.fillStyle = gr(v - 34); g.save(); g.translate(1.5, 3); g.fill(); g.restore(); g.fillStyle = gr(v); g.fill(); g.strokeStyle = gr(v + 26); g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, -s * .7); g.lineTo(0, s * .8); g.stroke(); }, g); } }),
+    lay(g => { for (let i = 0; i < 44; i++) { const x = (i + r() * .6) * N / 44, v = 128 + (r() - .5) * 74 | 0; g.strokeStyle = gr(v); g.lineWidth = 2 + r() * 4; g.beginPath(); for (let y = -4; y <= N + 4; y += 8) g.lineTo(x + Math.sin(y / N * 6.283 * 2 + i * .25) * 4, y); g.stroke(); } for (let i = 0; i < 5; i++) { const x = r() * N, y = r() * N; wrap(x, y, () => { for (const [q, v] of [[13, 92], [9, 150], [5, 84]]) { g.fillStyle = gr(v); g.beginPath(); g.ellipse(0, 0, q * .6, q, 0, 0, 7); g.fill(); } }, g); } }),
+    lay(g => { for (let j = 0; j < 9; j++) for (let i = -1; i < 9; i++) { const x = i * 32 + (j % 2) * 16, y = (7 - j) * 32, v = 118 + r() * 34 | 0; g.fillStyle = gr(v - 46); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 25); g.quadraticCurveTo(x + 16, y + 46, x + 32, y + 25); g.lineTo(x + 32, y); g.fill(); g.fillStyle = gr(v); g.beginPath(); g.moveTo(x + 1, y); g.lineTo(x + 1, y + 21); g.quadraticCurveTo(x + 16, y + 41, x + 31, y + 21); g.lineTo(x + 31, y); g.fill(); } }),
+    lay(g => { for (let i = 0; i < 90; i++) { const x = r() * N, y = r() * N, v = 128 + (r() - .5) * 44 | 0, a = r() * 3; wrap(x, y, () => { g.rotate(a); g.fillStyle = gr(v); g.beginPath(); g.ellipse(0, 0, 8 + (i % 7) * 3, 4 + (i % 5) * 2, 0, 0, 7); g.fill(); }, g); } })];
+  const D = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) for (let k = 0; k < 4; k++) D[i * 4 + k] = L[k][((N - 1 - (i / N | 0)) * N + i % N) * 4];
+  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; U.tex.value = t;
+})();
+const BEND = `vec4 mvPosition=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+mvPosition=instanceMatrix*mvPosition;
+#endif
+mvPosition=modelMatrix*mvPosition; float bz=mvPosition.z-uC.y; mvPosition.y-=bz*bz*uK; mvPosition=viewMatrix*mvPosition; gl_Position=projectionMatrix*mvPosition;`;
+export function bend(m, sway) {
+  m.onBeforeCompile = s => {
+    s.uniforms.uC = U.c; s.uniforms.uT = U.t; s.uniforms.uK = U.k;
+    s.vertexShader = 'uniform vec2 uC;uniform float uT,uK;\n' + s.vertexShader.replace('#include <project_vertex>', BEND);
+    if (sway) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+float sw=sin(uT*1.5+instanceMatrix[3].x*.7+instanceMatrix[3].z*.5)*${sway}*max(0.,transformed.y); transformed.x+=sw; transformed.z+=sw*.5;
+#endif`);
+    if (m.userData.see) { // gemalte Oberflächen, weicher Rand, warme Fenster
+      s.uniforms.uTex = U.tex; s.uniforms.uN = U.n;
+      s.vertexShader = 'attribute vec4 aP;attribute vec3 aN;varying vec4 vP;varying vec3 vNo;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvP=aP;vNo=aN;');
+      s.fragmentShader = 'uniform sampler2D uTex;uniform float uN;varying vec4 vP;varying vec3 vNo;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ float kd=floor(vP.w+.5); if(kd>.5&&kd!=5.){ vec3 b=pow(abs(normalize(vNo)),vec3(4.)); b/=b.x+b.y+b.z; float q=kd<1.5?.62:kd<2.5?.8:kd<3.5?.62:.5; vec3 p=vP.xyz*q;
+ vec4 tx=texture2D(uTex,p.zy)*b.x+texture2D(uTex,p.xz)*b.y+texture2D(uTex,p.xy)*b.z; float v=kd<1.5?tx.r:kd<2.5?tx.g:kd<3.5?tx.b:tx.a; float am=kd<1.5?1.25:kd<2.5?.9:kd<3.5?1.:.55; diffuseColor.rgb*=1.+(v-.5)*am; if(kd<1.5) diffuseColor.rgb+=vec3(.05,.05,-.01)*max(0.,v-.55)*2.; }`)
+        .replace('#include <opaque_fragment>', `float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.); outgoingLight+=diffuseColor.rgb*rim*.32*(1.-uN*.75); if(kd==5.) outgoingLight=mix(outgoingLight,vec3(1.,.72,.3),uN*.9);
+#include <opaque_fragment>`);
+    }
+    // Was zwischen Kamera und Figur steht, wird durchsichtig gepunktet
+    if (m.userData.see) { s.uniforms.uPD = U.d; s.fragmentShader = 'uniform float uPD;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+ float vz=vViewPosition.z; if(vz<uPD-1.1){float r=length(vViewPosition.xy*uPD/vz+vec2(0.,-.1)); if(r<2.3){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
+    m.userData.extra?.(s);
+  };
+  m.customProgramCacheKey = () => 'b' + (sway || 0) + (m.userData.key || '') + (m.userData.see || ''); return m;
+}
+export const toon = (o = {}, sway) => { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, ...o }); m.userData.see = 1; return bend(m, sway); };
+export const MAT = toon(), SWAY = toon({}, '.02'), GRASS = toon({}, '.16');
+export const glow = (c, o = 1) => bend(new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o >= 1 }));
+export const mesh = (parts, mat = MAT, cast = true) => { const m = new THREE.Mesh(Array.isArray(parts) ? mk(parts) : parts, mat); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; return m; };
+const softTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#ffffff88'); r.addColorStop(1, '#ffffff00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+export const halo = (c, s, o = .8) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), bend(new THREE.MeshBasicMaterial({ map: softTex, color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))); m.rotation.x = -.55; m.frustumCulled = false; return m; };
+
+// ---------- Boden ----------
+export let mapCanvas;
+function ground() {
+  const N = 768, c = mapCanvas = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), D = im.data;
+  const hx = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), C = { gr: hx('#7ed05a'), g2: hx('#69c050'), wa: hx('#4fa84f'), mo: hx('#8b9a50'), sa: hx('#ffe6a3'), pa: hx('#e8c488'), st: hx('#e5dccb'), ro: hx('#b49a86'), mu: hx('#6b5238'), tu: hx('#8fb8a0') };
+  const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i / N - .5) * 2 * R, z = (j / N - .5) * 2 * R, h = H(x, z), n = Math.sin(x * 1.7 + Math.sin(z * 1.3)) * Math.sin(z * 1.9 + Math.sin(x)) * .5;
+    let k = mix(C.gr, C.g2, sm(-.1, .1, Math.sin(x * .31 + 1) * Math.sin(z * .27) + n * .25));
+    k = mix(k, C.wa, sm(-14, -22, z + n) || (1 - sm(-22, -14, z + n)));
+    k = mix(k, C.tu, 1 - sm(-46, -39, z + n));
+    const mo = sm(39, 43, x + n * 2) * sm(-15, -9, z) * (1 - sm(34, 40, z)); k = mix(k, C.mo, mo);
+    k = mix(k, C.sa, Math.max(sm(39, 41.5, z + n * 2), 1 - sm(-.34, -.22, h + n * .05)));
+    const pd = pathD(x, z) + n * .35; k = mix(k, C.pa, (1 - sm(.95, 1.25, pd)) * (z > 41 ? 0 : 1));
+    const pl = Math.hypot(x - PLAZA[0], z - PLAZA[1]); if (pl < 7) k = mix(k, Math.sin(pl * 4.5) > -.6 && Math.sin(Math.atan2(z - PLAZA[1], x - PLAZA[0]) * Math.max(6, Math.floor(pl * 1.4) * 5)) > -.9 ? C.st : C.pa, 1 - sm(5.8, 6.2, pl + n * .3));
+    k = mix(k, C.ro, Math.max(sm(.12, .3, ridge(x, z)) * (h > 3.2 ? 0 : 1), sm(1.2, 2.4, h) * (Math.abs(x) > 57 || z < -60 ? 1 : 0)));
+    for (const [a, b, r] of PITS) { const d = Math.hypot(x - a, z - b) + n * .3; if (d < r + .2) k = mix(k, C.mu, 1 - sm(r - .25, r, d)); }
+    if (h < -.5) k = mix(k, hx('#5aa9a0'), sm(-.5, -1.6, h) || sm(.5, 1.6, -h));
+    const o = (j * N + i) * 4; D[o] = k[0]; D[o + 1] = k[1]; D[o + 2] = k[2]; D[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  const d = document.createElement('canvas'); d.width = d.height = 128; const q = d.getContext('2d'); q.fillStyle = '#808080'; q.fillRect(0, 0, 128, 128); const r = rng(5);
+  for (let i = 0; i < 26; i++) { const x = 8 + r() * 112, y = 10 + r() * 108, s = 4 + r() * 5; q.fillStyle = i % 2 ? '#a0a0a0' : '#686868'; q.beginPath(); q.moveTo(x - s, y + s * .6); q.quadraticCurveTo(x, y - s * 1.6, x + s, y + s * .6); q.quadraticCurveTo(x, y + s * .1, x - s, y + s * .6); q.fill(); }
+  const dt = new THREE.CanvasTexture(d); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.anisotropy = 4; dt.generateMipmaps = true;
+  const S = 186, geo = new THREE.PlaneGeometry(2 * R, 2 * R, S, S); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, hd = new Uint8Array((S + 1) ** 2);
+  for (let i = 0; i < p.count; i++) { const h = H(p.getX(i), p.getZ(i)); p.setY(i, h); hd[i] = Math.max(0, Math.min(255, (h + 2.5) * 80)); }
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshToonMaterial({ map: tx, gradientMap: ramp }); mat.userData = { key: 'g', extra: s => { s.uniforms.uD = { value: dt }; s.fragmentShader = 'uniform sampler2D uD;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb*=.72+.56*texture2D(uD,vMapUv*44.).r;'); } }; bend(mat);
+  const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.frustumCulled = false;
+  const ht = new THREE.DataTexture(hd, S + 1, S + 1, THREE.RedFormat); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.unpackAlignment = 1; ht.needsUpdate = true; return [m, ht];
+}
+export const WU = { uL: { value: new THREE.Color(1, 1, 1) }, uF: { value: new THREE.Color() } };
+function water(ht) {
+  const g = new THREE.PlaneGeometry(2 * R, 2 * R + 60, 50, 90); g.rotateX(-Math.PI / 2); g.translate(0, WL, 30);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    transparent: true, uniforms: { uC: U.c, uT: U.t, uK: U.k, uH: { value: ht }, ...WU },
+    vertexShader: 'uniform vec2 uC;uniform float uT,uK;varying vec3 w;varying float dz;void main(){vec4 p=vec4(position,1.);p.y+=sin(p.x*.8+uT)*.03+sin(p.z*.9+uT*1.3)*.03;w=p.xyz;float b=p.z-uC.y;p.y-=b*b*uK;p=viewMatrix*p;dz=-p.z;gl_Position=projectionMatrix*p;}',
+    fragmentShader: `uniform sampler2D uH;uniform float uT;uniform vec3 uL,uF;varying vec3 w;varying float dz;
+    vec2 hh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
+    float cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=.5+.4*sin(uT*.7+6.28*hh(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
+    void main(){vec2 u=vec2(w.x,w.z)/140.+.5;float h=(u.y<.99?texture2D(uH,u).r*255./80.-2.5:-2.2),d=-.45-h;
+    vec3 c=mix(vec3(.30,.80,.82),vec3(.10,.52,.78),smoothstep(.1,1.5,d));
+    c+=.16*(1.-smoothstep(.03,.09,cell(w.xz*.55+vec2(0.,uT*.12))));
+    float e=d+.09*sin(uT*1.6+w.x*1.1+w.z*.9);c=mix(c,vec3(1.),1.-smoothstep(.06,.11,e));c=mix(c,vec3(.85,1.,1.),.6*(1.-smoothstep(.02,.05,abs(e-.27))));
+    gl_FragColor=vec4(mix(c*c*uL,uF,smoothstep(26.,62.,dz)),mix(.78,.94,smoothstep(0.,1.,d)));
+    #include <colorspace_fragment>
+    }` }));
+  m.frustumCulled = false; m.renderOrder = 1; return m;
+}
+
+// ---------- Bäume & Kleinkram ----------
+// Einzelne Blätter rund um die Krone machen den Rand schön zerzaust
+const leaves = (cx, cy, cz, rx, ry, rz, n, cols, s = .34) => [...Array(n)].map((_, i) => { const y = 1 - 1.75 * (i + .5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996, nx = Math.cos(a) * q, nz = Math.sin(a) * q, e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, y, nz).normalize()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.55, i * 1.7, 0, 'YXZ')))); return ['l', cols[i % cols.length], [cx + nx * rx, cy + y * ry, cz + nz * rz], [s, s, s], [e.x, e.y, e.z], 0]; });
+const roots = c => [0, 1, 2, 3, 4].map(i => ['s', c, [Math.cos(i * 1.257) * .27, .08, Math.sin(i * 1.257) * .27], [.2, .13, .11], [0, -i * 1.257, -.35]]);
+const LG = ['#5cb858', '#6fca62', '#86da74', '#4fae52'], NG = ['#3a9c6a', '#48b07a', '#5cc08a'], MG = ['#8f9a4a', '#a3ad58', '#b3bb68'];
+const TREE = {
+  laub: [['y', '#9a6540', [0, .8, 0], [.27, 1.7, .27]], ...roots('#9a6540'), ['y', '#9a6540', [.4, 1.5, .12], [.1, .7, .1], [.2, 0, -.9]], ['S', '#4fb350', [0, 2.35, 0], [1.2, 1.02, 1.15]], ['s', '#5dc25a', [-.78, 2.02, .32], [.72, .62, .68]], ['s', '#46a64a', [.82, 2.08, .1], [.7, .64, .7]], ['s', '#5dc25a', [.38, 1.98, .72], [.62, .55, .55]], ['s', '#46a64a', [-.25, 2.1, -.75], [.7, .6, .55]], ['s', '#74d466', [.1, 2.98, .12], [.8, .58, .75]],
+    ...leaves(0, 2.35, 0, 1.24, 1.06, 1.19, 34, LG), ...leaves(-.78, 2.02, .32, .76, .66, .72, 20, LG), ...leaves(.82, 2.08, .1, .74, .68, .74, 20, LG), ...leaves(.38, 1.98, .72, .66, .59, .59, 14, LG), ...leaves(.1, 2.98, .12, .84, .62, .79, 22, ['#86da74', '#98e384', '#74d466'])],
+  tanne: [['y', '#8a5a3a', [0, .4, 0], [.24, .8, .24]], ...roots('#8a5a3a'), ['f', '#2f8f62', [0, 1.2, 0], [1.28, 1.3, 1.28]], ['f', '#38a06d', [0, 1.85, 0], [1.08, 1.2, 1.08], [0, .4, 0]], ['f', '#38a06d', [0, 2.48, 0], [.86, 1.1, .86], [0, .9, 0]], ['f', '#45b27a', [0, 3.08, 0], [.62, 1, .62], [0, 1.4, 0]],
+    ...[[.62, 1.3, 16], [1.32, 1.1, 14], [2.0, .88, 11], [2.66, .64, 8]].flatMap(([y, r, n], j) => [...Array(n)].map((_, i) => { const a = i / n * 6.283 + j; return ['l', NG[(i + j) % 3], [Math.cos(a) * r * .97, y + .06, Math.sin(a) * r * .97], [.36, .36, .36], [.35, 1.571 - a, 0, ], 0]; })), ['s', '#a8733f', [.8, 1.02, .62], [.09, .15, .09]], ['s', '#a8733f', [-.5, 1.75, .74], [.08, .14, .08]], ['s', '#a8733f', [-.9, .98, .4], [.09, .15, .09]]],
+  palme: [...[0, 1, 2, 3, 4].map(i => ['y', i % 2 ? '#b8834f' : '#a8733f', [i * i * .045, .3 + i * .55, 0], [.21 - i * .015, .62, .21 - i * .015], [0, 0, -i * .07]]), ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => { const a = i * .9, c = Math.cos(a), s = Math.sin(a); return [['s', i % 2 ? '#4fb350' : '#62c65a', [.8 + c * .75, 2.85, s * .75], [.95, .07, .2], [0, -a, -.32]], ...[-1, 1].flatMap(k => [.35, .65, .95, 1.25, 1.5].map(d => ['l', i % 2 ? '#5dc25a' : '#74d466', [.8 + c * d - s * k * .22, 3.06 - d * .3, s * d + c * k * .22], [.42, .42, .5], [.35, -a + 1.571 - k * .95, 0], 0]))]; })],
+  moor: [['y', '#7a6a5e', [0, .9, 0], [.3, 1.9, .3]], ...roots('#7a6a5e'), ['y', '#7a6a5e', [.35, 1.7, 0], [.1, 1, .1], [0, 0, -.8]], ['y', '#7a6a5e', [-.32, 1.9, .1], [.09, .9, .09], [.2, 0, .8]], ['S', '#8f9a4a', [.75, 2.15, 0], [.62, .38, .6]], ['S', '#7f8c42', [-.6, 2.35, .1], [.7, .42, .6]], ['s', '#a3ad58', [.05, 2.6, 0], [.6, .4, .55]], ...leaves(.75, 2.15, 0, .65, .41, .63, 18, MG, .3), ...leaves(-.6, 2.35, .1, .73, .45, .63, 20, MG, .3), ...leaves(.05, 2.6, 0, .63, .43, .58, 14, MG, .3), ...[[.9, 1.6, .3], [-.8, 1.75, .4], [.5, 1.7, -.4], [-.4, 1.85, .55]].map(p => ['s', '#a3ad58', p, [.045, .38, .045]]), ['h', '#e89a5a', [.24, .7, .14], [.18, .08, .16]], ['h', '#e89a5a', [-.2, 1.05, .2], [.15, .07, .14]]],
+};
+const bush = (fl) => [['s', '#4aa84c', [0, .38, 0], [.62, .46, .55]], ['s', '#66c25c', [-.38, .3, .14], [.42, .34, .4]], ['s', '#4aa84c', [.4, .32, .08], [.42, .36, .4]], ...leaves(0, .38, 0, .65, .49, .58, 20, LG, .26), ...leaves(-.38, .3, .14, .45, .37, .43, 12, LG, .26), ...leaves(.4, .32, .08, .45, .39, .43, 12, LG, .26), ...[...Array(9)].flatMap((_, i) => { const a = i * 2.4, y = .3 + (i % 3) * .2, q = .62 - (i % 3) * .1; return [['s', fl, [Math.cos(a) * q, y, Math.sin(a) * q * .9], [.1, .09, .1]], ['s', '#fff3b0', [Math.cos(a) * (q + .07), y + .03, Math.sin(a) * (q + .07) * .9], [.04, .04, .04]]]; })];
+// Nur zeichnen, was im Bild ist: spart dem Handy den größten Teil der Arbeit
+const many = []; let cx = 1e9, cz = 1e9, cw = 0;
+export function cull(x, z, slope) {
+  const all = Math.abs(x - cx) > 1.2 || Math.abs(z - cz) > 1.2 || slope !== cw; if (all) { cx = x; cz = z; cw = slope; }
+  for (const m of many) { if (!all && !m.userData.dirty) continue; m.userData.dirty = 0; const f = m.userData.full, a = m.instanceMatrix.array; let k = 0; for (let i = 0; i < m.userData.n; i++) { const o = i * 16, d = cz + 13 - f[o + 14]; if (d < -2 || d > 62 || !f[o + 5] || Math.abs(f[o + 12] - cx) > Math.max(9, d + 3) * cw + 6) continue; for (let j = 0; j < 16; j++) a[k * 16 + j] = f[o + j]; k++; } m.count = k; m.visible = k > 0; m.instanceMatrix.needsUpdate = true; }
+}
+export function build(scene) {
+  const out = new THREE.Group(); scene.add(out); const [gm, ht] = ground(); out.add(gm, water(ht));
+  const r = rng(2024), trees = [], rocks = [], col = [], free = (x, z, d) => pathD(x, z) > d && Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 10.5 && [[...HOME, 7.5], [-22, 13, 5], [...BRUNO, 5], [...FIPS, 4.5], [...KAS, 5], [...TOWER, 6], [23, 17, 4.5], [-3, 26, 4.5], [3, 18, 5]].every(([a, b, q]) => Math.hypot(x - a, z - b) > q) && PITS.every(p => Math.hypot(x - p[0], z - p[1]) > p[2] + .8) && trees.every(t => Math.hypot(t.x - x, t.z - z) > 2.7) && rocks.every(t => Math.hypot(t.x - x, t.z - z) > 2) && ridge(x, z) < .05;
+  const put = (n, k, x0, x1, z0, z1, hm = 1.5) => { for (let i = 0, g = 0; i < n && g < n * 30; g++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = H(x, z); if (h > .0 - .25 && h < hm && free(x, z, 1.9) && Math.abs(x - riverX(z)) > 4.6) { const t = { k: typeof k === 'string' ? k : k[r() * k.length | 0], x, z, h, s: .85 + r() * .4, a: r() * 6.3, sh: 0 }; trees.push(t); i++; } } };
+  put(62, ['laub', 'laub', 'laub', 'tanne'], -55, 30, -15, 40); put(95, ['tanne', 'tanne', 'laub'], -55, 29, -38, -21); put(11, 'palme', -52, 28, 41, 45); put(26, 'moor', 42, 57, -9, 34); put(16, 'tanne', -45, 28, -56, -43);
+  const nPlay = trees.length; // dahinter: nur Kulisse auf den Randbergen
+  for (let i = 0; i < 80; i++) { const s = r() * 3 | 0, q = (r() * 2 - 1) * 66, x = s === 0 ? -65 + r() * 4 : s === 1 ? 62 + r() * 5 : q, z = s === 2 ? -62 - r() * 6 : q * .8 - 12; trees.push({ k: 'tanne', x, z, h: H(x, z), s: 1 + r() * .6, a: r() * 6, bg: 1 }); }
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), T = new THREE.Vector3(), Z = new THREE.Vector3();
+  const inst = (parts, n, mat) => { const m = new THREE.InstancedMesh(mk(parts), mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; out.add(m); const full = new Float32Array(n * 16); m.setMatrixAt = (i, M) => { M.toArray(full, i * 16); m.userData.dirty = 1; }; m.userData.full = full; m.userData.n = n; many.push(m); return m; };
+  const setTree = (t, wob = 0) => { E.set(wob * .5, t.a, wob); Q.setFromEuler(E); M.compose(T.set(t.x, t.h - .06, t.z), Q, Z.setScalar(t.s)); t.im.setMatrixAt(t.i, M); t.im.instanceMatrix.needsUpdate = true; if (t.f !== undefined) { t.fm.setMatrixAt(t.f, t.bare ? new THREE.Matrix4().makeScale(0, 0, 0) : M); t.fm.instanceMatrix.needsUpdate = true; } };
+  for (const k in TREE) { const L = trees.filter(t => t.k === k), im = inst(TREE[k], L.length, SWAY); L.forEach((t, i) => { t.im = im; t.i = i; }); }
+  const ap = trees.filter(t => t.k === 'laub' && !t.bg).filter((t, i) => i % 2 === 0), pa = trees.filter(t => t.k === 'palme');
+  const apf = inst([[-.6, 1.75, .85], [.55, 1.8, .8], [.05, 2.25, 1.2]].map(p => ['s', '#ff5a4d', p, [.2, .19, .2]]), ap.length, SWAY), kok = inst([[1, 2.55, .2], [.7, 2.5, .3], [.75, 2.55, -.2]].map(p => ['s', '#7a5236', p, [.19, .19, .19]]), Math.max(1, pa.length), SWAY);
+  ap.forEach((t, i) => { t.f = i; t.fm = apf; t.fruit = 'apfel'; }); pa.forEach((t, i) => { t.f = i; t.fm = kok; t.fruit = 'kokos'; }); trees.forEach(t => setTree(t));
+  trees.slice(0, nPlay).forEach(t => col.push([t.x, t.z, .42]));
+  for (const [n, x0, x1, z0, z1] of [[13, -52, 28, -12, 38], [13, -50, 28, -37, -22], [7, 43, 57, -8, 33]]) for (let i = 0, g = 0; i < n && g < 500; g++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = H(x, z); if (h > -.2 && h < 1.4 && free(x, z, 2) && Math.abs(x - riverX(z)) > 5) { rocks.push({ x, z, h, i: rocks.length, s: .8 + r() * .45, a: r() * 6 }); col.push([x, z, .75]); i++; } }
+  const rk = inst([['d', '#b4bac4', [0, .4, 0], [.85, .66, .72]], ['d', '#c8ced6', [.35, .28, .42], [.42, .35, .4]], ['o', '#f0a56a', [-.3, .72, .4], [.13, .13, .13]], ['o', '#f0a56a', [.3, .8, .25], [.1, .1, .1]]], rocks.length, MAT);
+  rocks.forEach(t => { E.set(0, t.a, 0); M.compose(T.set(t.x, t.h, t.z), Q.setFromEuler(E), Z.setScalar(t.s)); rk.setMatrixAt(t.i, M); });
+  // Felsen auf den Graten, Gras, Farn
+  const cl = []; for (let x = -58; x < 60; x += 2.3) for (const i of [0, 1]) { const z = ridgeZ(i, x); if (ridge(x, z) > .8 && Math.abs(x - riverX(z)) > 5) cl.push([x, z]); }
+  const ci = inst([['d', '#bda592', [0, 0, 0], [1.2, .8, 1]], ['s', '#5fb556', [0, .5, 0], [1.05, .42, .9]]], cl.length, MAT); cl.forEach(([x, z], i) => { E.set(0, x * 3, 0); M.compose(T.set(x, H(x, z) + .05, z), Q.setFromEuler(E), Z.setScalar(.8 + (i * 7 % 5) * .13)); ci.setMatrixAt(i, M); });
+  const gi = inst([-.5, 0, .5].map((a, i) => ['k', ['#5fbf4c', '#86da62', '#6fcb55'][i], [a * .22, .2, i * .05], [.055, .42, .055], [0, 0, -a * .7]]), 1900, GRASS); gi.castShadow = false;
+  for (let i = 0, g = 0; i < 1900 && g < 9000; g++) { const x = (r() * 2 - 1) * 57, z = -57 + r() * 96, h = H(x, z); if (h > -.1 && h < 3.4 && pathD(x, z) > 1.5 && Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 7 && ridge(x, z) < .05) { E.set(0, r() * 6, 0); M.compose(T.set(x, h - .02, z), Q.setFromEuler(E), Z.setScalar(.7 + r() * .7)); gi.setMatrixAt(i++, M); } }
+  // Nette Kleinigkeiten: Büsche, Blümchen, Kiesel, Schilf, Seerosen, Klee
+  const bushes = [], q = rng(4711), scat = (parts, n, mat, x0, x1, z0, z1, ok, s0 = .8, s1 = 1.2, y) => { const im = inst(parts, n, mat), zero = new THREE.Matrix4().makeScale(0, 0, 0); let i = 0; for (let g = 0; i < n && g < n * 40; g++) { const x = x0 + q() * (x1 - x0), z = z0 + q() * (z1 - z0), h = H(x, z); if (!ok(x, z, h)) continue; const s = s0 + q() * (s1 - s0); E.set(0, q() * 6.3, 0); M.compose(T.set(x, y ?? h, z), Q.setFromEuler(E), Z.setScalar(s)); im.setMatrixAt(i++, M); if (y === undefined && ok.c) { col.push([x, z, ok.c * s]); bushes.push([x, z, s]); } } for (; i < n; i++) im.setMatrixAt(i, zero); return im; };
+  const spot = d => (x, z, h) => h > -.15 && h < 1.5 && free(x, z, d) && Math.abs(x - riverX(z)) > 5.2, solid = f => { f.c = .5; return f; };
+  for (const [fl, n, a] of [['#ff9ab0', 13, [-54, 28, -14, 38]], ['#ffffff', 12, [-54, 28, -14, 38]], ['#8fa8ff', 11, [-50, 27, -37, -21]]]) scat(bush(fl), n, SWAY, ...a, solid(spot(2.4)), .85, 1.25);
+  const fl = c => [['c', '#4fae52', [0, .1, 0], [.018, .2, .018]], ...[0, 1, 2, 3].map(i => ['s', c, [Math.cos(i * 1.571) * .055, .21, Math.sin(i * 1.571) * .055], [.05, .025, .05]]), ['s', '#ffd23f', [0, .225, 0], [.032, .025, .032]]];
+  for (const [c, k] of [['#ffffff', 1], ['#ffb3c4', 2], ['#ffe27a', 3], ['#c3b0ff', 4]]) { const cl = [...Array(13)].map(() => [-50 + q() * 78, -36 + q() * 74]); const im = scat(fl(c), 150, GRASS, 0, 1, 0, 1, () => true); let i = 0; for (let g = 0; i < 150 && g < 5000; g++) { const p = cl[g % 13], x = p[0] + (q() + q() - 1) * 3.4, z = p[1] + (q() + q() - 1) * 3.4, h = H(x, z); if (h < -.1 || h > 2 || pathD(x, z) < 1.4 || ridge(x, z) > .05 || Math.hypot(x - PLAZA[0], z - PLAZA[1]) < 7.2 || Math.abs(x) > 57) continue; E.set(0, q() * 6, 0); M.compose(T.set(x, h, z), Q.setFromEuler(E), Z.setScalar(1.25 + q() * .7)); im.setMatrixAt(i++, M); } for (; i < 150; i++) im.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0)); im.castShadow = false; im.instanceMatrix.needsUpdate = true; }
+  scat([['d', '#d9cbb4', [0, .03, 0], [.15, .07, .12]], ['d', '#c9b89c', [.2, .02, .1], [.09, .05, .08]]], 170, MAT, -30, 56, -50, 44, (x, z, h) => { const d = pathD(x, z); return h > -.1 && d > .95 && d < 1.5 && Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 7; }, .7, 1.4);
+  scat([-.22, -.08, .06, .2].flatMap((x, i) => [['c', '#6fae58', [x, .55, (i % 2) * .14], [.022, 1.2 + (i % 3) * .2, .022], [0, 0, -x * .35]], ...(i % 2 ? [['s', '#8a5a3a', [x * 1.4, 1.15 + (i % 3) * .1, .14], [.06, .19, .06]]] : [['l', '#7fc168', [x * 1.8, .7, 0], [.5, .5, .9], [-1.2, i, 0], 0]])]), 95, GRASS, -56, 42, -36, 44, (x, z, h) => h < -.42 && h > -.75 && pathD(x, z) > 3 && Math.abs(z - BRIDGEZ) > 3 && Math.sin(x * .9) + Math.sin(z * .8) > .2, .8, 1.15);
+  scat([['c', '#5cb858', [0, 0, 0], [.42, .035, .42]], ['c', '#6fca62', [.02, .02, 0], [.33, .03, .33]], ['c', '#5cb858', [.62, 0, .3], [.27, .035, .27]], ...[0, 1, 2, 3, 4].map(i => ['s', '#ffb3c4', [Math.cos(i * 1.257) * .1, .1, Math.sin(i * 1.257) * .1], [.1, .05, .055], [0, -i * 1.257, .5]]), ['s', '#ffe27a', [0, .12, 0], [.05, .05, .05]]], 24, MAT, -53, -27, -6, 14, (x, z, h) => h < -.85 && h > -1.75, .8, 1.3, WL + .06);
+  scat([['s', '#ffd9c0', [0, .03, 0], [.07, .04, .06]], ['s', '#fff', [.25, .03, .2], [.05, .035, .05]], ['s', '#8fcf9a', [-.3, .02, .1], [.2, .02, .05]]], 60, MAT, -54, 27, 41.5, 47, (x, z, h) => h > -.4, .8, 1.5);
+  return { out, trees: trees.slice(0, nPlay), rocks, col, setTree, bushes };
+}
+
+// ---------- Gebäude ----------
+const win = (x, y, z, c = '#8fd6f2') => [['b', '#fff8e6', [x, y, z], [.78, .84, .1, .04]], ['b', c, [x, y, z + .03], [.6, .66, .1, .03]], ['b', '#fff8e6', [x, y, z + .06], [.07, .66, .06, .02]], ['b', '#fff8e6', [x, y, z + .06], [.6, .07, .06, .02]]];
+const door = (x, z, c) => [['b', '#fff8e6', [x, .85, z], [1.16, 1.75, .12, .06]], ['b', c, [x, .82, z + .05], [.92, 1.6, .12, .06]], ['s', '#ffd23f', [x + .3, .8, z + .13], [.06, .06, .05]]];
+const roof = (w, h, d, y, c, c2) => [...[-1, 1].flatMap(s => [['b', c, [s * w * .27, y + h * .5, 0], [Math.hypot(w * .56, h) + .15, .24, d + .7, .1], [0, 0, -s * Math.atan2(h, w * .56)], 3], ...[0, 1, 2].map(i => ['b', c2, [s * (w * .1 + i * w * .16), y + h * (.86 - i * .29) + .12, 0], [.13, .13, d + .74, .05], [0, 0, -s * Math.atan2(h, w * .56)]])]), ['b', c2, [0, y + h + .04, 0], [.34, .3, d + .8, .12]]];
+const gable = (w, h, d, y, c) => [...Array(6)].map((_, i) => ['b', c, [0, y + h * (i + .5) / 6.6, 0], [w * (1 - (i + .6) / 6.6), h / 6 + .06, d, .03], [0, 0, 0], 4]);
+export function house(w, h, d, wall, rf, rf2, dr, o = {}) {
+  const P = [['b', '#c9bda8', [0, .1, 0], [w + .3, .5, d + .3, .12]], ['b', wall, [0, h / 2, 0], [w, h, d, .16], [0, 0, 0], 4], ...[-1, 1].map(s => ['b', '#fff8e6', [s * (w / 2 - .04), h / 2, d / 2 - .04], [.2, h, .2, .05]]), ['b', '#fff8e6', [0, h - .06, d / 2 + .01], [w, .16, .1, .04]], ...gable(w, w * .42, d - .1, h - .05, wall), ...roof(w + .5, w * .42, d, h - .08, rf, rf2), ...door(o.dx || 0, d / 2, dr), ['b', '#c9bda8', [o.dx || 0, .06, d / 2 + .5], [1.5, .16, .8, .06]]];
+  for (const x of o.wx || [-w * .32, w * .32]) { P.push(...win(x, 1.25, d / 2)); if (o.fl) P.push(['b', '#a86f42', [x, .72, d / 2 + .2], [.9, .2, .3, .06]], ...[-1, 0, 1].map(i => ['s', ['#ff6f59', '#ffd23f', '#fff'][i + 1], [x + i * .25, .9, d / 2 + .22], [.14, .13, .14]])); }
+  if (h > 3) for (const x of [-w * .28, w * .28]) P.push(...win(x, h - .85, d / 2));
+  if (h > 3) P.push(...win(0, h - .85, d / 2));
+  P.push(['c', '#fff8e6', [0, h + w * .16, d / 2 + .02], [.38, .1, .38], [1.57, 0, 0]], ['c', '#8fd6f2', [0, h + w * .16, d / 2 + .06], [.28, .08, .28], [1.57, 0, 0]]);
+  if (o.ch) P.push(['b', '#c98a6e', [w * .27, h + w * .38, -d * .18], [.55, 1.5, .55, .06]], ['b', '#a86a50', [w * .27, h + w * .38 + .75, -d * .18], [.7, .18, .7, .05]]);
+  return P;
+}
+export const ruin = (w, h, d, wall) => [['b', '#b3a794', [0, .1, 0], [w + .3, .5, d + .3, .12]], ['b', wall, [-w * .3, h * .45, 0], [w * .4, h * .9, d, .14]], ['b', wall, [w * .2, h * .3, -d * .3], [w * .6, h * .6, d * .4, .14]], ['b', wall, [w * .4, h * .2, .2], [w * .2, h * .4, d * .8, .1]], ['b', '#8a6a52', [-w * .22, h * .98, 0], [w * .62, .2, d + .4, .08], [0, 0, .5]], ['b', '#7a5c46', [w * .22, h * .5, .3], [w * .8, .18, .4, .06], [.2, .5, -.45]], ['b', '#8a6a52', [w * .3, .4, d * .55], [1.7, .14, .3, .05], [.1, .4, .12]], ['b', '#5e4a3c', [-w * .3, .8, d / 2 + .02], [.9, 1.5, .1, .05]], ['b', '#a08064', [-w * .3, .95, d / 2 + .1], [1.4, .2, .07, .03], [0, 0, .5]], ['b', '#a08064', [-w * .3, .8, d / 2 + .12], [1.4, .2, .07, .03], [0, 0, -.45]], ['s', '#57a84e', [-w * .5, .4, d * .4], [.6, .45, .5]], ['s', '#69bd58', [w * .5, .35, d * .3], [.7, .4, .55]], ['s', '#57a84e', [w * .1, h * .62, -d * .3], [.8, .25, .4]]];
+// Stufen des eigenen Häuschens
+export const HOMES = [
+  () => ruin(4.6, 2.3, 3.6, '#d8c4a4'),
+  () => house(4.4, 2.1, 3.6, '#ffe9c2', '#c98f5a', '#a86f42', '#4aa8d8'),
+  () => house(5, 2.3, 4, '#fff1d6', '#ff7d62', '#dd5a42', '#2f9e6b', { ch: 1, fl: 1 }),
+  () => [...house(5.8, 3.7, 4.2, '#fff4de', '#3f8fd0', '#2d70aa', '#ff6f59', { ch: 1, fl: 1 })],
+  () => [...house(6.4, 3.9, 4.6, '#fff4de', '#3f8fd0', '#2d70aa', '#ff6f59', { ch: 1, fl: 1 }), ['c', '#fff1d6', [-4, 2.1, -.2], [1.35, 4.4, 1.35]], ['k', '#ff7d62', [-4, 5.2, -.2], [1.85, 2, 1.85]], ...win(-4, 1.3, 1.12), ...win(-4, 3.2, 1.12)],
+  () => [...house(7, 4.1, 5, '#fffaf0', '#8b6fd6', '#6b50b5', '#ff6f59', { ch: 1, fl: 1 }), ...[-1, 1].flatMap(s => [['c', '#fff1d6', [s * 4.4, 2.5, -.2], [1.4, 5.2, 1.4]], ['k', '#ff7d62', [s * 4.4, 6.1, -.2], [1.9, 2.2, 1.9]], ['c', '#a86f42', [s * 4.4, 7.5, -.2], [.05, 1.1, .05]], ['b', '#ffd23f', [s * 4.4 + .35, 7.8, -.2], [.65, .4, .05, .02]], ...win(s * 4.4, 1.3, 1.17), ...win(s * 4.4, 3.6, 1.17)]), ['b', '#fff8e6', [0, 2.2, 2.9], [2.6, .18, 1.1, .06]], ...[-1.1, -.55, 0, .55, 1.1].map(x => ['b', '#fff8e6', [x, 2.6, 3.36], [.12, .7, .12, .04]]), ['b', '#fff8e6', [0, 2.95, 3.36], [2.6, .12, .16, .04]]],
+];
+export const tower = lit => [['c', '#d9d2c4', [0, .3, 0], [2.6, .8, 2.6]], ['y', '#efe6d6', [0, 3.2, 0], [2.1, 5.6, 2.1]], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ['b', i % 2 ? '#d8cbb4' : '#cbbca2', [Math.sin(i * 2.4) * 1.75, 1.2 + i * .5, Math.cos(i * 2.4) * 1.75], [.7, .35, .3, .08], [0, i * 2.4, 0]]), ...door(0, 2.06, '#6b50b5'), ['c', '#6b50b5', [0, 6.1, 0], [2, .3, 2]], ...[0, 1, 2, 3, 4, 5].map(i => ['c', '#fff8e6', [Math.cos(i * 1.047) * 1.45, 7.1, Math.sin(i * 1.047) * 1.45], [.12, 1.9, .12]]), ['k', '#8b6fd6', [0, 9, 0], [2.3, 2, 2.3]], ['s', '#ffd23f', [0, 10.1, 0], [.22, .22, .22]], ['k4', lit ? '#ffd23f' : '#8a8377', [0, 6.5, 0], [.6, .5, .6]]];
+export const starGeo = (R1 = 1, R2 = .48, d = .32) => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, q = i % 2 ? R2 : R1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .1 * R1, bevelThickness: .1 * R1, bevelSegments: 2 }); g.translate(0, 0, -d / 2); return g; };
