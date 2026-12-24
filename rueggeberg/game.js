@@ -10,12 +10,12 @@ const { H, HOME, PLAZA, BRUNO, FIPS, KAS, TOWER, BRIDGEZ, GATE1, GATE2, PITS, ri
 const $ = i => document.getElementById(i), rnd = Math.random, pick = a => a[rnd() * a.length | 0], clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 // Version: Kapitel.Update – bei jedem Update hochzählen (steht nur in den Einstellungen)
-const VERSION = '1.71', NEWS = ['Die Zeit steht still, bis du schläfst: Tag, Abend oder Nacht', 'Bäume fallen um, Felsen zerspringen, morgens ist alles wieder da', 'Obst purzelt beim Fällen auf den Boden', 'Eigene Feuerstelle am Haus: Kraft auffüllen', 'Läuft ruhiger: alles wird beim Start vorgeladen'];
+const VERSION = '1.72', NEWS = ['Beim Öffnen ist jetzt immer Tag', 'Die Zeit steht still, bis du schläfst: Tag, Abend oder Nacht', 'Bäume fallen um, Felsen zerspringen, morgens ist alles wieder da', 'Obst purzelt beim Fällen auf den Boden', 'Eigene Feuerstelle am Haus: Kraft auffüllen', 'Läuft ruhiger: alles wird beim Start vorgeladen'];
 // ---------- Spielstand ----------
 const KEY = 'rueggeberg1';
 const fresh = () => ({ v: 1, day: 1, min: 570, coins: 0, hearts: 0, shards: [], kraft: 5, inv: {}, book: {}, tools: {}, q: 0, house: 0, rep: {}, proj: {}, garden: Array.from({ length: 6 }, () => ({})), furn: [], box: { stuhl: 1, topf: 1 }, fr: {}, req: {}, got: [], bare: [], hit: {}, pages: [], fishN: 0, claim: 0, lager: {}, sack: 0, drops: [], eggs: {}, gn: [], bush: [], letter: 0, mail: 0, wish: 0, catDay: 0, catN: 0, tre: 0, bot: 0, fire: 0, xmas: 0, daily: {}, rp: {}, pit: 0, look: [0, 0], x: 3, z: 16, gq: 0, buy: {} });
 let S = fresh();
-const load = t => { const o = JSON.parse(t); if (!o || o.v !== 1 || !o.inv) throw 0; if (o.tools?.axt) o.tools.hacke = 1; o.min = o.min < 1080 ? 570 : o.min < 1260 ? 1110 : 1320; if (o.gq === undefined) o.gq = o.gfx === 0 ? 1 : 0; return { ...fresh(), ...o }; };
+const load = t => { const o = JSON.parse(t); if (!o || o.v !== 1 || !o.inv) throw 0; if (o.tools?.axt) o.tools.hacke = 1; o.min = 570; if (o.gq === undefined) o.gq = o.gfx === 0 ? 1 : 0; return { ...fresh(), ...o }; };
 let hadSave = false; try { const t = localStorage.getItem(KEY); if (t) { S = load(t); hadSave = true; } } catch { }
 const save = () => { try { if (!inside) { S.x = P.x; S.z = P.z; } localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 
