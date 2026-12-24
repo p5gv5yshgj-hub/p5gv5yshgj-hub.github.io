@@ -25,7 +25,7 @@ export function places(g) {
   const { P, out, things, world, say, toast, give, burst, panel, btn, close, hold, nm, prop, spot, cyc, egg } = g, S = () => g.S, tk = [];
   const once = k => { const d = S().daily; if (d[k]) return false; d[k] = 1; return true; }, coins = (n, t) => { S().coins += n; toast(`${t} +${n} Münzen`, 'coin'); g.hud(); }, power = n => { S().kraft = Math.min(5, S().kraft + n); g.hud(); };
   let ac = null; const tone = (f, v = .08, l = .8, ty = 'triangle') => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const o = ac.createOscillator(), q = ac.createGain(); o.type = ty; o.frequency.value = f; q.gain.setValueAtTime(v, ac.currentTime); q.gain.exponentialRampToValueAtTime(.0008, ac.currentTime + l); o.connect(q).connect(ac.destination); o.start(); o.stop(ac.currentTime + l); } catch { } };
-  const near = (x, z, r) => Math.hypot(x - P.x, z - P.z) < r;
+  g.tone = tone; const near = (x, z, r) => Math.hypot(x - P.x, z - P.z) < r;
 
   // ===== Dorf und Wiesen =====
   prop(12.6, 18.4, [...[0, 1, 2, 3, 4, 5].map(i => ['d', ST, [Math.cos(i * 1.047) * .55, .12, Math.sin(i * 1.047) * .55], [.2, .18, .2]]), ['k', '#ff8a3c', [0, .3, 0], [.25, .5, .25]], ...[-.8, .8].map(x => ['c', W2, [x, .75, 0], [.05, 1.5, .05]]), ['c', W2, [0, 1.45, 0], [.045, 1.8, .045], [0, 0, 1.57]], ['h', '#4b4a55', [0, .95, 0], [.42, .42, .42], [3.14, 0, 0]], ['c', '#e8b878', [0, .93, 0], [.38, .03, .38]], ['c', '#8f9bab', [0, 1.2, 0], [.02, .5, .02]]], 'Kochen', function f() {
