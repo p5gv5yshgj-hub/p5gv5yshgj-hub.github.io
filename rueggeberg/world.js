@@ -74,7 +74,7 @@ float sw=sin(uT*1.5+instanceMatrix[3].x*.7+instanceMatrix[3].z*.5)*${sway}*max(0
     }
     // Was zwischen Kamera und Figur steht, wird durchsichtig gepunktet
     if (m.userData.see) { s.uniforms.uPD = U.d; s.fragmentShader = 'uniform float uPD;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
- float vz=vViewPosition.z; if(uPD>100.){float dd=uPD-100.; if(vz<dd-.6||(vz<dd+.95&&length(vViewPosition.xy)<2.1)) discard;} else if(vz<uPD-1.1){vec2 rp=vViewPosition.xy*uPD/vz+vec2(0.,-.1); float r=length(rp); if(r<2.3&&rp.y<.85){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
+ float vz=vViewPosition.z; if(uPD>100.){float dd=uPD-100.; if(vz<dd-.6||(vz<dd+.95&&length(vViewPosition.xy)<2.1)) discard;} else if(vz<uPD-1.1){vec2 rp=vViewPosition.xy*uPD/vz+vec2(0.,-.1); if(rp.y>0.) rp.y*=1.6; float r=length(rp); if(r<2.3){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
     m.userData.extra?.(s);
   };
   m.customProgramCacheKey = () => 'b' + (sway || 0) + (m.userData.key || '') + (m.userData.see || ''); return m;
