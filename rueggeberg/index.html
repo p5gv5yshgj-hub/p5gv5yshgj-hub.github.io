@@ -10,14 +10,22 @@
 <meta name="theme-color" content="#5cc3f0">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>@font-face{font-family:'Baloo 2';font-weight:600;src:url(schrift/baloo-600.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:800;src:url(schrift/baloo-800.woff2) format('woff2')}</style>
+<script>
+// iPhone-App vom Home-Bildschirm: iOS meldet die Höhe ohne Statusleiste, unten blieb sonst ein leerer Streifen
+(() => { if (navigator.standalone !== true) return; const h = document.documentElement;
+  const m = () => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-top)'; h.appendChild(p); const t = p.offsetHeight; p.remove(); const tall = innerHeight > innerWidth || document.activeElement?.tagName === 'TEXTAREA', full = Math.max(screen.height, screen.width);
+    if (t > 0 && tall) { h.classList.add('voll'); h.style.setProperty('--hoehe', full + 'px'); h.style.setProperty('--gap', Math.max(0, full - innerHeight) + 'px'); } else { h.classList.remove('voll'); h.style.removeProperty('--hoehe'); h.style.removeProperty('--gap'); } };
+  m(); for (const e of ['resize', 'pageshow', 'load']) addEventListener(e, m); addEventListener('focusout', () => setTimeout(() => { scrollTo(0, 0); m(); }, 120)); })();
+</script>
 <style>
 :root{--leaf:#2f9e6b;--leaf2:#1f7a50;--milk:#fffdf4;--ink:#4b3a2e;--coral:#ff6f59;--sun:#ffc93c;color-scheme:light;
---t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+--t:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--b:calc(var(--sb) - var(--gap,0px));--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#8fd6f2;color:var(--ink);font:600 16px/1.35 'Baloo 2',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
+html.voll{--t:calc(env(safe-area-inset-top) + 16px);height:var(--hoehe)}html.voll body{height:var(--hoehe)}html.voll :is(#c,#panel,#title,#fade,#hurt){bottom:auto;height:var(--hoehe)}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .pill{background:var(--milk);border-radius:99px;padding:3px 12px 3px 5px;display:flex;align-items:center;gap:5px;font-weight:800;box-shadow:0 3px 0 #0002}
 .pill i{width:22px;height:22px;display:block;flex:none}
@@ -50,7 +58,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #say b{position:absolute;left:24px;top:-18px;background:var(--sun);border-radius:99px;padding:3px 18px;transform:rotate(-2deg);font-weight:800}
 #say p{margin:0;min-height:52px;white-space:pre-line}#say .ch{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#say .nx{position:absolute;right:26px;bottom:12px;color:var(--leaf);font-weight:800;font-size:15px}
 .btn{background:var(--leaf);color:#fff;border-radius:99px;flex:none;padding:6px 16px;font-weight:800;box-shadow:0 4px 0 var(--leaf2)}.btn:active{transform:translateY(3px);box-shadow:none}.btn:disabled{background:#d9cfbb;box-shadow:none;color:#8d8170}.btn.g{background:#eadfc8;color:var(--ink);box-shadow:0 4px 0 #cdbf9f}
-#panel{position:fixed;inset:0;background:#24584299;display:grid;place-items:center;padding:calc(var(--t) + 44px) 12px calc(var(--b) + 12px);animation:in .16s}
+#panel{position:fixed;inset:0;background:#24584299;display:grid;place-items:center;padding:calc(var(--t) + 44px) 12px calc(var(--sb) + 12px);animation:in .16s}
 #panel>section{position:relative;background:var(--milk);border-radius:38px;width:min(100%,560px);max-height:100%;display:flex;flex-direction:column;box-shadow:0 9px 0 #0002;--c:var(--leaf);--d:#ffffff1f}
 #panel.bag>section{background:#fff3dc;--c:#f0664b}#panel.book>section{--c:#4a90c9}
 #panel header{background:radial-gradient(circle,var(--d) 26%,transparent 28%) 0 0/26px 26px,radial-gradient(circle,var(--d) 26%,transparent 28%) 13px 13px/26px 26px,var(--c);color:#fff;display:flex;align-items:center;padding:12px 12px 14px 104px;min-height:72px;border-radius:38px 38px 0 0;position:relative;flex:none}
@@ -74,7 +82,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .li{display:flex;gap:10px;align-items:center;background:#f3ead6;border-radius:26px;padding:7px 10px;margin-bottom:8px}.li img{width:48px;height:48px;flex:none}.li div{flex:1;line-height:1.2}.li small{display:block;font-size:14px;opacity:.8}
 #map{width:100%;border-radius:20px;display:block;touch-action:none}
 textarea{width:100%;height:76px;border-radius:14px;border:2px solid #cdbf9f;background:#fff;color:inherit;font:14px monospace;padding:8px;user-select:text;-webkit-user-select:text}
-#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--t) + 8vh) 20px calc(var(--b) + 7vh);text-align:center}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--t) + 8vh) 20px calc(var(--sb) + 7vh);text-align:center}
 #title h1{margin:0;font-size:clamp(52px,15vw,108px);line-height:.9;font-weight:800;color:var(--milk);-webkit-text-stroke:12px var(--leaf2);paint-order:stroke fill;transform:rotate(-3deg);filter:drop-shadow(0 7px 0 #0003)}
 #title p{margin:14px auto 0;background:var(--sun);border-radius:99px;padding:4px 18px;font-size:16px;display:inline-block}
 #title .btn{font-size:24px;padding:12px 44px;border-radius:26px;background:var(--coral);box-shadow:0 7px 0 #c94a37}
