@@ -16,7 +16,7 @@ export function builder(g) {
   let frame = null, c = null;
   // o: x, z, w, d, h, name, key (Gebäude-Mesh), px/pz (Platz der Figur), swap(), done()
   const start = o => {
-    c = { ...o, t: 0, n: 0, y: Math.max(0, H(o.x, o.z)), kick: 0, sx: P.x, sz: P.z, sw: 0 }; g.setBusy(1); document.body.classList.add('bau'); g.tone(60, .001, .05);
+    c = { ...o, t: 0, n: 0, y: Math.max(0, H(o.x, o.z)), kick: 0, sx: P.x, sz: P.z, sw: 0 }; g.setBusy(1); document.body.classList.add('bau'); 
     root.visible = true; root.position.set(c.x, c.y, c.z); if (frame) { root.remove(frame); frame.geometry.dispose(); }
     const w = c.w / 2 + .35, d = c.d / 2 + .35, h = Math.min(c.h, 5), p = []; // Gerüst
     for (const x of [-w, w]) for (const z of [-d, d]) p.push(['c', '#c98f5a', [x, h / 2, z], [.075, h, .075]]); for (let y = 1.1; y < h; y += 1.3) p.push(['b', '#d9a066', [0, y, d], [c.w + 1.1, .12, .34, .04]], ['b', '#d9a066', [-w, y, 0], [.3, .12, c.d + .9, .04]], ['b', '#d9a066', [w, y, 0], [.3, .12, c.d + .9, .04]]);
@@ -27,10 +27,10 @@ export function builder(g) {
   const tick = (dt, t) => {
     if (!c) return; c.t += dt; const T = c.t, m = () => g.B[c.key], pop = T >= POP, u = T - POP;
     const k = Math.min(1, T / .3); P.x = c.sx + (c.px - c.sx) * k; P.z = c.sz + (c.pz - c.sz) * k; P.a = pop ? 0 : Math.atan2(c.x - P.x, c.z - P.z); if (!pop) g.showTool('hammer');
-    while (c.n < HIT.length && T >= HIT[c.n]) { const n = c.n++, h = hams[n % 3]; c.kick = 1; P.c.act = .3; burst(c.x + h.position.x, c.y + h.position.y - .2, c.z + h.position.z - .2, n % 2 ? 0xffd23f : 0xffffff, 6, 2.6); g.tone(n % 2 ? 880 : 740, .06, .07, 'square'); g.tone(150, .13, .12); if (n === 3) { c.swap(); c.sw = 1; } }
+    while (c.n < HIT.length && T >= HIT[c.n]) { const n = c.n++, h = hams[n % 3]; c.kick = 1; P.c.act = .3; burst(c.x + h.position.x, c.y + h.position.y - .2, c.z + h.position.z - .2, n % 2 ? 0xffd23f : 0xffffff, 6, 2.6); g.fx('hack', n % 3); g.tone(n % 2 ? 880 : 740, .05, .07, 'square'); if (n === 3) { c.swap(); c.sw = 1; } }
     c.kick = Math.max(0, c.kick - dt * 5); const b = m();
     if (b && !pop) { const s = c.sw ? GROW[Math.min(4, c.n - 4)] : 1, q = Math.sin(c.kick * 9) * c.kick * .12, sy = c.grow ??= 1; c.grow = c.sw && c.grow === 1 ? .15 : c.grow + (s - c.grow) * Math.min(1, dt * 16); const xz = c.flat ? 1 : 1 + q * .7 + (c.sw ? (1 - c.grow) * .06 : 0); b.scale.set(xz, c.grow * (1 - q), xz); b.rotation.z = c.flat ? 0 : Math.sin(T * 40) * .012 * c.kick; }
-    if (pop && !c.pop) { c.pop = 1; g.showTool(); P.c.up = 1.4; P.hop = 1; P.hopH = 1.2; for (let i = 0; i < 6; i++) burst(c.x + (i / 5 - .5) * c.w, c.y + c.h * .55, c.z + c.d / 2 + .3, COL[i], 16, 5); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => g.tone(f, .09, i > 3 ? .9 : .22), i * 95)); g.banner(c.name); }
+    if (pop && !c.pop) { c.pop = 1; g.showTool(); P.c.up = 1.4; P.hop = 1; P.hopH = 1.2; for (let i = 0; i < 6; i++) burst(c.x + (i / 5 - .5) * c.w, c.y + c.h * .55, c.z + c.d / 2 + .3, COL[i], 16, 5); g.fx('fertig'); g.banner(c.name); }
     if (b && pop) { const e = Math.exp(-u * 4.2) * Math.cos(u * 17) * (c.flat ? .12 : .32), sy = u < .07 ? .82 + u * 7 : 1 + e; b.rotation.z = 0; b.scale.set(c.flat ? 1 : 1 - e * .5, sy, c.flat ? 1 : 1 - e * .5); }
     frame.visible = T < POP + .02; frame.scale.setScalar(Math.min(1, T * 5) * (1 + c.kick * .03)); frame.rotation.z = Math.sin(T * 38) * .008 * c.kick;
     hams.forEach((h, i) => { h.visible = !pop && T > .1 + i * .1; const next = HIT.find((q, j) => j % 3 === i && q > T - .02) ?? 9, w = Math.min(1, Math.max(0, (next - T) / .26)); h.position.set([-c.w * .42, c.w * .42, 0][i], Math.min(c.h * [.34, .4, .72][i], 3.6) + .3 + w * .35, c.d / 2 + [.95, .95, .6][i]); h.scale.setScalar(1.45 * Math.min(1, (T - .1 - i * .1) * 6)); h.rotation.set(-.35 + w * .55, i === 1 ? .5 : -.5, (i === 1 ? 1 : -1) * (1.25 - w * 1.5)); });

@@ -64,7 +64,7 @@ float sw=sin(uT*1.5+instanceMatrix[3].x*.7+instanceMatrix[3].z*.5)*${sway}*max(0
     }
     // Was zwischen Kamera und Figur steht, wird durchsichtig gepunktet
     if (m.userData.see) { s.uniforms.uPD = U.d; s.fragmentShader = 'uniform float uPD;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
- float vz=vViewPosition.z; if(vz<uPD-1.1){float r=length(vViewPosition.xy*uPD/vz+vec2(0.,-.1)); if(r<2.3){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
+ float vz=vViewPosition.z; if(uPD>100.){float dd=uPD-100.; if(vz<dd-.6||(vz<dd+.95&&length(vViewPosition.xy)<2.1)) discard;} else if(vz<uPD-1.1){float r=length(vViewPosition.xy*uPD/vz+vec2(0.,-.1)); if(r<2.3){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
     m.userData.extra?.(s);
   };
   m.customProgramCacheKey = () => 'b' + (sway || 0) + (m.userData.key || '') + (m.userData.see || ''); return m;
@@ -236,6 +236,7 @@ export function build(scene) {
   const ok2 = (x, z, h) => h > -.12 && h < 3.4 && Math.abs(x) < 58 && z < 41.5 && pathD(x, z) > 1.25 && ridge(x, z) < .05 && Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 6.6 && PITS.every(p => Math.hypot(x - p[0], z - p[1]) > p[2]), rich = (parts, n, mat, s0, s1, far) => { const m = scat(parts, n, mat, -58, 58, -58, 42, ok2, s0, s1); m.castShadow = false; m.userData.hi = 1; m.userData.far = far; };
   rich([-.9, -.45, 0, .45, .9].map((a, i) => ['g', ['#6cc458', '#9be378', '#80d366', '#8edb70', '#74ca5e'][i], [a * .23, .14, Math.sin(i * 2) * .12], [.055, .3 + (i % 2) * .1, .045], [Math.sin(i * 2) * .3, 0, -a * .6], 0]), 6000, GRASS, .7, 1.35, 38);
   rich([[0, 0], [.14, .08], [-.1, .13]].flatMap(([x, z]) => [0, 1, 2].map(i => ['s', i % 2 ? '#5cb858' : '#4fae52', [x + Math.cos(i * 2.1) * .045, .05, z + Math.sin(i * 2.1) * .045], [.05, .015, .05]])), 1500, MAT, .9, 1.6, 26);
+  { const t = trees.slice(0, nPlay).find(t => Math.hypot(t.x - 15.9, t.z + 12.9) < .5); if (t) { t.x = t.c[0] = 25.6; t.z = t.c[1] = -11.4; t.h = H(t.x, t.z); setTree(t); } } // macht Platz fürs Museum
   return { out, trees: trees.slice(0, nPlay), rocks, col, setTree, setRock, bushes };
 }
 
