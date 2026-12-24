@@ -61,9 +61,6 @@ float sw=sin(uT*1.5+instanceMatrix[3].x*.7+instanceMatrix[3].z*.5)*${sway}*max(0
         .replace('#include <opaque_fragment>', `float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.); outgoingLight+=(diffuseColor.rgb*.75+.12)*rim*.42*(1.-uN*.75); if(uSn>0.&&kd!=5.){ float up=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz); float sn=smoothstep(.42,.62,up+.12*(texture2D(uTex,vP.xz*.7).a-.5))*uSn; outgoingLight=mix(outgoingLight,vec3(.95,.98,1.)*(.25+.72*(1.-uN*.72)),sn*.94); } if(kd==5.) outgoingLight=mix(outgoingLight,vec3(1.,.72,.3),uN*.9);
 #include <opaque_fragment>`);
     }
-    // Was zwischen Kamera und Figur steht, wird durchsichtig gepunktet
-    if (m.userData.see) { s.uniforms.uPD = U.d; s.fragmentShader = 'uniform float uPD;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
- float vz=vViewPosition.z; if(uPD>100.){float dd=uPD-100.; if(vz<dd-.6||(vz<dd+.95&&length(vViewPosition.xy)<2.1)) discard;} else if(vz<uPD-1.1){float r=length(vViewPosition.xy*uPD/vz+vec2(0.,-.1)); if(r<2.3){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
     m.userData.extra?.(s);
   };
   m.customProgramCacheKey = () => 'b' + (sway || 0) + (m.userData.key || '') + (m.userData.see || ''); return m;
@@ -112,7 +109,7 @@ function ground(insel) {
   const d = document.createElement('canvas'); d.width = d.height = 512; const q = d.getContext('2d'); q.scale(4, 4); q.fillStyle = '#808080'; q.fillRect(0, 0, 128, 128); const r = rng(5);
   for (let i = 0; i < 26; i++) { const x = 8 + r() * 112, y = 10 + r() * 108, s = 4 + r() * 5; q.fillStyle = i % 2 ? '#a0a0a0' : '#686868'; q.beginPath(); q.moveTo(x - s, y + s * .6); q.quadraticCurveTo(x, y - s * 1.6, x + s, y + s * .6); q.quadraticCurveTo(x, y + s * .1, x - s, y + s * .6); q.fill(); }
   const dt = new THREE.CanvasTexture(d); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.anisotropy = 8; dt.generateMipmaps = true;
-  const S = insel ? 160 : 186, geo = new THREE.PlaneGeometry(2 * R, 2 * R, S, S); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, hd = new Uint8Array((S + 1) ** 2);
+  const S = insel ? 160 : 124, geo = new THREE.PlaneGeometry(2 * R, 2 * R, S, S); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, hd = new Uint8Array((S + 1) ** 2);
   for (let i = 0; i < p.count; i++) { const h = H(p.getX(i) + (insel ? IX : 0), p.getZ(i)); p.setY(i, h); hd[i] = Math.max(0, Math.min(255, (h + 2.5) * 80)); }
   geo.computeVertexNormals();
   const mat = new THREE.MeshToonMaterial({ map: tx, gradientMap: ramp }); mat.userData = { key: 'g2', extra: s => {
@@ -148,17 +145,20 @@ function ground(insel) {
   const ht = new THREE.DataTexture(hd, S + 1, S + 1, THREE.RedFormat); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.unpackAlignment = 1; ht.needsUpdate = true; if (insel) m.position.x = IX; return [m, ht];
 }
 export const WU = { uL: { value: new THREE.Color(1, 1, 1) }, uF: { value: new THREE.Color() } };
+// Wellenmuster einmal vorrechnen statt für jeden Bildpunkt in jedem Bild
+function zellen() { const N = 512, K = 8, r = rng(31), P = [...Array(K * K)].map(() => [.12 + r() * .76, .12 + r() * .76]), D = new Uint8Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / N * K, y = j / N * K, a = x | 0, b = y | 0; let m = 9, n = 9; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const p = P[((b + v + K) % K) * K + (a + u + K) % K], d = Math.hypot(a + u + p[0] - x, b + v + p[1] - y); if (d < m) { n = m; m = d; } else if (d < n) n = d; } D[j * N + i] = Math.min(255, (n - m) * 4 * 255); } const t = new THREE.DataTexture(D, N, N, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }
 function water(ht, ox = 0) {
   const g = new THREE.PlaneGeometry(2 * R, 2 * R + 60, 50, 90); g.rotateX(-Math.PI / 2); g.translate(0, WL, 30);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    transparent: true, uniforms: { uHi: WQ, uC: U.c, uT: U.t, uK: U.k, uH: { value: ht }, uO: { value: ox }, ...WU },
+    transparent: true, uniforms: { uZ: { value: zellen() }, uHi: WQ, uC: U.c, uT: U.t, uK: U.k, uH: { value: ht }, uO: { value: ox }, ...WU },
     vertexShader: 'uniform vec2 uC;uniform float uT,uK,uO;varying vec3 w;varying float dz;void main(){vec4 p=vec4(position,1.);p.x+=uO;p.y+=sin(p.x*.8+uT)*.03+sin(p.z*.9+uT*1.3)*.03;w=p.xyz;float b=p.z-uC.y;p.y-=b*b*uK;p=viewMatrix*p;dz=-p.z;gl_Position=projectionMatrix*p;}',
-    fragmentShader: `uniform sampler2D uH;uniform float uT,uHi,uO;uniform vec3 uL,uF;varying vec3 w;varying float dz;
+    fragmentShader: `uniform sampler2D uH,uZ;uniform float uT,uHi,uO;uniform vec3 uL,uF;varying vec3 w;varying float dz;
     vec2 hh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
     float cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=.5+.4*sin(uT*.7+6.28*hh(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
+    vec4 nz(vec2 p){return texture2D(uZ,p/8.);}
     void main(){vec2 u=vec2(w.x-uO,w.z)/140.+.5;float h=(u.y<.99&&u.x>.005&&u.x<.995&&u.y>.005?texture2D(uH,u).r*255./80.-2.5:-2.2),d=-.45-h;
     vec3 c=mix(vec3(.30,.80,.82),vec3(.10,.52,.78),smoothstep(.1,1.5,d));
-    c+=.16*(1.-smoothstep(.03,.09,cell(w.xz*.55+vec2(0.,uT*.12))));
+    c+=.16*(1.-smoothstep(.03,.09,nz(w.xz*.55+vec2(.12*sin(uT*.6+w.z*.5),uT*.12+.12*sin(uT*.5+w.x*.6))).r*.25));
     if(uHi>.5){float s1=cell(w.xz*1.7-vec2(uT*.2,0.)),s2=cell(w.xz*2.3+vec2(0.,uT*.25));c+=.07*(1.-smoothstep(.02,.1,s1));c+=vec3(1.,.97,.85)*smoothstep(.62,.75,s2*(.6+.4*sin(uT*2.+w.x*3.+w.z*2.)))*.5;}
     float e=d+.09*sin(uT*1.6+w.x*1.1+w.z*.9);c=mix(c,vec3(1.),1.-smoothstep(.06,.11,e));c=mix(c,vec3(.85,1.,1.),.6*(1.-smoothstep(.02,.05,abs(e-.27))));
     gl_FragColor=vec4(mix(c*c*uL,uF,smoothstep(150.,240.,dz)),mix(.78,.94,smoothstep(0.,1.,d)));
