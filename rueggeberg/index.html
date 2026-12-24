@@ -104,6 +104,10 @@ body.fang :is(#menu,#act,#quest,#kraft),body:has(#panel.mir:not([hidden])) :is(#
 .fh{display:inline-flex;gap:3px;vertical-align:-3px;margin-left:4px}.fh i{width:22px;height:20px;background:linear-gradient(90deg,#ff5f7e var(--v),#e2d8c5 var(--v));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 19C4 13.500 1 10.500 1 6.500A5 5 0 0 1 11 4.500 5 5 0 0 1 21 6.500c0 4-3 7-10 12.500z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 19C4 13.500 1 10.500 1 6.500A5 5 0 0 1 11 4.500 5 5 0 0 1 21 6.500c0 4-3 7-10 12.500z'/%3E%3C/svg%3E") center/contain no-repeat}
 .slot u{position:absolute;left:5px;top:2px;text-decoration:none;font-weight:800;color:#d8405f}.slot.nix{font-weight:800;font-size:15px}.kl{margin:10px 0 0;text-align:center}
 @media (prefers-reduced-motion:reduce){#fang>div,#fang b{animation:none}}
+#luft{position:fixed;left:calc(var(--l) + 10px);top:calc(var(--t) + 126px);width:min(52vw,230px);height:24px;border-radius:99px;background:#fffdf4d0;padding:4px;box-shadow:0 3px 0 #0002;pointer-events:none}#luft i{display:block;height:100%;border-radius:99px;background:linear-gradient(#8fe4ff,#3fb4e8);transition:width .2s}#luft.w i{background:linear-gradient(#ffb09a,#ff6f59)}#luft span{position:absolute;inset:0;text-align:center;font-size:14px;line-height:24px;font-weight:800}
+.ofen{position:relative;height:46px;border-radius:99px;background:linear-gradient(90deg,#f4e3bd,#e8a85a 60%,#6b3f26);margin:6px 0 18px;box-shadow:inset 0 4px 0 #0002}.ofen b{position:absolute;top:0;bottom:0;background:#4fc06aee;border-radius:12px;border:3px solid #fff}.ofen i{position:absolute;top:-7px;width:12px;height:60px;margin-left:-6px;border-radius:99px;background:var(--ink);border:3px solid #fff;animation:ofen 1.5s linear infinite alternate}@keyframes ofen{from{left:3%}to{left:97%}}.btn.gross{width:100%;font-size:22px;min-height:62px}
+.jz{background:var(--j);color:#fff;border-radius:26px;padding:12px 16px 13px;margin-bottom:14px;line-height:1.25}.jz b{font-size:23px;margin-right:9px}.jz div{display:flex;gap:6px;margin:8px 0}.jz i{flex:1;font-style:normal;font-weight:800;text-align:center;background:#ffffff38;border-radius:99px;line-height:30px}.jz i.v{opacity:.55}.jz i.h{background:#fff;color:var(--j)}.jz small{font-size:15px}
+.li.au{position:relative;overflow:hidden;padding:9px 16px 13px}.li.au span{position:absolute;left:0;bottom:0;height:6px;width:var(--p);background:var(--leaf)}.li.au.ok{background:#d9efcf}
 </style>
 <div id="hud" hidden>
  <div class="row"><span class="pill"><i id="iC"></i><span id="hC">0</span></span><span class="pill"><i id="iH"></i><span id="hH">0</span></span><span class="pill"><i id="iS"></i><span id="hS">0</span></span><span class="pill" id="clock">Tag 1</span></div>
@@ -112,6 +116,7 @@ body.fang :is(#menu,#act,#quest,#kraft),body:has(#panel.mir:not([hidden])) :is(#
 </div>
 <div id="menu" hidden><button id="mT" aria-label="Tasche"><img alt=""></button><button id="mB" aria-label="Sammelbuch"><img alt=""></button><button id="mK" aria-label="Karte"><img alt=""></button><button id="mE" aria-label="Einstellungen"><img alt=""></button></div>
 <button id="act" hidden><img alt=""><span></span></button>
+<div id="luft" hidden><i></i><span>Luft</span></div>
 <div id="joy" hidden><i></i></div>
 <div id="toast"></div><div id="hurt"></div>
 <button id="say" hidden><b></b><p></p><span class="nx">weiter</span></button>
