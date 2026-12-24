@@ -1,5 +1,5 @@
-import sys,time,bpy,scene,cars,fleet
+import sys,time,bpy,scene,cars,fleet_neu as fleet
 view=sys.argv[1]; w,h,s=map(int,sys.argv[2:5]); ids=sys.argv[5:] or list(fleet.C)
 import os; os.makedirs('out',exist_ok=True)
 for i in ids:
-    t=time.time(); p=fleet.C[i]; p.setdefault('H',0); scene.reset(); cars.Car(p); scene.studio(w,h,s,view,max(4.3,p['L'],p['top'][3][1]*4.0)); bpy.context.scene.render.filepath=f'/home/claude/aa/out/{view}_{i}.png'; bpy.ops.render.render(write_still=True); print('OK',i,round(time.time()-t,1),flush=True)
+    t=time.time(); p=fleet.C[i]; p.setdefault('H',0); scene.reset(); cars.Car(p); scene.studio(w,h,s,view,max(4.3,p['L'],p['top'][3][1]*4.0)*(p.get('zoom',1) if view=='card' else 1)); bpy.context.scene.render.filepath=f'/home/claude/aa/out/{view}_{i}.png'; bpy.ops.render.render(write_still=True); print('OK',i,round(time.time()-t,1),flush=True)

@@ -15,7 +15,7 @@ def cam(loc,to,lens=60,ortho=None):
     c.lens=lens
     if ortho: c.type='ORTHO'; c.ortho_scale=ortho
     bpy.context.scene.camera=o; return o
-def studio(w=900,h=560,smp=48,view='card',size=4.4):
+def studio(w=900,h=560,smp=48,view='card',size=4.4,lift=0):
     sc=common(w,h,smp)
     wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(.12,.15,.20,1); wd.node_tree.nodes['Background'].inputs[1].default_value=.5
     if view=='top':

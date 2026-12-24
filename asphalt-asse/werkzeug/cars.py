@@ -16,12 +16,21 @@ def pchip(xs,ys,x):
     t=(x-xs[i])/h[i]
     return (2*t**3-3*t**2+1)*ys[i]+(t**3-2*t**2+t)*h[i]*m[i]+(-2*t**3+3*t**2)*ys[i+1]+(t**3-t**2)*h[i]*m[i+1]
 
-def mat(name,col,metal=0,rough=.4,coat=0,emit=0,flake=False,trans=0,holes=None):
+def mat(name,col,metal=0,rough=.4,coat=0,emit=0,flake=False,trans=0,holes=None,dirt=0,see=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value=(*col,1); b.inputs['Metallic'].default_value=metal; b.inputs['Roughness'].default_value=rough
     b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.03
     if emit: b.inputs['Emission Color'].default_value=(*col,1); b.inputs['Emission Strength'].default_value=emit
     if trans: b.inputs['Transmission Weight'].default_value=trans
+    if dirt:
+        g2=nt.nodes.new('ShaderNodeNewGeometry'); sp=nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g2.outputs['Position'],sp.inputs[0]); no=nt.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=4.5; no.inputs['Detail'].default_value=9; no.inputs['Roughness'].default_value=.72; nt.links.new(g2.outputs['Position'],no.inputs['Vector'])
+        mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.25; mr.inputs[2].default_value=dirt; mr.inputs[3].default_value=.62; mr.inputs[4].default_value=-.25; nt.links.new(sp.outputs[2],mr.inputs[0])
+        ad=nt.nodes.new('ShaderNodeMath'); ad.operation='ADD'; nt.links.new(mr.outputs[0],ad.inputs[0]); nt.links.new(no.outputs[0],ad.inputs[1])
+        ra=nt.nodes.new('ShaderNodeMapRange'); ra.inputs[1].default_value=.66; ra.inputs[2].default_value=.86; nt.links.new(ad.outputs[0],ra.inputs[0])
+        mc=nt.nodes.new('ShaderNodeMix'); mc.data_type='RGBA'; mc.inputs[6].default_value=(*col,1); mc.inputs[7].default_value=(.16,.105,.06,1); nt.links.new(ra.outputs[0],mc.inputs[0]); nt.links.new(mc.outputs[2],b.inputs['Base Color'])
+        mg=nt.nodes.new('ShaderNodeMapRange'); mg.inputs[3].default_value=rough; mg.inputs[4].default_value=.95; nt.links.new(ra.outputs[0],mg.inputs[0]); nt.links.new(mg.outputs[0],b.inputs['Roughness']); mo=nt.nodes.new('ShaderNodeMapRange'); mo.inputs[3].default_value=coat; mo.inputs[4].default_value=0; nt.links.new(ra.outputs[0],mo.inputs[0]); nt.links.new(mo.outputs[0],b.inputs['Coat Weight'])
+    if see:
+        tr=nt.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.62,.70,.72,1); mm=nt.nodes.new('ShaderNodeMixShader'); mm.inputs[0].default_value=see; nt.links.new(b.outputs[0],mm.inputs[1]); nt.links.new(tr.outputs[0],mm.inputs[2]); nt.links.new(mm.outputs[0],nt.nodes['Material Output'].inputs[0])
     if holes:
         # Radausschnitte: im Zylinder um die Achsen durchsichtig
         g=nt.nodes.new('ShaderNodeNewGeometry'); s=nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'],s.inputs[0])
@@ -61,8 +70,8 @@ class Car:
         xf=hl-p['fo']; xr=xf-p['wb']; s.xf,s.xr=xf,xr; gc=p['gc']; hw=W/2; s.hw=hw
         R=r+p.get('gap',.05); zc=r
         holes=([(xf,zc,R),(xr,zc,R)],hw*.55)
-        c=p['col']; s.paint=mat('paint',c,p.get('metal',.55),.28,1,holes=holes); s.black=mat('black',(.012,.012,.013),0,.45,holes=holes)
-        s.trim=mat('trim',(.02,.02,.022),0,.38); s.gloss=mat('gloss',(.008,.008,.01),0,.08,1); s.glass=mat('glass',(.014,.019,.024),.0,.16,.25)
+        c=p['col']; s.paint=mat('paint',c,p.get('metal',.55),p.get('matt',.28),p.get('coat',1),holes=holes,dirt=p.get('dirt',0)); s.black=mat('black',(.012,.012,.013),0,.45,holes=holes)
+        s.trim=mat('trim',(.02,.02,.022),0,.38); s.gloss=mat('gloss',(.008,.008,.01),0,.08,1); s.glass=mat('glass',(.014,.019,.024),.0,.10,.4,see=p.get('see',.62))
         s.chrome=mat('chrome',(.75,.76,.78),1,.12); s.rub=mat('rub',(.018,.018,.018),0,.75); s.rim=mat('rim',p.get('rimc',(.42,.43,.45)),1,.22,.3)
         s.led=mat('led',(.9,.95,1),0,.3,emit=p.get('ledE',7)); s.red=mat('red',(1,.02,.01),0,.3,emit=3.2); s.redd=mat('redd',(.25,.005,.004),0,.12,1)
         s.line=mat('line',(.003,.003,.003),0,.7); s.disc=mat('disc',(.4,.4,.4),1,.35); s.cal=mat('cal',p.get('calc',(.6,.03,.02)),0,.3,1)
@@ -172,7 +181,8 @@ class Car:
                         if b<xm<a: return 2
                     return 1
                 return 0
-            s.cab=s.grid('cab',G,[s.paint,s.glass,s.gloss],idx)
+            s.roofm=mat('roofm',p['roofc'],p.get('metal',.3),.28,1) if 'roofc' in p else s.gloss; s.cab=s.grid('cab',G,[s.paint,s.glass,s.roofm],idx)
+            s.inside(xs,belt,roof)
             s.bvc=BVHTree.FromPolygons([tuple(v.co) for v in s.cab.data.vertices],[tuple(f.vertices) for f in s.cab.data.polygons])
             s.roof=roof
         # Unterboden + Radkästen
@@ -217,7 +227,7 @@ class Car:
                 a2=a*(1-rnd*(1-math.sqrt(max(0,1-b*b/2)))/ .2929*.5) ; b2=b*(1-rnd*(1-math.sqrt(max(0,1-a*a/2)))/.2929*.5)
                 u,v=(a2+1)/2,(b2+1)/2; c=(1-u)*(1-v)*q[0]+u*(1-v)*q[1]+u*v*q[2]+(1-u)*v*q[3]
                 h,nn=s.cast(view,c[0],c[1],cab)
-                if h is None: V.append((0,0,.2)); ok.append(False)
+                if h is None or (view in 'lR' and any((c[0]-ax)**2+(c[1]-s.p['r'])**2<(s.p['r']+s.p.get('gap',.05)+.012)**2 for ax in (s.xf,s.xr))): V.append((0,0,.2)); ok.append(False)
                 else:
                     if nn.dot({'f':Vector((1,0,0)),'r':Vector((-1,0,0)),'l':Vector((0,1,0)),'R':Vector((0,-1,0)),'t':Vector((0,0,1))}[view])<0: nn=-nn
                     V.append(tuple(h+nn*off)); ok.append(True)
@@ -288,6 +298,52 @@ class Car:
                         for dd in ((-dbl,dbl) if dbl else (0,)): spoke(a+dd,wd*r/.33,.035)
                 s.cyl((ax,yo-sd*.015,r),rr*.17,.035,s.rim,seg=32); s.cyl((ax,yo+sd*.004,r),rr*.09,.012,s.gloss,seg=24)
                 o=s.tube([(ax+rr*.985*math.cos(a),y+sd*w*.49,r+rr*.985*math.sin(a)) for a in np.linspace(0,2*math.pi,72)[:-1]],.008,s.rim,True)
+    def inside(s,xs,belt,roof):
+        p=s.p; hw=s.hw; a,b=xs[0]-.12,xs[-1]+.12; n=30; V=[];F=[]
+        for i in range(n+1):
+            x=a+(b-a)*i/n; w=hw*.80; z=max(s.topf(x)+.035,belt-.02) if i>3 else s.topf(x)+.032
+            V+=[(x,-w,z),(x,0,z+.012),(x,w,z)]
+        for i in range(n): F+=[(3*i,3*i+3,3*i+4,3*i+1),(3*i+1,3*i+4,3*i+5,3*i+2)]
+        s.mesh('innen',V,F,s.line)
+        if p.get('open') or p.get('van'): rows=[p.get('sitz',.36)]
+        else: rows=[p.get('sitz',(p['win'][0]+p['win'][1])/2-.03)]+([p['sitz2']] if 'sitz2' in p else [])
+        if p.get('open'): return
+        se=mat('sitz',p.get('sitzc',(.055,.055,.06)),0,.6); h=roof-belt; hl=p['L']/2
+        for f in rows:
+            x=hl-p['L']*f
+            for sd in (1,-1):
+                s.box((x,sd*hw*.40,belt+h*.20),(.13,hw*.50,h*.55),se,.05,(0,-.22,0)); s.box((x-.07,sd*hw*.40,belt+h*.60),(.09,hw*.25,h*.24),se,.035,(0,-.15,0))
+        x=hl-p['L']*rows[0]+.50; o=s.tube([(x+.05*math.cos(t),hw*.40+.17*math.sin(t),belt+.06+.165*math.cos(t)) for t in np.linspace(0,2*math.pi,40)[:-1]],.014,s.trim,True)
+        s.box((x+.17,0,belt+.0),(.20,hw*1.12,.09),s.trim,.04)
+    def text(s,view,txt,a,b,size,m,cab=False,off=.010,w=1):
+        fc=bpy.data.curves.new('tx','FONT'); fc.body=txt; fc.size=size; fc.align_x='CENTER'; fc.align_y='CENTER'; fc.resolution_u=5; fc.offset=size*.018*w; o=bpy.data.objects.new('tx',fc); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
+        me=bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o); import bmesh; bm=bmesh.new(); bm.from_mesh(me)
+        for _ in range(3): 
+            le=[e for e in bm.edges if e.calc_length()>size*.22]
+            if le: bmesh.ops.subdivide_edges(bm,edges=le,cuts=1); bmesh.ops.triangulate(bm,faces=bm.faces)
+        hl=s.p['L']/2
+        for v in bm.verts:
+            u,t=v.co.x,v.co.y
+            if view=='l': q=(hl-s.p['L']*a-u,b+t); vv='l'
+            elif view=='t': q=(hl-s.p['L']*a-t*-1,b-u*-1*-1); vv='t'
+            else: q=(a+u,b+t); vv=view
+            h,nn=s.cast(vv,q[0],q[1],cab)
+            if h is not None:
+                n0={'l':Vector((0,1,0)),'t':Vector((0,0,1)),'f':Vector((1,0,0))}[vv]; v.co=h+n0*off
+        me2=bpy.data.meshes.new('txt'); bm.to_mesh(me2); bm.free(); me2.materials.append(m); ob=bpy.data.objects.new('txt',me2); bpy.context.collection.objects.link(ob); s.obs.append(ob)
+    def disc3(s,view,a,b,rad,m,off=.006,cab=False):
+        x=s.p['L']/2-s.p['L']*a if view in 'lt' else a; V=[];F=[];N=40;K=5
+        n0={'l':Vector((0,1,0)),'t':Vector((0,0,1)),'f':Vector((1,0,0))}[view]
+        for k in range(K+1):
+            for q in range(N):
+                t=2*math.pi*q/N; h,_=s.cast(view,x+rad*k/K*math.cos(t),b+rad*k/K*math.sin(t),cab)
+                if h is None: return
+                V.append(tuple(h+n0*off))
+        for k in range(K):
+            for q in range(N): F.append((k*N+q,(k+1)*N+q,(k+1)*N+(q+1)%N,k*N+(q+1)%N))
+        s.mesh('disc',V,F,m)
+    def flat(s,txt,loc,rot,size,m,ex=.004):
+        fc=bpy.data.curves.new('tx','FONT'); fc.body=txt; fc.size=size; fc.align_x='CENTER'; fc.align_y='CENTER'; fc.extrude=ex; fc.offset=size*.02; fc.materials.append(m); o=bpy.data.objects.new('tx',fc); o.location=loc; o.rotation_euler=rot; bpy.context.collection.objects.link(o); s.obs.append(o)
     def details(s):
         p=s.p; hl=p['L']/2; L=p['L']; hw=s.hw; X=lambda f: hl-L*f
         lt={'c':s.chrome,'k':s.trim,'g':s.gloss,'l':s.lens,'L':s.led,'r':s.redd,'R':s.red,'p':s.paint,'s':s.stripe,'w':s.white,'n':s.line,'b':s.black}
@@ -321,6 +377,25 @@ class Car:
                 if h is None: continue
                 for q,m,dx in ((rad*1.12,s.chrome if p.get('rchr',1) else s.gloss,.0),(rad,s.lens,.02),(rad*.55,s.led,.03)):
                     o=s.cyl((h.x-.02+dx,sd*y,z),q,.05,m,seg=48); o.rotation_euler=(0,math.pi/2,0)
+        # Kleinteile: Wischer, Antenne, Tankdeckel, Nabenschrauben
+        if 'cab' in p and not p.get('open'):
+            wx=p['cab'][0][0]
+            for y0,y1 in ((-.52,.02),(.08,.60)):
+                pts=[]
+                for t in np.linspace(0,1,10):
+                    h,_=s.cast('t',X(wx+.018+.012*t),lerp(y0,y1,t)*hw,True)
+                    if h is not None: pts.append((h.x,h.y,h.z+.012))
+                if len(pts)>3: s.tube(pts,.007,s.trim)
+        if p.get('tank'): 
+            q=p['tank']; h,_=s.cast('l',X(q),p['belt']-.12)
+            if h: s.tube([(h.x+.075*math.cos(t),h.y+.002,h.z+.065*math.sin(t)) for t in np.linspace(0,2*math.pi,30)[:-1]],.0035,s.line,True)
+        for ax in (s.xf,s.xr):
+            for k in range(5):
+                a=k/5*6.283; rr=p['r']*p.get('rimr',.7)*.115; yy=s.hw+p.get('flare',.03)*.4-.012-p.get('tw',.22)*.13
+                s.cyl((ax+rr*math.cos(a),yy,p['r']+rr*math.sin(a)),.009,.012,s.trim,seg=8)
+        for d in p.get('dec',[]):
+            if p.get('kz') and d[0]=='f' and d[2]=='w': s.text('f',p['kz'],0,(d[1][0][1]+d[1][2][1])/2,.088,s.trim,off=.018,w=.6)
+        if p.get('extra'): p['extra'](s,X)
         if p.get('open'):  # Roadster: Sitze und Überrollbügel
             for sd in (1,-1):
                 x0=X(p['open']); zz=s.topf(x0)
