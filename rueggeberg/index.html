@@ -38,11 +38,11 @@ html.voll #act{bottom:auto;top:calc(var(--hoehe) - var(--sb) - 184px)}html.voll 
 #clock .sky{width:22px;height:22px;margin-left:-5px}.btn .sky{width:26px;height:26px;vertical-align:-6px;margin-right:4px}
 #clock{background:var(--leaf);color:#fff;padding:3px 13px;margin-left:auto}
 #kraft{padding:6px 10px;gap:3px}#kraft b{width:14px;height:14px;border-radius:50% 50% 50% 10%;background:var(--coral);transform:rotate(-45deg)}#kraft b.o{background:#e2d8c5}
-#quest{align-self:flex-start;max-width:min(100%,380px);background:#fffdf4ee;border-radius:18px;padding:7px 14px 7px 8px;display:flex;gap:9px;align-items:center;line-height:1.2;font-size:15px;box-shadow:0 3px 0 #0002}
-#quest svg{width:30px;height:30px;flex:none;transition:transform .15s}
-#act{position:fixed;right:calc(var(--r) + 22px);bottom:calc(var(--b) + 78px);width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff 0 12%,#fff6dc 40%,#ffe2a3);border:5px solid var(--milk);box-shadow:0 7px 0 #0002,0 12px 22px #0003;padding:0;transform:scale(0) rotate(-25deg);opacity:0;pointer-events:none;transition:transform .16s ease-in,opacity .14s}
+#quest{pointer-events:auto;cursor:pointer;align-self:flex-start;max-width:min(100%,380px);background:#fffdf4ee;border-radius:18px;padding:7px 14px 7px 8px;display:flex;gap:9px;align-items:center;line-height:1.2;font-size:15px;box-shadow:0 3px 0 #0002}
+#quest em{flex:none;font-style:normal;font-weight:800;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--leaf);color:#fff;margin-left:auto}#quest svg{width:30px;height:30px;flex:none;transition:transform .15s}
+#act{position:fixed;right:calc(var(--r) + 22px);bottom:calc(var(--b) + 78px);width:116px;height:116px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff 0 12%,#fff6dc 40%,#ffe2a3);border:5px solid var(--milk);box-shadow:0 7px 0 #0002,0 12px 22px #0003;padding:0;transform:scale(0) rotate(-25deg);opacity:0;pointer-events:none;transition:transform .16s ease-in,opacity .14s}
 #act.on{transform:none;opacity:1;pointer-events:auto;transition:transform .3s cubic-bezier(.3,1.9,.5,1),opacity .1s}
-#act img{width:76px;height:76px;display:block;margin:-4px auto 0;pointer-events:none}
+#act img{width:86px;height:86px;display:block;margin:-4px auto 0;pointer-events:none}
 #act span{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:var(--coral);color:#fff;border-radius:99px;padding:2px 15px;font-weight:800;font-size:17px;white-space:nowrap;box-shadow:0 3px 0 #c94a37}#act span{max-width:none}
 #act.on:active{transform:translateY(5px) scale(.95)}#act.hot{background:var(--sun);animation:p .22s infinite alternate}@keyframes p{to{scale:1.16}}
 #menu{position:fixed;right:calc(var(--r) + 10px);top:calc(var(--t) + 132px);display:flex;flex-direction:column;gap:9px}
@@ -112,7 +112,7 @@ body.fang :is(#menu,#act,#quest,#kraft),body:has(#panel.mir:not([hidden])) :is(#
 <div id="hud" hidden>
  <div class="row"><span class="pill"><i id="iC"></i><span id="hC">0</span></span><span class="pill"><i id="iH"></i><span id="hH">0</span></span><span class="pill"><i id="iS"></i><span id="hS">0</span></span><span class="pill" id="clock">Tag 1</span></div>
  <div class="row"><span class="pill" id="kraft"></span></div>
- <div id="quest"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#ffc93c"/><path d="M15 5l7 16-7-4-7 4z" fill="#4b3a2e"/></svg><span id="qt"></span></div>
+ <div id="quest"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#ffc93c"/><path d="M15 5l7 16-7-4-7 4z" fill="#4b3a2e"/></svg><span id="qt"></span><em>?</em></div>
 </div>
 <div id="menu" hidden><button id="mT" aria-label="Tasche"><img alt=""></button><button id="mB" aria-label="Sammelbuch"><img alt=""></button><button id="mK" aria-label="Karte"><img alt=""></button><button id="mE" aria-label="Einstellungen"><img alt=""></button></div>
 <button id="act" hidden><img alt=""><span></span></button>
