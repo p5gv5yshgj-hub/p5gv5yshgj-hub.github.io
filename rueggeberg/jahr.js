@@ -5,7 +5,8 @@ import { H, PLAZA, U, mesh, halo, rng, ridge, pathD, starGeo } from './world.js'
 import { JZ } from './neu.js';
 import * as snd from './sound.js';
 const pick = a => a[Math.random() * a.length | 0], rnd = Math.random, W2 = '#a86f42';
-export const jz = d => Math.floor((d - 1) / 7) % 4, tagIn = d => (d - 1) % 7 + 1, festTag = d => d % 7 === 0;
+let frei = () => false; // Feste gibt es erst, wenn das Dorf wieder bewohnt ist (nach Kapitel 2)
+export const jz = d => Math.floor((d - 1) / 7) % 4, tagIn = d => (d - 1) % 7 + 1, festFrei = () => frei(), festTag = d => d % 7 === 0 && frei();
 export const JF = ['#3fae6a', '#f0a020', '#d9682e', '#4a90c9'], FEST = ['Blütenfest', 'Angelturnier', 'Kürbisfest', 'Lichterfest'];
 export { JZ };
 const LAUB = [[.72, 1, .5, .18, 1], [.5, .95, .3, .3, 0], [1.5, .55, .12, .96, 0], [.8, .95, .9, .55, 0]], GRAS = [[.62, 1.05, .42, .25], [.78, 1.02, .3, .4], [1.15, .82, .3, .72], [.85, 1, 1, .5]];
@@ -17,7 +18,7 @@ const A = { // Tagesaufgaben: Text, Anzahl, Münzen, Bedingung
 };
 
 export function jahr(g) {
-  const { P, out, burst, say, toast, panel, btn, close, NPC } = g, S = () => g.S, tk = [];
+  const { P, out, burst, say, toast, panel, btn, close, NPC } = g, S = () => g.S, tk = []; frei = () => g.S.q >= 35;
   // ---- Farben der Jahreszeit ----
   g.farben = () => { const j = jz(S().day), I = P.x > 120 || g.inside, l = LAUB[j], q = GRAS[j]; U.laub.value.set(l[0], l[1], l[2], I ? 0 : l[3]); U.bl.value = I ? 0 : l[4]; U.gras.value.set(q[0], q[1], q[2], I ? 0 : q[3]); U.snow.value = !I && j === 3 ? 1 : 0; };
   g.jz = () => jz(S().day); g.blatt = () => P.x > 120 ? BLATT[1] : BLATT[jz(S().day)]; g.fest_ = () => festTag(S().day);
@@ -58,7 +59,7 @@ export function jahr(g) {
   g.neueAufgaben = () => { const s = S(); if (s.tag?.d === s.day) return; const r = rng(s.day * 53 + 11), L = Object.keys(A).filter(k => A[k][3](s)); for (let i = L.length; i--;) { const j = r() * (i + 1) | 0;[L[i], L[j]] = [L[j], L[i]]; } s.tag = { d: s.day, a: L.slice(0, 3).map(k => ({ t: k, n: A[k][1][0] + (r() * (A[k][1][1] - A[k][1][0] + 1) | 0), k: 0 })), f: 0 }; };
   const text = a => A[a.t][0].replace('{n} Nachbarn', 'einem Nachbarn').replace('{n}', a.n);
   g.zaehl = (t, n = 1) => { const s = S(); if (s.tag?.d !== s.day) return; for (const a of s.tag.a) if (a.t === t && a.k < a.n) { a.k = Math.min(a.n, a.k + n); if (a.k === a.n) { const c = A[t][2]; s.coins += c; snd.fx('aufgabe'); toast(`Aufgabe geschafft: +${c} Münzen`, 'coin'); if (s.tag.a.every(q => q.k >= q.n) && !s.tag.f) { s.tag.f = 1; s.coins += 300; s.hearts += 3; setTimeout(() => { toast('Alle drei Aufgaben! +300 Münzen und 3 Herzen', 'star'); snd.fx('fang'); g.hud(); }, 1300); } g.hud(); } } };
-  g.heute = () => { const s = S(), j = jz(s.day), t = tagIn(s.day); return `<div class="jz" style="--j:${JF[j]}"><b>${JZ[j]}</b><span>Tag ${t} von 7</span><div>${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i < t ? 'v' : i === t ? 'h' : ''}">${i === 7 ? '★' : i}</i>`).join('')}</div><small>${t === 7 ? `Heute ist ${FEST[j]}! Komm zum Dorfplatz.` : `${FEST[j]} in ${7 - t} ${7 - t === 1 ? 'Tag' : 'Tagen'} auf dem Dorfplatz.`}</small></div><p><b>Aufgaben für heute</b><br>Für alle drei gibt es 300 Münzen und 3 Herzen extra.</p>` + (s.tag?.a || []).map(a => `<div class="li au ${a.k >= a.n ? 'ok' : ''}"><div>${text(a)}<small>${a.k >= a.n ? 'Geschafft' : `${a.k} von ${a.n}`} · ${A[a.t][2]} Münzen</small></div><span style="--p:${a.k / a.n * 100}%"></span></div>`).join(''); };
+  g.heute = () => { const s = S(), j = jz(s.day), t = tagIn(s.day); return `<div class="jz" style="--j:${JF[j]}"><b>${JZ[j]}</b><span>Tag ${t} von 7</span><div>${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i < t ? 'v' : i === t ? 'h' : ''}">${i === 7 && frei() ? '★' : i}</i>`).join('')}</div><small>${!frei() ? 'Feste gibt es, sobald im Dorf wieder genug Nachbarn wohnen.' : t === 7 ? `Heute ist ${FEST[j]}! Komm zum Dorfplatz.` : `${FEST[j]} in ${7 - t} ${7 - t === 1 ? 'Tag' : 'Tagen'} auf dem Dorfplatz.`}</small></div><p><b>Aufgaben für heute</b><br>Für alle drei gibt es 300 Münzen und 3 Herzen extra.</p>` + (s.tag?.a || []).map(a => `<div class="li au ${a.k >= a.n ? 'ok' : ''}"><div>${text(a)}<small>${a.k >= a.n ? 'Geschafft' : `${a.k} von ${a.n}`} · ${A[a.t][2]} Münzen</small></div><span style="--p:${a.k / a.n * 100}%"></span></div>`).join(''); };
   g.jahrTick = (dt, t) => { for (const f of tk) f(dt, t); };
   g.jahrTag = () => { if (!S().th && S().q > 3) { S().th = 1; setTimeout(() => toast('Neu: Tagesaufgaben für Münzen im Sammelbuch', 'ui_buch'), 7000); } g.neueAufgaben(); g.festBau(); g.festNPC(); g.farben(); };
 }
