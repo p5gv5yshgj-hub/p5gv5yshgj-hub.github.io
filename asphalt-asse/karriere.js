@@ -3,15 +3,15 @@ export const KAPITEL = [
   { n: 'Deutschland', t: 'Die Werkstatt', x: 50, y: 34 }, { n: 'England', t: 'Regen und Rivalen', x: 45, y: 30 }, { n: 'Alpen', t: 'Haarnadeln', x: 51, y: 38 },
   { n: 'Finnland und Marokko', t: 'Schnee und Sand', x: 55, y: 22 }, { n: 'Japan und USA', t: 'Nacht und Highway', x: 86, y: 40 }, { n: 'Monaco', t: 'Das Finale', x: 50, y: 41 }];
 export const INTRO = [
-  ['', 'Dein Onkel Theo hat dir seine Werkstatt vererbt. Auf dem Konto liegen 600 €, auf dem Hof stehen fünf alte Autos.'],
+  ['', 'Dein Onkel Theo hat dir seine Werkstatt vererbt. Auf dem Konto liegen 600 €, auf dem Hof stehen fünf gebrauchte Autos.'],
   ['Ilse', 'Ich hab dreißig Jahre für Theo geschraubt. Die Bank will den Laden bis zum Sommer. Außer, du fährst wieder Rennen.'],
-  ['Ilse', 'Hier, der hing noch an seinem Haken. Der Schlüssel zum Wolfram 71. Den Wagen hat Theo selbst gebaut.'],
+  ['Ilse', 'Hier, der hing noch an seinem Haken. Der Schlüssel zum 71er. Den Wagen hat Theo selbst gebaut.'],
   ['Du', 'Und wo steht der?'],
   ['Ilse', 'Weg. Bei einem Rennen verloren, das er nie hätte verlieren dürfen. Mehr weiß ich nicht. Aber einer von denen, die dabei waren, fährt noch hier in der Gegend.']];
 const c = (id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach) => ({ id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach });
 export const CUPS = [
   c('hof', 'Hinterhof-Cup', 'Lieferfahrer Ole', ['kasten', 'elk', 'kolibri', 'strada', 'mistral'], 1, .25, [['gewerbe', 'trocken'], ['zubringer', 'trocken'], ['steinbruch', 'trocken'], ['altstadt', 'trocken'], ['flugplatz', 'trocken']], 500, 'serie',
-    [['Ilse', 'Fünf Rennen, fünf Autos, jedes fährt genau einmal. Lange Geraden brauchen Tempo, Kurven brauchen Handling. Am Berg und aus engen Ecken raus zählt Beschleunigung.'], ['Ilse', 'Der Strada läuft auf der Geraden. In der Altstadt würd ich ihn nicht mal parken.']],
+    [['Ilse', 'Fünf Rennen, fünf Autos, jedes fährt genau einmal. Lange Geraden brauchen Tempo, Kurven brauchen Handling. Am Berg und aus engen Ecken raus zählt Beschleunigung.'], ['Ilse', 'Der Bayer läuft auf der Geraden. In der Altstadt würd ich ihn nicht mal parken.']],
     [['Ole', 'Verloren gegen eine Pritsche. Das erzähl ich keinem.'], ['Ilse', 'Das Geld reicht für ein Kartenpack. Mach es auf, wir brauchen bessere Autos.']]),
   c('regen', 'Pfützenpokal', 'Fahrlehrerin Bärbel', ['kombi', 'mistral', 'limo', 'elk', 'pritsche'], 1, .45, [['waldring', 'regen'], ['gewerbe', 'niesel'], ['talsperre', 'regen'], ['altstadt', 'trocken'], ['weinberg', 'niesel']], 650, 'serie',
     [['Bärbel', 'Schulterblick, Spiegel, Vollgas. In genau der Reihenfolge.'], ['Ilse', 'Es regnet auf vier von fünf Strecken. Allrad und Frontantrieb sind da Gold wert, Heckschleudern lässt du stehen.']],
@@ -19,7 +19,7 @@ export const CUPS = [
   c('mia', 'Zubringer-Nacht', 'Mia Falk', ['mistral', 'strada', 'limo', 'kolibri_rs', 'kombi'], 1, .65, [['zubringer', 'trocken'], ['flugplatz', 'trocken'], ['gewerbe', 'trocken'], ['waldring', 'trocken'], ['talsperre', 'niesel']], 800, 'serie',
     [['Mia', 'Du bist also Theos Neffe. Mein Vater ist damals gegen ihn gefahren.'], ['Mia', 'Er sagt bis heute, an dem Abend war was faul. Zeig mal, ob du wenigstens fahren kannst.']],
     [['Mia', 'Okay, kannst du. Frag mal auf dem Schrottplatz nach dem Rennen. Aber sag nicht, dass du das von mir hast.']]),
-  c('berg', 'Winzertrophäe', 'Winzer Alois', ['pritsche', 'elk', 'volta', 'kombi', 'mistral'], 1, .6, [['weinberg', 'trocken'], ['talsperre', 'trocken'], ['weinberg', 'regen'], ['steinbruch', 'niesel'], ['altstadt', 'trocken']], 950, 'sport',
+  c('berg', 'Winzertrophäe', 'Winzer Alois', ['pritsche', 'elk', 'strada', 'kombi', 'mistral'], 1, .6, [['weinberg', 'trocken'], ['talsperre', 'trocken'], ['weinberg', 'regen'], ['steinbruch', 'niesel'], ['altstadt', 'trocken']], 950, 'sport',
     [['Alois', 'Zweimal den Berg hoch. Wer da keine Kraft hat, darf unten Trauben zählen.']],
     [['Alois', 'Theo hat bei mir immer zwei Kisten Riesling gekauft. Eine für sich, eine für einen Kerl namens Kranz.'], ['Ilse', 'Rolf Kranz. Dem gehört der Schrottplatz.']]),
   c('schotter', 'Staub und Steine', 'Die Zwillinge', ['rallye', 'elk', 'pritsche', 'vento', 'limo'], 1, .6, [['steinbruch', 'trocken'], ['steinbruch', 'regen'], ['waldring', 'niesel'], ['zubringer', 'trocken'], ['gewerbe', 'regen']], 1100, 'sport',

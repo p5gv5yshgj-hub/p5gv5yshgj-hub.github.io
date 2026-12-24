@@ -4,29 +4,32 @@ export const KEYS = WERTE.map(w => w[0]);
 export const STUFEN = [{ n: 'Serie', f: '#9aa7b4' }, { n: 'Sport', f: '#3fa7ff' }, { n: 'Selten', f: '#c77dff' }, { n: 'Legende', f: '#ffb13d' }];
 export const ANTRIEB = { Front: 'Frontantrieb: ruhig bei Regen, kommt aber etwas schlechter vom Fleck.', Heck: 'Heckantrieb: stark bei trockener Straße, rutscht bei Regen und auf Schotter.', Allrad: 'Allradantrieb: beste Traktion bei Regen, auf Schotter und am Berg, dafür etwas weniger Tempo.' };
 export const REIFEN = { 'Straße': 'Straßenreifen: überall solide.', 'Semi-Slick': 'Semi-Slicks: mehr Grip im Trockenen, schwach bei Regen und Schotter.', 'Gelände': 'Geländereifen: stark auf Schotter, etwas weniger Grip auf Asphalt.' };
-const A = (id, marke, name, bj, stufe, antrieb, reifen, w, sp) => ({ id, marke, name, bj, stufe, antrieb, reifen, w: Object.fromEntries(KEYS.map((k, i) => [k, w[i]])), sp });
+// Tempo und Beschleunigung kommen per Formel aus Werksangaben (km/h und 0–100 in s), Handling ist geschätzt nach Bauart und Gewicht
+const ausTempo = v => Math.round(60 + 39 * (v - 137) / 213), ausSprint = s => Math.round(60 + 39 * Math.log(19 / s) / Math.log(19 / 2.8));
+const A = (id, marke, name, bj, stufe, antrieb, reifen, [ps, sprint, vmax], handling, sp) => ({ id, marke, name, bj, stufe, antrieb, reifen, ps, sprint, vmax, w: { tempo: ausTempo(vmax), beschl: ausSprint(sprint), handling }, sp });
+const E = (id, marke, name, bj, stufe, antrieb, reifen, w, sp) => ({ id, marke, name, bj, stufe, antrieb, reifen, w: Object.fromEntries(KEYS.map((k, i) => [k, w[i]])), sp }); // Eigenbau ohne Werksdaten
 // Spezial: [Name, Text, Wert, Bonus, Bedingung]
 export const AUTOS = [
-  A('kolibri', 'Brandt', 'Kolibri', 2009, 0, 'Front', 'Straße', [61, 66, 78]),
-  A('kombi', 'Halden', 'Familia 2.0', 2006, 0, 'Front', 'Straße', [71, 66, 69]),
-  A('elk', 'Nordvik', 'Elk', 1998, 0, 'Allrad', 'Gelände', [63, 66, 66]),
-  A('strada', 'Korvex', 'Strada', 1994, 0, 'Heck', 'Straße', [79, 72, 64]),
-  A('kasten', 'Brandt', 'Lastesel', 2012, 0, 'Front', 'Straße', [74, 74, 61]),
-  A('mistral', 'Ardenne', 'Mistral', 2015, 0, 'Front', 'Straße', [67, 70, 75]),
-  A('limo', 'Wolfram', 'Kanzler', 2011, 0, 'Heck', 'Straße', [76, 70, 69]),
-  A('pritsche', 'Halden', 'Pritsche', 2003, 0, 'Allrad', 'Gelände', [66, 80, 62]),
-  A('kolibri_rs', 'Brandt', 'Kolibri RS', 2019, 1, 'Front', 'Semi-Slick', [72, 78, 87], ['Eckenbeißer', '+5 Handling in engen Ecken', 'handling', 5, 'ecke']),
-  A('vento', 'Korvex', 'Vento', 2004, 1, 'Heck', 'Straße', [77, 79, 84], ['Kurvengefühl', '+4 Handling bei trockener Straße', 'handling', 4, 'trocken']),
-  A('dakota', 'Dakota', 'Brute V8', 1970, 1, 'Heck', 'Straße', [91, 86, 66], ['Vollgas-Start', '+8 Beschleunigung in Runde 1', 'beschl', 8, 'erste']),
-  A('rallye', 'Nordvik', 'Fjord Rallye', 2017, 1, 'Allrad', 'Gelände', [74, 81, 80], ['Schotterkönig', '+5 Handling auf Schotter', 'handling', 5, 'schotter']),
-  A('autobahn', 'Wolfram', 'Autobahn GT', 2020, 1, 'Heck', 'Straße', [88, 79, 76], ['Langstrecke', '+5 Tempo ab der Hälfte', 'tempo', 5, 'spaet']),
-  A('volta', 'Volta', 'E1', 2025, 1, 'Allrad', 'Straße', [74, 92, 75], ['Sofortschub', '+6 Beschleunigung bergauf', 'beschl', 6, 'berg']),
-  A('corsa', 'Tessaro', 'Corsa Rossa', 2018, 2, 'Heck', 'Semi-Slick', [91, 90, 89], ['Rennblut', '+6 Beschleunigung in der letzten Runde', 'beschl', 6, 'letzte']),
-  A('touge', 'Kaido', 'Touge R', 2002, 2, 'Allrad', 'Semi-Slick', [82, 87, 93], ['Spätbremser', '+5 Handling in der letzten Runde', 'handling', 5, 'letzte']),
-  A('titan', 'Halden', 'Titan', 2021, 2, 'Allrad', 'Gelände', [82, 90, 80], ['Unaufhaltsam', '+8 Tempo auf Schotter', 'tempo', 8, 'schotter']),
-  A('lumiere', 'Ardenne', 'Lumière GT', 2022, 2, 'Heck', 'Straße', [96, 84, 84], ['Reisewagen', '+5 Handling ab der Hälfte', 'handling', 5, 'spaet']),
-  A('furia', 'Tessaro', 'Furia X', 2026, 3, 'Allrad', 'Semi-Slick', [99, 97, 92], ['Abtrieb', '+4 Handling bei trockener Straße', 'handling', 4, 'trocken']),
-  A('wolfram71', 'Wolfram', '71 „Theo“', 1971, 3, 'Heck', 'Straße', [94, 95, 97], ['Onkels Handschrift', '+2 auf Handling, wenn es regnet', 'handling', 2, 'regen'])];
+  A('kolibri', 'Turin', 'Kleiner Espresso', 2015, 0, 'Front', 'Straße', [69, 12.9, 160], 78),
+  A('kombi', 'Böhmen', 'Papas Raumwunder', 2013, 0, 'Front', 'Straße', [150, 8.6, 216], 70),
+  A('elk', 'Toljatti', 'Wolga-Dickkopf', 2010, 0, 'Allrad', 'Gelände', [83, 19, 137], 62),
+  A('strada', 'München', 'Bayerischer Traum', 1992, 0, 'Heck', 'Straße', [192, 8, 233], 72),
+  A('kasten', 'Hannover', 'Eilige Baustelle', 2020, 0, 'Front', 'Straße', [150, 11.1, 183], 60),
+  A('mistral', 'Wolfsburg', 'Gesellschaftswagen', 2018, 0, 'Front', 'Straße', [95, 10.8, 187], 77),
+  A('limo', 'Stuttgart', 'Das ewige Taxi', 2009, 0, 'Heck', 'Straße', [170, 8.8, 227], 69),
+  A('pritsche', 'Japan', 'Der Unkaputtbare', 2020, 0, 'Allrad', 'Gelände', [204, 10.7, 175], 61),
+  A('kolibri_rs', 'Turin', 'Giftzwerg 180', 2016, 1, 'Front', 'Semi-Slick', [180, 6.7, 225], 84, ['Eckenbeißer', '+5 Handling in engen Ecken', 'handling', 5, 'ecke']),
+  A('vento', 'Hiroshima', 'Kleiner Samurai', 2018, 1, 'Heck', 'Straße', [184, 6.5, 219], 88, ['Kurvengefühl', '+4 Handling bei trockener Straße', 'handling', 4, 'trocken']),
+  A('dakota', 'Detroit', 'Wildes Pony V8', 2018, 1, 'Heck', 'Straße', [450, 4.8, 250], 75, ['Vollgas-Start', '+8 Beschleunigung in Runde 1', 'beschl', 8, 'erste']),
+  A('rallye', 'Japan', 'Rallye-Zwerg', 2020, 1, 'Allrad', 'Gelände', [261, 5.5, 230], 86, ['Schotterkönig', '+5 Handling auf Schotter', 'handling', 5, 'schotter']),
+  A('autobahn', 'München', 'Eiliger Vorstand', 2011, 1, 'Heck', 'Straße', [560, 4.4, 250], 80, ['Ohne Sperre', '+8 Tempo ab der Hälfte', 'tempo', 8, 'spaet']),
+  A('titan', 'Graz', 'Schrankwand V8', 2018, 1, 'Allrad', 'Gelände', [585, 4.5, 220], 67, ['Unaufhaltsam', '+8 Tempo auf Schotter', 'tempo', 8, 'schotter']),
+  A('volta', 'Ingolstadt', 'Elektro-GT', 2021, 2, 'Allrad', 'Straße', [598, 3.3, 250], 85, ['Sofortschub', '+3 Beschleunigung bergauf', 'beschl', 3, 'berg']),
+  A('corsa', 'Maranello', 'Italienisches Pferd', 2015, 2, 'Heck', 'Semi-Slick', [670, 3, 330], 93, ['Rennblut', '+4 Handling in der letzten Runde', 'handling', 4, 'letzte']),
+  A('touge', 'Yokohama', 'Tokio-Express', 2016, 2, 'Allrad', 'Semi-Slick', [570, 2.8, 315], 91, ['Spätbremser', '+5 Handling in der letzten Runde', 'handling', 5, 'letzte']),
+  A('lumiere', 'England', 'Geheimagent', 2016, 2, 'Heck', 'Straße', [608, 3.9, 322], 85, ['Reisewagen', '+5 Handling ab der Hälfte', 'handling', 5, 'spaet']),
+  A('furia', "Sant’Agata", 'Der wilde Stier', 2018, 3, 'Allrad', 'Semi-Slick', [770, 2.8, 350], 96, ['Abtrieb', '+3 Handling bei trockener Straße', 'handling', 3, 'trocken']),
+  E('wolfram71', 'Theos Werkstatt', 'Der 71er', 1971, 3, 'Heck', 'Straße', [94, 95, 97], ['Onkels Handschrift', '+2 Handling, wenn es regnet', 'handling', 2, 'regen'])];
 export const AUTO = Object.fromEntries(AUTOS.map(a => [a.id, a]));
 
 // Strecken: Eckpunkte [x, y, Radius] auf 1000×1000, m = Meter pro Einheit, st = [von, bis, Steigung], sch = Schotterabschnitte, typ = Hinweis fürs Deck
