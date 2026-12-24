@@ -832,6 +832,21 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .cd-bs{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.cd-bs .cd-btn{padding:0 16px}
 .jbo.tzo{background:#06090e;padding-bottom:calc(14px + env(safe-area-inset-bottom));gap:6px}.jbo.tzo .jbs{height:min(42dvh,400px)}.tzg{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px auto 8px}.tzg button{font-size:15px;min-height:46px;overflow-wrap:anywhere;hyphens:auto}.jbo.tzo .big{flex:none;width:min(92vw,420px)}
 .tzr{flex:0 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;width:min(92vw,420px)}.tzr .tzg{width:100%}.tzr>i{display:block;font-style:normal;font-size:13px;color:#9aa6b8;text-align:center;margin:6px 0 2px}
+/* ===== v204: Ansicht „Text“ ===== */
+.txs{margin-top:12px;height:176px;border-radius:16px;overflow:hidden;background:#0c1016;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:pointer}
+.txb{--t:#8b93a0;height:100%;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;position:relative;border-left:5px solid var(--t);text-align:left}
+.txb.go>*{animation:txin .22s ease-out both}@keyframes txin{from{opacity:0;transform:translateY(8px)}}
+.txb small{display:block;color:#aab2bd;font-size:14px;font-weight:600;margin:0 0 6px}.txb p{margin:0;font-size:20px;line-height:1.32;font-weight:600;color:#f3f5f8;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.txw{font:italic 800 42px/1 'Barlow Condensed',system-ui,sans-serif;color:#f3f5f8;text-align:center}.txb.tx-ende{border-left:0;align-items:center}
+.txb.tx-tor{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;padding:12px 16px;border-left:0;background:#d4ff3a}.txb.tx-tor.op{background:#3a1216;box-shadow:inset 0 0 0 2px #ff5a5a}
+.txg{min-width:0;flex:1}.txg b{display:block;font:italic 800 52px/.9 'Barlow Condensed',system-ui,sans-serif;color:#0c1016}.txg small{color:#2f3a10!important}.txg p{font-size:16px!important;line-height:1.25!important;margin-top:8px;color:#12170a}
+.txb.tx-tor.op .txg b{color:#ff7a7a;font-size:44px}.txb.tx-tor.op .txg small{color:#e0b3b3!important}.txb.tx-tor.op .txg p{color:#fbeaea}.txc{flex:none}
+.txb.tx-gelb{border-left-color:#ffd21f}.txb.tx-rot{border-left-color:#ff3b3b}
+.txd{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.txd i{width:6px;height:6px;border-radius:50%;background:#d4ff3a;animation:txdt .8s infinite alternate}.txd i:nth-child(2){animation-delay:.2s}.txd i:nth-child(3){animation-delay:.4s}@keyframes txdt{from{opacity:.2}}
+.txm .board .tb{position:relative;overflow:visible!important}.txm .board .tb u{position:absolute;top:-4px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#d4ff3a;box-shadow:0 0 0 3px #0c1016}.txm .board .tb u.op{background:#ff5a5a}
+.txm #trb,.txm .prs,.txu .ctl>div:first-child{display:none!important}.txu .ctl{grid-template-columns:1fr!important}
+.txm #tk li{animation:in .25s}.txm #tk li b{font-family:'Barlow Condensed',system-ui,sans-serif;font-size:18px;margin-right:4px}.txm #tk li.tx-info,.txm #tk li.tx-chance{color:#c3cad4}.txm #tk li.tx-gelb em{color:#ffd21f}.txm #tk li.tx-rot em{color:#ff5a5a}.txm #tk li.tx-halb{color:#8f98a5}
+@media (prefers-reduced-motion:reduce){.txb.go>*,.txd i{animation:none}}
 </style>
 </head>
 <body>
@@ -1701,7 +1716,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 203</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 204</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -9782,7 +9797,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(v==='re'){G3.lerr=0;G3.mk=0;if(G3.lost){try{G3.ren.forceContextRestore()}catch(_){}}else if(G3.st<0){G3P=null;G3.lp=null;G3.wm=0;G3.st=0}}},true);
 function g3CfgView(){const on=g3Cfg();modal(`<h2>Ansicht im Spiel</h2><p>Aktuell: <b>${on?'3D':'2D'}</b></p><p class="lbl"><b>3D:</b> Das ganze Spiel läuft in 3D. Es wird nicht automatisch auf 2D gewechselt.</p><p class="lbl"><b>2D:</b> 3D wird gar nicht geladen. Das spart Akku und hilft, wenn 3D ruckelt.</p><p class="lbl">Gilt ab dem nächsten Spiel.</p>`,
   [['3D'+(on?' ✓':''),()=>{g3Pick(true);if(HOME)render();toast('Ansicht: 3D')},on?'pri':''],['2D'+(on?'':' ✓'),()=>{g3Pick(false);if(HOME)render();toast('Ansicht: 2D')},on?'':'pri'],['Schließen',null]])}
-homeView2=(f=>function(){return f().replace('<button class="hm-hof"',`<button class="hm-cfg" data-g3="cfg" aria-label="Ansicht im Spiel: ${g3Cfg()?'3D':'2D'}">${g3Cfg()?'3D':'2D'}<small>Ansicht</small></button><button class="hm-hof"`)})(homeView2);
+homeView2=(f=>function(){return f().replace('<button class="hm-hof"',`<button class="hm-cfg" data-g3="cfg" aria-label="Ansicht im Spiel: ${txNm()}">${txNm()}<small>Ansicht</small></button><button class="hm-hof"`)})(homeView2);
 
 /* ===== v182: Spielverständnis – Pässe nur in freie Wege, Laufwege mit Sinn, Abschluss nur aus guter Lage, Ballverlust durch Zweikampf oder abgefangenen Pass ===== */
 const leX=p=>(p.v-.5)*68,leY=(p,t)=>(t?1-p.u:p.u)*105,leU=(y,t)=>cl(t?1-y/105:y/105,.012,.988),leV=x=>cl(x/68+.5,.03,.97),leH=Math.hypot;
@@ -10783,6 +10798,68 @@ utPacks=(f=>function(){const h=f.apply(this,arguments);try{return h.replace(/<di
 utHead=(f=>function(){return f.apply(this,arguments).replace('· Teamwertung ','· Wertung ')})(utHead);
 utWmgCard=(f=>function(){return f.apply(this,arguments).replace(/class="card/,'class="card wmbild')})(utWmgCard);
 utLlCard=(f=>function(){return f.apply(this,arguments).replace(/class="card/,'class="card llbild')})(utLlCard);
+/* ===== v204: Ansicht „Text“ – Spiel als kurzer Live-Kommentar, ohne Spielfeld ===== */
+const txOn=()=>{try{return localStorage.getItem('km-txt')==='1'}catch(e){return false}},txNm=()=>txOn()?'Text':g3Cfg()?'3D':'2D',txM=()=>!!(M&&M.txt);
+const txFast=()=>{try{return localStorage.getItem('km-tsp')==='2'}catch(e){return false}};
+function txPick(k){try{localStorage.setItem('km-txt',k==='Text'?'1':'0')}catch(e){}g3Pick(k==='3D')}
+const TXVOR=['{p} löst sich von seinem Gegenspieler …','Steilpass in die Tiefe auf {p} …','Flanke in die Mitte, {p} lauert …','{p} bekommt den Ball im Strafraum …','{p} zieht nach innen …','Schneller Doppelpass, {p} ist durch …','{p} fasst sich ein Herz …'],TXVO2=['{t} kommt über außen …','{t} drückt nach vorne …','Ballgewinn, {t} schaltet schnell um …'];
+const TXNO=/^Wetter|^Gegner-Profil|^Mannschaftsteile|^Schlussoffensive|Chemie \d|^Ballverlust|^Fehlpass|^Das Mittelfeld|^Ballgewinn im|^Starkes Pressing|^Euer Mittelfeld|^Trainerbank|gelesen|Nicht die beste Wahl|^Umstellung beim|^Deine Ansage|^Nachspielzeit|^Kabine:|Spielmacher gegen/;
+const txTm=s=>M.nat?{n:s===M.u?nown()[1]:M.oname,c:s===M.u?'#d4ff3a':'#ff6b6b'}:S.teams[s===0?M.h:M.a];
+function txStage(){return `<div class="txs" id="txs" data-a="txtap"><div class="txb" id="txb"><b class="txw">Anpfiff</b></div></div>`}
+stadium=(f=>function(){if(M&&M.txt==null)M.txt=txOn()&&!M.quick&&!M.ref;if(!txM())return f.apply(this,arguments);M.spd=0;M.g3v=false;if(!M.tx)M.tx={q:[],sc:[...M.g],cur:null,mk:[]};return txStage()})(stadium);
+const txWrap=f=>function(){const h=f.apply(this,arguments);if(!txM())return h;const s=txFast();
+  return h.replace('<main class="mt"','<main class="mt txm'+(S.mode==='utm'?' txu':'')+'"').replace(/<div class="seg" id="spds">[\s\S]*?<\/div>/,`<div class="seg" id="txsp"><button data-a="txsp" data-v="1" class="${s?'':'on'}">1×</button><button data-a="txsp" data-v="2" class="${s?'on':''}">2×</button><button data-a="txend">Ergebnis</button></div>`)};
+matchView=txWrap(matchView);natView=txWrap(natView);
+/* ---------- Ereignisse: erst der Ansatz, dann die Auflösung ---------- */
+const txT=ms=>M.tx.skip?0:txFast()?ms*.55:ms;
+function txWho(t,side){const own=side===M.u,L=(own?(M.nat?M.mates.map(x=>x.n).concat(ME()?ME().n:[]):S.squad.map(x=>x.n)):(M.nat?M.onames:S.teams[M.oi].pl||[])).filter(n=>n&&t.includes(n));return L.sort((a,b)=>b.length-a.length)[0]||''}
+function txAdd(e){const X=M.tx;e.min=e.min||(M.min+"'");e.g=[...M.g];X.q.push(e);if(!X.cur)txNext()}
+function txNext(){const m=M;if(!m||!m.tx)return;const X=m.tx,e=X.cur=X.q.shift()||null;clearTimeout(X.to);if(!e){return}
+  const later=(f,ms)=>{X.fn=()=>{if(M===m){clearTimeout(X.to);f()}};X.to=setTimeout(X.fn,ms)};
+  if(e.k==='vor'){txDraw(e,1);return later(txNext,txT(1050))}
+  if(e.vor){txDraw({...e,t:e.vor,k:'vor'},1);return later(()=>{txShow(e);later(txNext,txT(txDur(e)))},txT(700))}
+  if(e.k==='gelb'){txShow(e,1);return txNext()}
+  txShow(e);later(txNext,txT(txDur(e)))}
+const txDur=e=>e.k==='tor'?1750:e.k==='halb'?1200:e.k==='info'?750:850;
+function txShow(e,still){const X=M.tx;X.sc=e.g;txScore(e.k==='tor');if(!still)txDraw(e);if(e.k==='tor'&&!/^E/.test(e.min)){const b=document.querySelector('.board .tb');if(b)b.insertAdjacentHTML('beforeend',`<u class="${e.side===M.u?'':'op'}" style="left:${Math.min(98,parseInt(e.min)/90*100)}%"></u>`)}
+  const tk=$('#tk');if(!tk)return;const li=document.createElement('li');li.className='tx-'+e.k+(e.side!=null&&e.side!==M.u?' op':'')+(e.k==='tor'?' g':'');li.innerHTML=`<em>${esc(e.min)}</em><span>${e.k==='tor'?`<b>${e.g[0]}:${e.g[1]}</b> `:''}${esc(e.t)}</span>`;tk.prepend(li)}
+function txScore(fl){const s=$('#sc');if(!s||!M)return;const X=M.tx;s.textContent=X.sc[0]+':'+X.sc[1];if(fl){s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash')}}
+function txDraw(e,wait){const b=$('#txb');if(!b)return;const own=e.side===M.u,T=e.side!=null?txTm(e.side):null;b.className='txb tx-'+e.k+(T?own?' own':' op':'');b.style.setProperty('--t',T?own?'#d4ff3a':'#ff5a5a':'#8b93a0');void b.offsetWidth;b.classList.add('go');
+  if(e.k==='tor'){let c='';try{const p=e.p&&g3Card(e.p);if(p)c=utCard(p,'s')}catch(_){}b.innerHTML=`${c?`<div class="txc">${c}</div>`:''}<div class="txg"><small>${esc(e.min)} · ${esc(T?T.n:'')}</small><b>${own?'TOR!':'GEGENTOR'}</b><p>${esc(e.t.replace(/^TOR!\s*/,''))}</p></div>`;return}
+  b.innerHTML=`<small>${esc(e.min)}${T?' · '+esc(T.n):''}</small><p>${esc(e.t)}${wait?'<i class="txd"><i></i><i></i><i></i></i>':''}</p>`}
+/* ---------- Das Spiel meldet, der Kommentar übernimmt ---------- */
+shotStat=(f=>function(side,goal){if(txM())M.tx.sh={side,goal:!!goal};return f.apply(this,arguments)})(shotStat);
+log=(f=>function(t,cls,min){if(!txM())return f.apply(this,arguments);t=String(t);const X=M.tx,h=X.sh;if(TXNO.test(t)||FLAV.includes(t)||DFLAV.includes(t))return;
+  const e={t,min:min!=null?String(min):null,k:'info'};
+  if(h){X.sh=null;e.side=h.side;e.k=h.goal?'tor':'chance';e.p=h.goal&&!M.nat?(h.side===M.u?(P(M.sc[M.sc.length-1])||{}).n:M.og[M.og.length-1]):'';
+    if(X.vor)X.vor=0;else if(!h.goal&&Math.random()<.45)return;else{const w=txWho(t,h.side);e.vor=(w?pick(TXVOR).replace('{p}',w):pick(TXVO2).replace('{t}',txTm(h.side).n))}}
+  else{X.vor=0;if(/Karte|🟨|🟥/.test(t))e.k=/🟥|Rote/.test(t)?'rot':'gelb';else if(X.hz){X.hz=0;e.k='halb';e.t=S.mode==='utm'?`Halbzeit. Dein Co-Trainer entscheidet: ${t.split('!')[0]}.`:'Halbzeit. '+t}else if(t==='Halbzeit.')e.k='halb';else if(t==='Abpfiff!')e.k='halb';else if(!cls&&/Grätsche|Ball/.test(t))e.k='chance'}
+  txAdd(e)})(log);
+flashSc=(f=>function(){if(txM())return;return f.apply(this,arguments)})(flashSc);
+updMatch=(f=>function(){const r=f.apply(this,arguments);if(txM()){txScore();const m=$('#mn');if(m&&(M.tx.cur||M.tx.q.length)&&M.done)m.textContent="90'"}return r})(updMatch);
+tick=(f=>function(){if(!txM())return f();if(M.pause||M.done)return;clearTimeout(M.to);if(M.tx.cur||M.tx.q.length){M.to=setTimeout(tick,M.tx.skip?4:60);return}step();if(M&&!M.pause&&!M.done)M.to=setTimeout(tick,txT(65))})(tick);
+varResume=(f=>function(){if(!txM())return f();M.pause=false;updMatch();if(!M.done&&$('#mod').hidden){clearTimeout(M.to);M.to=setTimeout(tick,20)}})(varResume);
+resume=(f=>function(t){if(!txM())return f(t);M.pause=false;log(t);clearTimeout(M.to);M.to=setTimeout(tick,20)})(resume);
+qAdd=(f=>function(){return txM()?false:f.apply(this,arguments)})(qAdd);
+intro=(f=>function(cb){return txM()?cb():f.apply(this,arguments)})(intro);
+ftShow=(f=>function(cb){if(!txM())return f(cb);const m=M,go=()=>{if(M!==m)return;if(m.tx.cur||m.tx.q.length)return setTimeout(go,m.tx.skip?4:80);m.tx.sc=[...m.g];updMatch();const b=$('#txb');if(b){b.className='txb tx-ende go';b.innerHTML=`<b class="txw">Abpfiff</b>`}setTimeout(()=>{if(M===m)cb()},m.tx.skip?150:900)};go()})(ftShow);
+/* ---------- Ultimate Team: der Co-Trainer entscheidet, meist richtig ---------- */
+const TXCO=.66;
+modal=(f=>function(html,btns){if(!(txM()&&S&&S.mode==='utm'&&M.pause&&!M.done&&btns&&btns.length&&/class="badge"/.test(html)))return f.apply(this,arguments);const r=M.rd,n=btns.length,good=Math.random()<TXCO;let i;M.rd=null;
+  if(r){const V=r.v.map((_,k)=>k),o=V.filter(k=>k!==r.op);i=good?r.op:pick(o);M.rdl={...r,i}}
+  else{const k=Object.keys(HZT).findIndex(q=>HZT[q].some(x=>html.includes(x)));i=k>=0&&k<n&&good?k:R(0,n-1);if(/HALBZEIT/.test(html))M.tx.hz=1}
+  if(r){const d=document.createElement('div');d.innerHTML=html;const h=d.querySelector('h2'),p=d.querySelector('p.lbl');const t=[h,p].map(x=>x?x.textContent.trim():'').filter(Boolean).join(' ');M.tx.vor=1;txAdd({k:'vor',side:r.de?1-M.u:M.u,t:/[.!?…]$/.test(t)?t:t+' …'})}
+  const m=M,cb=btns[i][1];clearTimeout(M.to);setTimeout(()=>{if(M===m&&cb)cb()},0)})(modal);
+utGridPen=(f=>function(o){if(!txM())return f(o);M.pause=true;clearTimeout(M.to);const m=M,p=o.tw?(o.fk||o.ovr?.72:cl(o.k/9,.12,.4)):o.fk?cl((7-o.k)/9+.08,.2,.6):cl((9-o.k)/9+.04,.4,.85),win=Math.random()<p;M.tx.vor=1;txAdd({k:'vor',side:o.tw?1-M.u:M.u,t:`${o.h2} ${o.intro.replace(/&amp;/g,'&').replace(/&#39;/g,"'")}`});setTimeout(()=>{if(M===m)o.done(win,!win&&!o.tw&&Math.random()<.3)},0)})(utGridPen);
+trStep=(f=>function(){if(txM()){const T=M.tr;if(trAdv()<=0&&M.min>=4&&M.min-Math.max(T.om,T.mm)>=4&&M.min!==T.mm+1){T.me=Math.random()<.72?trBeat(T.o):pick(TRK);T.mm=M.min;T.run=0}
+  if(!T.jd&&T.jq==null&&M.min>=62&&M.min<85&&(M.g[M.u]<=M.g[1-M.u]||M.min>=75)){const q=trJL()[0];if(q)T.jq=q.id}}return f()})(trStep);
+/* ---------- Bedienung ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a^="tx"]');if(!b||!txM())return;const a=b.dataset.a;e.stopPropagation();e.preventDefault();
+  if(a==='txsp'){try{localStorage.setItem('km-tsp',b.dataset.v)}catch(_){}document.querySelectorAll('#txsp button').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v));return}
+  if(a==='txend'){M.tx.skip=1;b.classList.add('on');if(M.tx.cur&&M.tx.fn)M.tx.fn();return}
+  if(a==='txtap'&&M.tx.cur&&M.tx.fn)M.tx.fn()},true);
+g3CfgView=function(){const c=txNm(),b=k=>[k+(c===k?' ✓':''),()=>{txPick(k);if(HOME)render();toast('Ansicht: '+k)},c===k?'pri':''];
+  modal(`<h2>Ansicht im Spiel</h2><p>Aktuell: <b>${c}</b></p><p class="lbl"><b>3D:</b> Das ganze Spiel läuft in 3D.</p><p class="lbl"><b>2D:</b> 3D wird gar nicht geladen. Das spart Akku und hilft, wenn 3D ruckelt.</p><p class="lbl"><b>Text:</b> Nur ein Live-Kommentar mit den wichtigsten Szenen. Ein Spiel dauert etwa eine halbe Minute und läuft auf jedem Handy. In Ultimate Team entscheidet dein Co-Trainer für dich.</p><p class="lbl">Gilt ab dem nächsten Spiel.</p>`,[b('3D'),b('2D'),b('Text'),['Schließen',null]])};
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
