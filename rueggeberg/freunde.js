@@ -17,7 +17,7 @@ TALK.fips.hi.push('Ich habe heute siebenundvierzig Ameisen gezählt. Eine doppel
 TALK.kasimir.hi.push('Quaak. Du trittst laut auf. Der Matsch hört das.', 'Mein Zylinder? Darin wohnt niemand. Glaube ich.');
 
 // 2 liebt es, 1 mag es, -1 lieber nicht; k = ganze Gruppen
-const MAG = {
+export const MAG = {
   ottilie: { top: ['lachs', 'goldforelle', 'muschel', 'kuchen', 'spiess'], k: ['fisch', 'essen'], nein: ['stiefel', 'eisen'], nk: ['tier'] },
   bruno: { top: ['apfel', 'saft', 'eisen', 'kompass', 'kuchen'], k: ['mat', 'essen'], nein: ['stiefel'], nk: ['fisch'] },
   fips: { top: ['hirsch', 'goldkaefer', 'kristall', 'schnecke', 'libelle'], k: ['tier', 'fund'], nein: ['spiess', 'stein'], nk: ['samen'] },
@@ -26,7 +26,7 @@ const MAG = {
   knut: { top: ['hai', 'dublone', 'perle', 'spiess', 'kompass'], k: ['fisch', 'fund', 'essen'], nein: ['stiefel', 'gaense'], nk: ['samen'] },
   wendelin: { top: ['zahn', 'spieluhr', 'krug', 'schnecke', 'glocke'], k: ['fund', 'pflanze'], nein: ['stiefel'], nk: ['samen'] },
 };
-const SAGT = {
+export const SAGT = {
   mimi: { 2: ['Nein! Das kommt sofort in den Teig! Oder in den Bilderrahmen! Ich kann mich nicht entscheiden!', 'Schnatter! Entschuldige. Das passiert mir nur, wenn ich sehr glücklich bin.'], 1: ['Ach, wie lieb! Du kriegst nachher die Kruste.', 'Hübsch! Und es krümelt nicht mal.'], 0: ['Danke! Ich leg es neben die Backförmchen.'], '-1': ['Oh. Das darf auf keinen Fall in den Teig.'] },
   knut: { 2: ['Beim Barte meines Bartes! Das ist ein Schatz! Ich weiß, wovon ich rede, ich habe drei verloren!', 'Komm her, du Landratte! Lass dich drücken! Vorsicht, ich rieche nach Tang.'], 1: ['Ahoi, das kann ein Seebär brauchen!', 'Fein! Das binde ich fest. Alles bei mir ist festgebunden.'], 0: ['Hm! Danke! Ich schmeiß es nicht über Bord. Versprochen.'], '-1': ['Das … das werfe ich lieber den Möwen zu.'] },
   ottilie: { 2: ['Nein! Das ist ja … Komm her, du kriegst eine nasse Otterumarmung!', 'Mein Lieblingsding! Woher weißt du das? Hast du meine Gedanken gelesen? Alle?'], 1: ['Ach, wie aufmerksam! Das kommt gleich ins gute Regal.', 'Hübsch! Und ganz ohne Preisschild, da muss ich mich erst dran gewöhnen.'], 0: ['Oh. Danke! Dafür finde ich bestimmt einen Platz. Oder eine Kundin.'], '-1': ['Huch. Äh. Das … nehme ich. Mit zwei Fingern.'] },
@@ -36,7 +36,7 @@ const SAGT = {
   wendelin: { 2: ['Sagenhaft! Ein echter … was ist es? Sagen Sie nichts! Ich liebe es!', 'Dafür baue ich eine eigene Vitrine. In meinem Schlafzimmer!'], 1: ['Oh, wie fein! Ich halte es richtig herum, ja?', 'Entzückend! Es kommt gleich neben mein anderes Lieblingsstück.'], 0: ['Vielen Dank für den Regenschirm! … Kein Regenschirm? Umso besser.'], '-1': ['Sehr … speziell. Ich rieche es bis in den Keller.'] },
 };
 // Szenen je Stufe: [Sätze, Belohnung]
-const SZENE = {
+export const SZENE = {
   mimi: [
     [['Setz dich auf den Mehlsack, der ist weich. Meine Großmutter hat die Bäckerei gegründet. Mit einem Löffel und sehr schlechter Laune.', 'Die Laune hab ich nicht geerbt. Den Löffel schon.'], { c: 300 }],
     [['Ich hab dir einen Ofen gebaut. Einen kleinen. Er kann nicht backen, aber er knistert so schön.', 'Karl hat geholfen. Karl der Sauerteig. Er hat vor allem im Weg gestanden.'], { f: 'f_mimi' }],
@@ -71,7 +71,7 @@ const SZENE = {
     [['Quaak. Setz dich nicht. Da ist es nass. Da auch.', 'Deine Oma kam jeden Donnerstag. Hat nie viel geredet. Ich auch nicht. Es waren die besten Gespräche meines Lebens.'], { c: 150 }],
     [['Die sind von selbst in dieser Form gewachsen. Sagen sie. Pilze lügen viel.', 'Stell sie in eine dunkle Ecke. Sie mögen es, wenn man sie nachts anschaut.'], { f: 'f_kasimir' }],
     [['Mein Urgroßvater trug ihn. Dann ein Storch. Dann wieder mein Urgroßvater. Es gab da eine Auseinandersetzung.', 'Ich hab zwei davon. Du bekommst den ohne Storch.'], { w: 'h_zylinder' }],
-    [['Ich habe mit dem Matsch gesprochen. Lange. Er redet langsam.', 'Er zieht dich jetzt nicht mehr so schnell runter. Aber sag ihm mal Guten Tag, ja?'], { t: 'Im Matsch hast du jetzt doppelt so viel Zeit' }],
+    [['Ich habe mit dem Matsch gesprochen. Lange. Er redet langsam.', 'Er lässt für dich jetzt doppelt so viele Pilze wachsen. Aber sag ihm mal Guten Tag, ja?'], { t: 'Im Moor wachsen jetzt doppelt so viele Leuchtpilze' }],
     [['Der Nebel hat mich gefragt, wer du bist. Ich habe gesagt: jemand, der wiederkommt.', 'Da ist er ganz still geworden. Hier. Ein Bild von mir. Ich habe extra geblinzelt.'], { f: 'bild_kasimir', c: 1000 }]],
   wendelin: [
     [['Soll ich Ihnen etwas verraten? Als alle fortgingen, bin ich einfach nach unten gegangen. In den Keller. Vierzig Jahre Inventur.', 'Ich habe jeden Löffel gezählt. Es war nur einer. Aber gründlich!'], { c: 150 }],
@@ -80,10 +80,10 @@ const SZENE = {
     [['Maulwürfe spüren so etwas in den Pfoten: Wo ein Schatz liegt, liegt oft noch ein zweiter.', 'Graben Sie künftig ein Stückchen tiefer. Es lohnt sich!'], { t: 'Beim Graben findest du jetzt öfter zwei Dinge' }],
     [['Ich habe das schönste Stück der Sammlung lange gesucht. Es war die ganze Zeit an der Eingangstür. Und hat „Hallo“ gesagt.', 'Ein Porträt von mir, für Sie. Falls es ein Regenschirm ist, bitte melden.'], { f: 'bild_wendelin', c: 1000 }]],
 };
-const POST = { mimi: ['„Lieber Lieblingskunde! Heute übrig geblieben. Also: extra für dich gebacken.“', { id: 'brot', n: 2 }], knut: ['„Ahoi! Flaschenpost ohne Flasche. Die Flasche brauch ich noch. Gruß, Knut“', { id: 'dublone', n: 1 }], ottilie: ['„Goldschatz! Danke fürs Zuhören gestern. Anbei etwas Süßes. Ein Bissen fehlt, das war ich.“', { id: 'kuchen', n: 1 }], bruno: ['„Hab zu viel Holz gehackt. Passiert, wenn man nachdenkt. Hier.“', { id: 'holz', n: 8 }], fips: ['„LIEBE ZWEIGSTELLE! Hier ist Forschungsmaterial! Bitte nicht essen! (Doch, das geht.)“', { id: 'beere', n: 4 }], kasimir: ['„Quaak. War nett. Ein bisschen. Hier ist Leuchtendes.“', { id: 'leucht', n: 2 }], wendelin: ['„Sehr geehrter Herr Regenschirm, vielen Dank für Ihren Besuch. Anbei ein Doppelstück aus dem Keller.“', { id: 'krug', n: 1 }] };
+export const POST = { mimi: ['„Lieber Lieblingskunde! Heute übrig geblieben. Also: extra für dich gebacken.“', { id: 'brot', n: 2 }], knut: ['„Ahoi! Flaschenpost ohne Flasche. Die Flasche brauch ich noch. Gruß, Knut“', { id: 'dublone', n: 1 }], ottilie: ['„Goldschatz! Danke fürs Zuhören gestern. Anbei etwas Süßes. Ein Bissen fehlt, das war ich.“', { id: 'kuchen', n: 1 }], bruno: ['„Hab zu viel Holz gehackt. Passiert, wenn man nachdenkt. Hier.“', { id: 'holz', n: 8 }], fips: ['„LIEBE ZWEIGSTELLE! Hier ist Forschungsmaterial! Bitte nicht essen! (Doch, das geht.)“', { id: 'beere', n: 4 }], kasimir: ['„Quaak. War nett. Ein bisschen. Hier ist Leuchtendes.“', { id: 'leucht', n: 2 }], wendelin: ['„Sehr geehrter Herr Regenschirm, vielen Dank für Ihren Besuch. Anbei ein Doppelstück aus dem Keller.“', { id: 'krug', n: 1 }] };
 
 // ---------- Besondere Möbel ----------
-const bild = id => { const c = CHARS[id], k = .62, z = .34, um = p => { const [f, col, t = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0]] = p; return [f, col, [t[0] * k, t[1] * k + .52, t[2] * k * z + .06], f === 'b' ? [s[0] * k, s[1] * k, s[2] * k * z, (s[3] ?? .03) * k * z] : [s[0] * k, s[1] * k, s[2] * k * (z + Math.abs(Math.sin(r[0])) * (1 - z))], r]; }; return [['b', '#ffc93c', [0, .76, -.03], [1.05, 1.18, .12, .05]], ['b', { ottilie: '#bfe6f5', bruno: '#d8efc9', fips: '#ffe0c0', kasimir: '#d9cdf0', wendelin: '#f4dfc0', mimi: '#ffe3ec', knut: '#bfe4f5' }[id], [0, .76, .02], [.86, .98, .08, .02]], ...c.head.map(um), ...c.eyes.map(um), ['b', W2, [0, .12, -.12], [.5, .24, .22, .04]]]; };
+export const bild = id => { const c = CHARS[id], k = .62, z = .34, um = p => { const [f, col, t = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0]] = p; return [f, col, [t[0] * k, t[1] * k + .52, t[2] * k * z + .06], f === 'b' ? [s[0] * k, s[1] * k, s[2] * k * z, (s[3] ?? .03) * k * z] : [s[0] * k, s[1] * k, s[2] * k * (z + Math.abs(Math.sin(r[0])) * (1 - z))], r]; }; return [['b', '#ffc93c', [0, .76, -.03], [1.05, 1.18, .12, .05]], ['b', { ottilie: '#bfe6f5', bruno: '#d8efc9', fips: '#ffe0c0', kasimir: '#d9cdf0', wendelin: '#f4dfc0', mimi: '#ffe3ec', knut: '#bfe4f5' }[id] || '#ffe6b0', [0, .76, .02], [.86, .98, .08, .02]], ...c.head.map(um), ...c.eyes.map(um), ['b', W2, [0, .12, -.12], [.5, .24, .22, .04]]]; };
 export const FREUND_FURN = {
   f_ottilie: { n: 'Ottilies großer Fang', p: 900, r: .45, x: 1, m: [['b', W2, [0, .75, -.05], [1.5, .8, .1, .2]], ['b', '#ffd98a', [0, .3, .02], [.5, .16, .05, .02]], ['S', '#3f6fb0', [0, .78, .1], [.52, .21, .12]], ['s', '#dfeaf5', [.03, .72, .12], [.46, .15, .12]], ['k4', '#3f6fb0', [-.62, .78, .1], [.26, .28, .05], [0, 0, -1.57]], ['k4', '#3f6fb0', [0, 1.02, .1], [.18, .2, .05]], ['s', '#fff', [.34, .85, .2], [.07, .07, .04]], ['s', '#222', [.35, .85, .235], [.035, .04, .02]], ['c', W2, [0, .1, -.05], [.05, .3, .05]]] },
   f_bruno: { n: 'Brunos Werkbank', p: 900, r: .8, x: 1, m: [['b', W1, [0, .72, 0], [1.7, .14, .8, .04]], ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ['b', W2, [a * .7, .34, b * .28], [.14, .68, .14, .03]]), ['b', W2, [0, .25, 0], [1.4, .08, .6, .03]], ['b', '#8f9bab', [.62, .86, .25], [.24, .18, .2, .03]], ['c', '#c98f5a', [-.4, .82, .1], [.03, .5, .03], [0, .5, 1.57]], ['b', '#8f9bab', [-.62, .84, -.02], [.14, .12, .24, .02], [0, .5, 0]], ['b', '#ffd23f', [.1, .8, -.15], [.5, .03, .06, .01], [0, .2, 0]], ...[-.3, 0, .25].map(x => ['t', '#f0d9b0', [x, .8, .28], [.06, .06, .06]])] },

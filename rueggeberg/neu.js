@@ -53,7 +53,7 @@ export const SAISON = ['bluetenk', 'hummel', 'tulpe', 'sonnenb', 'heuhuepf', 'so
 
 // ---------- Werkzeuge ----------
 Object.assign(TOOLS, { taucher: { n: 'Taucherbrille', m: [['b', '#4aa8d8', [0, .3, 0], [.56, .34, .16, .1]], ['b', '#d8f6ff', [0, .3, .06], [.44, .23, .08, .06]], ['c', '#ff6f59', [.36, .42, 0], [.045, .6, .045]], ['c', '#ff6f59', [.3, .1, .04], [.045, .16, .045], [0, 0, 1.2]], ['t', '#2f7fae', [0, .3, -.12], [.27, .16, .3]]] }, perle2: { n: 'Leuchtperle', m: [['c', W2, [0, .1, 0], [.03, .5, .03]], ['h', '#e8c4b0', [0, .36, 0], [.17, .12, .17], [3.14, 0, 0]], ['S', '#e8fff6', [0, .44, 0], [.14, .14, .14]], ['s', '#fff', [-.04, .5, .1], [.04, .04, .03]]] } });
-Object.assign(WT, { taucher: 'Damit kannst du in der Lagune abtauchen. Luft anhalten nicht vergessen!', perle2: 'Sie leuchtet im Dunkeln. Genau richtig für eine finstere Höhle.' });
+Object.assign(WT, { taucher: 'Damit kannst du in der Lagune abtauchen. Die Luft reicht so lange, wie du magst.', perle2: 'Sie leuchtet im Dunkeln. Genau richtig für eine finstere Höhle.' });
 
 // ---------- Neue Möbel ----------
 Object.assign(FURN, {

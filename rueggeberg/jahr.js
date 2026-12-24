@@ -5,7 +5,7 @@ import { H, PLAZA, U, mesh, halo, rng, ridge, pathD, starGeo } from './world.js'
 import { JZ } from './neu.js';
 import * as snd from './sound.js';
 const pick = a => a[Math.random() * a.length | 0], rnd = Math.random, W2 = '#a86f42';
-let frei = () => false; // Feste gibt es erst, wenn das Dorf wieder bewohnt ist (nach Kapitel 2)
+let frei = () => false; // Feste gibt es erst, wenn das Dorf wieder bewohnt ist (nach Kapitel 3)
 export const jz = d => Math.floor((d - 1) / 7) % 4, tagIn = d => (d - 1) % 7 + 1, festFrei = () => frei(), festTag = d => d % 7 === 0 && frei();
 export const JF = ['#3fae6a', '#f0a020', '#d9682e', '#4a90c9'], FEST = ['Blütenfest', 'Angelturnier', 'Kürbisfest', 'Lichterfest'];
 export { JZ };
@@ -18,7 +18,7 @@ const A = { // Tagesaufgaben: Text, Anzahl, Münzen, Bedingung
 };
 
 export function jahr(g) {
-  const { P, out, burst, say, toast, panel, btn, close, NPC } = g, S = () => g.S, tk = []; frei = () => g.S.q >= 35;
+  const { P, out, burst, say, toast, panel, btn, close, NPC } = g, S = () => g.S, tk = []; frei = () => g.S.q >= 52;
   // ---- Farben der Jahreszeit ----
   g.farben = () => { const j = jz(S().day), I = P.x > 120 || g.inside, l = LAUB[j], q = GRAS[j]; U.laub.value.set(l[0], l[1], l[2], I ? 0 : l[3]); U.bl.value = I ? 0 : l[4]; U.gras.value.set(q[0], q[1], q[2], I ? 0 : q[3]); U.snow.value = !I && j === 3 ? 1 : 0; };
   g.jz = () => jz(S().day); g.blatt = () => P.x > 120 ? BLATT[1] : BLATT[jz(S().day)]; g.fest_ = () => festTag(S().day);
@@ -53,7 +53,7 @@ export function jahr(g) {
     if (F?.j === 2) { let d = 99; for (const o of g.festObj) if (!o.an) { const e = Math.hypot(o.x - P.x, o.z - P.z); d = Math.min(d, e); if (e < 2.6) { o.an = 1; o.h.visible = true; F.n++; burst(o.x, 1.2, o.z, 0xffb04a, 20, 3); snd.fx('feuer'); snd.fx('herz'); } } ziel(`Kürbisse ${F.n}/5 · ${d < 5 ? 'kochend heiß!' : d < 10 ? 'heiß' : d < 17 ? 'warm' : d < 26 ? 'kühl' : 'eiskalt'}`); if (F.n >= 5) gewonnen('Alle fünf leuchten! Der größte hat ein Gesicht, das ein bisschen aussieht wie Bruno.'); }
     if (F?.j === 3) { const B = [px + 3.6, pz - 3.8]; let k = 0, ab = Math.hypot(P.x - B[0], P.z - B[1]) < 3.8; for (const o of g.festObj) { if (o.fest) { o.m.position.set(B[0] + Math.cos(o.p * 2.4) * (1.35 - o.p * .09), 1 + o.p * .34, B[1] + Math.sin(o.p * 2.4) * (1.35 - o.p * .09) + .25); continue; } if (o.fol) { k++; const L = Math.min(1, dt * 6), a = P.a + Math.PI, q = .7 + k * .5; o.x += (P.x + Math.sin(a) * q - o.x) * L; o.z += (P.z + Math.cos(a) * q - o.z) * L; if (ab) { o.fest = 1; F.n++; snd.fx('glitzer'); burst(B[0], 2.4, B[1], 0xffe27a, 10, 3); } } else { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < 2) { o.fol = 1; snd.fx('nimm'); } else if (d < 4) { const v = .9 * dt / d, x = o.x + (o.x - P.x) * v, z = o.z + (o.z - P.z) * v; if (Math.hypot(x - px, z - pz) < 17 && H(x, z) > -.2) { o.x = x; o.z = z; } } } o.m.position.set(o.x, H(o.x, o.z) + 1 + Math.sin(t * 2.4 + o.p) * .22, o.z); } ziel(`Lichter am Baum ${F.n}/10${k ? ` · ${k} folgen dir` : ''}`); if (F.n >= 10) gewonnen('Der Baum strahlt! Für einen Moment sagt niemand etwas. Nicht mal Fips.'); } });
   const ende = t => { F = null; for (const o of g.festObj) out.remove(o.m); g.festObj = []; toast(t); g.hud(); };
-  tk.push(dt => { if (!g.fest_() || F || g.inside || P.x > 120) return; for (const id of ['ottilie', 'bruno', 'fips', 'mimi', 'knut']) { const n = NPC[id]; if (n && rnd() < dt * .5 && !n.hop) { n.hop = .45; n.froh = 1.2; } } if (rnd() < dt * 3) burst(px + rnd() * 14 - 7, 4.5, pz + rnd() * 12 - 6, pick(g.blatt()), 1, .8); });
+  tk.push(dt => { if (!g.fest_() || F || g.inside || P.x > 120) return; for (const id of ['ottilie', 'bruno', 'fips', 'mimi', 'knut', 'pia', 'gustav', 'rosa']) { const n = NPC[id]; if (n && rnd() < dt * .5 && !n.hop) { n.hop = .45; n.froh = 1.2; } } if (rnd() < dt * 3) burst(px + rnd() * 14 - 7, 4.5, pz + rnd() * 12 - 6, pick(g.blatt()), 1, .8); });
 
   // ---- Tagesaufgaben ----
   g.neueAufgaben = () => { const s = S(); if (s.tag?.d === s.day) return; const r = rng(s.day * 53 + 11), L = Object.keys(A).filter(k => A[k][3](s)); for (let i = L.length; i--;) { const j = r() * (i + 1) | 0;[L[i], L[j]] = [L[j], L[i]]; } s.tag = { d: s.day, a: L.slice(0, 3).map(k => ({ t: k, n: A[k][1][0] + (r() * (A[k][1][1] - A[k][1][0] + 1) | 0), k: 0 })), f: 0 }; };
