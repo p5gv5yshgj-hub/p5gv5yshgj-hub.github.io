@@ -23,10 +23,12 @@ export const H = (x, z) => {
   if (z < -40) h += 3.4 * (1 - sm(5, 15, Math.hypot(x - TOWER[0], z - TOWER[1])));
   h += ridge(x, z) * 3.6;
   h += (sm(57, 63, Math.abs(x)) + sm(57, 63, -z)) * 7 * (1 - sm(40, 56, z) * .4);
-  h = lerp(h, -3.2, sm(45.5, 57, z));
+  h = lerp(h, -3.2, sm(45.5, 57, z)); if (z > 50) h = lerp(.14, h, sm(.78, 1.35, hofD(x, z)));
   h = lerp(h, -1.9, 1 - sm(.72, 1.12, Math.hypot((x + 40) / 13, (z - 4) / 11)));
   return lerp(h, -1.8, 1 - sm(1.9, 4.3, Math.abs(x - riverX(z))));
 };
+// Inselchen vor dem Strand: der Sammelgarten
+export const HOF = [9, 58], hofD = (x, z) => Math.hypot((x - HOF[0]) / 6.2, (z - HOF[1]) / 4.9) + .03 * Math.sin(Math.atan2(z - HOF[1], x - HOF[0]) * 4);
 export const zone = (x, z) => x > 120 ? z > 20 ? 'Palmenstrand' : z < -10 ? 'Vulkan' : x < IX - 9 ? 'Lagune' : 'Dschungel' : x > riverX(z) ? 'Moor' : z < -40 ? 'Turm' : z < -18 ? 'Wald' : z > 41 ? 'Strand' : 'Dorf';
 export const waterKind = (x, z) => x > 120 ? Math.hypot((x - IT.lagune[0]) / 13, (z - 4) / 10) < 1.1 ? 'Lagune' : 'Südsee' : z > 45 ? 'Meer' : x < -20 ? 'See' : 'Fluss';
 const paths = [[HOME[0], HOME[1] + 4, -4, 14], [-4, 14, 8, 10], [8, 10, 7, -18], [7, -18, 4, -29], [4, -29, 0, -40], [0, -40, 0, -50], [8, 10, 32, 8], [32, 8, 44, 8], [44, 8, 55, 14], [8, 10, 10, 28], [10, 28, 5, 46], [-14, 16, -27, 6], [8, 6, 19, 5.5], [7, 2, -3, 1.6]];
@@ -72,7 +74,7 @@ float sw=sin(uT*1.5+instanceMatrix[3].x*.7+instanceMatrix[3].z*.5)*${sway}*max(0
     }
     // Was zwischen Kamera und Figur steht, wird durchsichtig gepunktet
     if (m.userData.see) { s.uniforms.uPD = U.d; s.fragmentShader = 'uniform float uPD;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
- float vz=vViewPosition.z; if(uPD>100.){float dd=uPD-100.; if(vz<dd-.6||(vz<dd+.95&&length(vViewPosition.xy)<2.1)) discard;} else if(vz<uPD-1.1){float r=length(vViewPosition.xy*uPD/vz+vec2(0.,-.1)); if(r<2.3){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
+ float vz=vViewPosition.z; if(uPD>100.){float dd=uPD-100.; if(vz<dd-.6||(vz<dd+.95&&length(vViewPosition.xy)<2.1)) discard;} else if(vz<uPD-1.1){vec2 rp=vViewPosition.xy*uPD/vz+vec2(0.,-.1); float r=length(rp); if(r<2.3&&rp.y<.85){vec2 q=mod(gl_FragCoord.xy,4.); if(r<1.7||mod(q.x+q.y,2.)<1.){ if(mod(floor(q.x)+floor(q.y)*2.,4.)>.5) discard; }}}`); }
     m.userData.extra?.(s);
   };
   m.customProgramCacheKey = () => 'b' + (sway || 0) + (m.userData.key || '') + (m.userData.see || ''); return m;
@@ -96,7 +98,7 @@ function paint(N) {
     k = mix(k, C.wa, sm(-14, -22, z + n) || (1 - sm(-22, -14, z + n)));
     k = mix(k, C.tu, 1 - sm(-46, -39, z + n));
     const mo = sm(39, 43, x + n * 2) * sm(-15, -9, z) * (1 - sm(34, 40, z)); k = mix(k, C.mo, mo);
-    const half = !(i & 1) && !(j & 1), q = ((j >> 1) * F + (i >> 1)) * 4; if (half) { base[q] = k[0]; base[q + 1] = k[1]; base[q + 2] = k[2]; base[q + 3] = 255; mask[q] = b8(z > 42 ? 0 : .5 + (1.12 - pathD(x, z)) * .22); mask[q + 1] = b8(.5 + Math.max((z - 40.2) * .16, (-.28 - h) * 1.1)); mask[q + 2] = b8(.5 + Math.max(ridge(x, z) - .22, Math.abs(x) > 56 || z < -58 ? (h - 1.6) * .25 : -1) * .8); let mu = -1; for (const [a, b, r] of PITS) mu = Math.max(mu, r - Math.hypot(x - a, z - b)); mask[q + 3] = b8(.5 + mu * .25); }
+    const half = !(i & 1) && !(j & 1), q = ((j >> 1) * F + (i >> 1)) * 4; if (half) { base[q] = k[0]; base[q + 1] = k[1]; base[q + 2] = k[2]; base[q + 3] = 255; mask[q] = b8(z > 42 ? 0 : .5 + (1.12 - pathD(x, z)) * .22); mask[q + 1] = b8(.5 + Math.max(z > 51 ? (hofD(x, z) - .74) * 1.4 : (z - 40.2) * .16, (-.28 - h) * 1.1)); mask[q + 2] = b8(.5 + Math.max(ridge(x, z) - .22, Math.abs(x) > 56 || z < -58 ? (h - 1.6) * .25 : -1) * .8); let mu = -1; for (const [a, b, r] of PITS) mu = Math.max(mu, r - Math.hypot(x - a, z - b)); mask[q + 3] = b8(.5 + mu * .25); }
     k = mix(k, C.sa, Math.max(sm(39, 41.5, z + n * 2), 1 - sm(-.34, -.22, h + n * .05)));
     const pd = pathD(x, z) + n * .35; k = mix(k, C.pa, (1 - sm(.95, 1.25, pd)) * (z > 41 ? 0 : 1));
     const pl = Math.hypot(x - PLAZA[0], z - PLAZA[1]); if (pl < 7) k = mix(k, Math.sin(pl * 4.5) > -.6 && Math.sin(Math.atan2(z - PLAZA[1], x - PLAZA[0]) * Math.max(6, Math.floor(pl * 1.4) * 5)) > -.9 ? C.st : C.pa, 1 - sm(5.8, 6.2, pl + n * .3));
@@ -184,7 +186,7 @@ export function inselBoden() { const [gm, ht] = ground(true); return [gm, water(
 const leaves = (cx, cy, cz, rx, ry, rz, n, cols, s = .34) => [...Array(n)].map((_, i) => { const y = 1 - 1.75 * (i + .5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996, nx = Math.cos(a) * q, nz = Math.sin(a) * q, e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, y, nz).normalize()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.55, i * 1.7, 0, 'YXZ')))); return ['l', cols[i % cols.length], [cx + nx * rx, cy + y * ry, cz + nz * rz], [s, s, s], [e.x, e.y, e.z], 7]; });
 const roots = c => [0, 1, 2, 3, 4].map(i => ['s', c, [Math.cos(i * 1.257) * .27, .08, Math.sin(i * 1.257) * .27], [.2, .13, .11], [0, -i * 1.257, -.35]]);
 const LG = ['#66c25e', '#7ad068', '#92e07c', '#5ab85a'], NG = ['#3fa673', '#50b983', '#68c994'], MG = ['#8f9a4a', '#a3ad58', '#b3bb68'];
-const TREE = {
+export const TREE = {
   laub: [['y', '#9a6540', [0, .8, 0], [.27, 1.7, .27]], ...roots('#9a6540'), ['y', '#9a6540', [.4, 1.5, .12], [.1, .7, .1], [.2, 0, -.9]], ['S', '#5cb85a', [0, 2.4, 0], [1.22, 1.08, 1.18]], ['S', '#6cc862', [-.74, 2.08, .32], [.78, .7, .74]], ['S', '#55ae58', [.8, 2.12, .1], [.76, .7, .76]], ['S', '#6cc862', [.36, 2.02, .72], [.68, .62, .6]], ['s', '#55ae58', [-.25, 2.1, -.75], [.74, .66, .6]], ['S', '#8ade74', [.06, 3.02, .1], [.84, .64, .8]],
     ...leaves(0, 2.35, 0, 1.24, 1.06, 1.19, 34, LG), ...leaves(-.78, 2.02, .32, .76, .66, .72, 20, LG), ...leaves(.82, 2.08, .1, .74, .68, .74, 20, LG), ...leaves(.38, 1.98, .72, .66, .59, .59, 14, LG), ...leaves(.1, 2.98, .12, .84, .62, .79, 22, ['#86da74', '#98e384', '#74d466'])],
   tanne: [['y', '#8a5a3a', [0, .4, 0], [.24, .8, .24]], ...roots('#8a5a3a'), ['f', '#2f8f62', [0, 1.2, 0], [1.28, 1.3, 1.28]], ['f', '#38a06d', [0, 1.85, 0], [1.08, 1.2, 1.08], [0, .4, 0]], ['f', '#38a06d', [0, 2.48, 0], [.86, 1.1, .86], [0, .9, 0]], ['f', '#45b27a', [0, 3.08, 0], [.62, 1, .62], [0, 1.4, 0]],

@@ -11,7 +11,7 @@ export const MORE_ITEMS = {
   salat: { n: 'Blütensalat', p: 105, k: 'essen', m: [['h', '#fff8e6', [0, .28, 0], [.32, .24, .32], [3.14, 0, 0]], ['s', '#74d466', [0, .3, 0], [.27, .1, .26]], ['s', '#f0483c', [.1, .38, .08], [.08, .07, .08]], ['s', '#fff', [-.09, .39, .06], [.07, .03, .07]]] },
   kuchen: { n: 'Blaubeerkuchen', p: 190, k: 'essen', m: [['c', '#e8b878', [0, .14, 0], [.32, .24, .32]], ['c', '#fff1f6', [0, .27, 0], [.33, .06, .33]], ...[0, 1, 2, 3, 4, 5].map(i => ['s', '#4c6ee0', [Math.cos(i * 1.047) * .2, .33, Math.sin(i * 1.047) * .2], [.06, .06, .06]]), ['s', '#ff5a4d', [0, .35, 0], [.07, .07, .07]]] },
 };
-const COOK = [['saft', { apfel: 3 }], ['spiess', { sardine: 1, holz: 1 }], ['suppe', { pilz: 2, karotte: 1 }], ['salat', { tomate: 1, gaense: 2 }], ['kuchen', { beere: 5, apfel: 2 }]];
+export const COOK = [['saft', { apfel: 3 }], ['spiess', { sardine: 1, holz: 1 }], ['suppe', { pilz: 2, karotte: 1 }], ['salat', { tomate: 1, gaense: 2 }], ['kuchen', { beere: 5, apfel: 2 }]];
 export const MORE_EGGS = {
   klang: ['Das Lied der Steine', 'Fünf bunte Steine im Wald klingen. Auf die Reihenfolge kommt es an.'],
   fuchs: ['Handel mit dem Fuchs', 'Im Wald tauscht jemand mit buschigem Schwanz. Stammkunden mag er.'],

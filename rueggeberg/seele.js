@@ -44,7 +44,7 @@ export const MERKT = {
     hut: x => `${x}! Dreh dich mal. Noch mal. Nein, ich brauch keinen Grund, ich find’s nur schön.`,
     holz: x => `Man hört dich hacken bis hierher. ${x} Bäume! Die Möwen haben sich beschwert. Ich hab gesagt: Das ist Fortschritt.`,
     eifer: x => `Du hast ${x} was geschenkt. Schön. Wirklich schön. Ich hab nur gefragt, weil mein Regal gerade so leer aussieht.`,
-    reich: x => 'Man munkelt, du hast richtig was gespart. Ich sag nur: Ich habe Möbel. Und einen sehr freundlichen Blick.',
+    reich: x => 'Man munkelt, du hast richtig was gespart. Ich sag nur: Ich habe Rezepte. Und einen sehr freundlichen Blick.',
     insel: x => 'Du riechst nach Palmen! Erzähl! War es schön? War es schöner als hier? Antworte vorsichtig.',
     oma: x => 'Ich wache morgens auf und denke: Wilma ist da. Und dann höre ich sie pfeifen, und es STIMMT. Danke, {n}.',
   },
