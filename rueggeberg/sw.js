@@ -1,5 +1,5 @@
 // Bei jedem Update die Nummer hochzählen.
-const C = 'rueggeberg-v3', D = ['./', 'index.html', 'game.js', 'world.js', 'data.js', 'details.js', 'three.module.min.js', 'schrift/baloo-600.woff2', 'schrift/baloo-800.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const C = 'rueggeberg-v1.40', D = ['./', 'index.html', 'game.js', 'world.js', 'data.js', 'places.js', 'details.js', 'three.module.min.js', 'schrift/baloo-600.woff2', 'schrift/baloo-800.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(D.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('rueggeberg-') && x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)).catch(() => { }); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))); });
