@@ -15,12 +15,14 @@ const HI = (u, v) => { const d = Math.hypot(u, v), R0 = irad(u, v); let h = .42 
 const ridges = [[-18, 7], [-40, 0]], ridgeZ = (i, x) => ridges[i][0] + 1.8 * Math.sin((x - ridges[i][1]) * .13);
 export const ridge = () => 0;
 // Kleine Insel: Abstand zur Küste in Metern (negativ = Land)
-export const kueste = (x, z) => { const a = Math.atan2(z, x); return (Math.hypot(x / 13.4, z / 17.6) / (1 + .035 * Math.sin(a * 3 + .6) + .025 * Math.sin(a * 5 + 2)) - 1) * 16; };
+export const land = (x, z) => { const a = Math.atan2(z, x); return (Math.hypot(x / 13.4, z / 17.6) / (1 + .035 * Math.sin(a * 3 + .6) + .025 * Math.sin(a * 5 + 2)) - 1) * 16; };
+// Kleines Nebeninselchen im Süden: der Sammelgarten
+export const HOF = [.6, 24], hofD = (x, z) => (Math.hypot((x - HOF[0]) / 7.2, (z - HOF[1]) / 5.5) / (1 + .03 * Math.sin(Math.atan2(z - HOF[1], x - HOF[0]) * 4)) - 1) * 6, kueste = (x, z) => Math.min(land(x, z), hofD(x, z));
 export const teich = (x, z) => Math.hypot((x - TEICH[0]) / 3.7, (z - TEICH[1]) / 2.7);
 export const H = (x, z) => { const d = kueste(x, z); let h = .1 + Math.sin(x * .3) * Math.sin(z * .26) * .05; h = lerp(h, -.36, sm(-3.4, -1.7, d)); h = lerp(h, -3.2, sm(-.9, 5, d)); return lerp(h, -1.7, 1 - sm(.62, 1.06, teich(x, z))); };
 export const zone = (x, z) => x > 120 ? z > 20 ? 'Palmenstrand' : z < -10 ? 'Vulkan' : x < IX - 9 ? 'Lagune' : 'Dschungel' : x > riverX(z) ? 'Moor' : z < -40 ? 'Turm' : z < -18 ? 'Wald' : z > 41 ? 'Strand' : 'Dorf';
 export const waterKind = (x, z) => x > 120 ? Math.hypot((x - IT.lagune[0]) / 13, (z - 4) / 10) < 1.1 ? 'Lagune' : 'Südsee' : z > 45 ? 'Meer' : x < -20 ? 'See' : 'Fluss';
-const paths = [[HOME[0], HOME[1] + 3, 0, 1], [0, 1.2, LADEN[0], LADEN[1] + 3.2], [0, 1.2, BRUNO[0], BRUNO[1] + 3.2], [0, 3, GARTEN[0] + 3, GARTEN[1]], [0, 3, .6, 15.4], [.5, 8.4, 3.4, 8.4]];
+const paths = [[HOME[0], HOME[1] + 3, 0, 1], [0, 1.2, LADEN[0], LADEN[1] + 3.2], [0, 1.2, BRUNO[0], BRUNO[1] + 3.2], [0, 3, GARTEN[0] + 3, GARTEN[1]], [0, 3, .6, 15.2], [.6, 20.4, .6, 23.6], [-3.4, 24, 4.6, 24], [.5, 8.4, 3.4, 8.4]];
 const pathI = [[6, 42, 6, 20], [6, 20, 4, 5], [4, 5, 4, -10], [4, -10, 3, -20], [4, 5, 16, 3], [16, 3, 29, 2], [4, 5, -12, 6], [6, 32, 24, 34], [12, 6, 13, 11]].map(p => [p[0] + IX, p[1], p[2] + IX, p[3]]);
 export const pathD = (x, z) => { let m = 99; for (const [a, b, c, d] of x > 120 ? pathI : paths) { const t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - t * (c - a), z - b - t * (d - b))); } return m; };
 export const PITS = [];

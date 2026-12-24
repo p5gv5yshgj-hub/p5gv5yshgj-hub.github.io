@@ -24,6 +24,7 @@ export const SIEHT = {
     brunnen: ['', 'Der Brunnen plätschert wieder! Hörst du das? Das ist das Geräusch, bei dem ich groß geworden bin.', 'Blumen am Brunnen! Ich hab ihnen Namen gegeben. Die hinterste heißt auch Ottilie.'],
     garten: ['', 'Da wächst ja was! Und zwar das, was es soll! Bei mir wird immer alles Petersilie.', 'Im Garten sitzt jetzt den ganzen Tag eine Hummel. Ich glaube, sie wohnt da. Ich frag sie morgen nach Miete.'],
     steg: ['', 'Ein Steg! Weißt du, was das für einen Otter bedeutet? Alles. Das bedeutet alles.', 'Eine Laterne am Steg! Ich hab gestern Abend mit den Füßen im Wasser gesessen und nichts gedacht. Herrlich.'],
+    hof: ['', 'Wilmas Sammelgarten! Da drüben haben wir uns früher vor der Arbeit versteckt. Vor allem ich.', 'Ich hab einem Baum beim Wachsen zugeguckt. Dann hab ich geblinzelt, und er war fertig. So eine Frechheit!', 'Die Kiste sammelt von ALLEIN? Und was machst du jetzt den ganzen Tag? … Mich besuchen. Gute Antwort.'],
   },
   bruno: {
     haus: ['', 'Dein Dach ist dicht. Hab mich druntergestellt. Eine Stunde.', 'Gutes Haus geworden. Steht. Bleibt stehen. Mehr kann ein Haus nicht.', 'Oben ist jetzt noch ein Unten. Hm. War meine beste Arbeit. Sag’s keinem.'],
@@ -32,6 +33,7 @@ export const SIEHT = {
     brunnen: ['', 'Der Brunnen läuft. Hab das Rohr von meinem Großvater gefunden. Passte noch.', 'Blumen am Brunnen. Hm. Hätte ich nicht gemacht. Ist aber schön.'],
     garten: ['', 'Der Zaun ist gerade. Hab nachgemessen. Dein Verdienst.', 'Setz mich abends manchmal in den Garten. Da sagt keiner was. Die Tomaten schon gar nicht.'],
     steg: ['', 'Steg trägt. Bin gesprungen. Zweimal. Hat keiner gesehen.', 'Hab am Steg geangelt. Nichts gefangen. War trotzdem ein guter Tag.'],
+    hof: ['', 'Die Brücke hält. Hab extra dicke Bohlen genommen. Falls du mal viel trägst.', 'Bäume, die nachwachsen. Hm. Hab einem Danke gesagt. War komisch. Mach ich wieder.', 'Die Helferkiste. Hab drei Nächte dran gebaut. Sie macht jetzt meine Arbeit. … Ich hab heute frei. Weiß nicht, wie das geht.'],
   },
 };
 // Kleine Bitten: [was, wie viele, Frage, Dank]
