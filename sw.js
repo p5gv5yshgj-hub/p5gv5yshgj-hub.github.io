@@ -1,4 +1,4 @@
-const C='kick-manager-v205';
+const C='kick-manager-v206';
 const B='kick-manager-bilder-1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','three.min.js','fonts/bc6.woff2','fonts/bc8.woff2','fonts/bc8i.woff2','fonts/b4.woff2','fonts/b6.woff2','bilder/div.webp','bilder/home.webp','bilder/kd.webp','bilder/mg.webp','bilder/pk.webp','bilder/rs.webp','bilder/tu.webp','bilder/wr.webp'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==B).map(x=>caches.delete(x)))));self.clients.claim()});

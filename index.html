@@ -1733,7 +1733,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 205</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 206</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -7299,8 +7299,8 @@ utLlView=(f=>function(){const h=f(),L=utLl(),b='<button class="big" data-a="utll
 const utLlF=(A,B)=>utLineFac(utOppLines(A),utOppLines(B));
 intro=(f=>function(cb){const r=f(cb);try{if(S.mode==='utm'&&M&&!M.quick&&!(UTS&&UTS.ut.szm)){const e=document.querySelector('#intro .isub'),F=UTPF[utProf(S.teams[M.oi])];if(e){e.style.textAlign='center';e.innerHTML+=`<b style="display:block;margin:6px 0 26px">${F.ic} Gegner: ${F.n}</b>`}}}catch(e){}return r})(intro);
 
-/* ===== Silvester-Special „Feuerwerk-Stars“ (29.12.2026–17.01.2027), startet automatisch ===== */
-const UTVK=70002,UTVKP=70003,UTVST=new Date(2026,11,29),UTVEN=new Date(2027,0,18);
+/* ===== Silvester-Special „Feuerwerk-Stars“ (24.12.2026–17.01.2027), startet automatisch ===== */
+const UTVK=70002,UTVKP=70003,UTVST=new Date(2026,11,24),UTVEN=new Date(2027,0,18);
 const utSvOn=()=>{const d=utNow();return d>=UTVST&&d<UTVEN},utSvPast=()=>utNow()>=UTVST;
 UTSER.silv=['Feuerwerk-Stars','2027'];
 utSpType=(f=>function(k){return k===UTVK||k===UTVKP?'silv':f(k)})(utSpType);
@@ -7325,13 +7325,13 @@ const utSvDays=()=>Math.max(0,Math.ceil((UTVEN-utNow())/864e5));
 function utSvCard(){if(!utSvOn())return '';const P=utSv(),t=Math.min(UTVPN,Math.floor(P.t/UTVPT)),X=utSvSet(),all=[...X.pk,...X.ps];
   return `<div class="card utsvc" data-a="tab" data-v="utsilv"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">🎆 Feuerwerk-Stars</h2><small class="lbl">Pass Stufe ${t}/${UTVPN} · ${all.filter(id=>S.ut.own[id]).length}/${all.length} Karten · noch ${utSvDays()} Tag${utSvDays()===1?'':'e'}</small></div><button class="chip on" data-a="tab" data-v="utsilv">Öffnen</button></div><div class="bar" style="margin-top:10px"><i style="width:${t/UTVPN*100}%;background:#ffd76a"></i></div></div>`}
 function utSvView(){const u=S.ut,P=utSv(),tier=Math.min(UTVPN,Math.floor(P.t/UTVPT)),X=utSvSet(),on=utSvOn();
-  if(!utSvPast())return `<button class="quick" data-a="tab" data-v="utnews">← Zurück</button><div class="card"><h2>🎆 Startet am 29.12.</h2></div>`;
+  if(!utSvPast())return `<button class="quick" data-a="tab" data-v="utnews">← Zurück</button><div class="card"><h2>🎆 Startet am 24.12.</h2></div>`;
   const rows=Array.from({length:UTVPN},(_,i)=>i+1).map(t=>{const r=utSvRw(t),ok=P.g[t];return `<div class="utmpr ${ok?'ok':t===tier+1?'cur':''} ${r.card?'utmpx':''}"><span class="utmpr-n">${t}</span>${r.card?`<div class="utmpr-c">${utCard(utP(r.card),'s',{a:'utdet'})}</div>`:''}<span style="flex:1">${utXmTx(r).replace('🎄','🎆')}</span><span class="utmpr-s">${ok?'✓':t===tier+1?`${P.t%UTVPT}/${UTVPT}`:''}</span></div>`}).join('');
   const grid=(n,ids)=>`<div class="card"><h2>${n} · ${ids.filter(id=>u.own[id]).length}/${ids.length}</h2><div class="utgrid3">${ids.map(utP).sort((a,b)=>b.r-a.r).map(p=>`<div class="utpk-w ${u.own[p.id]?'':'utmiss'}">${utCard(p,'s',{a:'utdet'})}</div>`).join('')}</div></div>`;
   return `<button class="quick" data-a="tab" data-v="utnews">← Zurück</button><div class="card utsvc"><h2>🎆 Feuerwerk-Stars</h2><p class="lbl" style="margin:0">${on?`Noch <b>${utSvDays()} Tag${utSvDays()===1?'':'e'}</b> (bis einschließlich 17.01.). Feuerwerk-Stars stecken in allen Packs, in Elite-, Champions-, Weltklasse- und Jackpot-Packs deutlich öfter, im Feuerwerk-Pack (Store, 400.000 🪙) immer 3.`:'Das Silvester-Special ist vorbei – deine Karten bleiben im Album und Sammelbuch.'}</p></div>
    <div class="card"><h2>Silvesterpass · Stufe ${tier}/${UTVPN}</h2><p class="lbl" style="margin:0 0 8px">🎇 ${P.t} · 1 🎇 pro Pack, 3 🎇 pro Feuerwerk-Pack · ${UTVPT} 🎇 pro Stufe. Die 3 Pass-Karten gibt es nur hier.</p><div class="bar" style="margin-bottom:10px"><i style="width:${tier/UTVPN*100}%;background:#ffd76a"></i></div>${rows}</div>${grid('Pack-Karten',X.pk)}${grid('Pass-Karten',X.ps)}`}
 utAdvCard=(f=>function(){return utSvCard()+f.apply(this,arguments)})(utAdvCard);
-utBkPages=(f=>function(){const P=f.apply(this,arguments);if(!utSvPast())return P;const X=utSvSet(),ts=Date.UTC(2026,11,29),d='29.12.2026 – 17.01.2027';P.push({key:'sv27',t:'Feuerwerk-Stars',d,ts,ids:X.pk,rw:{c:300000,st:40,pk:['jp']}},{key:'sv27p',t:'Feuerwerk-Stars · Pass-Karten',d,ts:ts+1,ids:X.ps,rw:{c:200000,st:25,pk:['wk']}});P.sort((a,b)=>(a.ts||9e15)-(b.ts||9e15));return P})(utBkPages);
+utBkPages=(f=>function(){const P=f.apply(this,arguments);if(!utSvPast())return P;const X=utSvSet(),ts=Date.UTC(2026,11,24),d='24.12.2026 – 17.01.2027';P.push({key:'sv27',t:'Feuerwerk-Stars',d,ts,ids:X.pk,rw:{c:300000,st:40,pk:['jp']}},{key:'sv27p',t:'Feuerwerk-Stars · Pass-Karten',d,ts:ts+1,ids:X.ps,rw:{c:200000,st:25,pk:['wk']}});P.sort((a,b)=>(a.ts||9e15)-(b.ts||9e15));return P})(utBkPages);
 
 /* ===== Spielbild im TV-Look: vorgerendertes Stadion (Dach, Ränge, Publikum, Rasen) ===== */
 const GXC={},GXW=1600,GXS=4;
