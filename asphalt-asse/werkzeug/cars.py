@@ -3,6 +3,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 bpy.ops.preferences.addon_enable(module='cycles')
+LOD=1.0; LD=1.0
 def lerp(a,b,t): return a+(b-a)*t
 def sst(a,b,x):
     t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
@@ -77,7 +78,7 @@ class Car:
         s.line=mat('line',(.003,.003,.003),0,.7); s.disc=mat('disc',(.4,.4,.4),1,.35); s.cal=mat('cal',p.get('calc',(.6,.03,.02)),0,.3,1)
         s.lens=mat('lens',(.16,.17,.19),.6,.08,1); s.stripe=mat('stripe',p.get('strc',(.85,.85,.85)),.1,.3,1,holes=holes); s.white=mat('white',(.75,.75,.73),0,.5)
         # ---- Unterkörper
-        n=150; k=61
+        n=int(150*LOD); k=2*int(30*LOD)+1
         t=np.linspace(0,1,n); t=t-0.09*np.sin(2*np.pi*t)/ (2*np.pi)*3*.55   # Enden dichter
         t=np.clip(t,0,1); X=hl-L*t
         top=pchip([a for a,_ in p['top']],[b for _,b in p['top']],t)
@@ -199,12 +200,12 @@ class Car:
         o.data.materials.append(m); s.obs.append(o); 
         o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); return o
     def cyl(s,c,r,d,m,cap=True,seg=64):
-        bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=d,location=c,rotation=(math.pi/2,0,0),vertices=seg); o=bpy.context.object
+        seg=max(8,int(seg*LD)); bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=d,location=c,rotation=(math.pi/2,0,0),vertices=seg); o=bpy.context.object
         o.data.materials.append(m); s.obs.append(o); b=o.modifiers.new('b','BEVEL'); b.width=min(.008,d*.3); b.segments=2; b.limit_method='ANGLE'
         for f in o.data.polygons: f.use_smooth=len(f.vertices)==4
         return o
     def tube(s,pts,r,m,cyc=False):
-        cu=bpy.data.curves.new('t','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=2; sp=cu.splines.new('POLY'); sp.points.add(len(pts)-1)
+        cu=bpy.data.curves.new('t','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=2 if LD==1 else 0; sp=cu.splines.new('POLY'); sp.points.add(len(pts)-1)
         for q,v in zip(sp.points,pts): q.co=(*v,1)
         sp.use_cyclic_u=cyc; cu.materials.append(m); o=bpy.data.objects.new('t',cu); bpy.context.collection.objects.link(o); s.obs.append(o); return o
     def arch(s,ax,zc,R,sd,clad):
@@ -220,7 +221,7 @@ class Car:
         h=t.ray_cast(Vector(o),Vector(d)); 
         return (h[0],h[1]) if h[0] is not None else (None,None)
     def decal(s,view,quad,m,off=.004,rnd=.25,n=14,cab=False,rim=None):
-        q=np.array(quad,float); V=[];ok=[]
+        n=max(4,int(n*LD)); q=np.array(quad,float); V=[];ok=[]
         for i in range(n+1):
             for j in range(n+1):
                 a=i/n*2-1;b=j/n*2-1
@@ -264,7 +265,7 @@ class Car:
             for sd in (1,-1):
                 y=sd*(edge-w/2-.012)
                 prof=[(rr,-.5),(rr+.012,-.5),(r-.045,-.52),(r-.012,-.45),(r,-.33),(r,.33),(r-.012,.45),(r-.045,.52),(rr+.012,.5),(rr,.5),(rr-.02,.46),(rr-.035,.2),(rr-.05,-.5)]
-                N=72; V=[];F=[]
+                N=max(20,int(72*LD)); V=[];F=[]
                 for i in range(N):
                     a=2*math.pi*i/N
                     for q,yy in prof: V.append((ax+q*math.cos(a),y+sd*yy*w,r+q*math.sin(a)))
@@ -297,7 +298,7 @@ class Car:
                         a=i/ns*2*math.pi+.31
                         for dd in ((-dbl,dbl) if dbl else (0,)): spoke(a+dd,wd*r/.33,.035)
                 s.cyl((ax,yo-sd*.015,r),rr*.17,.035,s.rim,seg=32); s.cyl((ax,yo+sd*.004,r),rr*.09,.012,s.gloss,seg=24)
-                o=s.tube([(ax+rr*.985*math.cos(a),y+sd*w*.49,r+rr*.985*math.sin(a)) for a in np.linspace(0,2*math.pi,72)[:-1]],.008,s.rim,True)
+                o=s.tube([(ax+rr*.985*math.cos(a),y+sd*w*.49,r+rr*.985*math.sin(a)) for a in np.linspace(0,2*math.pi,max(20,int(72*LD)))[:-1]],.008,s.rim,True)
     def inside(s,xs,belt,roof):
         p=s.p; hw=s.hw; a,b=xs[0]-.12,xs[-1]+.12; n=30; V=[];F=[]
         for i in range(n+1):
@@ -316,7 +317,7 @@ class Car:
         x=hl-p['L']*rows[0]+.50; o=s.tube([(x+.05*math.cos(t),hw*.40+.17*math.sin(t),belt+.06+.165*math.cos(t)) for t in np.linspace(0,2*math.pi,40)[:-1]],.014,s.trim,True)
         s.box((x+.17,0,belt+.0),(.20,hw*1.12,.09),s.trim,.04)
     def text(s,view,txt,a,b,size,m,cab=False,off=.010,w=1):
-        fc=bpy.data.curves.new('tx','FONT'); fc.body=txt; fc.size=size; fc.align_x='CENTER'; fc.align_y='CENTER'; fc.resolution_u=5; fc.offset=size*.018*w; o=bpy.data.objects.new('tx',fc); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
+        fc=bpy.data.curves.new('tx','FONT'); fc.body=txt; fc.size=size; fc.align_x='CENTER'; fc.align_y='CENTER'; fc.resolution_u=5 if LD==1 else 2; fc.offset=size*.018*w; o=bpy.data.objects.new('tx',fc); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
         me=bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o); import bmesh; bm=bmesh.new(); bm.from_mesh(me)
         for _ in range(3): 
             le=[e for e in bm.edges if e.calc_length()>size*.22]
@@ -332,7 +333,7 @@ class Car:
                 n0={'l':Vector((0,1,0)),'t':Vector((0,0,1)),'f':Vector((1,0,0))}[vv]; v.co=h+n0*off
         me2=bpy.data.meshes.new('txt'); bm.to_mesh(me2); bm.free(); me2.materials.append(m); ob=bpy.data.objects.new('txt',me2); bpy.context.collection.objects.link(ob); s.obs.append(ob)
     def disc3(s,view,a,b,rad,m,off=.006,cab=False):
-        x=s.p['L']/2-s.p['L']*a if view in 'lt' else a; V=[];F=[];N=40;K=5
+        x=s.p['L']/2-s.p['L']*a if view in 'lt' else a; V=[];F=[];N=max(14,int(40*LD));K=5
         n0={'l':Vector((0,1,0)),'t':Vector((0,0,1)),'f':Vector((1,0,0))}[view]
         for k in range(K+1):
             for q in range(N):

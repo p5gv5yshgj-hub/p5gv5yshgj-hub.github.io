@@ -33,13 +33,16 @@ export const laenge = s => pfad(s).L * s.m;
 export const hoehe = s => { let h = 0; for (const [a, b, g] of s.st) if (g > 0) h += (b - a) * g * laenge(s); return Math.round(h); };
 export const schotterAnteil = s => s.sch.reduce((a, [x, y]) => a + y - x, 0);
 export function werte(auto, stufe = 1) { const o = {}; for (const k of KEYS) o[k] = Math.min(99, auto.w[k] + stufe - 1); return o; }
+// Spezialfähigkeit wächst alle zwei Level um 1. Autos ohne eigene bekommen auf Level 4 eine passend zum Antrieb
+const GRUND = { Front: ['Eckenbeißer', '+3 Handling in engen Ecken', 'handling', 3, 'ecke'], Heck: ['Kurvengefühl', '+3 Handling bei trockener Straße', 'handling', 3, 'trocken'], Allrad: ['Regentänzer', '+3 Handling bei Regen', 'handling', 3, 'regen'] };
+export function spezial(auto, level = 1) { const sp = auto.sp || (level >= 4 && GRUND[auto.antrieb]); if (!sp) return null; const w = sp[3] + Math.floor((level - (auto.sp ? 1 : 4)) / 2); return [sp[0], sp[1].replace(/\+\d+/, '+' + w), sp[2], w, sp[4]]; }
 export const gesamt = (auto, stufe = 1) => { const w = werte(auto, stufe); return Math.round(KEYS.reduce((a, k) => a + w[k], 0) / KEYS.length); };
 // Wie gut passen Antrieb und Reifen? +1 gut, −1 schlecht, 0 egal
 export const passt = (auto, s, nass) => { const g = s.sch.length > 0, b = s.typ === 'berg'; return { antrieb: auto.antrieb === 'Allrad' ? (nass || g || b ? 1 : 0) : auto.antrieb === 'Heck' ? (nass || g ? -1 : 1) : 0, reifen: auto.reifen === 'Semi-Slick' ? (nass || g ? -1 : 1) : auto.reifen === 'Gelände' ? (g ? 1 : -1) : 0 }; };
 export const ART = { gerade: 'Geraden', schnell: 'Schnelle Kurven', eng: 'Enge Ecken', berg: 'Steigung' };
 
 export function fahre(auto, stufe, s, nass) {
-  const P = pfad(s), N = P.length, T = N * s.r, ds = P.L * s.m / N, W = werte(auto, stufe), sp = auto.sp, allrad = auto.antrieb === 'Allrad', heck = auto.antrieb === 'Heck';
+  const P = pfad(s), N = P.length, T = N * s.r, ds = P.L * s.m / N, W = werte(auto, stufe), sp = spezial(auto, stufe), allrad = auto.antrieb === 'Allrad', heck = auto.antrieb === 'Heck';
   const vm = new Float64Array(T), gb = new Float64Array(T), ga = new Float64Array(T), vt = new Float64Array(T), br = new Float64Array(T), art = new Array(T);
   const slick = auto.reifen === 'Semi-Slick', gel = auto.reifen === 'Gelände';
   for (let i = 0; i < T; i++) {
@@ -47,6 +50,7 @@ export function fahre(auto, stufe, s, nass) {
     // 60 → 20, 99 → 100
     const w = k => { let x = W[k]; if (sp && sp[2] === k) { const c = sp[4]; if (c === 'ecke' && R < 60 || c === 'berg' && st > .02 || c === 'trocken' && !nass && !g || c === 'erste' && !lap || c === 'letzte' && lap === s.r - 1 || c === 'schotter' && g || c === 'spaet' && i > T / 2 || c === 'regen' && nass) x += sp[3]; } return 20 + (x - 60) * 2.05; };
     let grip = 1; if (nass) grip *= 1 - nass * (allrad ? .13 : heck ? .26 : .18) - (slick ? .09 * nass : 0); else if (slick && !g) grip *= 1.03;
+    if (nass && !allrad && R < 90) grip *= 1 - nass * (heck ? .11 : .05); // ohne Allrad rutscht das Auto in engen, nassen Ecken
     if (g) grip *= .66 + (allrad ? .07 : heck ? -.05 : 0) + (gel ? .09 : slick ? -.07 : 0); else if (gel) grip *= .97;
     const zug = nass || g ? (allrad ? 1 : heck ? .78 : .86) : st > .02 ? (allrad ? 1.1 : 1) : heck ? 1.03 : allrad ? 1 : .96;
     const ay = (7.2 + .052 * w('handling')) * grip * (1 + Math.max(0, R - 150) / 110), vtop = (27 + .60 * w('tempo')) * (allrad ? .985 : 1) * (g ? gel ? .90 : .78 : 1);

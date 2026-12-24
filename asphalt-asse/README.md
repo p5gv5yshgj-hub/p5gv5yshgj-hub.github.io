@@ -1,11 +1,12 @@
 # Asphalt-Asse
 
-Auto-Kartenspiel: 5 Autos ins Deck, Strecke von oben lesen, pro Rennen eine Karte setzen. Link: https://p5gv5yshgj-hub.github.io/asphalt-asse/
+Auto-Kartenspiel: 5 Autos ins Deck, Strecke lesen, pro Rennen eine Karte setzen. Link: https://p5gv5yshgj-hub.github.io/asphalt-asse/
 
 - `daten.js`: Autos (Tempo, Beschleunigung, Handling 60–99, Antrieb, Reifen, Spezial), Strecken, Wetter
 - `rennen.js`: Rennberechnung ohne Zufall
-- `ansicht.js`: Rennansicht von oben
-- `karriere.js`: Cups, Geschichte, Packs
+- `ansicht.js`: Rennansicht in 3D (three.js, schräge Kamera, Fahrdynamik)
+- `modelle/`: Automodelle und Streckendeko, gzip-gepackt (`ex_car.py`, `boden.py`)
+- `karriere.js`: Cups, Geschichte, Münzen, Packs, Händler, Sammlungen, Straßenrennen
 - `spiel.js`: Oberfläche und Spielstand (`localStorage`, Schlüssel `asphalt-asse`)
 - `werkzeug/`: Blender-Skripte für Autos und Luftbilder (`pip install bpy numpy pillow`)
 
