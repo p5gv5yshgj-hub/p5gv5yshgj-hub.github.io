@@ -11,7 +11,7 @@ export const INTRO = [
 const c = (id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach) => ({ id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach });
 export const CUPS = [
   c('hof', 'Hinterhof-Cup', 'Lieferfahrer Ole', ['kasten', 'elk', 'kolibri', 'strada', 'mistral'], 1, .25, [['gewerbe', 'trocken'], ['zubringer', 'trocken'], ['steinbruch', 'trocken'], ['altstadt', 'trocken'], ['flugplatz', 'trocken']], 500, 'serie',
-    [['Ilse', 'Fünf Rennen, fünf Autos, jedes fährt genau einmal. Lange Geraden brauchen Tempo, Kurven brauchen Handling, Berge brauchen Beschleunigung.'], ['Ilse', 'Der Strada läuft auf der Geraden. In der Altstadt würd ich ihn nicht mal parken.']],
+    [['Ilse', 'Fünf Rennen, fünf Autos, jedes fährt genau einmal. Lange Geraden brauchen Tempo, Kurven brauchen Handling. Am Berg und aus engen Ecken raus zählt Beschleunigung.'], ['Ilse', 'Der Strada läuft auf der Geraden. In der Altstadt würd ich ihn nicht mal parken.']],
     [['Ole', 'Verloren gegen eine Pritsche. Das erzähl ich keinem.'], ['Ilse', 'Das Geld reicht für ein Kartenpack. Mach es auf, wir brauchen bessere Autos.']]),
   c('regen', 'Pfützenpokal', 'Fahrlehrerin Bärbel', ['kombi', 'mistral', 'limo', 'elk', 'pritsche'], 1, .45, [['waldring', 'regen'], ['gewerbe', 'niesel'], ['talsperre', 'regen'], ['altstadt', 'trocken'], ['weinberg', 'niesel']], 650, 'serie',
     [['Bärbel', 'Schulterblick, Spiegel, Vollgas. In genau der Reihenfolge.'], ['Ilse', 'Es regnet auf vier von fünf Strecken. Allrad und Frontantrieb sind da Gold wert, Heckschleudern lässt du stehen.']],

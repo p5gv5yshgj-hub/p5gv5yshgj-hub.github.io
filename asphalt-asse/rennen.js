@@ -49,9 +49,9 @@ export function fahre(auto, stufe, s, nass) {
     let grip = 1; if (nass) grip *= 1 - nass * (allrad ? .13 : heck ? .26 : .18) - (slick ? .09 * nass : 0); else if (slick && !g) grip *= 1.03;
     if (g) grip *= .66 + (allrad ? .07 : heck ? -.05 : 0) + (gel ? .09 : slick ? -.07 : 0); else if (gel) grip *= .97;
     const zug = nass || g ? (allrad ? 1 : heck ? .78 : .86) : st > .02 ? (allrad ? 1.1 : 1) : heck ? 1.03 : allrad ? 1 : .96;
-    const ay = (4.6 + .092 * w('handling')) * grip * (1 + Math.max(0, R - 150) / 110), vtop = (27 + .60 * w('tempo')) * (allrad ? .985 : 1) * (g ? gel ? .90 : .78 : 1);
-    vm[i] = Math.min(vtop, Math.sqrt(ay * R)); vt[i] = vtop; ga[i] = Math.min((1.7 + .085 * w('beschl')) * zug, 11.5 * grip); gb[i] = 9.81 * st * (st > 0 ? 2.1 : .6);
-    br[i] = (5 + .075 * w('handling')) * Math.min(1, grip * 1.04); art[i] = R < 75 ? 'eng' : R < 1000 ? 'schnell' : st > .02 ? 'berg' : 'gerade';
+    const ay = (7.2 + .052 * w('handling')) * grip * (1 + Math.max(0, R - 150) / 110), vtop = (27 + .60 * w('tempo')) * (allrad ? .985 : 1) * (g ? gel ? .90 : .78 : 1);
+    vm[i] = Math.min(vtop, Math.sqrt(ay * R)); vt[i] = vtop; ga[i] = Math.min((.6 + .052 * w('beschl')) * zug, 11.5 * grip); gb[i] = Math.min(ga[i] * .62, 9.81 * st * (st > 0 ? 1.25 : .6));
+    br[i] = (7.5 + .035 * w('handling')) * Math.min(1, grip * 1.04); art[i] = R < 75 ? 'eng' : R < 1000 ? 'schnell' : st > .02 ? 'berg' : 'gerade';
   }
   const v = Float64Array.from(vm); v[0] = 3;
   for (let i = T - 2; i > 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * br[i] * ds));

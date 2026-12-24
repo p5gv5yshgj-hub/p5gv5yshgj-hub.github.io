@@ -77,3 +77,5 @@ h1,h2,h3{font-family:BC;font-weight:800;line-height:1.02;letter-spacing:.005em}h
 .offen .karte .na{font-size:28px}.offen .drei b{font-size:38px}.offen .drei{font-size:16px}
 .toast{position:fixed;left:50%;bottom:calc(var(--unten) + 90px);transform:translateX(-50%);background:var(--tx);color:#111;border-radius:10px;padding:10px 16px;font-weight:600;z-index:40;animation:auf .2s;max-width:88%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wirk{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:9px 6px;align-items:center;font:600 17px BC;text-align:center}.wirk b{text-align:left;font-weight:800}.wirk .top{color:#160700;background:var(--ak);border-radius:6px;font-weight:800;padding:2px 0}
+.hilf{display:block;min-height:44px;margin:-6px 0 6px;text-decoration:underline;text-underline-offset:3px}
