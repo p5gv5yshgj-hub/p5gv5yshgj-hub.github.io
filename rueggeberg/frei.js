@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { FURN } from './data.js';
 import { H, HOME, PLAZA, BRUNO, FIPS, TOWER, mesh, halo, starGeo, toon } from './world.js';
-import { PLATZ, FAM } from './dorf.js';
+import { PLATZ, FAM, BAU } from './dorf.js';
 import { MUS } from './museum.js';
 import * as snd from './sound.js';
 const rnd = Math.random, pick = a => a[rnd() * a.length | 0], misch = a => { a = [...a]; for (let i = a.length; i--;) { const j = rnd() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; }, W1 = '#c98f5a', W2 = '#a86f42', [px, pz] = PLAZA;
@@ -27,7 +27,7 @@ export function frei(g) {
   const unkraut = [0, 1, 2, 3, 4, 5].map(i => ['k', i % 2 ? '#5f9a3a' : '#7cb84a', [Math.cos(i * 1.05) * .16, .32, Math.sin(i * 1.05) * .16], [.1, .66, .06], [Math.sin(i * 1.05) * .5, 0, -Math.cos(i * 1.05) * .5]]).concat([['s', '#ffd23f', [.05, .72, .05], [.13, .1, .13]], ['s', '#ffd23f', [-.2, .55, .1], [.1, .08, .1]]]);
   const ringM = () => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .11, 10, 30), toon({ vertexColors: false, color: 0xffd23f, emissive: 0xc98a00, emissiveIntensity: .6 })); m.material.userData.see = 0; m.add(halo(0xffe27a, 3.2, .5)); return m; };
   const frei = (x0, x1, z0, z1, d = 5, ab = 9) => { const L = []; return () => { for (let k = 0; k < 400; k++) { const q = g.spot(x0 + rnd() * (x1 - x0), z0 + rnd() * (z1 - z0), .9); if (Math.hypot(q[0] - P.x, q[1] - P.z) > ab && L.every(p => Math.hypot(p[0] - q[0], p[1] - q[1]) > d) && q[0] > -56 && q[0] < 27 && H(...q) < 1.6) { L.push(q); return q; } } return g.spot(px - 9, pz + 6, .9); }; };
-  const orte = () => { const s = S(), L = [['Omas Häuschen', HOME[0], HOME[1] + 3.6], ['Brunos Werkstatt', BRUNO[0], BRUNO[1] + 3.6], ['Fips’ Forscherhaus', FIPS[0], FIPS[1] + 3.4], ['Museum', MUS[0], MUS[1] + 3.8], ['Bäckerei', 23, 20], ['Fährhaus', -3, 29], ['Bootssteg', -28, 42], ['Strandbad', 6, 42]]; for (const i in s.dorf.b) { const b = s.dorf.b[i], p = PLATZ[i]; L.push([b.t === 'haus' ? FAM[b.f].n : { post: 'Postamt', gaertner: 'Gärtnerei', pavi: 'Musikpavillon', uhr: 'Rathaus' }[b.t], p[0], p[1] + 3.6]); } return L; };
+  const orte = () => { const s = S(), L = [['Omas Häuschen', HOME[0], HOME[1] + 3.6], ['Brunos Werkstatt', BRUNO[0], BRUNO[1] + 3.6], ['Fips’ Forscherhaus', FIPS[0], FIPS[1] + 3.4], ['Museum', MUS[0], MUS[1] + 3.8], ['Bäckerei', 23, 20], ['Fährhaus', -3, 29], ['Bootssteg', -28, 42], ['Strandbad', 6, 42]]; for (const i in s.dorf.b) { const b = s.dorf.b[i], p = PLATZ[i]; L.push([b.t === 'haus' ? FAM[b.f].n : BAU[b.t].l, p[0], p[1] + 3.6]); } return L; };
   const KURS = [['Dorfrunde', [[2, 17], [-5, 15.5], [-8, 6], [0, 4.5], [9, 5], [16, 6.5], [18, 14], [11, 17.5]]], ['Strandlauf', [[2, 40], [-7, 43], [-16, 44], [-25, 43], [-18, 41], [-6, 45.5], [7, 44], [18, 43]]], ['Seerunde', [[-24, 8], [-27, -2], [-33, -8], [-43, -9], [-51, -3], [-52, 9], [-44, 17], [-33, 16]]], ['Waldlauf', [[7, -21], [0, -26], [-10, -30], [-20, -26], [-30, -30], [-22, -34], [-8, -35], [3, -29]]]];
   const JOB = {
     eil: { n: 'Eilpost', t: () => 'Bring Pakete zu den richtigen Türen. Je flotter, desto mehr Lohn.', start: () => { const n = Math.min(5, 2 + (stufe('eil') / 2 | 0)); J.L = misch(orte()).filter(o => Math.hypot(o[1] - P.x, o[2] - P.z) > 6).slice(0, n); let l = 0, a = [P.x, P.z]; for (const o of J.L) { l += Math.hypot(o[1] - a[0], o[2] - a[1]); a = [o[1], o[2]]; } J.par = l / 4.1 + n * 1.5 + 4; J.o = neu(paket(0), J.L[0][1], J.L[0][2], 1.6); J.o.m.add(halo(0xffe27a, 2.6, .6)); } },
