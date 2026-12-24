@@ -1701,7 +1701,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 202</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 203</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -10732,6 +10732,7 @@ g3Man=(f=>function(gk,lo){const p=f(gk,lo),lod=lo?1:G3ANN++<5&&g3HiO()?0:2,t0=pe
 /* Rasen: Karomuster, Halmbüschel, abgenutzte Stellen, Lichtabfall zum Rand, Pfützenglanz */
 g3Pitch=(f=>function(){f();const o=G3.sc.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===170);if(!o)return;const m=o.material,b=m.onBeforeCompile;G3.U.nt={value:1};G3.pim=m;
   m.onBeforeCompile=function(s,r){b.call(this,s,r);s.uniforms.uNt=G3.U.nt;const R=(a,x)=>{if(!s.fragmentShader.includes(a))console.warn('Rasen',a.slice(0,30));s.fragmentShader=s.fragmentShader.replace(a,x)};s.fragmentShader='uniform float uNt;float gPud=0.;\n'+s.fragmentShader;
+   R('smoothstep(-.6,.6,-V.z))*vd','.42*smoothstep(-.1,.8,-V.z))*vd');
    R('g*=stripe;',`float aq=clamp(1.-fwidth(p.x)*9.,0.,1.);float sx=smoothstep(-.10,.10,sin(p.x*3.14159/5.667));stripe=1.+(stripe-1.)*1.25;stripe*=mix(.945,1.055,sx);g*=stripe;
     float c1=vn(p*vec2(1.3,1.1)+7.),c2=vn(p*vec2(6.5,5.2)),c3=vn(p*vec2(17.,13.)+3.);g*=.93+.14*c1;g*=mix(1.,.83+.34*c2,.7*aq);g*=mix(1.,.74+.52*c3,.8*aq);g=mix(g,g*vec3(1.16,1.03,.85),smoothstep(.55,.95,c1*.6+c2*.4)*.4);`);
    R('g=mix(g,vec3(.17,.135,.065)*(.7+.6*n3),clamp(w,0.,.7));',`{vec2 e=vec2(p.x,min(p.y,105.-p.y));float w2=exp(-dot((e-vec2(0.,1.4))/vec2(4.6,1.9),(e-vec2(0.,1.4))/vec2(4.6,1.9)))*.75+exp(-dot(e-vec2(0.,11.),e-vec2(0.,11.))*.55)*.4+exp(-dot(e-vec2(0.,5.5),e-vec2(0.,5.5))*.05)*.16+exp(-dot(p-vec2(0.,52.5),p-vec2(0.,52.5))*.35)*.3+exp(-pow((abs(p.x)-33.2)*1.3,2.))*.14;w2*=smoothstep(.25,.85,c1*.45+c2*.35+n2*.2)*1.5;g=mix(g,vec3(.165,.140,.060)*(.7+.6*c3),clamp(w2,0.,.62));}`);
