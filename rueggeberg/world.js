@@ -180,11 +180,21 @@ const bush = (fl) => [['s', '#4aa84c', [0, .38, 0], [.62, .46, .55]], ['s', '#66
 export let quality = 0; export const WQ = { value: 0 };
 // 0 niedrig, 1 mittel, 2 hoch (scharfer Boden, dichtes Gras, volles Laub, glitzerndes Wasser)
 export function setQuality(q) { quality = q; WQ.value = q === 2 ? 1 : 0; cx = 1e9; }
-const many = []; let cx = 1e9, cz = 1e9, cw = 0;
-export function cull(x, z, slope) {
-  const all = Math.abs(x - cx) > 1.2 || Math.abs(z - cz) > 1.2 || slope !== cw; if (all) { cx = x; cz = z; cw = slope; }
-  for (const m of many) { if (m.userData.hi && quality < 2) { m.visible = false; continue; } if (!all && !m.userData.dirty) continue; m.userData.dirty = 0; const f = m.userData.full, a = m.instanceMatrix.array; let k = 0; for (let i = 0; i < m.userData.n; i++) { const o = i * 16, d = cz + 13 - f[o + 14]; if (d < -2 || d > (m.userData.far || 62) || !f[o + 5] || Math.abs(f[o + 12] - cx) > Math.max(9, d + 3) * cw + 6) continue; for (let j = 0; j < 16; j++) a[k * 16 + j] = f[o + j]; k++; } m.count = k; m.visible = k > 0; m.instanceMatrix.needsUpdate = true; }
+const many = []; let cx = 1e9, cz = 1e9, cw = 0, turn = 0, force = 0;
+export const cullAll = () => { force = 1; };
+function fill(m, x, z, w) {
+  const u = m.userData, f = u.full, a = m.instanceMatrix.array, far = u.far || 62; let k = 0; u.dirty = 0; u.cx = x; u.cz = z; u.cw = w;
+  for (let i = 0; i < u.n; i++) { const o = i * 16, d = z + 14 - f[o + 14]; if (d < -4 || d > far || (f[o + 5] === 0 && f[o + 4] === 0) || Math.abs(f[o + 12] - x) > Math.max(9, d + 3) * w + 8) continue; const p = k * 16; for (let j = 0; j < 16; j++) a[p + j] = f[o + j]; k++; }
+  m.count = k; m.visible = k > 0; const at = m.instanceMatrix; at.clearUpdateRanges(); if (k) { at.addUpdateRange(0, k * 16); at.needsUpdate = true; }
 }
+// Beim Laufen kommt pro Bild höchstens eine Pflanzensorte an die Reihe, statt alle auf einmal: das verhindert Ruckler
+export function cull(x, z, slope) {
+  if (force || cx === 1e9 || Math.hypot(x - cx, z - cz) > 6 || Math.abs(slope - cw) > .08) { force = 0; for (const m of many) { if (m.userData.hi && quality < 2) m.visible = false; else fill(m, x, z, slope); } cx = x; cz = z; cw = slope; return; }
+  cx = x; cz = z; for (const m of many) if (m.userData.dirty && !(m.userData.hi && quality < 2)) fill(m, x, z, slope);
+  for (let g = 0; g < many.length; g++) { const m = many[turn = (turn + 1) % many.length], u = m.userData; if (u.hi && quality < 2) continue; if (Math.abs(x - u.cx) > 1.6 || Math.abs(z - u.cz) > 1.6 || Math.abs(slope - u.cw) > .002) { fill(m, x, z, slope); break; } }
+}
+// Einmal alles anfassen, damit später nichts mehr nachgeladen werden muss
+export function fullLoad(on) { for (const m of many) { if (on) { m.instanceMatrix.array.set(m.userData.full); m.count = m.userData.n; m.visible = true; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.needsUpdate = true; } } if (!on) force = 1; }
 export function build(scene) {
   const out = new THREE.Group(); scene.add(out); const [gm, ht] = ground(); out.add(gm, water(ht));
   const r = rng(2024), trees = [], rocks = [], col = [], free = (x, z, d) => pathD(x, z) > d && Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 10.5 && [[...HOME, 7.5], [-22, 13, 5], [...BRUNO, 5], [...FIPS, 4.5], [...KAS, 5], [...TOWER, 6], [23, 17, 4.5], [-3, 26, 4.5], [3, 18, 5]].every(([a, b, q]) => Math.hypot(x - a, z - b) > q) && PITS.every(p => Math.hypot(x - p[0], z - p[1]) > p[2] + .8) && trees.every(t => Math.hypot(t.x - x, t.z - z) > 2.7) && rocks.every(t => Math.hypot(t.x - x, t.z - z) > 2) && ridge(x, z) < .05;
@@ -194,15 +204,19 @@ export function build(scene) {
   for (let i = 0; i < 80; i++) { const s = r() * 3 | 0, q = (r() * 2 - 1) * 66, x = s === 0 ? -65 + r() * 4 : s === 1 ? 62 + r() * 5 : q, z = s === 2 ? -62 - r() * 6 : q * .8 - 12; trees.push({ k: 'tanne', x, z, h: H(x, z), s: 1 + r() * .6, a: r() * 6, bg: 1 }); }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), T = new THREE.Vector3(), Z = new THREE.Vector3();
   const inst = (parts, n, mat) => { const m = new THREE.InstancedMesh(mk(parts), mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; out.add(m); const full = new Float32Array(n * 16); m.setMatrixAt = (i, M) => { M.toArray(full, i * 16); m.userData.dirty = 1; }; m.userData.full = full; m.userData.n = n; many.push(m); return m; };
-  const setTree = (t, wob = 0) => { E.set(wob * .5, t.a, wob); Q.setFromEuler(E); M.compose(T.set(t.x, t.h - .06, t.z), Q, Z.setScalar(t.s)); t.im.setMatrixAt(t.i, M); t.im.instanceMatrix.needsUpdate = true; if (t.im2) t.im2.setMatrixAt(t.i, M); if (t.f !== undefined) { t.fm.setMatrixAt(t.f, t.bare ? new THREE.Matrix4().makeScale(0, 0, 0) : M); t.fm.instanceMatrix.needsUpdate = true; } };
+  const ax = new THREE.Vector3(), Q2 = new THREE.Quaternion(); const setTree = (t, wob = 0, fall = 0, dir = 0, gs = t.down ? 0 : 1) => { E.set(wob * .5, t.a, wob); Q.setFromEuler(E); if (fall) Q.premultiply(Q2.setFromAxisAngle(ax.set(Math.cos(dir), 0, -Math.sin(dir)), fall)); M.compose(T.set(t.x, t.h - .06, t.z), Q, Z.setScalar(t.s * gs)); if (!gs) M.makeScale(0, 0, 0); if (t.st !== undefined) { const m2 = new THREE.Matrix4(); if (t.down || fall) { E.set(0, t.a, 0); m2.compose(new THREE.Vector3(t.x, t.h - .04, t.z), new THREE.Quaternion().setFromEuler(E), new THREE.Vector3(t.s, t.s, t.s)); } else m2.makeScale(0, 0, 0); stumps.setMatrixAt(t.st, m2); } t.im.setMatrixAt(t.i, M); if (t.im2) t.im2.setMatrixAt(t.i, M); if (t.f !== undefined) { t.fm.setMatrixAt(t.f, t.bare ? new THREE.Matrix4().makeScale(0, 0, 0) : M);  } };
+  const stumps = inst([['y', '#9a6540', [0, .2, 0], [.32, .46, .32]], ['c', '#e8bd85', [0, .435, 0], [.235, .03, .235]], ['c', '#c98f5a', [0, .445, 0], [.15, .03, .15]], ['c', '#e8bd85', [0, .45, 0], [.08, .03, .08]], ...roots('#9a6540'), ['l', '#7ad068', [.2, .42, .16], [.32, .4, .36], [-.7, .8, 0], 0], ['l', '#92e07c', [.26, .4, .06], [.26, .4, .3], [-.5, 1.7, 0], 0]], nPlay, MAT); trees.slice(0, nPlay).forEach((t, i) => { t.st = i; });
   for (const k in TREE) { const L = trees.filter(t => t.k === k), im = inst(TREE[k], L.length, SWAY), im2 = LUSH[k] && inst(LUSH[k], L.length, SWAY); if (im2) { im2.userData.hi = 1; im2.userData.far = 44; } L.forEach((t, i) => { t.im = im; t.im2 = im2; t.i = i; }); }
   const ap = trees.filter(t => t.k === 'laub' && !t.bg).filter((t, i) => i % 2 === 0), pa = trees.filter(t => t.k === 'palme');
   const apf = inst([[-.6, 1.75, .85], [.55, 1.8, .8], [.05, 2.25, 1.2]].map(p => ['S', '#ff5a4d', p, [.235, .225, .235]]).concat([[-.6, 1.75, .85], [.55, 1.8, .8], [.05, 2.25, 1.2]].map(p => ['s', '#ffd0c8', [p[0] - .08, p[1] + .09, p[2] + .18], [.05, .06, .03]])), ap.length, SWAY), kok = inst([[1, 2.55, .2], [.7, 2.5, .3], [.75, 2.55, -.2]].map(p => ['s', '#7a5236', p, [.19, .19, .19]]), Math.max(1, pa.length), SWAY);
   ap.forEach((t, i) => { t.f = i; t.fm = apf; t.fruit = 'apfel'; }); pa.forEach((t, i) => { t.f = i; t.fm = kok; t.fruit = 'kokos'; }); trees.forEach(t => setTree(t));
-  trees.slice(0, nPlay).forEach(t => col.push([t.x, t.z, .42]));
-  for (const [n, x0, x1, z0, z1] of [[13, -52, 28, -12, 38], [13, -50, 28, -37, -22], [7, 43, 57, -8, 33]]) for (let i = 0, g = 0; i < n && g < 500; g++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = H(x, z); if (h > -.2 && h < 1.4 && free(x, z, 2) && Math.abs(x - riverX(z)) > 5) { rocks.push({ x, z, h, i: rocks.length, s: .8 + r() * .45, a: r() * 6 }); col.push([x, z, .75]); i++; } }
+  trees.slice(0, nPlay).forEach(t => col.push(t.c = [t.x, t.z, .42]));
+  for (const [n, x0, x1, z0, z1] of [[13, -52, 28, -12, 38], [13, -50, 28, -37, -22], [7, 43, 57, -8, 33]]) for (let i = 0, g = 0; i < n && g < 500; g++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = H(x, z); if (h > -.2 && h < 1.4 && free(x, z, 2) && Math.abs(x - riverX(z)) > 5) { rocks.push({ x, z, h, i: rocks.length, s: .8 + r() * .45, a: r() * 6 }); col.push(rocks[rocks.length - 1].c = [x, z, .75]); i++; } }
   const rk = inst([['d', '#b4bac4', [0, .4, 0], [.85, .66, .72]], ['d', '#c8ced6', [.35, .28, .42], [.42, .35, .4]], ['o', '#f0a56a', [-.3, .72, .4], [.13, .13, .13]], ['o', '#f0a56a', [.3, .8, .25], [.1, .1, .1]]], rocks.length, MAT);
-  rocks.forEach(t => { E.set(0, t.a, 0); M.compose(T.set(t.x, t.h, t.z), Q.setFromEuler(E), Z.setScalar(t.s)); rk.setMatrixAt(t.i, M); });
+  const crack = inst([[-.12, .5, .5, .4], [.1, .34, .42, -.6], [-.3, .3, .34, -.9], [.26, .6, .3, .9], [.02, .78, .3, 1.5]].map(([x, y, l, r]) => ['b', '#4e4a55', [x, y, .72 - Math.abs(x) * .3 - Math.max(0, y - .5) * .75], [.05, l, .07, .02], [-Math.max(0, y - .45) * 1.6, 0, r], 0]), rocks.length, MAT), rubble = inst([['d', '#b4bac4', [-.35, .05, .1], [.17, .11, .14]], ['d', '#c8ced6', [.2, .04, .3], [.13, .09, .11]], ['d', '#a9b0ba', [.32, .05, -.2], [.15, .1, .13]]], rocks.length, MAT), zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
+  // n = Schläge, o = Animation {x, z, y, roll, dir}
+  const setRock = (t, n = 0, o) => { const s = n > 2 ? 0 : t.s * (1 - n * .13), x = o ? o.x : t.x, z = o ? o.z : t.z, y = o ? o.y : t.h; if (!s || o?.hide) M.copy(zeroM); else { E.set(0, t.a, 0); Q.setFromEuler(E); if (o) Q.premultiply(Q2.setFromAxisAngle(ax.set(Math.cos(o.dir), 0, -Math.sin(o.dir)), o.roll)); M.compose(T.set(x, y + (o ? .4 * s : 0), z), Q, Z.setScalar(s)); if (o) M.multiply(new THREE.Matrix4().makeTranslation(0, -.4, 0)); } rk.setMatrixAt(t.i, M); if (n > 0 && n < 3 && !o) { M.compose(T.set(t.x, t.h, t.z), Q.identity(), Z.set(s, s * (n > 1 ? 1.05 : .8), s * 1.04)); crack.setMatrixAt(t.i, M); } else crack.setMatrixAt(t.i, zeroM); if (n > 2) { M.compose(T.set(t.x, t.h, t.z), Q.identity(), Z.setScalar(t.s)); rubble.setMatrixAt(t.i, M); } else rubble.setMatrixAt(t.i, zeroM); };
+  rocks.forEach(t => setRock(t));
   // Felsen auf den Graten, Gras, Farn
   const cl = []; for (let x = -58; x < 60; x += 2.3) for (const i of [0, 1]) { const z = ridgeZ(i, x); if (ridge(x, z) > .8 && Math.abs(x - riverX(z)) > 5) cl.push([x, z]); }
   const ci = inst([['d', '#bda592', [0, 0, 0], [1.2, .8, 1]], ['s', '#5fb556', [0, .5, 0], [1.05, .42, .9]]], cl.length, MAT); cl.forEach(([x, z], i) => { E.set(0, x * 3, 0); M.compose(T.set(x, H(x, z) + .05, z), Q.setFromEuler(E), Z.setScalar(.8 + (i * 7 % 5) * .13)); ci.setMatrixAt(i, M); });
@@ -222,7 +236,7 @@ export function build(scene) {
   const ok2 = (x, z, h) => h > -.12 && h < 3.4 && Math.abs(x) < 58 && z < 41.5 && pathD(x, z) > 1.25 && ridge(x, z) < .05 && Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 6.6 && PITS.every(p => Math.hypot(x - p[0], z - p[1]) > p[2]), rich = (parts, n, mat, s0, s1, far) => { const m = scat(parts, n, mat, -58, 58, -58, 42, ok2, s0, s1); m.castShadow = false; m.userData.hi = 1; m.userData.far = far; };
   rich([-.9, -.45, 0, .45, .9].map((a, i) => ['g', ['#6cc458', '#9be378', '#80d366', '#8edb70', '#74ca5e'][i], [a * .23, .14, Math.sin(i * 2) * .12], [.055, .3 + (i % 2) * .1, .045], [Math.sin(i * 2) * .3, 0, -a * .6], 0]), 6000, GRASS, .7, 1.35, 38);
   rich([[0, 0], [.14, .08], [-.1, .13]].flatMap(([x, z]) => [0, 1, 2].map(i => ['s', i % 2 ? '#5cb858' : '#4fae52', [x + Math.cos(i * 2.1) * .045, .05, z + Math.sin(i * 2.1) * .045], [.05, .015, .05]])), 1500, MAT, .9, 1.6, 26);
-  return { out, trees: trees.slice(0, nPlay), rocks, col, setTree, bushes };
+  return { out, trees: trees.slice(0, nPlay), rocks, col, setTree, setRock, bushes };
 }
 
 // ---------- Gebäude ----------
