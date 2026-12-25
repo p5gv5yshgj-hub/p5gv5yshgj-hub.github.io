@@ -1,6 +1,6 @@
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '3.3', KEY = 'bigfish';
+const VERSION = '3.4', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
@@ -246,11 +246,12 @@ const ruf = (a, b) => $('#ruf').innerHTML = `<div class="z">${a}</div><div>${b |
 const WORT = { 180: 'Einhundertachtzig!', 26: '26, das Frühstück' };
 const LAGE = { matchdart: ['Matchdart', G => `Du brauchst ${M.rest[0]}. Die Halle hält die Luft an.`], alles: ['Entscheidungsleg', () => 'Alles oder nichts. Ein Leg noch.'], rueckstand: ['Du liegst hinten', () => `${M.legs[0]}:${M.legs[1]}. Jetzt muss was passieren.`], lauf: ['Er hat einen Lauf', () => 'Drei Legs in Folge für den Gegner. Brich seinen Rhythmus.'] };
 const MOM = { dru: ['Durchatmen', 'Ruhigere Hand für 4 Aufnahmen', 'Eiskalt', 'Dein Puls geht runter.', 'Es rauscht weiter im Kopf.'], rhy: ['Tempo machen', 'Starker Schub, aber riskant, −4 Energie', 'Rhythmus', 'Du bist im Tunnel. Alles fließt.', 'Zu hastig. Die Pfeile streuen.'], com: ['Alles reinlegen', 'Starker Schub, aber riskant, −4 Energie', 'Comeback', 'Jetzt erst recht!', 'Du willst zu viel auf einmal.'], pub: ['Publikum holen', 'Stört vor allem den Gegner', 'Publikum', 'Die Halle singt deinen Namen.', 'Pfiffe. Das beflügelt den Gegner.'] };
-let plan = null; const pz = x => Math.round(x * 100) + ' %';
+let plan = null;
+const droht = (g, d) => g > 170 || d < .01 ? 'und ist noch weit weg' : d > .45 ? 'und macht das meistens aus' : d > .2 ? 'und kann das gut ausmachen' : d > .06 ? 'und bräuchte etwas Glück' : 'und bräuchte viel Glück';
 function fragen(f) {
   const e = $('#frage'); let h;
-  if (f.typ === 'moment') { const o = ['dru', f.art === 'rueckstand' || f.art === 'lauf' ? 'com' : 'rhy', 'pub']; h = `<h2>${LAGE[f.art][0]}</h2><p>${LAGE[f.art][1]()}</p>${o.map(k => `<button class="wahl" data-a="moment" data-v="${k}"><span><b>${MOM[k][0]}</b><small>${MOM[k][1]}</small></span><span><b class="z">${pz(M.momentChance(k))}</b><small>${MOM[k][2]}</small></span></button>`).join('')}`; }
-  else { const mo = M.o.aus || 'd', w2 = WEGE[mo][2][f.rest] ? weg(f.rest, 2, mo) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner}${f.droht > .005 ? ` und macht zu ${pz(f.droht)} aus` : ' und ist noch nicht im Finishbereich'}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>Voll drauf</b><small>${w2.join(', ')}. Triffst du, hast du Rückenwind</small></span><span><b class="z">${pz(f.angriff.aus)}</b><small>Checkout</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Sicher stellen</b><small>Steht das Doppel, wirfst du nächstes Mal ruhiger</small></span><span><b class="z">${pz(f.stellen.gut)}</b><small>Doppel steht</small></span></button><small>Voll drauf lässt zu ${pz(f.angriff.gut)} ein Doppel stehen, Stellen checkt zu ${pz(f.stellen.aus)} direkt aus.</small>`; }
+  if (f.typ === 'moment') { const o = ['dru', f.art === 'rueckstand' || f.art === 'lauf' ? 'com' : 'rhy', 'pub']; h = `<h2>${LAGE[f.art][0]}</h2><p>${LAGE[f.art][1]()}</p>${o.map(k => `<button class="wahl" data-a="moment" data-v="${k}"><span><b>${MOM[k][0]}</b><small>${MOM[k][1]}</small></span><span><small>hängt an</small><b>${MOM[k][2]}</b></span></button>`).join('')}`; }
+  else { const mo = M.o.aus || 'd', w2 = WEGE[mo][2][f.rest] ? weg(f.rest, 2, mo) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner} ${droht(f.gegner, f.droht)}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>${f.rest >= 100 ? 'Hohes Finish' : 'Finish versuchen'}</b><small>Auf Glück und sofort ausmachen: ${w2.join(', ')}</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Erst stellen</b><small>Auf Nummer sicher, das Doppel kommt in der nächsten Aufnahme</small></span></button>`; }
   e.innerHTML = h; e.classList.add('auf');
 }
 function zug() {

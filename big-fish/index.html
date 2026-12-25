@@ -66,7 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 4px;t
 input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border:2px solid #0004;background:#fff;color:var(--tinte);font-size:16px;-webkit-user-select:text;user-select:text}
 .med{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}.med svg{width:40px}.med.zu{opacity:.5}
 #frage{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--sisal);color:var(--tinte);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}#frage.auf{display:grid;gap:10px;animation:hoch .2s ease-out}#frage>small{color:var(--braun)}
-.wahl{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--tinte);color:var(--sisal);padding:10px 14px}.wahl small{display:block;color:#cbbb95;font-weight:400;line-height:1.25}.wahl b{font-size:18px}.wahl>span:last-child{text-align:right;flex:none}.wahl .z{font-size:28px}
+.wahl{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--tinte);color:var(--sisal);padding:10px 14px}.wahl small{display:block;color:#cbbb95;font-weight:400;line-height:1.25}.wahl b{font-size:18px}.wahl>span+span{text-align:right;flex:none}.wahl .z{font-size:28px}
 .tal{display:inline-block;margin-left:8px;background:#d9a21f;color:var(--tinte);border-radius:6px;padding:0 7px;font-size:13px;font-weight:600}
 .rolle{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}.rolle::-webkit-scrollbar{display:none}.rolle .chip{flex:none}
 .baum{display:flex;gap:12px;overflow:auto;max-height:52vh;scroll-snap-type:x proximity;margin:0 -18px;padding:0 18px;overscroll-behavior:contain}.runde{flex:0 0 76%;scroll-snap-align:start;scroll-margin-left:18px}.runde h3{position:sticky;top:0;background:var(--sisal);padding:4px 0 8px;z-index:1}
@@ -210,7 +210,7 @@ function wurf(P, zl, c) {
   if (c.druck) s *= 1 + .3 * (1 - cl(w.dru, 0, 105) / 105);
   if (c.hinten) s *= 1 + .16 * (1 - cl(w.com, 0, 105) / 105);
   s *= 1 + c.halle * (1 - cl(w.pub, 0, 105) / 105);
-  if (P.ruhig && zl.art === 'dopp') s *= .7;
+  if (P.ruhig && zl.art === 'dopp') s *= .85; // sauber gestellt: etwas ruhigere Hand am nächsten Doppel
   s *= P.wirk ? P.wirk.f : 1;
   const [zx, zy] = ziel(zl.z), x = zx + gauss() * s, y = zy + gauss() * s;
   return { x, y, ...feld(x, y) };
@@ -247,11 +247,15 @@ class Match {
     if (L.matchleg && r <= 60 && checkbar(r, m)) { const m = mom('matchdart'); if (m) return m; }
     if (neu && this.legs[1] - this.legs[0] >= 2) { const m = mom('rueckstand'); if (m) return m; }
     if (neu && this.serie <= -3) { const m = mom('lauf'); if (m) return m; }
-    if (m !== 's' && r > 40 && checkbar(r, m) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
-      F.c++; F.leg = this.gl[0] + this.gl[1]; const a = this.probe(0, 'angriff'), b = this.probe(0, 'stellen'), d = this.probe(1, null, 400);
-      return { typ: 'checkout', rest: r, gegner: g, angriff: a, stellen: b, droht: d.aus, weg: weg(r, 3, m) };
+    if (m !== 's' && this.wahlLohnt(r, m) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
+      F.c++; F.leg = this.gl[0] + this.gl[1];
+      return { typ: 'checkout', rest: r, gegner: g, droht: this.probe(1, null, 400).aus, weg: weg(r, 3, m) };
     }
     return null;
+  }
+  wahlLohnt(r, m) { // nur fragen, wenn Finish und Stellen wirklich zwei verschiedene Wege sind
+    if (r <= 61 || !checkbar(r, m)) return false; if (r > 100) return true;
+    return (WEGE[m][2][r] || WEGE[m][3][r]).z !== stellen(r, 3);
   }
   momentChance(o) { const k = this.P[0].k; return cl(28 + k[o] * .6 - (this.o.halle || 0) * 40, 20, 92) / 100; }
   moment(o) { // o: dru | rhy | com | pub
@@ -278,7 +282,7 @@ class Match {
       if (r === 0) { sieg = true; S.dt++; if (!w.dopp) S.dv++; break; }
     }
     const punkte = bust ? 0 : start - r; if (bust) r = start;
-    if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0; if (plan === 'angriff' && sieg) P.wirk = { f: .9, n: 5 };
+    if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0;
     S.p += punkte; S.d += bust ? 3 : darts.length; this.rest[i] = r;
     if (punkte === 180) S.m180++; else if (punkte >= 140) S.m140++; else if (punkte >= 100) S.m100++;
     const e = { i, darts, start, rest: r, punkte, bust, sieg, zu, start0: zu && !this.offen[i] };
@@ -818,7 +822,7 @@ const EREIGNISSE = [
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '3.3', KEY = 'bigfish';
+const VERSION = '3.4', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
@@ -1064,11 +1068,12 @@ const ruf = (a, b) => $('#ruf').innerHTML = `<div class="z">${a}</div><div>${b |
 const WORT = { 180: 'Einhundertachtzig!', 26: '26, das Frühstück' };
 const LAGE = { matchdart: ['Matchdart', G => `Du brauchst ${M.rest[0]}. Die Halle hält die Luft an.`], alles: ['Entscheidungsleg', () => 'Alles oder nichts. Ein Leg noch.'], rueckstand: ['Du liegst hinten', () => `${M.legs[0]}:${M.legs[1]}. Jetzt muss was passieren.`], lauf: ['Er hat einen Lauf', () => 'Drei Legs in Folge für den Gegner. Brich seinen Rhythmus.'] };
 const MOM = { dru: ['Durchatmen', 'Ruhigere Hand für 4 Aufnahmen', 'Eiskalt', 'Dein Puls geht runter.', 'Es rauscht weiter im Kopf.'], rhy: ['Tempo machen', 'Starker Schub, aber riskant, −4 Energie', 'Rhythmus', 'Du bist im Tunnel. Alles fließt.', 'Zu hastig. Die Pfeile streuen.'], com: ['Alles reinlegen', 'Starker Schub, aber riskant, −4 Energie', 'Comeback', 'Jetzt erst recht!', 'Du willst zu viel auf einmal.'], pub: ['Publikum holen', 'Stört vor allem den Gegner', 'Publikum', 'Die Halle singt deinen Namen.', 'Pfiffe. Das beflügelt den Gegner.'] };
-let plan = null; const pz = x => Math.round(x * 100) + ' %';
+let plan = null;
+const droht = (g, d) => g > 170 || d < .01 ? 'und ist noch weit weg' : d > .45 ? 'und macht das meistens aus' : d > .2 ? 'und kann das gut ausmachen' : d > .06 ? 'und bräuchte etwas Glück' : 'und bräuchte viel Glück';
 function fragen(f) {
   const e = $('#frage'); let h;
-  if (f.typ === 'moment') { const o = ['dru', f.art === 'rueckstand' || f.art === 'lauf' ? 'com' : 'rhy', 'pub']; h = `<h2>${LAGE[f.art][0]}</h2><p>${LAGE[f.art][1]()}</p>${o.map(k => `<button class="wahl" data-a="moment" data-v="${k}"><span><b>${MOM[k][0]}</b><small>${MOM[k][1]}</small></span><span><b class="z">${pz(M.momentChance(k))}</b><small>${MOM[k][2]}</small></span></button>`).join('')}`; }
-  else { const mo = M.o.aus || 'd', w2 = WEGE[mo][2][f.rest] ? weg(f.rest, 2, mo) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner}${f.droht > .005 ? ` und macht zu ${pz(f.droht)} aus` : ' und ist noch nicht im Finishbereich'}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>Voll drauf</b><small>${w2.join(', ')}. Triffst du, hast du Rückenwind</small></span><span><b class="z">${pz(f.angriff.aus)}</b><small>Checkout</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Sicher stellen</b><small>Steht das Doppel, wirfst du nächstes Mal ruhiger</small></span><span><b class="z">${pz(f.stellen.gut)}</b><small>Doppel steht</small></span></button><small>Voll drauf lässt zu ${pz(f.angriff.gut)} ein Doppel stehen, Stellen checkt zu ${pz(f.stellen.aus)} direkt aus.</small>`; }
+  if (f.typ === 'moment') { const o = ['dru', f.art === 'rueckstand' || f.art === 'lauf' ? 'com' : 'rhy', 'pub']; h = `<h2>${LAGE[f.art][0]}</h2><p>${LAGE[f.art][1]()}</p>${o.map(k => `<button class="wahl" data-a="moment" data-v="${k}"><span><b>${MOM[k][0]}</b><small>${MOM[k][1]}</small></span><span><small>hängt an</small><b>${MOM[k][2]}</b></span></button>`).join('')}`; }
+  else { const mo = M.o.aus || 'd', w2 = WEGE[mo][2][f.rest] ? weg(f.rest, 2, mo) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner} ${droht(f.gegner, f.droht)}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>${f.rest >= 100 ? 'Hohes Finish' : 'Finish versuchen'}</b><small>Auf Glück und sofort ausmachen: ${w2.join(', ')}</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Erst stellen</b><small>Auf Nummer sicher, das Doppel kommt in der nächsten Aufnahme</small></span></button>`; }
   e.innerHTML = h; e.classList.add('auf');
 }
 function zug() {

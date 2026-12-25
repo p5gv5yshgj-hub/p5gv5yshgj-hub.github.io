@@ -108,7 +108,7 @@ function wurf(P, zl, c) {
   if (c.druck) s *= 1 + .3 * (1 - cl(w.dru, 0, 105) / 105);
   if (c.hinten) s *= 1 + .16 * (1 - cl(w.com, 0, 105) / 105);
   s *= 1 + c.halle * (1 - cl(w.pub, 0, 105) / 105);
-  if (P.ruhig && zl.art === 'dopp') s *= .7;
+  if (P.ruhig && zl.art === 'dopp') s *= .85; // sauber gestellt: etwas ruhigere Hand am nächsten Doppel
   s *= P.wirk ? P.wirk.f : 1;
   const [zx, zy] = ziel(zl.z), x = zx + gauss() * s, y = zy + gauss() * s;
   return { x, y, ...feld(x, y) };
@@ -145,11 +145,15 @@ class Match {
     if (L.matchleg && r <= 60 && checkbar(r, m)) { const m = mom('matchdart'); if (m) return m; }
     if (neu && this.legs[1] - this.legs[0] >= 2) { const m = mom('rueckstand'); if (m) return m; }
     if (neu && this.serie <= -3) { const m = mom('lauf'); if (m) return m; }
-    if (m !== 's' && r > 40 && checkbar(r, m) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
-      F.c++; F.leg = this.gl[0] + this.gl[1]; const a = this.probe(0, 'angriff'), b = this.probe(0, 'stellen'), d = this.probe(1, null, 400);
-      return { typ: 'checkout', rest: r, gegner: g, angriff: a, stellen: b, droht: d.aus, weg: weg(r, 3, m) };
+    if (m !== 's' && this.wahlLohnt(r, m) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
+      F.c++; F.leg = this.gl[0] + this.gl[1];
+      return { typ: 'checkout', rest: r, gegner: g, droht: this.probe(1, null, 400).aus, weg: weg(r, 3, m) };
     }
     return null;
+  }
+  wahlLohnt(r, m) { // nur fragen, wenn Finish und Stellen wirklich zwei verschiedene Wege sind
+    if (r <= 61 || !checkbar(r, m)) return false; if (r > 100) return true;
+    return (WEGE[m][2][r] || WEGE[m][3][r]).z !== stellen(r, 3);
   }
   momentChance(o) { const k = this.P[0].k; return cl(28 + k[o] * .6 - (this.o.halle || 0) * 40, 20, 92) / 100; }
   moment(o) { // o: dru | rhy | com | pub
@@ -176,7 +180,7 @@ class Match {
       if (r === 0) { sieg = true; S.dt++; if (!w.dopp) S.dv++; break; }
     }
     const punkte = bust ? 0 : start - r; if (bust) r = start;
-    if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0; if (plan === 'angriff' && sieg) P.wirk = { f: .9, n: 5 };
+    if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0;
     S.p += punkte; S.d += bust ? 3 : darts.length; this.rest[i] = r;
     if (punkte === 180) S.m180++; else if (punkte >= 140) S.m140++; else if (punkte >= 100) S.m100++;
     const e = { i, darts, start, rest: r, punkte, bust, sieg, zu, start0: zu && !this.offen[i] };
