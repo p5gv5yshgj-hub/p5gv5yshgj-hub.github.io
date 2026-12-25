@@ -78,6 +78,10 @@ input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border
 .konf{animation:konf 4s linear infinite}@keyframes konf{to{transform:translateY(470px) rotate(540deg)}}
 #buehne{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;background:#17070a}#buehne.auf{display:flex}#buehne>svg{flex:1;min-height:0;width:100%}
 .ansage{background:#17070a;color:var(--sisal);text-align:center;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:8px}.ansage h1{font-size:46px;color:#fff;overflow-wrap:anywhere}.ansage .haupt{margin-top:8px}
+#komm{min-height:46px;padding:8px 18px 0;text-align:center;font-size:16px;line-height:1.3;color:var(--sisal)}#komm b{color:#ffd23c;font-weight:600}
+.wert .leiste u{position:absolute;top:0;bottom:0;width:2px;background:#0006}.nacht .wert .leiste u{background:#fff7}
+.faeh{display:grid;gap:4px;grid-column:1}.stern{display:inline-flex;gap:3px;margin-left:4px;vertical-align:1px}.stern i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.stern i.an{background:#d9a21f;box-shadow:none}
+.nachtw .plus{color:#8fe0b8}.nachtw .minus{color:#ffab94}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="buehne"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
 <script>
@@ -121,6 +125,13 @@ const WERTE = [
   { id: 'com', g: 'n', n: 'Comeback', d: 'Du bleibst stark, wenn du hinten liegst' },
   { id: 'kon', g: 'n', n: 'Ausdauer', d: 'Lange Matches kosten weniger Energie' }];
 const MAXW = 99;
+// Meilensteine: Bei 25, 50, 75 und 99 steigt die Fähigkeit eines Werts um eine Stufe. Gilt genauso für Gegner.
+const MARKEN_W = [25, 50, 75, 99], fStufe = v => MARKEN_W.filter(m => v >= m).length, FF = [1, .96, .925, .89, .84];
+const FAEHIG = {
+  t20: ['Nachlegen', 'Nach 140 oder mehr wird die nächste Aufnahme genauer'], grp: ['Korrektur', 'Gehen zwei Pfeile am Triple vorbei, sitzt der dritte besser'], swi: ['Plan B', 'Nach weniger als 60 Punkten wird die nächste Aufnahme genauer'], rhy: ['Schwung', 'Nach einem Leg-Gewinn startest du genauer ins nächste'],
+  top: ['Letzter Pfeil', 'Der dritte Pfeil auf ein Lieblingsdoppel sitzt besser'], aus: ['Wiedergutmachung', 'Nach dem Überwerfen triffst du Doppel besser'], weg: ['Maßarbeit', 'Hast du 40, 32 oder 16 gestellt, triffst du das Doppel besser'], fin: ['Big Fish', 'Bei Finishes ab 100 triffst du die Triples besser'],
+  dru: ['Matchwinner', 'Bei Matchdarts wird deine Hand ruhiger'], pub: ['Rampensau', 'Nach deiner 180 wackelt der Gegner'], com: ['Jetzt erst recht', 'Ab zwei Legs Rückstand wirfst du genauer'], kon: ['Zweite Luft', 'Einmal pro Match bekommst du Energie zurück, wenn sie unter 40 fällt'] };
+const fsVon = k => Object.fromEntries(WERTE.map(w => [w.id, fStufe(k[w.id])]));
 const kosten = l => Math.round(3 + l * .2 + Math.pow(l / 20.5, 3));
 
 const RABATT = .8; // Talente kosten 20 % weniger
@@ -171,7 +182,7 @@ const gueltig = (w, m) => m === 's' || w.d || (m === 'm' && w.tr); // darf diese
 function weg(r, n, m = 'd') { const a = []; while (n > 0 && r > 0 && WEGE[m][n]?.[r]) { const z = WEGE[m][n][r].z; a.push(z === 'SB' ? '25' : z === 'BULL' ? 'Bull' : z.replace(/^S/, '')); r -= zPunkte(z); n--; } return r === 0 ? a : null; }
 
 // ---------- Wurf ----------
-const streu = (l, dopp) => dopp ? 30 * Math.pow(6.9 / 30, cl(l, 0, 112) / 99) : 24 * Math.pow(7.1 / 24, cl(l, 0, 112) / 99);
+const streu = (l, dopp) => dopp ? 30 * Math.pow(6.9 / 30, cl(l, 0, 112) / 99) : 24 * Math.pow(7.5 / 24, cl(l, 0, 112) / 99);
 // Spieler im Match: k = 12 Werte, form = Faktor auf das Können
 const GUTE_RESTE = [40, 32, 36, 24, 16, 20, 8];
 function stellen(r, n) { // sicher auf ein gutes Doppel: nur Einzelfelder, sobald das reicht
@@ -211,7 +222,7 @@ function wurf(P, zl, c) {
   if (c.hinten) s *= 1 + .16 * (1 - cl(w.com, 0, 105) / 105);
   s *= 1 + c.halle * (1 - cl(w.pub, 0, 105) / 105);
   if (P.ruhig && zl.art === 'dopp') s *= .85; // sauber gestellt: etwas ruhigere Hand am nächsten Doppel
-  s *= P.wirk ? P.wirk.f : 1;
+  s *= P.wirk ? P.wirk.f : 1; if (c.f) s *= c.f;
   const [zx, zy] = ziel(zl.z), x = zx + gauss() * s, y = zy + gauss() * s;
   return { x, y, ...feld(x, y) };
 }
@@ -268,13 +279,20 @@ class Match {
   aufnahme(plan) {
     const i = this.dran, P = this.P[i], j = 1 - i, S = this.st[i], start = this.rest[i], darts = [], m = this.o.aus || 'd', zu = !!this.offen && !this.offen[i]; let r = start, treffer = false, bust = false, sieg = false;
     const hinten = (this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j]);
+    const fs = P.fs || {}, nx = P.nx || null, stoer = P.st || 1, faehig = [], an = n => { if (!faehig.includes(n)) faehig.push(n); }, matchl = this.lage(i).matchleg, rueck = this.legs[j] - this.legs[i] >= 2; P.nx = null; P.st = 0;
     for (let n = 3; n > 0; n--) {
       if (this.offen && !this.offen[i]) { // Double In: erst ein Doppel, dann zählen die Punkte
         const w = wurf(P, { z: 'D20', art: 'dopp' }, { hinten, halle: this.o.halle || 0 }); w.zl = 'D20'; darts.push(w); this.ld[i]++; S.ev = (S.ev || 0) + 1;
         if (w.d) { this.offen[i] = true; S.et = (S.et || 0) + 1; r -= w.p; } else w.p = 0; continue;
       }
       const z = zielen(P, r, n, n === 3, plan, m), end = m !== 'd' && zPunkte(z.z) === r, kipp = (z.art === 'dopp' || end) && (this.rest[j] <= 170 || this.fertig(this.legs[j] + 1, this.legs[i]) || this.fertig(this.legs[i] + 1, this.legs[j]));
-      const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0 });
+      let f = stoer, best = ''; const dz = z.art === 'dopp', sc = z.art === 't20' || z.art === 'swi';
+      if (nx && (nx.a === 'alle' || dz)) f *= nx.f; if (fs.com && rueck) f *= 1 - (1 - FF[fs.com]) * .5;
+      if (sc && n === 1 && fs.grp && darts.every(x => !x.tr)) { f *= FF[fs.grp]; best = 'Korrektur'; }
+      if (dz && n === 1 && fs.top && ['D20', 'D16', 'D12', 'D8'].includes(z.z)) { f *= FF[fs.top]; best = 'Letzter Pfeil'; }
+      if (z.art === 'fin' && start >= 100 && fs.fin) { f *= FF[fs.fin]; best = 'Big Fish'; } if (dz && matchl && fs.dru) f *= FF[fs.dru];
+      const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0, f });
+      if (best === 'Korrektur' && w.tr) an(best); if (best === 'Letzter Pfeil' && w.d && w.p === r) an(best); if (best === 'Big Fish') this.bf = i;
       w.zl = z.z; w.dopp = z.art === 'dopp' || end; if (w.dopp) S.dv++;
       darts.push(w); this.ld[i]++; const q = r - w.p;
       if (q < 0 || (q === 1 && m !== 's') || (q === 0 && !gueltig(w, m))) { bust = true; break; }
@@ -285,11 +303,14 @@ class Match {
     if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0;
     S.p += punkte; S.d += bust ? 3 : darts.length; this.rest[i] = r;
     if (punkte === 180) S.m180++; else if (punkte >= 140) S.m140++; else if (punkte >= 100) S.m100++;
-    const e = { i, darts, start, rest: r, punkte, bust, sieg, zu, start0: zu && !this.offen[i] };
+    if (sieg && nx?.a === 'dopp') an(nx.n); if (nx?.a === 'alle' && punkte >= 100) an(nx.n); if (sieg && matchl && fs.dru) an('Matchwinner'); if (rueck && fs.com && (punkte >= 100 || sieg)) an('Jetzt erst recht');
+    if (sieg) { if (fs.rhy) P.nx = { a: 'alle', f: FF[fs.rhy], n: 'Schwung' }; } else if (bust) { if (fs.aus) P.nx = { a: 'dopp', f: FF[fs.aus], n: 'Wiedergutmachung' }; } else if ([40, 32, 16].includes(r)) { if (fs.weg) P.nx = { a: 'dopp', f: FF[fs.weg], n: 'Maßarbeit' }; } else if (punkte >= 140) { if (fs.t20) P.nx = { a: 'alle', f: FF[fs.t20], n: 'Nachlegen' }; } else if (punkte < 60 && start > 170 && !zu) { if (fs.swi) P.nx = { a: 'alle', f: FF[fs.swi], n: 'Plan B' }; }
+    if (punkte === 180 && fs.pub) { this.P[j].st = 2 - FF[fs.pub]; an('Rampensau'); }
+    const e = { i, darts, start, rest: r, punkte, bust, sieg, faehig, zu, start0: zu && !this.offen[i] };
     if (sieg) {
-      S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
+      if (start >= 100 && this.bf === i && fs.fin) an('Big Fish'); S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
       this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
-      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
+      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); if (Q.mensch && Q.fs?.kon && !Q.luft && Q.energie < 40) { Q.luft = true; Q.energie += [0, 6, 10, 15, 22][Q.fs.kon]; e.luft = true; } }
       if (this.fertig(this.legs[i], this.legs[j])) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
       if (this.aus) { this.sieger = i; e.ende = true; if (this.o.sets) this.legs = e.satz; }
       else { this.rest = [this.o.start, this.o.start]; this.offen = [!this.o.ein, !this.o.ein]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
@@ -418,7 +439,8 @@ function neueKarriere(c, up = {}) {
   G.stufe = cl(c.liga || 1, 1, 1 + u('liga')); G.team = { n: pick(TEAMS[G.stufe]), lohn: STUFEN[G.stufe].lohn, saisons: 1 };
   weltNeu(G); saisonStart(G); return G;
 }
-const lernBonus = G => 1 + (G.erbe?.lern || 0) * .04, fit = G => (G.erbe?.fit || 0) * 2;
+const lebt = (G, k) => (G.lebt || []).reduce((s, x) => s + (x.e[k] || 0), 0); // laufende Alltagsentscheidungen
+const lernBonus = G => 1 + (G.erbe?.lern || 0) * .04 + lebt(G, 'sp') / 100, fit = G => (G.erbe?.fit || 0) * 2;
 function weltNeu(G) {
   G.welt = []; for (let t = 1; t <= TOUR; t++) for (let i = 0; i < soll(G, t); i++) G.welt.push(neuerGegner(t));
   G.starN = 6; G.welt.filter(g => g.t === TOUR).slice(0, 6).forEach((g, i) => alsStar(g, STARS[i], true));
@@ -461,7 +483,7 @@ function tourWoche(G) { // Tour läuft weiter, auch wenn ich nicht dabei bin
   if (T.land) return; T.feld = tourFeld(G, T, false); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
 }
 const gegner = (G, id) => G.welt.find(g => g.id === id);
-const wert = (G, id) => { let l = G.k[id]; for (const a of AUSR) l += a.auf.filter(x => x === id).length * G.ausr[a.id]; return l - (G.zust?.auf?.includes(id) ? G.zust.m : 0); };
+const wert = (G, id) => { let l = G.k[id]; for (const a of AUSR) l += a.auf.filter(x => x === id).length * G.ausr[a.id]; l += lebt(G, WERTE.find(w => w.id === id).g); return l - (G.zust?.auf?.includes(id) ? G.zust.m : 0); };
 const gruppe = (G, g) => { const a = WERTE.filter(w => w.g === g); return a.reduce((s, w) => s + wert(G, w.id), 0) / a.length; };
 const staerke = G => Math.pow(Math.max(1, gruppe(G, 's')), .42) * Math.pow(Math.max(1, gruppe(G, 'd')), .38) * Math.pow(Math.max(1, gruppe(G, 'n')), .2);
 const glanz = G => cl(Math.round(LUXUS.reduce((s, l) => s + l.st[G.lux[l.id]][2], 0) * .55 + G.ruf * .45), 0, 100);
@@ -491,8 +513,8 @@ function freiGrund(G) {
   if (T.land) return 'Für den Länderpokal wurden andere nominiert. Die besten 32 der Rangliste haben gute Karten.';
   return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
 }
-function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
-const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), basis: .97 + rnd() * .05 });
+function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, fs: fsVon(G.k), mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
+const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), fs: fsVon(gKoennen(g)), basis: .97 + rnd() * .05 });
 const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
 function naechstesSpiel(G) {
   const pl = plPartie(G); if (pl) return pl;
@@ -612,6 +634,7 @@ function wochenGeld(G) {
   const inv = INVEST.reduce((s, i) => s + invErtrag(i, G.inv[i.id] || 0), 0); if (inv) z.push(['Investitionen', inv]);
   const merch = Math.round(G.fans * .01); if (merch > 4) z.push(['Fanartikel', merch]);
   const c = TRAIN[1].lohn(G.tr.coach); if (c) z.push(['Trainer', -c]);
+  for (const x of G.lebt || []) if (x.e.geld) z.push([x.n, Math.round(x.e.geld * G.team.lohn) || Math.sign(x.e.geld)]);
   const l = LUXUS.reduce((s, x) => s + Math.round(x.st[G.lux[x.id]][1] * .0012), 0); if (l) z.push(['Unterhalt Luxus', -l]);
   return z;
 }
@@ -619,7 +642,8 @@ function wocheWeiter(G) { // gibt {geld, ereignis, saisonende}
   const z = wochenGeld(G), sum = z.reduce((s, x) => s + x[1], 0); G.geld += sum; G.stat.verdient += Math.max(0, sum);
   if (G.tur?.wm && G.tur.feld.includes('ich') && G.woche === 27) { /* WM geht im Januar weiter */ } else { const W = G.tur; if (!W?.art && !(G.woche === 28 && G.wmAus)) tourWoche(G); if (W?.wm) G.wmAus = G.woche === 27; else if (G.woche === 28) G.wmAus = false; G.tur = null; }
   G.trz = 0; G.wd = 0;
-  G.energie = cl(G.energie + regen(G) - G.spons.length * 2, 0, 100);
+  G.energie = cl(G.energie + regen(G) - G.spons.length * 2 + lebt(G, 'energie'), 0, 100); G.laune += lebt(G, 'laune'); if (lebt(G, 'fans')) G.fans = Math.max(0, Math.round(G.fans * (1 + lebt(G, 'fans') / 100 * satt(G)) + Math.sign(lebt(G, 'fans'))));
+  G.lebt = (G.lebt || []).filter(x => --x.w > 0);
   G.laune += (55 + LUXUS[2].st[G.lux.stil][2] * .5 + (G.p ? (G.bez.partner - 40) * .12 : 0) + (G.bez.familie - 50) * .1 - G.laune) * .08;
   plWoche(G); if (G.geld < 0) G.laune -= 4; G.laune = cl(G.laune, 0, 100);
   for (const k of ['kollegen', 'familie', 'manager']) G.bez[k] = cl(G.bez[k] - (k === 'manager' ? .4 : 1.1), 0, 100); if (G.p) G.bez.partner = cl(G.bez.partner - 1.5, 0, 100);
@@ -819,10 +843,64 @@ const EREIGNISSE = [
   ['kreide', G => G.stufe <= 2, 'Schreiber gesucht', 'Beim Pokalabend fehlt jemand, der anschreibt. Alle schauen auf dich.', [['Kreide nehmen', 'Nach acht Matches rechnest du schneller als die Kasse.', { wert: ['weg', 2], energie: -9 }], ['Wegducken', 'Papa meldet sich. Es dauert sehr lange.', { familie: 2, laune: 2 }]]],
 ];
 
+// Alltag: kleine Entscheidungen, die ein paar Wochen nachwirken.
+// [id, Bedingung, Titel, Text, Optionen]; Option: [Knopf, Folge, Name, Wochen, Wirkung pro Woche]
+// Wirkung: energie/laune pro Woche, sp = Punkte in %, geld = Anteil Liga-Wochenlohn, fans in %, s/d/n = Werte im Bereich
+const ALLTAG = [
+  ['schlaf', () => 1, 'Der Wecker', 'Du könntest jeden Morgen eine Stunde ans Board, bevor alle anderen wach sind. Oder einfach mal ausschlafen.', [['Früh ans Board', 'Um sechs ist es still. Nur der Kühlschrank hört zu.', 'Frühtraining', 7, { sp: 12, energie: -5 }], ['Ausschlafen', 'Acht Stunden. Du erkennst dich im Spiegel kaum wieder.', 'Genug Schlaf', 7, { energie: 5 }]]],
+  ['essen', () => 1, 'Was gibt es heute?', 'Der Kühlschrank ist leer. Zeit, das grundsätzlich zu regeln.', [['Vorkochen', 'Sonntags stehen jetzt zehn Dosen im Kühlschrank. Neun davon sind Nudeln.', 'Vorgekocht', 8, { energie: 4, laune: -.6 }], ['Imbiss um die Ecke', 'Man kennt dort inzwischen deinen Namen und deine Soße.', 'Stammkunde am Imbiss', 8, { laune: 1.5, geld: -.08 }]]],
+  ['handy', G => G.fans > 40, 'Das Handy', 'Du schaust gefühlt zweihundert Mal am Tag drauf. Nutzen oder weglegen?', [['Jeden Tag etwas posten', 'Heute: dein Frühstück. Morgen: das gleiche Frühstück.', 'Täglich online', 8, { fans: 1.5, energie: -3 }], ['Weglegen', 'Nach drei Tagen hörst du wieder Vögel.', 'Handypause', 8, { laune: 1.5, energie: 2 }]]],
+  ['fokusd', () => 1, 'Woran arbeiten wir?', 'Für die nächsten Wochen kannst du im Training einen Schwerpunkt setzen.', [['Doppel, Doppel, Doppel', 'Du träumst schon vom äußeren Ring.', 'Doppelwochen', 7, { d: 4, s: -2 }], ['Triple 20 bis zum Umfallen', 'Das Board hat jetzt eine Delle. Genau da, wo sie hingehört.', 'Scoringwochen', 7, { s: 4, d: -2 }], ['Alles wie immer', 'Beständigkeit ist auch ein Plan.', 'Ausgewogenes Training', 5, { sp: 5 }]]],
+  ['kopf', () => 1, 'Zehn Minuten Ruhe', 'Ein Kollege schwört auf Atemübungen vor dem Schlafen.', [['Ausprobieren', 'Einatmen, ausatmen, einschlafen. Zwei von drei klappen sofort.', 'Atemübungen', 8, { n: 4, energie: -2 }], ['Lieber eine Serie schauen', 'Nur eine Folge. Es waren vier.', 'Serienabende', 8, { laune: 1.8, energie: -1 }]]],
+  ['partner', () => 1, 'Wer wirft mit?', 'Zwei Kollegen suchen jemanden fürs Training. Der eine ist ehrgeizig, der andere lustig.', [['Mit dem Ehrgeizigen', 'Kein Wort zu viel. Kein Pfeil zu wenig.', 'Ehrgeiziger Trainingspartner', 7, { sp: 12, laune: -1.2 }], ['Mit dem Lustigen', 'Ihr trefft weniger, lacht aber mehr.', 'Lustiger Trainingspartner', 7, { sp: 3, laune: 2 }]]],
+  ['zimmer', G => G.alter >= 18 && G.lux.wohn >= 1 && G.lux.wohn < 5, 'Ein Zimmer ist frei', 'Du könntest das kleine Zimmer untervermieten. Es hat sich ein Trompeter gemeldet.', [['Vermieten', 'Er übt nur tagsüber. Der Tag hat allerdings viele Stunden.', 'Trompeter zur Untermiete', 10, { geld: .3, energie: -3 }], ['Zimmer behalten', 'Dort steht jetzt ein Sessel. Nur für dich.', 'Eigenes Ruhezimmer', 10, { energie: 3 }]]],
+  ['jugend', G => G.stufe >= 3, 'Dienstags um fünf', 'Der Verein sucht jemanden für das Kindertraining, einmal die Woche.', [['Übernehmen', 'Zwölf Kinder, vierunddreißig Pfeile. Zwei fehlen immer.', 'Kindertraining', 9, { laune: 2, energie: -4, fans: .5 }], ['Keine Zeit', 'Die Dienstage gehören weiter dem Board.', 'Freier Dienstag', 9, { sp: 5 }]]],
+  ['rad', G => G.stufe <= 5, 'Der Weg zur Halle', 'Sechs Kilometer. Mit dem Rad oder mit dem Bus?', [['Mit dem Rad', 'Bergauf fluchst du, bergab singst du.', 'Fahrrad zur Halle', 8, { n: 2, energie: 1.5, laune: -.5 }], ['Mit dem Bus', 'Zwanzig Minuten aus dem Fenster schauen. Auch schön.', 'Busfahrer', 8, { laune: 1, geld: -.04 }]]],
+  ['sparen', () => 1, 'Was am Monatsende bleibt', 'Du hast dein Konto angeschaut. Es hat zurückgeschaut.', [['Sparsam leben', 'Leitungswasser schmeckt nach Leitungswasser.', 'Sparkurs', 8, { geld: .22, laune: -1.5 }], ['Sich was gönnen', 'Kleinigkeiten. Viele Kleinigkeiten.', 'Gönnphase', 8, { geld: -.2, laune: 2.2 }]]],
+  ['nacht', G => G.alter >= 18, 'Die alte Runde', 'Deine Freunde von früher treffen sich wieder jeden Freitag. Es wird meistens spät.', [['Dabei sein', 'Freitags lachst du Tränen, samstags suchst du Schlaf.', 'Freitagsrunde', 7, { laune: 2.8, energie: -4 }], ['Nur ab und zu', 'Sie halten dir einen Stuhl frei.', 'Ruhige Wochenenden', 7, { energie: 3 }]]],
+  ['sonntag', G => G.bez.familie > 20, 'Sonntags um eins', 'Mama schlägt vor, dass du ab jetzt jeden Sonntag zum Essen kommst.', [['Jeden Sonntag', 'Es gibt immer zu viel. Du nimmst immer etwas mit.', 'Sonntagsessen', 9, { laune: 1.8, energie: 1.5, sp: -4 }], ['Wenn es passt', '„Wir sind ja da“, sagt sie. Du hast mehr Zeit fürs Board.', 'Freie Sonntage', 9, { sp: 5 }]]],
+  ['zuzweit', G => !!G.p, 'Ein Abend nur für euch', 'Ein fester Abend pro Woche ohne Darts. Klingt einfach. Ist es nicht.', [['Mittwochs, fest', 'Das Board hängt mittwochs unter einem Tuch.', 'Fester Abend zu zweit', 9, { laune: 2.5, sp: -4 }], ['Lieber spontan', 'Spontan heißt in der Praxis: selten.', 'Volles Trainingspensum', 9, { sp: 6, laune: -.8 }]]],
+  ['radio', G => G.stufe >= 4, 'Kolumne im Lokalradio', 'Der Sender will jede Woche fünf Minuten mit dir. Thema: egal.', [['Zusagen', 'Letzte Woche ging es um Kartoffelsalat. Rekordquote.', 'Radiokolumne', 9, { fans: 1.8, geld: .08, energie: -3 }], ['Absagen', 'Jetzt redet dort ein Dachdecker. Er ist gut.', 'Ruhe vor Mikrofonen', 9, { energie: 2 }]]],
+  ['kaffee', G => G.alter >= 18, 'Die sechste Tasse', 'Deine Hand zittert ganz leicht. Es könnte am Kaffee liegen.', [['Auf zwei Tassen runter', 'Drei Tage Kopfschmerzen. Danach steht die Hand wie ein Baum.', 'Weniger Kaffee', 7, { s: 2, d: 2, energie: -3 }], ['Weiter wie bisher', 'Die Kaffeemaschine ist jetzt offiziell Teil des Teams.', 'Viel Kaffee', 7, { energie: 4, n: -2 }]]],
+  ['job', G => G.stufe <= 3, 'Samstags im Getränkemarkt', 'Der Markt an der Ecke sucht jemanden für samstags. Kisten schleppen, Pfand zählen.', [['Annehmen', 'Du kennst jetzt jede Limo beim Vornamen.', 'Job im Getränkemarkt', 8, { geld: .55, energie: -5 }], ['Lieber trainieren', 'Samstag ist Boardtag.', 'Samstags am Board', 8, { sp: 8 }]]],
+  ['gruppe', G => G.bez.kollegen > 25, 'Mit den Großen', 'Du darfst ein paar Wochen in der Leistungsgruppe mittrainieren. Dort verlierst du erst mal jedes Leg.', [['Mitmachen', 'Woche eins: null Legs. Woche drei: eins. Es zählt.', 'Leistungsgruppe', 6, { sp: 18, laune: -2 }], ['In der eigenen Gruppe bleiben', 'Hier bist du der, den man fragt.', 'Eigene Gruppe', 6, { laune: 1.5, sp: 4 }]]],
+  ['fanabend', G => G.fans > 300, 'Stammtisch mit Fans', 'Dein Fanclub fragt, ob du alle zwei Wochen vorbeischaust.', [['Gern', 'Einer hat dein Gesicht auf einer Torte. Es schmeckt nach Vanille.', 'Fanstammtisch', 9, { fans: 1.6, laune: .8, energie: -3 }], ['Einmal im Jahr reicht', 'Sie verstehen es. Die Torte war schon bestellt.', 'Mehr Zeit für dich', 9, { energie: 3, fans: -.3 }]]],
+  ['baustelle', G => G.lux.wohn >= 1, 'Baustelle nebenan', 'Ab Montag wird vor deinem Fenster die Straße aufgerissen. Acht Wochen, steht auf dem Schild.', [['In der Halle trainieren', 'Du kommst nur noch zum Schlafen heim. Das Training läuft super.', 'Trainingsflucht', 8, { sp: 10, energie: -3 }], ['Ohrstöpsel', 'Du hörst nichts mehr. Auch nicht den Postboten.', 'Ohrstöpsel', 8, { n: 3, laune: -.8 }]]],
+  ['app', G => G.stufe >= 3, 'Die Analyse-App', 'Eine App misst jeden Wurf und schickt dir abends einen Bericht. Sie kostet im Abo.', [['Abo abschließen', 'Bericht von heute: „Solide, aber der Ellenbogen.“', 'Analyse-Abo', 8, { sp: 14, geld: -.18 }], ['Auf das Gefühl hören', 'Dein Gefühl sagt: Ellenbogen.', 'Bauchgefühl', 8, { n: 2, sp: 3 }]]],
+  ['lesen', () => 1, 'Ein Buch über Verlierer', 'Heinz aus dem Verein leiht dir ein Buch: „Fünfzig verlorene Endspiele“.', [['Jeden Abend ein Kapitel', 'Alle fünfzig haben danach weitergemacht. Das bleibt hängen.', 'Abendlektüre', 7, { n: 3, sp: 3, energie: -1.5 }], ['Ins Regal stellen', 'Dort steht es gut. Neben den anderen.', 'Freie Abende', 7, { laune: 1.2 }]]],
+  ['reise', G => G.stufe >= 6, 'Zug oder Flieger?', 'Die nächsten Wochen bist du ständig unterwegs. Das Team überlässt dir die Wahl.', [['Mit dem Zug', 'Langsam, aber du kommst an wie ein Mensch.', 'Unterwegs mit dem Zug', 8, { energie: 3, sp: -4 }], ['Mit dem Flieger', 'Schnell da, schnell zurück, mehr Zeit am Board.', 'Unterwegs mit dem Flieger', 8, { sp: 8, energie: -3 }]]],
+  ['spanne', G => G.woche >= 14 && G.woche <= 22, 'Der lange Herbst', 'Die Saison hat noch viele Wochen. Dein Trainer fragt, wie ihr die Kräfte einteilt.', [['Durchziehen', '„Müde werden wir im Januar“, sagt er.', 'Volle Belastung', 6, { sp: 16, energie: -7 }], ['Dosieren', 'Weniger Pfeile, bessere Pfeile.', 'Dosierte Belastung', 6, { energie: 6, sp: -5 }]]],
+  ['musikan', () => 1, 'Musik beim Training', 'Mit Musik wirfst du lockerer. Ohne Musik wirfst du genauer. Sagt jedenfalls der Trainer.', [['Laut aufdrehen', 'Die Nachbarn kennen jetzt deine Lieblingslieder.', 'Training mit Musik', 7, { laune: 2, n: 1 }], ['Stille', 'Du hörst jeden Pfeil einschlagen. Auch die falschen.', 'Training in Stille', 7, { s: 2, d: 2, laune: -1 }]]]];
+
+// Kurze Kommentare im Match. {i} = ich, {g} = Gegner, {w} = wer gerade geworfen hat
+const KOMM = {
+  m180: ['Drei Pfeile, ein Feld. Die Halle springt auf.', 'Mehr geht mit drei Pfeilen nicht.', 'Da passt keine Briefmarke mehr dazwischen.', '{w} schaut kurz hoch, als wäre nichts gewesen.'],
+  g180: ['Da kannst du nur nicken.', '{g} hat heute Zielwasser getrunken.', 'Unangenehm. Sehr unangenehm.'],
+  hoch: ['Das war ein Finish fürs Poesiealbum.', 'Damit hat hier niemand gerechnet. {w} vielleicht auch nicht.', 'So eins erzählt man noch am Montag im Büro.', 'Die Leute drehen sich um und fragen: Hast du das gesehen?'],
+  bust: ['Überworfen. Kopfrechnen unter Druck ist eine eigene Sportart.', 'Da wollte einer zu viel.', 'Zurück auf Anfang. Also fast.', 'Ein Raunen geht durch die Reihen.'],
+  gdoppel: ['{g} lässt drei Doppel liegen. Danke schön.', 'Der Draht ist heute dein bester Freund.', 'Dreimal daneben. Jetzt bist du dran.'],
+  idoppel: ['Drei Pfeile aufs Doppel, keiner sitzt. Die Halle stöhnt.', 'Das Doppel ist heute kleiner als sonst.', 'Kurz durchatmen. Die nächste Chance kommt.', 'Papa hält sich in Reihe eins die Augen zu.'],
+  match: ['Matchdarts vergeben. Das tut weh.', 'So nah dran. Nochmal sammeln.'],
+  gmatch: ['{g} vergibt den Matchdart. Du lebst noch!', 'Eigentlich war es schon vorbei. Eigentlich.'],
+  klau: ['{g} stand schon auf dem Doppel. Leg geklaut!', 'Wer zuletzt lacht, trifft am besten.', 'Das Leg hatte {g} im Kopf schon abgehakt.'],
+  gklau: ['Das Leg war fast deins. Fast.', '{g} bedankt sich und nimmt das Leg mit.'],
+  mies: ['Diese Aufnahme behalten wir für uns.', 'Das Board hing auch schon mal näher.', 'Kurz mal die Umgebung der Zwanzig erkundet.', 'Selbst der Schreiber zögert.'],
+  gmies: ['Bei {g} wackelt gerade etwas.', 'Das war nichts. Jetzt dranbleiben.', '{g} schüttelt den Kopf.'],
+  schnell: ['Das ging schnell. Der Schreiber sucht noch die Kreide.', 'Kaum angefangen, schon vorbei.', 'Ein Leg wie aus einem Guss.'],
+  lang: ['Dieses Leg hat bald Geburtstag.', 'Jemand holt sich noch schnell eine Bratwurst.', 'Beide suchen das Doppel. Es versteckt sich gut.'],
+  gleich: ['Ausgeglichener geht es kaum.', 'Keiner lässt den anderen weg.'],
+  fuehrt: ['Du hast das Match gerade im Griff.', '{g} braucht jetzt eine Idee.', 'Es läuft. Bloß nicht drüber nachdenken.'],
+  hinten: ['Noch ist nichts verloren.', 'Jetzt zählt jedes Leg.', 'Aufstehen, Schultern locker, weiter.'],
+  muede: ['Der Arm wird langsam schwer.', 'Man sieht dir das letzte Training an.'],
+  luft: ['Zweite Luft! Auf einmal ist der Arm wieder leicht.'],
+  kneipe: ['Der Wirt poliert seit drei Legs dasselbe Glas.', 'Am Tresen wird schon über das nächste Leg gewettet. Einsatz: eine Frikadelle.', 'Ein Hund läuft durchs Bild. Niemand wundert sich.', 'Hinten fällt ein Stuhl um. Du zuckst nicht mal.'],
+  halle: ['Reihe vier hat ein Schild gemalt. Man kann es nicht lesen.', 'Irgendwo singt jemand. Sehr laut, sehr falsch.', 'Ein Kind in Reihe zwei zählt lauter mit als der Schreiber.', 'Die Kamera sucht dich. Du suchst die Zwanzig.']
+};
+
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '3.4', KEY = 'bigfish';
+const VERSION = '3.5', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
@@ -919,6 +997,7 @@ function vWoche() {
   return `${speicherFehler ? '<p style="background:var(--rot);padding:12px 16px"><b>Dein Handy speichert gerade nicht.</b> Sichere den Spielstand unter Tour, Karriere als Code.</p>' : ''}${szene()}<section class="hell stapel" style="padding-top:14px"><div class="reihe" style="border-bottom:1px solid #0003;padding-bottom:10px"><span>${MONAT(G.woche)}, Woche ${G.woche} von ${WOCHEN}</span><span>${tour ? 'Weltrangliste' : STUFEN[G.stufe].n}, Platz ${pl}</span></div>${spiel}</section>
   <section class="stapel"><div><h3>Training</h3><small>Kostet Energie, die dir im Match fehlen kann.</small></div>${meldung ? `<p style="background:#0004;padding:10px 12px;border-radius:10px">${meldung}</p>` : ''}<div class="drei">${['Locker', 'Normal', 'Hart'].map((n, i) => `<button data-a="train" data-v="${i}" ${G.energie < TRAINE[i] ? 'disabled' : ''} style="line-height:1.25;padding:10px 4px">${n}<br><span style="font-weight:400;font-size:14px">+${trainPunkte(G, i)} Punkte<br>−${TRAINE[i]} Energie</span></button>`).join('')}</div>
   <div class="zwei"><button class="leer" data-a="trinken" ${G.wd >= 2 || G.geld < tp || G.energie > 99 ? 'disabled' : ''} style="font-size:15px;line-height:1.25">Iso-Drink +20 Energie<br><span style="font-weight:400">${euro(tp)}, noch ${2 - G.wd} mal</span></button><button class="leer" data-a="job" ${G.energie < 18 || G.stufe > 5 ? 'disabled' : ''} style="font-size:15px;line-height:1.25">${G.stufe > 5 ? 'Nebenjob gekündigt' : `Kellnern +${euro(Math.round(einheit(G) * 1.1))}<br><span style="font-weight:400">−18 Energie</span>`}</button></div>
+  ${G.lebt?.length ? `<div><h3 style="margin-bottom:4px">Dein Alltag</h3>${G.lebt.map(x => `<div style="padding:4px 0"><div class="reihe"><span>${x.n}</span><small style="flex:none">noch ${x.w} ${x.w > 1 ? 'Wochen' : 'Woche'}</small></div><div class="nachtw" style="font-size:14px">${wirkText(x.e)}</div></div>`).join('')}</div>` : ''}
   ${G.zust ? `<p style="background:var(--rot);padding:10px 12px;border-radius:10px"><b>${G.zust.n}</b>, noch ${G.zust.w} Wochen: ${G.zust.auf.map(i => WERTE.find(w => w.id === i).n).join(', ')} −${G.zust.m}</p>` : ''}
   ${G.news?.length ? `<div><h3 style="margin-bottom:4px">Neues von der Tour</h3>${[...G.news].reverse().slice(0, 3).map(([t, n, l]) => `<p>${t}: ${LAND[l]?.[0] || ''} ${esc(n)} gewinnt</p>`).join('')}</div>` : ''}
   ${G.buch.length ? `<div><h3 style="margin-bottom:4px">Letzte Woche</h3>${G.buch.map(([n, v]) => `<div class="reihe" style="padding:3px 0"><span>${esc(n)}</span><span class="z" style="font-size:18px">${v > 0 ? '+' : ''}${euro(v)}</span></div>`).join('')}</div>` : ''}</section>`;
@@ -928,7 +1007,7 @@ function vKoennen() {
   return `<section class="stapel"><div class="reihe"><h2>${spielstil(G.tal)}</h2><small>Talente kosten 20 % weniger</small></div><div class="drei" style="text-align:center">${Object.keys(g).map(k => `<div><div class="z" style="font-size:54px;color:${k === min && abst > 8 ? '#ff9b7d' : 'inherit'}">${Math.round(g[k])}</div>${GRUPPEN[k].n}</div>`).join('')}</div><p>${abst > 8 ? `Deine Schwachstelle ist gerade <b>${GRUPPEN[min].n}</b>. ${GRUPPEN[min].d}` : 'Du bist ausgewogen. Alle drei Bereiche greifen ineinander.'}</p><div class="tasten">${[1, 5, 99].map(m => `<button data-a="mal" data-v="${m}" class="${mal === m ? 'an' : ''}">${m === 99 ? 'Maximal' : '+' + m}</button>`).join('')}</div></section>`
     + Object.keys(g).map((k, i) => `<section class="${i % 2 ? 'nacht' : 'hell'}"><h2>${GRUPPEN[k].n}</h2><div class="liste ${i % 2 ? 'nacht' : ''}">${WERTE.filter(w => w.g === k).map(w => {
       const l = G.k[w.id], e = wert(G, w.id); let n = 0, c = 0; while (n < mal && l + n < MAXW && (n === 0 || c + preis(G, w.id, l + n) <= G.sp)) { c += preis(G, w.id, l + n); n++; } const ta = talent(G, w.id);
-      return `<div class="wert"><div class="reihe"><b>${w.n}${ta ? `<span class="tal">Talent</span>` : ''}</b><span class="z" style="font-size:22px">${l}${e !== l ? `<span style="font-size:16px;opacity:.75"> ${e > l ? '+' : '−'}${Math.abs(e - l)}</span>` : ''}</span></div><div class="leiste" style="${i % 2 ? 'background:#0005' : ''}"><i style="width:${cl(e, 0, 100)}%;--fa:#d9a21f"></i><i style="width:${Math.min(l, e)}%;--fa:${i % 2 ? '#fff' : 'var(--rot)'}"></i></div><small>${w.d}</small><button data-a="steig" data-v="${w.id}" ${l >= MAXW || G.sp < preis(G, w.id) ? 'disabled' : ''} style="${i % 2 ? 'background:var(--rot)' : ''}">${l >= MAXW ? 'Voll' : `+${Math.max(1, n)}<small>${zahl(Math.max(c, preis(G, w.id)))} P.</small>`}</button></div>`;
+      return `<div class="wert"><div class="reihe"><b>${w.n}${ta ? `<span class="tal">Talent</span>` : ''}</b><span class="z" style="font-size:22px">${l}${e !== l ? `<span style="font-size:16px;opacity:.75"> ${e > l ? '+' : '−'}${Math.abs(e - l)}</span>` : ''}</span></div><div class="leiste" style="${i % 2 ? 'background:#0005' : ''}"><i style="width:${cl(e, 0, 100)}%;--fa:#d9a21f"></i><i style="width:${Math.min(l, e)}%;--fa:${i % 2 ? '#fff' : 'var(--rot)'}"></i>${MARKEN_W.slice(0, 3).map(m => `<u style="left:${m}%"></u>`).join('')}</div><div class="faeh"><small>${w.d}</small><small><b>${FAEHIG[w.id][0]}</b> <span class="stern">${[1, 2, 3, 4].map(x => `<i class="${fStufe(l) >= x ? 'an' : ''}"></i>`).join('')}</span><br>${FAEHIG[w.id][1]}${fStufe(l) < 4 ? `. ${fStufe(l) ? 'Stärker' : 'Ab'} ${fStufe(l) ? 'ab ' : ''}${MARKEN_W[fStufe(l)]}` : ''}</small></div><button data-a="steig" data-v="${w.id}" ${l >= MAXW || G.sp < preis(G, w.id) ? 'disabled' : ''} style="${i % 2 ? 'background:var(--rot)' : ''}">${l >= MAXW ? 'Voll' : `+${Math.max(1, n)}<small>${zahl(Math.max(c, preis(G, w.id)))} P.</small>`}</button></div>`;
     }).join('')}</div></section>`).join('');
 }
 const kaufZeile = (n, s, d, knopf) => `<div class="reihe"><div><b>${n}</b><br><small>${d}</small>${s}</div>${knopf}</div>`;
@@ -1009,6 +1088,8 @@ const lies = () => { if ($('#iName')) { N0.name = $('#iName').value; N0.sn = $('
 
 // ---------- Blätter ----------
 const blatt = h => { $('#blatt').innerHTML = `<div>${h}</div>`; $('#blatt').classList.add('auf'); }, zu = () => $('#blatt').classList.remove('auf');
+const LW = { energie: 'Energie', laune: 'Laune', sp: '% Punkte', geld: '', fans: '% Fans', s: 'Scoring', d: 'Doppel', n: 'Nerven' };
+const wirkText = e => Object.entries(e).map(([k, v]) => `<span class="${v > 0 ? 'plus' : 'minus'}">${v > 0 ? '+' : '−'}${k === 'geld' ? euro(Math.max(1, Math.abs(v * G.team.lohn))) : `${komma(Math.abs(v), v % 1 ? 1 : 0)}${k === 'sp' || k === 'fans' ? ' ' : ' '}${LW[k]}`}</span>`).join(' &nbsp; ');
 const EFF = { energie: 'Energie', laune: 'Laune', ruf: 'Bekanntheit', fansp: 'Fans', manager: 'Teamchef', kollegen: 'Kollegen', familie: 'Familie', partner: 'Beziehung' };
 function effText(e) { return Object.entries(e).map(([k, v]) => k === 'lohn' ? [v, euro(Math.round(v * einheit(G)))] : k === 'sp' ? [v, Math.round(v * STUFEN[G.stufe].sp / 9) + ' Punkte'] : k === 'fansp' ? [v, v + ' % Fans'] : k === 'wert' ? [v[1], v[1] + ' ' + WERTE.find(w => w.id === v[0]).n] : EFF[k] && (k !== 'partner' || G.p) ? [v, komma(v, v % 1 ? 1 : 0) + ' ' + EFF[k]] : null).filter(Boolean).map(([v, t]) => `<span class="${v > 0 ? 'plus' : 'minus'}">${v > 0 ? '+' : ''}${t}</span>`).join(' &nbsp; '); }
 function warteZeigen() {
@@ -1016,6 +1097,7 @@ function warteZeigen() {
   if (w.typ === 'ereignis') { const e = EREIGNISSE.find(x => x[0] === w.id); if (!e) { G.warte = null; return zeichne(); } blatt(`<h2>${e[2]}</h2><p style="font-size:18px">${e[3].replace('{star}', w.star || 'Ein Tourkollege')}</p>${e[4].map((o, i) => `<button data-a="wahl" data-v="${i}" class="${i ? 'dunkel' : ''}">${o[0]}</button>`).join('')}`); }
   if (w.typ === 'saison') { const E = w.E, h = G.hist[G.hist.length - 1]; blatt(`<h2>${E.auf && E.alt === TOUR - 1 ? 'Du hast die Tourkarte!' : E.auf ? 'Aufstieg!' : E.ab ? 'Abgestiegen' : 'Saison vorbei'}</h2><p style="font-size:18px">${E.tour ? `Platz ${E.platz} der Weltrangliste.` : `Platz ${E.platz} ${inL(E.alt)}.`} ${E.qs ? 'Du hast dir die Tourkarte im Turnier erspielt. ' : ''}${E.auf ? `Nächste Saison spielst du ${inL(E.alt + 1)}.` : E.ab ? (E.tour ? 'Deine Tourkarte ist weg. Zurück in die Bundesliga, da kennst du dich aus.' : `Nächste Saison spielst du ${inL(E.alt - 1)}. Kopf hoch.`) : ''}</p><div class="drei"><div><div class="z" style="font-size:30px">${h.si}/${h.sp}</div><small>Siege</small></div><div><div class="z" style="font-size:30px">${komma(h.avg)}</div><small>Average</small></div><div><div class="z" style="font-size:30px">${h.titel.length}</div><small>Titel</small></div></div>${h.titel.length ? `<p>${h.titel.join(', ')}</p>` : ''}${E.weltm ? `<p>Weltmeister: ${esc(E.weltm)}</p>` : ''}${E.abschied?.length ? `<p>${esc(E.abschied.join(' und '))} ${E.abschied.length > 1 ? 'beenden ihre Karrieren' : 'beendet die Karriere'}.</p>` : ''}${E.geld ? `<p>Platzierungsprämie: <b class="plus">+${euro(E.geld)}</b></p>` : ''}${E.verlust ? `<p class="minus">Das Alter macht sich bemerkbar: insgesamt −${E.verlust} auf deine Werte.</p>` : ''}${medText(E)}${E.muss ? `<p>Mit ${G.alter} ist Schluss. Der Rücken hat abgestimmt.</p>` : ''}${E.muss ? '' : `<button data-a="angebote">Zu den Vertragsangeboten</button>`}${G.alter >= 35 || E.muss ? `<button class="dunkel" data-a="ende">Karriere beenden</button>` : ''}`); }
   if (w.typ === 'angebote') blatt(`<h2>Wo wirfst du nächste Saison?</h2>${w.E.angebote.map((a, i) => `<div class="stapel" style="gap:8px;border-top:1px solid #0003;padding-top:12px"><div><h3>${esc(a.n)}</h3><small>${STUFEN[a.t].n}${a.bleibt ? ', dein jetziges Team' : ''}</small></div>${a.wild ? '<p><b>Wildcard:</b> Du spielst sofort eine Liga höher.</p>' : ''}<p>${euro(a.lohn)} pro Woche für ${a.saisons} ${a.saisons > 1 ? 'Saisons' : 'Saison'}${a.hand ? `, dazu ${euro(a.hand)} Handgeld` : ''}</p><button data-a="team" data-v="${i}" class="${a.bleibt ? '' : 'dunkel'}">${a.bleibt ? 'Bleiben' : 'Wechseln'}</button></div>`).join('')}`);
+  if (w.typ === 'alltag') { const e = ALLTAG.find(x => x[0] === w.id); if (!e) { G.warte = null; return zeichne(); } blatt(`<p>Alltag</p><h2>${e[2]}</h2><p style="font-size:18px">${e[3]}</p>${e[4].map((o, i) => `<button data-a="alltag" data-v="${i}" class="${i ? 'dunkel' : ''}">${o[0]}</button>`).join('')}`); }
   if (w.typ === 'pl') blatt(`<h2>Einladung zur Premier League</h2><p style="font-size:18px">Du gehörst zu den besten 8 der Welt. Von Februar bis April spielst du an sieben Abenden gegen alle anderen, zusätzlich zu den Turnieren am Wochenende.</p><p>Jeder Sieg bringt 10.000 €. Die ersten vier spielen im Mai um den Titel und 300.000 €. Für die Weltrangliste zählt das Geld nicht.</p><button class="haupt" data-a="plJa">Ich bin dabei</button>`);
   if (w.typ === 'aus') { const X = vererben(G, V); sichern(); const s = G.stat, ti = Object.values(s.titel).reduce((a, b) => a + b, 0); blatt(`<h2>Danke, ${esc(G.sn || G.name)}</h2><p style="font-size:18px">${G.hist.length} Saisons, ${zahl(s.si)} Siege, ${ti} Titel${s.titel.wm ? `, davon ${s.titel.wm} mal Weltmeister` : ''}. ${s.titel.wm ? 'In deiner alten Kneipe hängt jetzt ein Schild: „Hier fing alles an.“' : 'Die alte Stammkneipe hat dir einen Hocker reserviert. Für immer.'}</p><div style="background:var(--tinte);color:var(--sisal);border-radius:14px;padding:16px;text-align:center"><div class="z" style="font-size:44px">${X.m ? '+' + MZ(X.m) : 'Keine Medaille'}</div><p>Bester Saison-Average ${komma(X.a)}${X.l ? `, Karriere-Level ${X.l}: ${KLEVEL[X.l - 1][2]}` : '. Ab 70 gibt es die erste'}</p></div><button class="${V.m ? 'haupt' : 'dunkel'}" data-a="erbe">${V.m ? 'Medaillen einsetzen' : 'Boni ansehen'}</button><button data-a="neu">Neue Karriere</button><button class="leer" data-a="zurueck">Karriere ansehen</button>`); }
 }
@@ -1033,13 +1115,19 @@ function baumBlatt() { // Turnierbaum: je Runde eine Spalte zum Wischen
   const c = $('#baum'), j = Math.min(sp.length, B.length) - 1; c.scrollLeft = c.children[Math.max(0, Math.min(j, sp.length - 1))].offsetLeft - c.offsetLeft; c.querySelector(`.runde:nth-child(${Math.max(1, Math.min(j + 1, sp.length))}) .meine`)?.scrollIntoView({ block: 'center', inline: 'nearest' });
 }
 function tipp(R, M) { if (R.win) return ''; const a = M.avg(0) - M.avg(1), q = M.quote(0) - M.quote(1); return `<p>${M.P[0].energie < 20 ? 'Am Ende warst du platt. Spar vor dem Match Energie oder verbessere die Ausdauer.' : a > -1.5 && q < 0 ? 'Beim Scoring hast du mitgehalten, aber die Doppel haben gefehlt.' : q >= 0 && a < 0 ? 'Deine Doppel saßen, aber du kamst zu selten hin. Dir fehlt Scoring.' : a >= 0 ? 'Du warst dran. In den engen Legs haben die Nerven entschieden.' : 'Der Gegner war beim Scoring und beim Doppel besser.'}</p>`; }
+function alltagDran() { // etwa alle fünf Wochen, höchstens zwei Entscheidungen wirken gleichzeitig
+  const j = G.saison * 28 + G.woche; if ((G.lebt || []).length >= 2 || j - (G.alltag || j - 3) < 4 || rnd() > .5) { G.alltag = G.alltag || j - 3; return false; }
+  const a = ALLTAG.filter(e => (!G.av?.[e[0]] || j - G.av[e[0]] > 100) && e[1](G)), n = a.filter(e => !G.av?.[e[0]]), e = pick(n.length ? n : a); if (!e) return false;
+  G.alltag = j; (G.av = G.av || {})[e[0]] = j; G.warte = { typ: 'alltag', id: e[0] }; return true;
+}
 const EINMAL = new Set(EREIGNISSE.flatMap(e => e[4].flatMap(o => o[2].spaeter ? [e[0], o[2].spaeter[0]] : []))); // Geschichten kommen nur einmal je Karriere
 function wocheZu() {
   const r = wocheWeiter(G); G.buch = r.z; meldung = ''; G.warte = null;
   const jz = G.saison * 28 + G.woche, sp = r.ende ? -1 : (G.spaet || []).findIndex(x => x.w <= jz);
   if (r.ende) { G.warte = { typ: 'saison', E: saisonEnde(G) }; }
   else if (sp >= 0) { const x = G.spaet.splice(sp, 1)[0]; if (EREIGNISSE.some(e => e[0] === x.id)) { G.ev[x.id] = jz; G.warte = { typ: 'ereignis', id: x.id }; } }
-  else if (rnd() < .5) { const jetzt = G.saison * 28 + G.woche, a = EREIGNISSE.filter(e => { const l = G.ev[e[0]]; return !l || (['baby', 'antrag', 'streit'].includes(e[0]) ? jetzt - l > (e[0] === 'streit' ? 56 : 14) : !EINMAL.has(e[0]) && jetzt - l > 168); }).filter(e => e[1](G)); const n = a.filter(e => !G.ev[e[0]]), e = pick(n.length ? n : a); if (e) { G.ev[e[0]] = jetzt; G.warte = { typ: 'ereignis', id: e[0], star: pick(G.welt.filter(g => g.star))?.n }; } }
+  else if (alltagDran()) { }
+  else if (rnd() < .36) { const jetzt = G.saison * 28 + G.woche, a = EREIGNISSE.filter(e => { const l = G.ev[e[0]]; return !l || (['baby', 'antrag', 'streit'].includes(e[0]) ? jetzt - l > (e[0] === 'streit' ? 56 : 14) : !EINMAL.has(e[0]) && jetzt - l > 168); }).filter(e => e[1](G)); const n = a.filter(e => !G.ev[e[0]]), e = pick(n.length ? n : a); if (e) { G.ev[e[0]] = jetzt; G.warte = { typ: 'ereignis', id: e[0], star: pick(G.welt.filter(g => g.star))?.n }; } }
   tab = 'woche'; zu(); zeichne(); if (G.warte) warteZeigen();
 }
 // ---------- Match-Ansicht ----------
@@ -1056,8 +1144,8 @@ const jubel = (s, v) => { if (!ton) return; try { AC = AC || new (window.AudioCo
 let sperre = null; // Display bleibt an, solange ein Match läuft
 const wach = () => { try { navigator.wakeLock?.request('screen').then(x => { if (M) sperre = x; else x.release(); }).catch(() => { }); } catch (e) { } }, schlaf = () => { try { sperre?.release(); } catch (e) { } sperre = null; };
 function spielStart(weiter) {
-  NS = naechstesSpiel(G); $('#spiel').classList.toggle('wm', !!NS.T?.wm); M = weiter ? Object.assign(Object.create(Match.prototype), JSON.parse(JSON.stringify(G.lauf))) : new Match(meinSpieler(G), alsSpieler(NS.g), NS.o); if (weiter && M.aus) { spielEnde(); return; } wach(); meldung = ''; plan = null;
-  $('#spiel').innerHTML = `<div id="tafel"></div>${NS.T?.wm ? `<div class="rang"><svg viewBox="0 0 400 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${masse(24, 34, '#3a0a12')}${masse(18, 52, '#240509')}</svg></div>` : ''}<div id="feld"><svg viewBox="-228 -228 456 456" aria-hidden="true">${SCHEIBE}<g id="pfeile"></g></svg></div><div id="ruf" aria-live="polite"></div><div id="frage"></div><div id="steuer"><div class="reihe" style="font-size:14px"><span>Energie</span><div style="flex:1" id="mEn"></div></div></div>`;
+  NS = naechstesSpiel(G); $('#spiel').classList.toggle('wm', !!NS.T?.wm); M = weiter ? Object.assign(Object.create(Match.prototype), JSON.parse(JSON.stringify(G.lauf))) : new Match(meinSpieler(G), alsSpieler(NS.g), NS.o); if (weiter && M.aus) { spielEnde(); return; } wach(); meldung = ''; plan = null; kz = 2; kAlt = {};
+  $('#spiel').innerHTML = `<div id="tafel"></div><div id="komm" aria-live="polite"></div>${NS.T?.wm ? `<div class="rang"><svg viewBox="0 0 400 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${masse(24, 34, '#3a0a12')}${masse(18, 52, '#240509')}</svg></div>` : ''}<div id="feld"><svg viewBox="-228 -228 456 456" aria-hidden="true">${SCHEIBE}<g id="pfeile"></g></svg></div><div id="ruf" aria-live="polite"></div><div id="frage"></div><div id="steuer"><div class="reihe" style="font-size:14px"><span>Energie</span><div style="flex:1" id="mEn"></div></div></div>`;
   $('#spiel').classList.add('auf'); tafel(); ruf(`${NS.art === 'liga' ? 'Spieltag ' + NS.spieltag : NS.runde}`, weiter ? 'Weiter geht es' : `${M.P[M.dran].n} beginnt`); clearTimeout(uhr); uhr = setTimeout(zug, 1100);
 }
 function tafel(rest) {
@@ -1066,7 +1154,7 @@ function tafel(rest) {
 }
 const ruf = (a, b) => $('#ruf').innerHTML = `<div class="z">${a}</div><div>${b || ''}</div>`;
 const WORT = { 180: 'Einhundertachtzig!', 26: '26, das Frühstück' };
-const LAGE = { matchdart: ['Matchdart', G => `Du brauchst ${M.rest[0]}. Die Halle hält die Luft an.`], alles: ['Entscheidungsleg', () => 'Alles oder nichts. Ein Leg noch.'], rueckstand: ['Du liegst hinten', () => `${M.legs[0]}:${M.legs[1]}. Jetzt muss was passieren.`], lauf: ['Er hat einen Lauf', () => 'Drei Legs in Folge für den Gegner. Brich seinen Rhythmus.'] };
+const LAGE = { matchdart: ['Matchdart', G => `Du brauchst ${M.rest[0]}. Die Halle hält die Luft an.`], alles: ['Entscheidungsleg', () => 'Alles oder nichts. Ein Leg noch.'], rueckstand: ['Du liegst hinten', () => `${M.legs[0]}:${M.legs[1]}. Jetzt muss was passieren.`], lauf: ['Der Gegner hat einen Lauf', () => 'Drei Legs in Folge. Brich den Rhythmus.'] };
 const MOM = { dru: ['Durchatmen', 'Ruhigere Hand für 4 Aufnahmen', 'Eiskalt', 'Dein Puls geht runter.', 'Es rauscht weiter im Kopf.'], rhy: ['Tempo machen', 'Starker Schub, aber riskant, −4 Energie', 'Rhythmus', 'Du bist im Tunnel. Alles fließt.', 'Zu hastig. Die Pfeile streuen.'], com: ['Alles reinlegen', 'Starker Schub, aber riskant, −4 Energie', 'Comeback', 'Jetzt erst recht!', 'Du willst zu viel auf einmal.'], pub: ['Publikum holen', 'Stört vor allem den Gegner', 'Publikum', 'Die Halle singt deinen Namen.', 'Pfiffe. Das beflügelt den Gegner.'] };
 let plan = null;
 const droht = (g, d) => g > 170 || d < .01 ? 'und ist noch weit weg' : d > .45 ? 'und macht das meistens aus' : d > .2 ? 'und kann das gut ausmachen' : d > .06 ? 'und bräuchte etwas Glück' : 'und bräuchte viel Glück';
@@ -1076,9 +1164,27 @@ function fragen(f) {
   else { const mo = M.o.aus || 'd', w2 = WEGE[mo][2][f.rest] ? weg(f.rest, 2, mo) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner} ${droht(f.gegner, f.droht)}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>${f.rest >= 100 ? 'Hohes Finish' : 'Finish versuchen'}</b><small>Auf Glück und sofort ausmachen: ${w2.join(', ')}</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Erst stellen</b><small>Auf Nummer sicher, das Doppel kommt in der nächsten Aufnahme</small></span></button>`; }
   e.innerHTML = h; e.classList.add('auf');
 }
+let kz = 0, kAlt = {};
+function kommentar(z) { // sparsam: starke Momente immer, sonst mit Abstand; nichts doppelt im selben Match
+  const v = z.i, ich = !v, g = NS.g.n.split(' ').slice(1).join(' '), i = G.sn || G.name, el = $('#komm'); if (!el) return; kz--; let a = [], stark = false;
+  const dv = z.darts.filter(d => d.dopp).length, L = M.aus ? {} : M.lage(0), D = M.legs[0] - M.legs[1];
+  if (z.luft) { a = ['luft']; stark = true; } else if (z.punkte === 180) { a = [ich ? 'm180' : 'g180']; stark = true; }
+  else if (z.sieg && z.start >= 100) { a = ['hoch']; stark = true; }
+  else if (z.sieg && kLetzt <= 40 && kLetzt > 0) a = [ich ? 'klau' : 'gklau'];
+  else if (z.sieg && kPf <= 15 && M.o.start === 501) a = ['schnell'];
+  else if (!z.sieg && dv >= 2 && kMatch) { a = [ich ? 'match' : 'gmatch']; stark = true; }
+  else if (z.bust) a = ich ? ['bust'] : []; else if (!z.sieg && dv === 3) a = [ich ? 'idoppel' : 'gdoppel'];
+  else if (!z.zu && z.start > 170 && z.punkte < 27) a = [ich ? 'mies' : 'gmies'];
+  else if (z.leg && !M.aus) a = D >= 2 ? ['fuehrt'] : D <= -2 ? ['hinten'] : D === 0 && M.legs[0] > 1 ? ['gleich'] : [];
+  else if (kPf > (G.stufe <= 2 ? 45 : 33)) a = ['lang']; else if (M.P[0].energie < 25 && ich) a = ['muede']; else if (rnd() < .12) a = [G.stufe <= 2 ? 'kneipe' : 'halle'];
+  const f = (z.faehig || []).filter(x => x !== 'Rampensau' || ich); if (!a.length || (!stark && kz > 0)) { if (f.length && kz < (ich ? 2 : -2)) { el.innerHTML = ich ? `<b>${f[0]}!</b>` : `${f[0]} bei ${esc(g)}`; kz = 3; } else if (kz < 1) el.innerHTML = ''; return; }
+  const t = a.flatMap(k => KOMM[k]).filter(x => !kAlt[x]); if (!t.length) return; const x = pick(t); kAlt[x] = 1; kz = 4;
+  el.innerHTML = `${f.length && ich ? `<b>${f[0]}!</b> ` : ''}${x.replaceAll('{g}', esc(g)).replaceAll('{w}', esc(ich ? i : g)).replaceAll('{i}', esc(i))}`;
+}
+let kLetzt = 0, kPf = 0, kMatch = false;
 function zug() {
   if (!M || M.aus) return; if (M.dran === 0 && !plan) { const f = M.frage(); if (f) return fragen(f); }
-  const v = M.dran, alt = [...M.rest], z = M.aufnahme(v ? null : plan); if (!v) plan = null; G.lauf = M; sichern(); tafel.w = v; $('#pfeile').innerHTML = ''; let k = 0; const ms = 620;
+  const v = M.dran, alt = [...M.rest]; kLetzt = alt[1 - v]; kPf = M.ld[v] + 3; kMatch = M.lage(v).matchleg && alt[v] <= 170; const z = M.aufnahme(v ? null : plan); if (!v) plan = null; G.lauf = M; sichern(); tafel.w = v; $('#pfeile').innerHTML = ''; let k = 0; const ms = 620;
   const legs = M.legs, sets = M.sets; let lauf = z.start; { $('#tafel .rest') && z.leg ? 0 : tafel(alt); const w = z.zu ? null : weg(z.start, 3, M.o.aus); ruf(z.zu ? 'Double In' : w ? w.join('  ') : '&nbsp;', `${esc(M.P[v].sn || M.P[v].n)} ${z.zu ? 'braucht ein Doppel zum Start' : w ? 'braucht ' + z.start : 'wirft'}`); }
   const wurf1 = () => {
     if (!M) return; if (k < z.darts.length) {
@@ -1088,7 +1194,7 @@ function zug() {
     tafel(z.leg ? (M.aus ? (v ? [alt[0], 0] : [0, alt[1]]) : M.rest) : null);
     if (NS.T?.wm && (z.leg || z.punkte === 180)) { jubel(z.ende ? 2.4 : 1.1, .45); const q = $('#spiel .rang'); if (q) { q.classList.remove('tobt'); void q.offsetWidth; q.classList.add('tobt'); } }
     if (z.leg) ruf(z.ende ? 'Spiel, Satz und Sieg!'.replace(', Satz', M.o.sets ? ', Satz' : '') : z.set ? 'Satzgewinn' : `Leg für ${esc(M.P[v].sn || M.P[v].n)}`, `Checkout ${z.start} mit ${z.darts[z.darts.length - 1].t}`); else ruf(z.start0 ? 'Noch kein Doppel' : z.bust ? 'Überworfen' : WORT[z.punkte] || z.punkte, esc(M.P[v].sn || M.P[v].n));
-    if (M.aus) uhr = setTimeout(spielEnde, 1500); else uhr = setTimeout(zug, z.leg ? ms * 2.4 + 200 : z.punkte === 180 ? ms * 2 + 300 : ms * 1.3);
+    kommentar(z); if (M.aus) uhr = setTimeout(spielEnde, 1500); else uhr = setTimeout(zug, z.leg ? ms * 2.4 + 200 : z.punkte === 180 ? ms * 2 + 300 : ms * 1.3);
   }; wurf1();
 }
 function spielEnde() { clearTimeout(uhr); const m = M; M = null; schlaf(); G.lauf = null; const R = nachSpiel(G, NS, m); $('#spiel').classList.remove('auf'); zeichne0(); ergebnis(R, NS, m); if (['Weltmeisterschaft', 'Europameisterschaft', 'Premier League'].includes(R.titel)) ehrung(R, NS.T); }
@@ -1102,7 +1208,7 @@ const A = {
   train: v => { const r = trainieren(G, +v); if (r) meldung = r.v || `+${r.p} Punkte. Verteilen kannst du sie unter „Können“.`; zeichne(); },
   trinken: () => { const p = Math.max(1, Math.round(einheit(G) * .5)); if (G.wd < 2 && kauf(p)) { G.wd++; G.energie = cl(G.energie + 20, 0, 100); } zeichne(); },
   job: () => { if (G.energie < 18) return; G.energie -= 18; const g = Math.round(einheit(G) * 1.1); G.geld += g; G.laune = cl(G.laune - 2, 0, 100); meldung = `+${euro(g)} verdient. Ein Glas ist runtergefallen, aber das war vorher schon wackelig.`; zeichne(); },
-  steig: v => { steigern(G, v, mal); const R = {}; medaillen(G, R); zeichne(); if (R.med) blatt(medText(R) + '<button data-a="zurueck">Weiter</button>'); },
+  steig: v => { const f0 = fStufe(G.k[v]); steigern(G, v, mal); const f1 = fStufe(G.k[v]); const R = {}; medaillen(G, R); zeichne(); if (f1 > f0) { blatt(`<p>Meilenstein: ${WERTE.find(w => w.id === v).n} ${MARKEN_W[f1 - 1]}</p><h2>${FAEHIG[v][0]}${f1 > 1 ? `, Stufe ${f1}` : ''}</h2><p style="font-size:18px">${FAEHIG[v][1]}.${f1 > 1 ? ' Ab jetzt noch deutlicher.' : ''}</p>${medText(R)}<button data-a="zurueck">Weiter</button>`); } else if (R.med) blatt(medText(R) + '<button data-a="zurueck">Weiter</button>'); },
   kAusr: v => { if (G.ausr[v] < 10 && kauf(ausrPreis(G.ausr[v]))) G.ausr[v]++; zeichne(); }, kTrain: v => { const t = TRAIN.find(x => x.id === v); if (G.tr[v] < 10 && kauf(t.pr(G.tr[v]))) G.tr[v]++; zeichne(); },
   kLux: v => { const t = LUXUS.find(x => x.id === v).st[G.lux[v] + 1]; if (t && kauf(t[1])) { G.lux[v]++; G.laune = cl(G.laune + 10, 0, 100); } zeichne(); }, kInv: v => { const i = INVEST.find(x => x.id === v), s = G.inv[v] || 0; if (s < 5 && kauf(invPreis(i, s))) G.inv[v] = s + 1; const R = {}; medaillen(G, R); zeichne(); if (R.med) blatt(medText(R) + '<button data-a="zurueck">Weiter</button>'); },
   kontakt: v => { const k = KONTAKT().find(x => x[0] === v); if (!k || G.energie < k[4] || !kauf(k[5])) return; G.energie -= k[4]; G.bez[v] = cl(G.bez[v] + k[6], 0, 100); G.laune = cl(G.laune + (v === 'manager' ? 0 : 3), 0, 100); zeichne(); },
@@ -1112,6 +1218,7 @@ const A = {
   frei: () => wocheZu(), spielen: () => { const N = naechstesSpiel(G); N.T?.wm ? einlauf(N) : spielStart(); }, aufBuehne: () => { $('#buehne').classList.remove('auf'); $('#buehne').innerHTML = ''; spielStart(); }, ehrZu: () => { $('#buehne').classList.remove('auf'); $('#buehne').innerHTML = ''; },
   plan: v => { if (!M || !$('#frage').classList.contains('auf')) return; plan = v; $('#frage').classList.remove('auf'); zug(); }, moment: v => { if (!M || !$('#frage').classList.contains('auf')) return; const ok = M.moment(v); $('#frage').classList.remove('auf'); tafel(); ruf(ok ? 'Das wirkt!' : 'Geht daneben', ok ? MOM[v][3] : MOM[v][4]); clearTimeout(uhr); uhr = setTimeout(zug, 1200); },
  
+  alltag: v => { const e = ALLTAG.find(x => x[0] === G.warte?.id); if (!e) return; const o = e[4][+v]; G.lebt = [...(G.lebt || []), { n: o[2], w: o[3], e: { ...o[4] } }]; G.warte = null; zeichne(); blatt(`<h2>${o[2]}</h2><p style="font-size:18px">${o[1]}</p><p>${wirkText(o[4])}<br><small>Wirkt ${o[3]} Wochen lang</small></p><button data-a="zurueck">Weiter</button>`); },
   plJa: () => { G.warte = null; zu(); zeichne(); }, tal: v => { const i = TW.indexOf(v), m = 5 + (G.erbe?.tal || 0); i >= 0 ? TW.splice(i, 1) : TW.length < m && TW.push(v); talentBlatt(); }, talOk: () => { G.tal = [...TW]; zu(); zeichne(); if (G.warte) weiter(); }, baum: () => baumBlatt(), baumZu: () => { if (letztesBlatt) { $('#blatt').innerHTML = letztesBlatt; letztesBlatt = null; } else zu(); },
   nachSpiel: () => { zu(); if (G.warte?.typ === 'woche') wocheZu(); else { tab = 'woche'; zeichne(); $('#mitte').scrollTop = 0; } },
   wahl: v => { const e = EREIGNISSE.find(x => x[0] === G.warte?.id); if (!e) return; const o = e[4][+v], gut = o[3] == null || rnd() < o[3], ef = gut ? o[2] : o[5], tx = effText(ef); add(G, ef); if (ef.neu && !G.p) { G.p = { ehe: false, kinder: 0 }; G.bez.partner = 55; } if (ef.ehe && G.p) G.p.ehe = true; if (ef.kind && G.p) G.p.kinder++; if (G.p && !G.p.ehe && G.bez.partner <= 0) G.p = null; G.warte = null; const R = {}; medaillen(G, R); zeichne(); blatt(`<h2>${o[0]}</h2><p style="font-size:18px">${gut ? o[1] : o[4]}</p><p>${tx}</p>${medText(R)}<button data-a="zurueck">Weiter</button>`); },

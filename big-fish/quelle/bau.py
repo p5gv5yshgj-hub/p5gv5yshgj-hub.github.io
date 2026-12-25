@@ -16,6 +16,8 @@ h=f'''<!DOCTYPE html>
 {js('kern.js')}
 </script><script>
 {js('ereignisse.js')}
+{js('alltag.js')}
+{r('kommentar.js')}
 </script><script>
 {r('ui.js')}
 </script><style>{ff}</style></body></html>'''

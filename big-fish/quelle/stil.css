@@ -72,4 +72,8 @@ input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border
 .konf{animation:konf 4s linear infinite}@keyframes konf{to{transform:translateY(470px) rotate(540deg)}}
 #buehne{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;background:#17070a}#buehne.auf{display:flex}#buehne>svg{flex:1;min-height:0;width:100%}
 .ansage{background:#17070a;color:var(--sisal);text-align:center;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:8px}.ansage h1{font-size:46px;color:#fff;overflow-wrap:anywhere}.ansage .haupt{margin-top:8px}
+#komm{min-height:46px;padding:8px 18px 0;text-align:center;font-size:16px;line-height:1.3;color:var(--sisal)}#komm b{color:#ffd23c;font-weight:600}
+.wert .leiste u{position:absolute;top:0;bottom:0;width:2px;background:#0006}.nacht .wert .leiste u{background:#fff7}
+.faeh{display:grid;gap:4px;grid-column:1}.stern{display:inline-flex;gap:3px;margin-left:4px;vertical-align:1px}.stern i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.stern i.an{background:#d9a21f;box-shadow:none}
+.nachtw .plus{color:#8fe0b8}.nachtw .minus{color:#ffab94}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

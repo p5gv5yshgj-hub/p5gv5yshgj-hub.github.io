@@ -19,6 +19,13 @@ const WERTE = [
   { id: 'com', g: 'n', n: 'Comeback', d: 'Du bleibst stark, wenn du hinten liegst' },
   { id: 'kon', g: 'n', n: 'Ausdauer', d: 'Lange Matches kosten weniger Energie' }];
 const MAXW = 99;
+// Meilensteine: Bei 25, 50, 75 und 99 steigt die Fähigkeit eines Werts um eine Stufe. Gilt genauso für Gegner.
+const MARKEN_W = [25, 50, 75, 99], fStufe = v => MARKEN_W.filter(m => v >= m).length, FF = [1, .96, .925, .89, .84];
+const FAEHIG = {
+  t20: ['Nachlegen', 'Nach 140 oder mehr wird die nächste Aufnahme genauer'], grp: ['Korrektur', 'Gehen zwei Pfeile am Triple vorbei, sitzt der dritte besser'], swi: ['Plan B', 'Nach weniger als 60 Punkten wird die nächste Aufnahme genauer'], rhy: ['Schwung', 'Nach einem Leg-Gewinn startest du genauer ins nächste'],
+  top: ['Letzter Pfeil', 'Der dritte Pfeil auf ein Lieblingsdoppel sitzt besser'], aus: ['Wiedergutmachung', 'Nach dem Überwerfen triffst du Doppel besser'], weg: ['Maßarbeit', 'Hast du 40, 32 oder 16 gestellt, triffst du das Doppel besser'], fin: ['Big Fish', 'Bei Finishes ab 100 triffst du die Triples besser'],
+  dru: ['Matchwinner', 'Bei Matchdarts wird deine Hand ruhiger'], pub: ['Rampensau', 'Nach deiner 180 wackelt der Gegner'], com: ['Jetzt erst recht', 'Ab zwei Legs Rückstand wirfst du genauer'], kon: ['Zweite Luft', 'Einmal pro Match bekommst du Energie zurück, wenn sie unter 40 fällt'] };
+const fsVon = k => Object.fromEntries(WERTE.map(w => [w.id, fStufe(k[w.id])]));
 const kosten = l => Math.round(3 + l * .2 + Math.pow(l / 20.5, 3));
 
 const RABATT = .8; // Talente kosten 20 % weniger
@@ -69,7 +76,7 @@ const gueltig = (w, m) => m === 's' || w.d || (m === 'm' && w.tr); // darf diese
 function weg(r, n, m = 'd') { const a = []; while (n > 0 && r > 0 && WEGE[m][n]?.[r]) { const z = WEGE[m][n][r].z; a.push(z === 'SB' ? '25' : z === 'BULL' ? 'Bull' : z.replace(/^S/, '')); r -= zPunkte(z); n--; } return r === 0 ? a : null; }
 
 // ---------- Wurf ----------
-const streu = (l, dopp) => dopp ? 30 * Math.pow(6.9 / 30, cl(l, 0, 112) / 99) : 24 * Math.pow(7.1 / 24, cl(l, 0, 112) / 99);
+const streu = (l, dopp) => dopp ? 30 * Math.pow(6.9 / 30, cl(l, 0, 112) / 99) : 24 * Math.pow(7.5 / 24, cl(l, 0, 112) / 99);
 // Spieler im Match: k = 12 Werte, form = Faktor auf das Können
 const GUTE_RESTE = [40, 32, 36, 24, 16, 20, 8];
 function stellen(r, n) { // sicher auf ein gutes Doppel: nur Einzelfelder, sobald das reicht
@@ -109,7 +116,7 @@ function wurf(P, zl, c) {
   if (c.hinten) s *= 1 + .16 * (1 - cl(w.com, 0, 105) / 105);
   s *= 1 + c.halle * (1 - cl(w.pub, 0, 105) / 105);
   if (P.ruhig && zl.art === 'dopp') s *= .85; // sauber gestellt: etwas ruhigere Hand am nächsten Doppel
-  s *= P.wirk ? P.wirk.f : 1;
+  s *= P.wirk ? P.wirk.f : 1; if (c.f) s *= c.f;
   const [zx, zy] = ziel(zl.z), x = zx + gauss() * s, y = zy + gauss() * s;
   return { x, y, ...feld(x, y) };
 }
@@ -166,13 +173,20 @@ class Match {
   aufnahme(plan) {
     const i = this.dran, P = this.P[i], j = 1 - i, S = this.st[i], start = this.rest[i], darts = [], m = this.o.aus || 'd', zu = !!this.offen && !this.offen[i]; let r = start, treffer = false, bust = false, sieg = false;
     const hinten = (this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j]);
+    const fs = P.fs || {}, nx = P.nx || null, stoer = P.st || 1, faehig = [], an = n => { if (!faehig.includes(n)) faehig.push(n); }, matchl = this.lage(i).matchleg, rueck = this.legs[j] - this.legs[i] >= 2; P.nx = null; P.st = 0;
     for (let n = 3; n > 0; n--) {
       if (this.offen && !this.offen[i]) { // Double In: erst ein Doppel, dann zählen die Punkte
         const w = wurf(P, { z: 'D20', art: 'dopp' }, { hinten, halle: this.o.halle || 0 }); w.zl = 'D20'; darts.push(w); this.ld[i]++; S.ev = (S.ev || 0) + 1;
         if (w.d) { this.offen[i] = true; S.et = (S.et || 0) + 1; r -= w.p; } else w.p = 0; continue;
       }
       const z = zielen(P, r, n, n === 3, plan, m), end = m !== 'd' && zPunkte(z.z) === r, kipp = (z.art === 'dopp' || end) && (this.rest[j] <= 170 || this.fertig(this.legs[j] + 1, this.legs[i]) || this.fertig(this.legs[i] + 1, this.legs[j]));
-      const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0 });
+      let f = stoer, best = ''; const dz = z.art === 'dopp', sc = z.art === 't20' || z.art === 'swi';
+      if (nx && (nx.a === 'alle' || dz)) f *= nx.f; if (fs.com && rueck) f *= 1 - (1 - FF[fs.com]) * .5;
+      if (sc && n === 1 && fs.grp && darts.every(x => !x.tr)) { f *= FF[fs.grp]; best = 'Korrektur'; }
+      if (dz && n === 1 && fs.top && ['D20', 'D16', 'D12', 'D8'].includes(z.z)) { f *= FF[fs.top]; best = 'Letzter Pfeil'; }
+      if (z.art === 'fin' && start >= 100 && fs.fin) { f *= FF[fs.fin]; best = 'Big Fish'; } if (dz && matchl && fs.dru) f *= FF[fs.dru];
+      const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0, f });
+      if (best === 'Korrektur' && w.tr) an(best); if (best === 'Letzter Pfeil' && w.d && w.p === r) an(best); if (best === 'Big Fish') this.bf = i;
       w.zl = z.z; w.dopp = z.art === 'dopp' || end; if (w.dopp) S.dv++;
       darts.push(w); this.ld[i]++; const q = r - w.p;
       if (q < 0 || (q === 1 && m !== 's') || (q === 0 && !gueltig(w, m))) { bust = true; break; }
@@ -183,11 +197,14 @@ class Match {
     if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0;
     S.p += punkte; S.d += bust ? 3 : darts.length; this.rest[i] = r;
     if (punkte === 180) S.m180++; else if (punkte >= 140) S.m140++; else if (punkte >= 100) S.m100++;
-    const e = { i, darts, start, rest: r, punkte, bust, sieg, zu, start0: zu && !this.offen[i] };
+    if (sieg && nx?.a === 'dopp') an(nx.n); if (nx?.a === 'alle' && punkte >= 100) an(nx.n); if (sieg && matchl && fs.dru) an('Matchwinner'); if (rueck && fs.com && (punkte >= 100 || sieg)) an('Jetzt erst recht');
+    if (sieg) { if (fs.rhy) P.nx = { a: 'alle', f: FF[fs.rhy], n: 'Schwung' }; } else if (bust) { if (fs.aus) P.nx = { a: 'dopp', f: FF[fs.aus], n: 'Wiedergutmachung' }; } else if ([40, 32, 16].includes(r)) { if (fs.weg) P.nx = { a: 'dopp', f: FF[fs.weg], n: 'Maßarbeit' }; } else if (punkte >= 140) { if (fs.t20) P.nx = { a: 'alle', f: FF[fs.t20], n: 'Nachlegen' }; } else if (punkte < 60 && start > 170 && !zu) { if (fs.swi) P.nx = { a: 'alle', f: FF[fs.swi], n: 'Plan B' }; }
+    if (punkte === 180 && fs.pub) { this.P[j].st = 2 - FF[fs.pub]; an('Rampensau'); }
+    const e = { i, darts, start, rest: r, punkte, bust, sieg, faehig, zu, start0: zu && !this.offen[i] };
     if (sieg) {
-      S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
+      if (start >= 100 && this.bf === i && fs.fin) an('Big Fish'); S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
       this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
-      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
+      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); if (Q.mensch && Q.fs?.kon && !Q.luft && Q.energie < 40) { Q.luft = true; Q.energie += [0, 6, 10, 15, 22][Q.fs.kon]; e.luft = true; } }
       if (this.fertig(this.legs[i], this.legs[j])) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
       if (this.aus) { this.sieger = i; e.ende = true; if (this.o.sets) this.legs = e.satz; }
       else { this.rest = [this.o.start, this.o.start]; this.offen = [!this.o.ein, !this.o.ein]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
@@ -316,7 +333,8 @@ function neueKarriere(c, up = {}) {
   G.stufe = cl(c.liga || 1, 1, 1 + u('liga')); G.team = { n: pick(TEAMS[G.stufe]), lohn: STUFEN[G.stufe].lohn, saisons: 1 };
   weltNeu(G); saisonStart(G); return G;
 }
-const lernBonus = G => 1 + (G.erbe?.lern || 0) * .04, fit = G => (G.erbe?.fit || 0) * 2;
+const lebt = (G, k) => (G.lebt || []).reduce((s, x) => s + (x.e[k] || 0), 0); // laufende Alltagsentscheidungen
+const lernBonus = G => 1 + (G.erbe?.lern || 0) * .04 + lebt(G, 'sp') / 100, fit = G => (G.erbe?.fit || 0) * 2;
 function weltNeu(G) {
   G.welt = []; for (let t = 1; t <= TOUR; t++) for (let i = 0; i < soll(G, t); i++) G.welt.push(neuerGegner(t));
   G.starN = 6; G.welt.filter(g => g.t === TOUR).slice(0, 6).forEach((g, i) => alsStar(g, STARS[i], true));
@@ -359,7 +377,7 @@ function tourWoche(G) { // Tour läuft weiter, auch wenn ich nicht dabei bin
   if (T.land) return; T.feld = tourFeld(G, T, false); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
 }
 const gegner = (G, id) => G.welt.find(g => g.id === id);
-const wert = (G, id) => { let l = G.k[id]; for (const a of AUSR) l += a.auf.filter(x => x === id).length * G.ausr[a.id]; return l - (G.zust?.auf?.includes(id) ? G.zust.m : 0); };
+const wert = (G, id) => { let l = G.k[id]; for (const a of AUSR) l += a.auf.filter(x => x === id).length * G.ausr[a.id]; l += lebt(G, WERTE.find(w => w.id === id).g); return l - (G.zust?.auf?.includes(id) ? G.zust.m : 0); };
 const gruppe = (G, g) => { const a = WERTE.filter(w => w.g === g); return a.reduce((s, w) => s + wert(G, w.id), 0) / a.length; };
 const staerke = G => Math.pow(Math.max(1, gruppe(G, 's')), .42) * Math.pow(Math.max(1, gruppe(G, 'd')), .38) * Math.pow(Math.max(1, gruppe(G, 'n')), .2);
 const glanz = G => cl(Math.round(LUXUS.reduce((s, l) => s + l.st[G.lux[l.id]][2], 0) * .55 + G.ruf * .45), 0, 100);
@@ -389,8 +407,8 @@ function freiGrund(G) {
   if (T.land) return 'Für den Länderpokal wurden andere nominiert. Die besten 32 der Rangliste haben gute Karten.';
   return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
 }
-function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
-const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), basis: .97 + rnd() * .05 });
+function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, fs: fsVon(G.k), mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
+const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), fs: fsVon(gKoennen(g)), basis: .97 + rnd() * .05 });
 const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
 function naechstesSpiel(G) {
   const pl = plPartie(G); if (pl) return pl;
@@ -510,6 +528,7 @@ function wochenGeld(G) {
   const inv = INVEST.reduce((s, i) => s + invErtrag(i, G.inv[i.id] || 0), 0); if (inv) z.push(['Investitionen', inv]);
   const merch = Math.round(G.fans * .01); if (merch > 4) z.push(['Fanartikel', merch]);
   const c = TRAIN[1].lohn(G.tr.coach); if (c) z.push(['Trainer', -c]);
+  for (const x of G.lebt || []) if (x.e.geld) z.push([x.n, Math.round(x.e.geld * G.team.lohn) || Math.sign(x.e.geld)]);
   const l = LUXUS.reduce((s, x) => s + Math.round(x.st[G.lux[x.id]][1] * .0012), 0); if (l) z.push(['Unterhalt Luxus', -l]);
   return z;
 }
@@ -517,7 +536,8 @@ function wocheWeiter(G) { // gibt {geld, ereignis, saisonende}
   const z = wochenGeld(G), sum = z.reduce((s, x) => s + x[1], 0); G.geld += sum; G.stat.verdient += Math.max(0, sum);
   if (G.tur?.wm && G.tur.feld.includes('ich') && G.woche === 27) { /* WM geht im Januar weiter */ } else { const W = G.tur; if (!W?.art && !(G.woche === 28 && G.wmAus)) tourWoche(G); if (W?.wm) G.wmAus = G.woche === 27; else if (G.woche === 28) G.wmAus = false; G.tur = null; }
   G.trz = 0; G.wd = 0;
-  G.energie = cl(G.energie + regen(G) - G.spons.length * 2, 0, 100);
+  G.energie = cl(G.energie + regen(G) - G.spons.length * 2 + lebt(G, 'energie'), 0, 100); G.laune += lebt(G, 'laune'); if (lebt(G, 'fans')) G.fans = Math.max(0, Math.round(G.fans * (1 + lebt(G, 'fans') / 100 * satt(G)) + Math.sign(lebt(G, 'fans'))));
+  G.lebt = (G.lebt || []).filter(x => --x.w > 0);
   G.laune += (55 + LUXUS[2].st[G.lux.stil][2] * .5 + (G.p ? (G.bez.partner - 40) * .12 : 0) + (G.bez.familie - 50) * .1 - G.laune) * .08;
   plWoche(G); if (G.geld < 0) G.laune -= 4; G.laune = cl(G.laune, 0, 100);
   for (const k of ['kollegen', 'familie', 'manager']) G.bez[k] = cl(G.bez[k] - (k === 'manager' ? .4 : 1.1), 0, 100); if (G.p) G.bez.partner = cl(G.bez.partner - 1.5, 0, 100);
@@ -587,4 +607,4 @@ const MEDAILLEN = [
   ['pokal', 'Pokalheld', 'Gewinne einen Pokal', G => G.stat.titel.pokal], ['dm', 'Deutscher Meister', 'Gewinne die Deutsche Meisterschaft', G => G.stat.titel.dm], ['et', 'Toursieger', 'Gewinne ein Turnier der European Tour', G => G.stat.titel.et], ['major', 'Major-Sieger', 'Gewinne ein Major-Turnier', G => ['wmasters', 'insel', 'gprix', 'sommer', 'champ', 'finale'].some(k => G.stat.titel[k])], ['land', 'Für Deutschland', 'Gewinne den Länderpokal', G => G.stat.titel.land], ['em', 'Europameister', 'Gewinne die Europameisterschaft', G => G.stat.titel.em], ['pl', 'Donnerstagskönig', 'Gewinne die Premier League', G => G.stat.titel.pl], ['stars', 'Alle geknackt', 'Schlage sechs verschiedene Stars', G => Object.values(G.duell || {}).filter(d => d[0]).length >= 6], ['nr1', 'Die Nummer 1', 'Beende eine Saison an der Spitze der Weltrangliste', G => G.stat.titel.nr1], ['wm', 'Weltmeister', 'Gewinne die Weltmeisterschaft', G => G.stat.titel.wm], ['wm3', 'Ära', 'Werde dreimal Weltmeister', G => G.stat.titel.wm >= 3],
   ['mio', 'Erste Million', 'Besitze 1.000.000 €', G => G.geld >= 1e6], ['w99', 'Perfektion', 'Bringe einen Wert auf 99', G => WERTE.some(w => G.k[w.id] >= 99)], ['alle90', 'Komplett', 'Alle Werte auf mindestens 90', G => WERTE.every(w => G.k[w.id] >= 90)], ['ehe', 'Ja, ich will', 'Heirate', G => G.p?.ehe], ['kind', 'Nachwuchs', 'Bekomme ein Kind', G => G.p?.kinder > 0], ['arena', 'Hausherr', 'Kaufe die Eventhalle', G => G.inv.arena]];
 function medaillen(G, R) { for (const m of MEDAILLEN) if (!G.med[m[0]] && m[3](G)) { G.med[m[0]] = G.saison; const b = STUFEN[G.stufe].sp * 2; G.sp += b; (R.med = R.med || []).push([m[1], m[2], b]); } }
-if (typeof module !== 'undefined') module.exports = { WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner };
+if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner };
