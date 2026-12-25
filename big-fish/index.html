@@ -151,19 +151,24 @@ function feld(x, y) {
 // ---------- Checkout-Wege ----------
 const DPREF = { 20: 0, 16: 0, 8: .4, 12: .5, 10: .6, 18: .8, 4: .9, 14: 1.2, 6: 1, 2: 1.5, 1: 2.2 };
 const dk = v => DPREF[v] ?? 1.8;
-const WEG = [null, {}, {}, {}];
-for (let r = 2; r <= 40; r += 2) WEG[1][r] = { z: 'D' + r / 2, k: dk(r / 2) };
-WEG[1][50] = { z: 'BULL', k: 4 };
-for (let n = 2; n <= 3; n++) for (let r = 2; r <= 170; r++) {
-  let b = WEG[n - 1][r] || null;
-  for (let v = 1; v <= 20; v++) for (const [z, p, k] of [['S' + v, v, 1.2 - v * .001], ['T' + v, 3 * v, 2.9 + (20 - v) * .06]]) {
-    const w = WEG[n - 1][r - p]; if (w && (!b || w.k + k < b.k)) b = { z, k: w.k + k };
+function wegBau(m) {
+  const W = [null, {}, {}, {}], setz = (r, z, k) => { if (!W[1][r] || k < W[1][r].k) W[1][r] = { z, k }; };
+  for (let r = 2; r <= 40; r += 2) setz(r, 'D' + r / 2, dk(r / 2)); setz(50, 'BULL', 4);
+  if (m !== 'd') for (let v = 1; v <= 20; v++) setz(3 * v, 'T' + v, 2.3 + (20 - v) * .04);
+  if (m === 's') { for (let v = 1; v <= 20; v++) setz(v, 'S' + v, -1); setz(25, 'SB', .5); }
+  for (let n = 2; n <= 3; n++) for (let r = 1; r <= 180; r++) {
+    let b = W[n - 1][r] || null;
+    for (let v = 1; v <= 20; v++) for (const [z, p, k] of [['S' + v, v, 1.2 - v * .001], ['T' + v, 3 * v, 2.9 + (20 - v) * .06]]) { const w = W[n - 1][r - p]; if (w && (!b || w.k + k < b.k)) b = { z, k: w.k + k }; }
+    for (const [z, p, k] of [['BULL', 50, 5], ['SB', 25, 2.6]]) { const w = W[n - 1][r - p]; if (w && (!b || w.k + k < b.k)) b = { z, k: w.k + k }; }
+    if (b) W[n][r] = b;
   }
-  for (const [z, p, k] of [['BULL', 50, 5], ['SB', 25, 2.6]]) { const w = WEG[n - 1][r - p]; if (w && (!b || w.k + k < b.k)) b = { z, k: w.k + k }; }
-  if (b) WEG[n][r] = b;
+  return W;
 }
-const checkbar = r => r <= 170 && !!WEG[3][r];
-function weg(r, n) { const a = []; while (n > 0 && r > 0 && WEG[n]?.[r]) { const w = WEG[n][r]; a.push(w.z.replace(/^S(?!B)/, '')); const z = w.z, p = z === 'BULL' ? 50 : z === 'SB' ? 25 : (+z.slice(1)) * (z[0] === 'T' ? 3 : z[0] === 'D' ? 2 : 1); r -= p; n--; } return r === 0 ? a.map(z => z === 'SB' ? '25' : z === 'BULL' ? 'Bull' : z) : null; }
+const WEGE = { d: wegBau('d'), m: wegBau('m'), s: wegBau('s') }, WEG = WEGE.d;
+const zPunkte = z => z === 'BULL' ? 50 : z === 'SB' ? 25 : +z.slice(1) * (z[0] === 'T' ? 3 : z[0] === 'D' ? 2 : 1);
+const checkbar = (r, m = 'd') => r <= 180 && !!WEGE[m][3][r];
+const gueltig = (w, m) => m === 's' || w.d || (m === 'm' && w.tr); // darf dieser Pfeil das Leg beenden?
+function weg(r, n, m = 'd') { const a = []; while (n > 0 && r > 0 && WEGE[m][n]?.[r]) { const z = WEGE[m][n][r].z; a.push(z === 'SB' ? '25' : z === 'BULL' ? 'Bull' : z.replace(/^S/, '')); r -= zPunkte(z); n--; } return r === 0 ? a : null; }
 
 // ---------- Wurf ----------
 const streu = (l, dopp) => dopp ? 30 * Math.pow(6.9 / 30, cl(l, 0, 112) / 99) : 24 * Math.pow(7.1 / 24, cl(l, 0, 112) / 99);
@@ -178,14 +183,15 @@ function stellen(r, n) { // sicher auf ein gutes Doppel: nur Einzelfelder, sobal
   }
   return r > 100 ? 'T20' : 'S20';
 }
-function zielen(P, r, n, erste, plan) {
+function zielen(P, r, n, erste, plan, m = 'd') {
+  const WEG = WEGE[m]; if (m === 's' && r <= 20) return { z: 'S' + r, art: 'ein' };
   if (plan === 'stellen') { const z = stellen(r, n); if (z) return { z, art: z[0] === 'T' ? 't20' : 'ein' }; }
   const w = P.k, schlau = plan === 'angriff' || rnd() < .45 + w.weg * .0056;
   const W = plan === 'angriff' && n === 3 && WEG[2][r] ? WEG[2][r] : WEG[n][r]; // Angriff: lieber zwei Pfeile, damit der dritte ein zweites Doppel ist
   if (W && schlau) { const z = W.z; return { z, art: z[0] === 'D' || z === 'BULL' ? 'dopp' : z[0] === 'T' ? 'fin' : 'ein' }; }
   if (r > 62) {
     if (r > 170 || !schlau) { if (n < 3 && !erste && rnd() < .3) return { z: rnd() < .7 ? 'T19' : 'T18', art: 'swi' }; return { z: 'T20', art: 't20' }; }
-    for (const v of [20, 19, 18, 17]) { const q = r - 3 * v; if (q >= 2 && q !== 3 && (q <= 40 || checkbar(q))) return { z: 'T' + v, art: v === 20 ? 't20' : 'swi' }; }
+    for (const v of [20, 19, 18, 17]) { const q = r - 3 * v; if (q >= 2 && q !== 3 && (q <= 40 || checkbar(q, m))) return { z: 'T' + v, art: v === 20 ? 't20' : 'swi' }; }
     return { z: 'T20', art: 't20' };
   }
   if (r > 40) { if (schlau) for (const q of [40, 32, 24, 16, 36, 20]) if (r - q > 0 && r - q <= 20) return { z: 'S' + (r - q), art: 'ein' }; return { z: 'S' + ri(1, 20), art: 'ein' }; }
@@ -214,7 +220,7 @@ class Match {
   constructor(a, b, o) { // o: {legs, sets, stufe}
     this.P = [a, b]; this.o = { legs: 3, sets: 0, stufe: 1, start: 501, ...o };
     this.legs = [0, 0]; this.sets = [0, 0]; this.gl = [0, 0]; this.st = [0, 1].map(() => ({ p: 0, d: 0, m180: 0, m140: 0, m100: 0, dv: 0, dt: 0, hi: 0, best: 0 }));
-    this.anw = ri(0, 1); this.dran = this.anw; this.rest = [this.o.start, this.o.start]; this.ld = [0, 0]; this.aus = false; this.neu();
+    this.anw = ri(0, 1); this.dran = this.anw; this.rest = [this.o.start, this.o.start]; this.offen = [!this.o.ein, !this.o.ein]; this.ld = [0, 0]; this.aus = false; this.neu();
   }
   neu() { for (const i of [0, 1]) this.form(i); }
   form(i) {
@@ -222,28 +228,28 @@ class Match {
     if (P.mensch) { f *= P.energie >= 30 ? 1 : .8 + P.energie / 150; }
     P.form = f;
   }
-  lage(i) { const j = 1 - i, z = this.zumLeg() - 1; return { hinten: this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j], satz: !this.o.sets, z, matchleg: this.legs[i] === z && (!this.o.sets || this.sets[i] === this.o.sets - 1), gegnerleg: this.legs[j] === z && (!this.o.sets || this.sets[j] === this.o.sets - 1) }; }
+  lage(i) { const j = 1 - i, z = this.zumLeg() - 1; return { hinten: this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j], satz: !this.o.sets, z, matchleg: this.fertig(this.legs[i] + 1, this.legs[j]) && (!this.o.sets || this.sets[i] === this.o.sets - 1), gegnerleg: this.fertig(this.legs[j] + 1, this.legs[i]) && (!this.o.sets || this.sets[j] === this.o.sets - 1) }; }
   // Chance aus 600 Probe-Aufnahmen mit den echten Werten
   probe(i, plan, N = 600) {
-    const P = this.P[i], j = 1 - i, L = this.lage(i), start = this.rest[i]; let aus = 0, gut = 0;
+    const P = this.P[i], j = 1 - i, L = this.lage(i), start = this.rest[i], m = this.o.aus || 'd'; let aus = 0, gut = 0; if (this.offen && !this.offen[i]) return { aus: 0, gut: 0 };
     for (let k = 0; k < N; k++) {
       let r = start, tr = false;
-      for (let n = 3; n > 0; n--) { const z = zielen(P, r, n, n === 3, plan), w = wurf(P, z, { treffer: tr, druck: z.art === 'dopp' && (this.rest[j] <= 170 || L.matchleg || L.gegnerleg), hinten: L.hinten, halle: this.o.halle || 0 }), q = r - w.p; if (q < 0 || q === 1 || (q === 0 && !w.d)) { r = start; break; } r = q; tr = w.tr; if (!r) break; }
+      for (let n = 3; n > 0; n--) { const z = zielen(P, r, n, n === 3, plan, m), w = wurf(P, z, { treffer: tr, druck: z.art === 'dopp' && (this.rest[j] <= 170 || L.matchleg || L.gegnerleg), hinten: L.hinten, halle: this.o.halle || 0 }), q = r - w.p; if (q < 0 || (q === 1 && m !== 's') || (q === 0 && !gueltig(w, m))) { r = start; break; } r = q; tr = w.tr; if (!r) break; }
       if (!r) aus++; else if (r <= 40 && r % 2 === 0) gut++;
     }
     return { aus: aus / N, gut: gut / N };
   }
   // Steht eine Entscheidung an? (nur für den Menschen, selten)
   frage() {
-    if (this.aus || this.dran !== 0) return null; const F = this.fr = this.fr || { n: 0, c: 0, art: {} }, r = this.rest[0], g = this.rest[1], L = this.lage(0), neu = this.ld[0] === 0;
+    if (this.aus || this.dran !== 0) return null; const F = this.fr = this.fr || { n: 0, c: 0, art: {} }, r = this.rest[0], g = this.rest[1], L = this.lage(0), neu = this.ld[0] === 0, m = this.o.aus || 'd';
     const mom = art => { if (F.n >= 2 || F.art[art]) return null; F.art[art] = 1; F.n++; return { typ: 'moment', art }; };
     if (L.matchleg && L.gegnerleg && neu) { const m = mom('alles'); if (m) return m; }
-    if (L.matchleg && r <= 60 && checkbar(r)) { const m = mom('matchdart'); if (m) return m; }
+    if (L.matchleg && r <= 60 && checkbar(r, m)) { const m = mom('matchdart'); if (m) return m; }
     if (neu && this.legs[1] - this.legs[0] >= 2) { const m = mom('rueckstand'); if (m) return m; }
     if (neu && this.serie <= -3) { const m = mom('lauf'); if (m) return m; }
-    if (r > 40 && checkbar(r) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
+    if (m !== 's' && r > 40 && checkbar(r, m) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
       F.c++; F.leg = this.gl[0] + this.gl[1]; const a = this.probe(0, 'angriff'), b = this.probe(0, 'stellen'), d = this.probe(1, null, 400);
-      return { typ: 'checkout', rest: r, gegner: g, angriff: a, stellen: b, droht: d.aus, weg: weg(r, 3) };
+      return { typ: 'checkout', rest: r, gegner: g, angriff: a, stellen: b, droht: d.aus, weg: weg(r, 3, m) };
     }
     return null;
   }
@@ -256,14 +262,18 @@ class Match {
     return ok;
   }
   aufnahme(plan) {
-    const i = this.dran, P = this.P[i], j = 1 - i, S = this.st[i], start = this.rest[i], darts = []; let r = start, treffer = false, bust = false, sieg = false;
+    const i = this.dran, P = this.P[i], j = 1 - i, S = this.st[i], start = this.rest[i], darts = [], m = this.o.aus || 'd', zu = !!this.offen && !this.offen[i]; let r = start, treffer = false, bust = false, sieg = false;
     const hinten = (this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j]);
     for (let n = 3; n > 0; n--) {
-      const z = zielen(P, r, n, n === 3, plan), kipp = z.art === 'dopp' && (this.rest[j] <= 170 || this.legs[j] === this.zumLeg() - 1 || this.legs[i] === this.zumLeg() - 1);
+      if (this.offen && !this.offen[i]) { // Double In: erst ein Doppel, dann zählen die Punkte
+        const w = wurf(P, { z: 'D20', art: 'dopp' }, { hinten, halle: this.o.halle || 0 }); w.zl = 'D20'; darts.push(w); this.ld[i]++; S.ev = (S.ev || 0) + 1;
+        if (w.d) { this.offen[i] = true; S.et = (S.et || 0) + 1; r -= w.p; } else w.p = 0; continue;
+      }
+      const z = zielen(P, r, n, n === 3, plan, m), end = m !== 'd' && zPunkte(z.z) === r, kipp = (z.art === 'dopp' || end) && (this.rest[j] <= 170 || this.fertig(this.legs[j] + 1, this.legs[i]) || this.fertig(this.legs[i] + 1, this.legs[j]));
       const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0 });
-      w.zl = z.z; w.dopp = z.art === 'dopp'; if (w.dopp) S.dv++;
+      w.zl = z.z; w.dopp = z.art === 'dopp' || end; if (w.dopp) S.dv++;
       darts.push(w); this.ld[i]++; const q = r - w.p;
-      if (q < 0 || q === 1 || (q === 0 && !w.d)) { bust = true; break; }
+      if (q < 0 || (q === 1 && m !== 's') || (q === 0 && !gueltig(w, m))) { bust = true; break; }
       r = q; treffer = w.tr && !w.dopp;
       if (r === 0) { sieg = true; S.dt++; if (!w.dopp) S.dv++; break; }
     }
@@ -271,19 +281,21 @@ class Match {
     if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0; if (plan === 'angriff' && sieg) P.wirk = { f: .9, n: 5 };
     S.p += punkte; S.d += bust ? 3 : darts.length; this.rest[i] = r;
     if (punkte === 180) S.m180++; else if (punkte >= 140) S.m140++; else if (punkte >= 100) S.m100++;
-    const e = { i, darts, start, rest: r, punkte, bust, sieg };
+    const e = { i, darts, start, rest: r, punkte, bust, sieg, zu, start0: zu && !this.offen[i] };
     if (sieg) {
       S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
       this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
       for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
-      if (this.legs[i] >= this.zumLeg()) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
+      if (this.fertig(this.legs[i], this.legs[j])) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
       if (this.aus) { this.sieger = i; e.ende = true; if (this.o.sets) this.legs = e.satz; }
-      else { this.rest = [this.o.start, this.o.start]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
+      else { this.rest = [this.o.start, this.o.start]; this.offen = [!this.o.ein, !this.o.ein]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
       this.neu();
     } else this.dran = j;
     return e;
   }
   zumLeg() { return this.o.legs; }
+  // Reicht a:b für Satz oder Match? klar = zwei Legs Vorsprung nötig, nach spätestens 3 Extra-Legs je Spieler entscheidet das letzte
+  fertig(a, b) { const L = this.o.legs, k = this.o.klar === 'immer' || (this.o.klar === 'satz' && this.sets[0] === this.o.sets - 1 && this.sets[1] === this.o.sets - 1); return k ? (a >= L && a - b >= 2) || a >= L + 3 : a >= L; }
   avg(i) { return this.st[i].d ? this.st[i].p / this.st[i].d * 3 : 0; }
   quote(i) { return this.st[i].dv ? this.st[i].dt / this.st[i].dv * 100 : 0; }
 }
@@ -485,8 +497,8 @@ function naechstesSpiel(G) {
     if (!G.tur) turnierStart(G, T); const t = G.tur, n = t.feld.length, s = STUFEN[t.st];
     if (t.quali) { const g = gegner(G, t.qg); return { art: 'turnier', T: t, runde: 'Qualifikation', g, o: { legs: 6, halle: .06, start: 501 } }; }
     const i = t.feld.indexOf('ich'), g = finde(G, t, t.feld[i ^ 1]);
-    const o = t.wm ? { sets: n > 8 ? 3 : n > 2 ? 4 : 5, legs: 3 } : t.art ? { legs: (t.lang ? 8 : 6) + (n <= 4 ? 1 : 0) + (n === 2 ? 1 : 0) } : { legs: s.legs + (n <= 4 ? 1 : 0) + (n === 2 ? 1 : 0) };
-    return { art: 'turnier', T: t, runde: RUNDE[n], g, o: { ...o, halle: t.wm ? .2 : t.major ? .16 : s.halle + (n === 2 ? .02 : 0), start: t.st <= 1 ? 301 : 501 } };
+    const o = t.wm ? { sets: n > 8 ? 3 : n > 2 ? 4 : 5, legs: 3, klar: n <= 32 ? 'satz' : '' } : t.id === 'gprix' ? { sets: n > 16 ? 2 : n > 4 ? 3 : n > 2 ? 4 : 5, legs: 3, ein: 'd' } : t.art ? { legs: (t.lang ? 8 : 6) + (n <= 4 ? 1 : 0) + (n === 2 ? 1 : 0) } : { legs: s.legs + (n <= 4 ? 1 : 0) + (n === 2 ? 1 : 0) };
+    return { art: 'turnier', T: t, runde: RUNDE[n], g, o: { ...o, ...(t.id === 'sommer' ? { klar: 'immer' } : t.id === 'kirmes' ? { aus: 'm' } : t.id === 'pokal' && t.st === 1 ? { aus: 's' } : {}), halle: t.wm ? .2 : t.major ? .16 : s.halle + (n === 2 ? .02 : 0), start: t.st <= 1 ? 301 : 501 } };
   }
   if (G.stufe === TOUR || !ligaWoche(G.woche)) return { art: 'frei', grund: freiGrund(G) };
   if (!G.plan?.[G.rnd]) return { art: 'frei', grund: 'Kein Spieltag in dieser Woche.' };
@@ -806,7 +818,7 @@ const EREIGNISSE = [
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '3.2', KEY = 'bigfish';
+const VERSION = '3.3', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
@@ -892,11 +904,13 @@ function vergleich(g) {
 function sternKarte(g) { // Stars: nur vor dem Match, nicht im Match
   const S = starVon(g); if (!S) return ''; const d = G.duell[S.id]; return `<div class="reihe" style="justify-content:flex-start;gap:14px;background:#0001;border-radius:14px;padding:12px">${portrait(S)}<div><p>${S.z[!d ? 0 : d[2] ? 2 : 1]}</p><small>${S.stil}${d ? `, direkter Vergleich ${d[0]}:${d[1]}` : ', euer erstes Duell'}</small></div></div>`;
 }
+const REGEL = { ein: ['Double In, Double Out', 'Jedes Leg beginnt erst mit einem Doppel. Vorher zählt kein Punkt.'], s: ['Single Out', 'Du darfst mit jedem Feld ausmachen.'], m: ['Master Out', 'Ausmachen mit Doppel, Triple oder Bullseye.'], immer: ['Zwei Legs Vorsprung', 'Bei engem Stand geht es weiter, höchstens 3 Legs länger.'], satz: ['Entscheidungssatz', 'Im letzten Satz brauchst du zwei Legs Vorsprung. Bei 5:5 entscheidet das nächste Leg.'] };
+const regel = o => [o.ein && 'ein', o.aus, o.klar].filter(k => REGEL[k]).map(k => `<p style="background:#0001;border-radius:10px;padding:8px 12px;font-size:15px"><b>${REGEL[k][0]}:</b> ${REGEL[k][1]}</p>`).join('');
 function vWoche() {
   const N = naechstesSpiel(G), tour = G.stufe === TOUR, pl = tour ? meinRang(G) : tabelle(G).findIndex(t => t.id === 'ich') + 1; sichern();
   let spiel;
   if (N.art === 'frei') spiel = `<h2>Spielfreie Woche</h2><p>${N.grund}</p><button class="haupt" data-a="frei">Woche abschließen</button>`;
-  else spiel = `<div class="reihe"><h2>${N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.art === 'pl' ? 'Premier League' : esc(N.T.n)}</h2><small>${N.art === 'liga' ? '' : N.runde}</small></div>${N.art === 'pl' ? `<p>${N.n ? 'Finalabend. Wer verliert, ist raus.' : `Du stehst auf Platz ${plTab(G).findIndex(x => x.id === 'ich') + 1} von 8. Die ersten vier kommen ins Halbfinale.`}</p>` : ''}${N.T && N.T.quali ? '<p>Außerhalb der Top 32 musst du erst durch die Qualifikation.</p>' : ''}${N.T && N.T.qs ? '<p>Erreichst du das Finale, bekommst du die Tourkarte.</p>' : ''}${N.T && N.T.wmq ? '<p>Der Sieger fährt zur Weltmeisterschaft.</p>' : ''}<div class="reihe"><div><b>${esc(G.sn || G.name)}</b></div><div style="text-align:right"><b>${flagge(N.g)} ${esc(N.g.n)}</b><br><small>„${esc(N.g.sn)}“, ${N.g.al} Jahre</small></div></div>${sternKarte(N.g)}<div class="stapel" style="gap:6px">${vergleich(N.g)}</div><small>${N.o.sets ? `${N.o.sets} Sätze zum Sieg, je Satz 3 Legs` : `${N.o.legs} Legs zum Sieg`}, ${N.o.start} Punkte</small><button class="haupt" data-a="spielen">Spielen</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`;
+  else spiel = `<div class="reihe"><h2>${N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.art === 'pl' ? 'Premier League' : esc(N.T.n)}</h2><small>${N.art === 'liga' ? '' : N.runde}</small></div>${N.art === 'pl' ? `<p>${N.n ? 'Finalabend. Wer verliert, ist raus.' : `Du stehst auf Platz ${plTab(G).findIndex(x => x.id === 'ich') + 1} von 8. Die ersten vier kommen ins Halbfinale.`}</p>` : ''}${N.T && N.T.quali ? '<p>Außerhalb der Top 32 musst du erst durch die Qualifikation.</p>' : ''}${N.T && N.T.qs ? '<p>Erreichst du das Finale, bekommst du die Tourkarte.</p>' : ''}${N.T && N.T.wmq ? '<p>Der Sieger fährt zur Weltmeisterschaft.</p>' : ''}<div class="reihe"><div><b>${esc(G.sn || G.name)}</b></div><div style="text-align:right"><b>${flagge(N.g)} ${esc(N.g.n)}</b><br><small>„${esc(N.g.sn)}“, ${N.g.al} Jahre</small></div></div>${sternKarte(N.g)}<div class="stapel" style="gap:6px">${vergleich(N.g)}</div><small>${N.o.sets ? `${N.o.sets} Sätze zum Sieg, je Satz 3 Legs` : `${N.o.legs} Legs zum Sieg`}, ${N.o.start} Punkte</small>${regel(N.o)}<button class="haupt" data-a="spielen">Spielen</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`;
   const tp = Math.max(1, Math.round(einheit(G) * .5));
   return `${speicherFehler ? '<p style="background:var(--rot);padding:12px 16px"><b>Dein Handy speichert gerade nicht.</b> Sichere den Spielstand unter Tour, Karriere als Code.</p>' : ''}${szene()}<section class="hell stapel" style="padding-top:14px"><div class="reihe" style="border-bottom:1px solid #0003;padding-bottom:10px"><span>${MONAT(G.woche)}, Woche ${G.woche} von ${WOCHEN}</span><span>${tour ? 'Weltrangliste' : STUFEN[G.stufe].n}, Platz ${pl}</span></div>${spiel}</section>
   <section class="stapel"><div><h3>Training</h3><small>Kostet Energie, die dir im Match fehlen kann.</small></div>${meldung ? `<p style="background:#0004;padding:10px 12px;border-radius:10px">${meldung}</p>` : ''}<div class="drei">${['Locker', 'Normal', 'Hart'].map((n, i) => `<button data-a="train" data-v="${i}" ${G.energie < TRAINE[i] ? 'disabled' : ''} style="line-height:1.25;padding:10px 4px">${n}<br><span style="font-weight:400;font-size:14px">+${trainPunkte(G, i)} Punkte<br>−${TRAINE[i]} Energie</span></button>`).join('')}</div>
@@ -1003,7 +1017,7 @@ function warteZeigen() {
 }
 const medText = R => (R.med || []).map(m => `<div class="med">${MSVG(1)}<div><b>${m[0]}</b><br><small>${m[1]}, +${m[2]} Punkte</small></div></div>`).join('');
 function ergebnis(R, N, M) {
-  const S = M.st; blatt(`<h2>${R.titel ? `Du gewinnst: ${esc(R.titel)}!` : R.win ? 'Sieg' : 'Niederlage'}</h2>${R.wmq ? '<p style="font-size:18px"><b>Du bist bei der Weltmeisterschaft dabei.</b></p>' : ''}${R.pl && !R.titel ? `<p style="font-size:18px">${R.plFinale ? '<b>Du bist beim Finalabend dabei.</b> Er steigt im Mai.' : R.plAus && N.n ? 'Die Premier League ist für dich vorbei.' : R.plAus ? `Platz ${R.plPlatz}. Für das Halbfinale hat es nicht gereicht.` : N.n ? 'Du stehst im Finale!' : `Premier League, Platz ${R.plPlatz} von 8.`}</p>` : ''}${R.karte ? '<p style="font-size:18px"><b>Du hast die Tourkarte.</b> Nächste Saison spielst du auf der European Tour.</p>' : ''}${R.pause ? '<p style="font-size:18px">Viertelfinale der WM! Im Januar geht es weiter.</p>' : ''}<div class="reihe"><span class="z" style="font-size:54px">${M.o.sets ? M.sets.join(':') : M.legs.join(':')}</span><span style="text-align:right">gegen ${esc(N.g.n)}<br><small>Note ${komma(R.note)}</small></span></div><div class="stapel" style="gap:3px">${[['Average', komma(M.avg(0)), komma(M.avg(1))], ['Doppelquote', zahl(M.quote(0)) + ' %', zahl(M.quote(1)) + ' %'], ['180er', S[0].m180, S[1].m180], ['Höchstes Finish', S[0].hi || '–', S[1].hi || '–']].map(([n, a, b]) => `<div style="display:grid;grid-template-columns:70px 1fr 70px;text-align:center"><b class="z" style="font-size:21px;text-align:left">${a}</b><span>${n}</span><b class="z" style="font-size:21px;text-align:right">${b}</b></div>`).join('')}</div><p><span class="plus">+${R.sp} Punkte &nbsp; +${R.fans} Fans${R.geld ? ` &nbsp; +${euro(R.geld)}` : ''}</span></p>${tipp(R, M)}${medText(R)}<button class="haupt" data-a="nachSpiel">${R.fertig ? 'Woche abschließen' : R.pl ? 'Weiter' : 'Nächste Runde: ' + RUNDE[G.tur.feld.length]}</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`); letzte = R; if (!R.fertig) G.warte = null; else G.warte = { typ: 'woche' }; sichern();
+  const S = M.st; blatt(`<h2>${R.titel ? `Du gewinnst: ${esc(R.titel)}!` : R.win ? 'Sieg' : 'Niederlage'}</h2>${R.wmq ? '<p style="font-size:18px"><b>Du bist bei der Weltmeisterschaft dabei.</b></p>' : ''}${R.pl && !R.titel ? `<p style="font-size:18px">${R.plFinale ? '<b>Du bist beim Finalabend dabei.</b> Er steigt im Mai.' : R.plAus && N.n ? 'Die Premier League ist für dich vorbei.' : R.plAus ? `Platz ${R.plPlatz}. Für das Halbfinale hat es nicht gereicht.` : N.n ? 'Du stehst im Finale!' : `Premier League, Platz ${R.plPlatz} von 8.`}</p>` : ''}${R.karte ? '<p style="font-size:18px"><b>Du hast die Tourkarte.</b> Nächste Saison spielst du auf der European Tour.</p>' : ''}${R.pause ? '<p style="font-size:18px">Viertelfinale der WM! Im Januar geht es weiter.</p>' : ''}<div class="reihe"><span class="z" style="font-size:54px">${M.o.sets ? M.sets.join(':') : M.legs.join(':')}</span><span style="text-align:right">gegen ${esc(N.g.n)}<br><small>Note ${komma(R.note)}</small></span></div><div class="stapel" style="gap:3px">${[['Average', komma(M.avg(0)), komma(M.avg(1))], ...(M.o.ein ? [['Double In', zahl(S[0].ev ? S[0].et / S[0].ev * 100 : 0) + ' %', zahl(S[1].ev ? S[1].et / S[1].ev * 100 : 0) + ' %']] : []), [M.o.aus ? 'Checkoutquote' : 'Doppelquote', zahl(M.quote(0)) + ' %', zahl(M.quote(1)) + ' %'], ['180er', S[0].m180, S[1].m180], ['Höchstes Finish', S[0].hi || '–', S[1].hi || '–']].map(([n, a, b]) => `<div style="display:grid;grid-template-columns:70px 1fr 70px;text-align:center"><b class="z" style="font-size:21px;text-align:left">${a}</b><span>${n}</span><b class="z" style="font-size:21px;text-align:right">${b}</b></div>`).join('')}</div><p><span class="plus">+${R.sp} Punkte &nbsp; +${R.fans} Fans${R.geld ? ` &nbsp; +${euro(R.geld)}` : ''}</span></p>${tipp(R, M)}${medText(R)}<button class="haupt" data-a="nachSpiel">${R.fertig ? 'Woche abschließen' : R.pl ? 'Weiter' : 'Nächste Runde: ' + RUNDE[G.tur.feld.length]}</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`); letzte = R; if (!R.fertig) G.warte = null; else G.warte = { typ: 'woche' }; sichern();
 }
 let letzte = null, TW = [], letztesBlatt = null;
 function talentBlatt() { const m = 5 + (G.erbe?.tal || 0); blatt(`<h2>Welche Talente hat dein Spieler?</h2><p>Neu: Talente kosten beim Steigern 20 % weniger und prägen den Spielstil. Wähle einmalig ${m} Werte für deine laufende Karriere. Noch ${m - TW.length} frei.</p>${Object.keys(GRUPPEN).map(k => `<div><b>${GRUPPEN[k].n}</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${WERTE.filter(w => w.g === k).map(w => `<button class="chip ${TW.includes(w.id) ? 'an' : ''}" data-a="tal" data-v="${w.id}">${w.n}</button>`).join('')}</div></div>`).join('')}<p>Spielstil: <b>${TW.length ? spielstil(TW) : '–'}</b></p><button class="haupt" data-a="talOk" ${TW.length < m ? 'disabled' : ''}>Übernehmen</button>`); $('#blatt>div').style.animation = 'none'; }
@@ -1054,13 +1068,13 @@ let plan = null; const pz = x => Math.round(x * 100) + ' %';
 function fragen(f) {
   const e = $('#frage'); let h;
   if (f.typ === 'moment') { const o = ['dru', f.art === 'rueckstand' || f.art === 'lauf' ? 'com' : 'rhy', 'pub']; h = `<h2>${LAGE[f.art][0]}</h2><p>${LAGE[f.art][1]()}</p>${o.map(k => `<button class="wahl" data-a="moment" data-v="${k}"><span><b>${MOM[k][0]}</b><small>${MOM[k][1]}</small></span><span><b class="z">${pz(M.momentChance(k))}</b><small>${MOM[k][2]}</small></span></button>`).join('')}`; }
-  else { const w2 = WEG[2][f.rest] ? weg(f.rest, 2) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner}${f.droht > .005 ? ` und macht zu ${pz(f.droht)} aus` : ' und ist noch nicht im Finishbereich'}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>Voll drauf</b><small>${w2.join(', ')}. Triffst du, hast du Rückenwind</small></span><span><b class="z">${pz(f.angriff.aus)}</b><small>Checkout</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Sicher stellen</b><small>Steht das Doppel, wirfst du nächstes Mal ruhiger</small></span><span><b class="z">${pz(f.stellen.gut)}</b><small>Doppel steht</small></span></button><small>Voll drauf lässt zu ${pz(f.angriff.gut)} ein Doppel stehen, Stellen checkt zu ${pz(f.stellen.aus)} direkt aus.</small>`; }
+  else { const mo = M.o.aus || 'd', w2 = WEGE[mo][2][f.rest] ? weg(f.rest, 2, mo) : f.weg; h = `<h2>Rest ${f.rest}. Wie spielst du?</h2><p>Der Gegner steht auf ${f.gegner}${f.droht > .005 ? ` und macht zu ${pz(f.droht)} aus` : ' und ist noch nicht im Finishbereich'}.</p><button class="wahl" data-a="plan" data-v="angriff"><span><b>Voll drauf</b><small>${w2.join(', ')}. Triffst du, hast du Rückenwind</small></span><span><b class="z">${pz(f.angriff.aus)}</b><small>Checkout</small></span></button><button class="wahl" data-a="plan" data-v="stellen"><span><b>Sicher stellen</b><small>Steht das Doppel, wirfst du nächstes Mal ruhiger</small></span><span><b class="z">${pz(f.stellen.gut)}</b><small>Doppel steht</small></span></button><small>Voll drauf lässt zu ${pz(f.angriff.gut)} ein Doppel stehen, Stellen checkt zu ${pz(f.stellen.aus)} direkt aus.</small>`; }
   e.innerHTML = h; e.classList.add('auf');
 }
 function zug() {
   if (!M || M.aus) return; if (M.dran === 0 && !plan) { const f = M.frage(); if (f) return fragen(f); }
   const v = M.dran, alt = [...M.rest], z = M.aufnahme(v ? null : plan); if (!v) plan = null; G.lauf = M; sichern(); tafel.w = v; $('#pfeile').innerHTML = ''; let k = 0; const ms = 620;
-  const legs = M.legs, sets = M.sets; let lauf = z.start; { $('#tafel .rest') && z.leg ? 0 : tafel(alt); const w = weg(z.start, 3); ruf(w ? w.join('  ') : '&nbsp;', `${esc(M.P[v].sn || M.P[v].n)} ${w ? 'braucht ' + z.start : 'wirft'}`); }
+  const legs = M.legs, sets = M.sets; let lauf = z.start; { $('#tafel .rest') && z.leg ? 0 : tafel(alt); const w = z.zu ? null : weg(z.start, 3, M.o.aus); ruf(z.zu ? 'Double In' : w ? w.join('  ') : '&nbsp;', `${esc(M.P[v].sn || M.P[v].n)} ${z.zu ? 'braucht ein Doppel zum Start' : w ? 'braucht ' + z.start : 'wirft'}`); }
   const wurf1 = () => {
     if (!M) return; if (k < z.darts.length) {
       const d = z.darts[k++]; const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('transform', `translate(${cl(d.x, -218, 218).toFixed(1)} ${cl(d.y, -218, 218).toFixed(1)})`); p.innerHTML = `<g class="fall"><circle cx="3" cy="4" r="11" fill="#0005"/><path d="M0-12 4-4 12 0 4 4 0 12-4 4-12 0-4-4Z" fill="${v ? '#2f7fd6' : '#ffd23c'}" stroke="#111" stroke-width="1.6"/><circle r="3.4" fill="#fff"/></g>`; $('#pfeile').append(p); klack(d.p ? .5 : .15);
@@ -1068,7 +1082,7 @@ function zug() {
     }
     tafel(z.leg ? (M.aus ? (v ? [alt[0], 0] : [0, alt[1]]) : M.rest) : null);
     if (NS.T?.wm && (z.leg || z.punkte === 180)) { jubel(z.ende ? 2.4 : 1.1, .45); const q = $('#spiel .rang'); if (q) { q.classList.remove('tobt'); void q.offsetWidth; q.classList.add('tobt'); } }
-    if (z.leg) ruf(z.ende ? 'Spiel, Satz und Sieg!'.replace(', Satz', M.o.sets ? ', Satz' : '') : z.set ? 'Satzgewinn' : `Leg für ${esc(M.P[v].sn || M.P[v].n)}`, `Checkout ${z.start} mit ${z.darts[z.darts.length - 1].t}`); else ruf(z.bust ? 'Überworfen' : WORT[z.punkte] || z.punkte, esc(M.P[v].sn || M.P[v].n));
+    if (z.leg) ruf(z.ende ? 'Spiel, Satz und Sieg!'.replace(', Satz', M.o.sets ? ', Satz' : '') : z.set ? 'Satzgewinn' : `Leg für ${esc(M.P[v].sn || M.P[v].n)}`, `Checkout ${z.start} mit ${z.darts[z.darts.length - 1].t}`); else ruf(z.start0 ? 'Noch kein Doppel' : z.bust ? 'Überworfen' : WORT[z.punkte] || z.punkte, esc(M.P[v].sn || M.P[v].n));
     if (M.aus) uhr = setTimeout(spielEnde, 1500); else uhr = setTimeout(zug, z.leg ? ms * 2.4 + 200 : z.punkte === 180 ? ms * 2 + 300 : ms * 1.3);
   }; wurf1();
 }
