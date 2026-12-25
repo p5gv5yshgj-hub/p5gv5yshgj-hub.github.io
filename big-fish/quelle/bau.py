@@ -6,11 +6,11 @@ def js(f): return '\n'.join(l for l in r(f).split('\n') if not l.startswith("if 
 import os; os.makedirs('dist',exist_ok=True)
 h=f'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Big Fish</title>
-<meta name="claude:search" content="Big Fish ist ein deutschsprachiges Karrierespiel über einen Darts-Profi fürs Handy. Man startet mit 16 in der Kneipenliga, trainiert, steigert zwölf Werte in Scoring, Doppel und Nerven, kauft Ausrüstung und spielt Matches auf einer gezeichneten Dartscheibe. Der Weg führt durch sechs Ligen auf die European Tour bis zu EM und WM. Karriere-Simulator, Sportmanager, Darts-Spiel.">
+<meta name="claude:search" content="Big Fish ist ein deutschsprachiges Karrierespiel über einen Darts-Profi fürs Handy. Man startet mit 16 in der Kneipenliga, trainiert, steigert zwölf Werte in Scoring, Doppel und Nerven, kauft Ausrüstung und spielt Matches auf einer gezeichneten Dartscheibe. Der Weg führt durch sechs Ligen auf die European Tour, in die Premier League und zu EM und WM. Karriere-Simulator, Sportmanager, Darts-Spiel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a2a21"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Big Fish">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>
-{r('stil.css')}</style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
+{r('stil.css')}</style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="buehne"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
 <script>
 {r('hoehe.js')}</script><script>
 {js('kern.js')}

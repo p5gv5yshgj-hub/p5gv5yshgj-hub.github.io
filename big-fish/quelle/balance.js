@@ -20,4 +20,4 @@ for (let c = 0; c < N; c++) {
   out.push(G);
 }
 const f = (g, t) => { const h = g.hist.find(h => h.t >= t); return h ? h.a : '-'; };
-console.log('Alter bei Liga 2-7, erster WM-Titel, WM-Titel:'); for (const g of out) console.log([2, 3, 4, 5, 6, 7].map(t => f(g, t)).join(' '), g.hist.find(h => h.titel.includes('Weltmeisterschaft'))?.a || '-', g.stat.titel.wm || 0, 'Medaillen', Object.keys(g.med).length, 'bester Avg', K.besterAvg(g), 'EM', g.stat.titel.em || 0, 'Karte verloren', g.hist.filter((h, i) => h.t === 7 && g.hist[i + 1]?.t === 6).length);
+console.log('Alter bei Liga 2-7, erster WM-Titel, WM-Titel:'); for (const g of out) console.log([2, 3, 4, 5, 6, 7].map(t => f(g, t)).join(' '), g.hist.find(h => h.titel.includes('Weltmeisterschaft'))?.a || '-', g.stat.titel.wm || 0, 'Medaillen', Object.keys(g.med).length, 'bester Avg', K.besterAvg(g), 'PL', g.stat.titel.pl || 0, 'Duelle', JSON.stringify(g.duell), 'EM', g.stat.titel.em || 0, 'Karte verloren', g.hist.filter((h, i) => h.t === 7 && g.hist[i + 1]?.t === 6).length);
