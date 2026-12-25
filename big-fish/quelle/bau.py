@@ -12,6 +12,7 @@ h=f'''<!DOCTYPE html>
 <style>
 {r('stil.css')}</style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
 <script>
+{r('hoehe.js')}</script><script>
 {js('kern.js')}
 </script><script>
 {js('ereignisse.js')}

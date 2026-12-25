@@ -110,7 +110,7 @@ class Match {
   neu() { for (const i of [0, 1]) this.form(i); }
   form(i) {
     const P = this.P[i]; let f = P.basis ?? 1;
-    if (P.mensch) { f *= [.93, 1, 1.06][P.modus]; f *= P.energie >= 30 ? 1 : .8 + P.energie / 150; }
+    if (P.mensch) { f *= P.energie >= 30 ? 1 : .8 + P.energie / 150; }
     P.form = f;
   }
   lage(i) { const j = 1 - i, z = this.zumLeg() - 1; return { hinten: this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j], satz: !this.o.sets, z, matchleg: this.legs[i] === z && (!this.o.sets || this.sets[i] === this.o.sets - 1), gegnerleg: this.legs[j] === z && (!this.o.sets || this.sets[j] === this.o.sets - 1) }; }
@@ -166,7 +166,7 @@ class Match {
     if (sieg) {
       S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
       this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
-      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - [1.1, 2, 3.4][Q.modus] * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
+      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
       if (this.legs[i] >= this.zumLeg()) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
       if (this.aus) { this.sieger = i; e.ende = true; if (this.o.sets) this.legs = e.satz; }
       else { this.rest = [this.o.start, this.o.start]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
@@ -235,6 +235,26 @@ const invPreis = (i, s) => Math.round(i.pr * Math.pow(1.7, s)), invErtrag = (i, 
 const TEAMS = [null, ['Zum Schiefen Eck', 'Thekenkraft 04', 'Bei Gerda', 'Die Letzte Runde', 'Hinterzimmer United'], ['DC Halbe Treppe', 'Kegelbahn Süd', 'Pfeilfreunde 98', 'Vereinsheim Ost', 'SV Doppelsechs'], ['Steeldart Rot-Weiß', 'Pfeilfabrik', 'Kellerkinder', 'DC Volltreffer', 'Flutlicht Darts'], ['Team Ruhrstahl', 'Nordlicht Darts', 'Adler & Söhne', 'Team Bullauge', 'Süddart'], ['Union Triple', 'Bahnhof Darts', 'Team Grubenlicht', 'Hansepfeil', 'Rheinschiene'], ['Continental Oche', 'Team Silberpfeil', 'Blackline Darts', 'Oranje Arrows', 'Team Kopenhagen'], ['Crown Arrows', 'Global Bull', 'Team Monarch', 'Apex Darts', 'Golden Oche']];
 const MARKEN = [['Brause Bernd', 'Limo'], ['Matratzen Mertens', 'Betten'], ['Kabel Krause', 'Elektro'], ['Wurst Willi', 'Metzgerei'], ['Nordwind Reisen', 'Urlaub'], ['Rasant Reifen', 'Werkstatt'], ['Zack Zack Pizza', 'Lieferdienst'], ['Klarblick Optik', 'Brillen'], ['Hopfenhof', 'Alkoholfreies'], ['Turbo Tarif', 'Handy'], ['Glanzwerk', 'Uhren'], ['Volt & Co', 'Kopfhörer']];
 
+// ---------- Karriere-Medaillen (bleiben über Karrieren hinweg) ----------
+const KLEVEL = [[70, 1, 'Vereinsheld'], [75, 2, 'Regionalgröße'], [80, 3, 'Bundesligaprofi'], [85, 4, 'Tourspieler'], [90, 6, 'Major-Format'], [95, 8, 'Weltklasse'], [100, 10, 'Legende'], [105, 13, 'Unsterblich']]; // Average, Medaillen, Name
+const besterAvg = G => Math.max(0, ...G.hist.filter(h => h.sp >= 10).map(h => h.avg));
+const kLevel = a => KLEVEL.filter(k => a >= k[0]).length;
+const ERBE = [
+  { id: 'wert', n: 'Startniveau', p: [1, 1, 2, 2, 3, 3, 4, 5], t: s => `Alle Werte +${s * 2} zum Start` },
+  { id: 'geld', n: 'Startgeld', p: [1, 1, 2, 2, 3], t: s => `Du beginnst mit ${[80, 500, 2000, 8000, 30000, 100000][s].toLocaleString('de-DE')} €` },
+  { id: 'tal', n: 'Mehr Talente', p: [1, 2, 3, 4], t: s => `Du wählst ${5 + s} Talente` },
+  { id: 'lern', n: 'Schneller lernen', p: [2, 2, 3, 3, 4], t: s => `${s * 4} % mehr Punkte aus Training und Matches` },
+  { id: 'ausr', n: 'Erbstücke', p: [1, 2, 3], t: s => s ? `Ausrüstung startet auf Stufe ${s}` : 'Du startest mit Kneipendarts' },
+  { id: 'ruf', n: 'Bekannter Name', p: [1, 1, 2], t: s => s ? `Start mit ${[0, 100, 250, 600][s]} Fans und Bekanntheit ${2 + s * 2}` : 'Niemand kennt dich' },
+  { id: 'liga', n: 'Startliga', p: [2, 3, 4], t: s => s ? `Start bis hoch zur ${STUFEN[1 + s].n} möglich` : 'Start in der Kneipenliga' },
+  { id: 'fit', n: 'Fit im Alter', p: [2, 3, 4], t: s => `Deine Werte sinken erst ab ${42 + s * 2}` }];
+const neuesErbe = () => ({ m: 0, ges: 0, up: {}, k: [] });
+const erbeLevel = V => Object.values(V.up).reduce((a, b) => a + b, 0);
+function erbeKauf(V, id) { const e = ERBE.find(x => x.id === id), s = V.up[id] || 0; if (!e || s >= e.p.length || V.m < e.p[s]) return false; V.m -= e.p[s]; V.up[id] = s + 1; return true; }
+function vererben(G, V) { // am Karriereende, genau einmal
+  if (G.erbt) return G.erbt; const a = besterAvg(G), l = kLevel(a), m = l ? KLEVEL[l - 1][1] : 0; V.m += m; V.ges += m;
+  V.k.unshift({ n: G.sn || G.name, a, l, m, al: G.hist[G.hist.length - 1]?.a || G.alter, ti: Object.values(G.stat.titel).reduce((x, y) => x + y, 0), wm: G.stat.titel.wm || 0 }); V.k = V.k.slice(0, 30); return G.erbt = { a, l, m };
+}
 // ---------- Saison ----------
 const WOCHEN = 28;
 const MONAT = w => ['Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember', 'Januar'][[3, 6, 9, 11, 13, 15, 17, 21, 23, 25, 27, 28].findIndex(x => w <= x)];
@@ -249,11 +269,15 @@ function spielplan(ids) { // doppelte Runde für 12
   for (let r = 0; r < n - 1; r++) { const x = []; for (let i = 0; i < n / 2; i++) x.push(r % 2 ? [a[i], a[n - 1 - i]] : [a[n - 1 - i], a[i]]); R.push(x); a.splice(1, 0, a.pop()); }
   return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
 }
-function neueKarriere(c) {
+function neueKarriere(c, up = {}) {
   const G = { v: 2, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
   for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
+  const u = id => up[id] || 0; G.erbe = { ...up }; for (const w of WERTE) G.k[w.id] += u('wert') * 2; G.geld = [80, 500, 2000, 8000, 30000, 100000][u('geld')];
+  if (u('ausr')) for (const a of AUSR) G.ausr[a.id] = u('ausr'); if (u('ruf')) { G.ruf = 2 + u('ruf') * 2; G.fans = [0, 100, 250, 600][u('ruf')]; }
+  G.stufe = cl(c.liga || 1, 1, 1 + u('liga')); G.team = { n: pick(TEAMS[G.stufe]), lohn: STUFEN[G.stufe].lohn, saisons: 1 };
   weltNeu(G); saisonStart(G); return G;
 }
+const lernBonus = G => 1 + (G.erbe?.lern || 0) * .04, fit = G => (G.erbe?.fit || 0) * 2;
 function weltNeu(G) {
   G.welt = []; for (let t = 1; t <= TOUR; t++) for (let i = 0; i < soll(G, t); i++) G.welt.push(neuerGegner(t));
   G.rl = {}; G.woche = 1; for (let w = 1; w <= WOCHEN; w++) { G.woche = w; tourWoche(G); } rlWechsel(G); // ein Jahr Tour vorspielen, damit die Rangliste steht
@@ -323,7 +347,7 @@ function freiGrund(G) {
   if (T.land) return 'Für den Länderpokal wurden andere nominiert. Die besten 32 der Rangliste haben gute Karten.';
   return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
 }
-function meinSpieler(G, modus) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, modus: modus ?? 1, basis: .94 + G.laune * .0009 }; }
+function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
 const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), basis: .97 + rnd() * .05 });
 const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
 function naechstesSpiel(G) {
@@ -372,7 +396,7 @@ function nachSpiel(G, N, M) {
   const R = { win, note: Math.round(note * 10) / 10, zeilen: [] }; const n = T ? T.feld.length : 0;
   G.energie = M.P[0].energie; G.stat.sp++; G.sst.sp++; G.stat.avg += (a - G.stat.avg) / G.stat.sp; G.sst.avg += (a - G.sst.avg) / G.sst.sp;
   if (win) { G.stat.si++; G.sst.si++; } G.stat.m180 += S.m180; G.sst.m180 += S.m180; G.stat.hi = Math.max(G.stat.hi, S.hi); if (S.best && (!G.stat.best || S.best < G.stat.best)) G.stat.best = S.best; if (S.best === 9) G.stat.neun++;
-  let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp); G.sp += sp; R.sp = sp;
+  let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp * lernBonus(G)); G.sp += sp; R.sp = sp;
   let ruf = win ? (T ? 1.3 : .9) : -.25; ruf = rufGewinn(G, ruf * (note / 7)); let geld = 0;
   if (N.art === 'liga') {
     geld = win ? st.sieg : Math.round(st.sieg * .25);
@@ -401,7 +425,7 @@ function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der R
   T.feld = w; if (n === 2) auszahlen(G, T, id, 1); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
 }
 function rauswurf(G, T) { const i = T.feld.indexOf('ich'); T.feld[i] = T.qg; turnierZuEnde(G, T); }
-const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * (.85 + G.bez.kollegen * .003));
+const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * (.85 + G.bez.kollegen * .003) * lernBonus(G));
 const TRAINE = [14, 26, 40];
 function trainieren(G, h) {
   if (G.energie < TRAINE[h]) return null; G.energie -= TRAINE[h]; const p = trainPunkte(G, h); G.sp += p; G.trz = (G.trz || 0) + 1; let v = null;
@@ -448,8 +472,8 @@ function saisonEnde(G) {
   }
   G.welt = G.welt.filter(g => g.al < 54 && !(g.al > 44 && rnd() < .15));
   E.angebote = teamAngebote(G, platz); G.team.saisons--; medaillen(G, E); G.alter++; G.jahr++; G.saison++;
-  E.verlust = 0; if (G.alter >= 42) for (const w of WERTE) if (rnd() < (G.alter - 40) * .06) { const v = ri(1, G.alter > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
-  E.muss = G.alter >= 56; return E;
+  E.verlust = 0; const al = G.alter - fit(G); if (al >= 42) for (const w of WERTE) if (rnd() < (al - 40) * .06) { const v = ri(1, al > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
+  E.muss = al >= 56; return E;
 }
 function teamAngebote(G, platz) {
   const s = staerke(G), r = [], mk = (t, n, f) => ({ n, t, lohn: Math.round(STUFEN[t].lohn * f * (.7 + G.ruf / 130)), saisons: ri(1, 3), hand: Math.round(STUFEN[t].lohn * f * ri(2, 6)) });
@@ -485,4 +509,4 @@ const MEDAILLEN = [
   ['pokal', 'Pokalheld', 'Gewinne einen Pokal', G => G.stat.titel.pokal], ['dm', 'Deutscher Meister', 'Gewinne die Deutsche Meisterschaft', G => G.stat.titel.dm], ['et', 'Toursieger', 'Gewinne ein Turnier der European Tour', G => G.stat.titel.et], ['major', 'Major-Sieger', 'Gewinne ein Major-Turnier', G => ['wmasters', 'insel', 'gprix', 'sommer', 'champ', 'finale'].some(k => G.stat.titel[k])], ['land', 'Für Deutschland', 'Gewinne den Länderpokal', G => G.stat.titel.land], ['em', 'Europameister', 'Gewinne die Europameisterschaft', G => G.stat.titel.em], ['nr1', 'Die Nummer 1', 'Beende eine Saison an der Spitze der Weltrangliste', G => G.stat.titel.nr1], ['wm', 'Weltmeister', 'Gewinne die Weltmeisterschaft', G => G.stat.titel.wm], ['wm3', 'Ära', 'Werde dreimal Weltmeister', G => G.stat.titel.wm >= 3],
   ['mio', 'Erste Million', 'Besitze 1.000.000 €', G => G.geld >= 1e6], ['w99', 'Perfektion', 'Bringe einen Wert auf 99', G => WERTE.some(w => G.k[w.id] >= 99)], ['alle90', 'Komplett', 'Alle Werte auf mindestens 90', G => WERTE.every(w => G.k[w.id] >= 90)], ['ehe', 'Ja, ich will', 'Heirate', G => G.p?.ehe], ['kind', 'Nachwuchs', 'Bekomme ein Kind', G => G.p?.kinder > 0], ['arena', 'Hausherr', 'Kaufe die Eventhalle', G => G.inv.arena]];
 function medaillen(G, R) { for (const m of MEDAILLEN) if (!G.med[m[0]] && m[3](G)) { G.med[m[0]] = G.saison; const b = STUFEN[G.stufe].sp * 2; G.sp += b; (R.med = R.med || []).push([m[1], m[2], b]); } }
-if (typeof module !== 'undefined') module.exports = { rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN };
+if (typeof module !== 'undefined') module.exports = { rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg };

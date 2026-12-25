@@ -16,14 +16,16 @@ h1,h2,h3,.z{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;lin
 h2{font-size:27px}h3{font-size:21px}p{margin:0}
 .z{font-variant-numeric:tabular-nums}
 #app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--wand);position:relative}
-#kopf{padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--wand2);display:grid;grid-template-columns:1fr auto auto;gap:2px 16px;align-items:center}
+/* iPhone, vom Home-Bildschirm: iOS rechnet die Seite um die Statusleiste zu kurz. --hoehe setzt hoehe.js */
+html.voll{height:auto;min-height:calc(100% + env(safe-area-inset-top))}html.voll body,html.voll #app{height:var(--hoehe)}
+#kopf{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px;background:var(--wand2);display:grid;grid-template-columns:1fr auto auto;gap:2px 16px;align-items:center}
 #kopf .z{font-size:23px}#kopf small{color:var(--matt);font-size:13px}
 .leiste{height:9px;border-radius:5px;background:#0005;overflow:hidden;position:relative}
 .leiste i{position:absolute;inset:0 auto 0 0;background:var(--fa,#fff);border-radius:5px}
 #kopf .paar{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto auto 1fr auto;gap:8px;align-items:center;font-size:13px;font-weight:600}
 #mitte{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #mitte>section{padding:18px 16px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--wand2);padding:4px 4px calc(env(safe-area-inset-bottom,0px) + 4px)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--wand2);padding:4px 4px max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 nav button{background:none;color:var(--matt);font-size:13px;padding:5px 0;display:grid;justify-items:center;gap:1px;position:relative}
 nav button.an{color:#fff}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav b{position:absolute;top:2px;left:58%;background:var(--rot);color:#fff;min-width:18px;height:18px;border-radius:9px;font-size:13px;line-height:18px;padding:0 4px}
@@ -68,6 +70,25 @@ input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
 <script>
+// Volle Bildschirmhöhe auf dem iPhone (nur als App vom Home-Bildschirm).
+// iOS meldet dort eine Höhe, der oben die Statusleiste fehlt; unten blieb ein leerer Streifen.
+(function(){
+  if(navigator.standalone!==true) return;
+  const h=document.documentElement;
+  function messen(){
+    const p=document.createElement('div');
+    p.style.cssText='position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-top)';
+    h.appendChild(p); const oben=p.offsetHeight; p.remove();
+    const hoch=innerHeight>innerWidth||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    // nur wenn die Seite wirklich unter der Statusleiste anfängt
+    if(oben>0&&hoch){ h.classList.add('voll'); h.style.setProperty('--hoehe',Math.max(screen.height,screen.width)+'px'); }
+    else { h.classList.remove('voll'); h.style.removeProperty('--hoehe'); }
+  }
+  messen();
+  addEventListener('resize',messen); addEventListener('pageshow',messen); addEventListener('load',messen);
+  addEventListener('focusout',()=>setTimeout(()=>{scrollTo(0,0);messen();},120));
+})();
+</script><script>
 // Big Fish – Spielkern ohne Oberfläche (läuft auch in Node für die Balance-Simulation)
 const rnd = () => Math.random(), ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -180,7 +201,7 @@ class Match {
   neu() { for (const i of [0, 1]) this.form(i); }
   form(i) {
     const P = this.P[i]; let f = P.basis ?? 1;
-    if (P.mensch) { f *= [.93, 1, 1.06][P.modus]; f *= P.energie >= 30 ? 1 : .8 + P.energie / 150; }
+    if (P.mensch) { f *= P.energie >= 30 ? 1 : .8 + P.energie / 150; }
     P.form = f;
   }
   lage(i) { const j = 1 - i, z = this.zumLeg() - 1; return { hinten: this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j], satz: !this.o.sets, z, matchleg: this.legs[i] === z && (!this.o.sets || this.sets[i] === this.o.sets - 1), gegnerleg: this.legs[j] === z && (!this.o.sets || this.sets[j] === this.o.sets - 1) }; }
@@ -236,7 +257,7 @@ class Match {
     if (sieg) {
       S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
       this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
-      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - [1.1, 2, 3.4][Q.modus] * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
+      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
       if (this.legs[i] >= this.zumLeg()) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
       if (this.aus) { this.sieger = i; e.ende = true; if (this.o.sets) this.legs = e.satz; }
       else { this.rest = [this.o.start, this.o.start]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
@@ -305,6 +326,26 @@ const invPreis = (i, s) => Math.round(i.pr * Math.pow(1.7, s)), invErtrag = (i, 
 const TEAMS = [null, ['Zum Schiefen Eck', 'Thekenkraft 04', 'Bei Gerda', 'Die Letzte Runde', 'Hinterzimmer United'], ['DC Halbe Treppe', 'Kegelbahn Süd', 'Pfeilfreunde 98', 'Vereinsheim Ost', 'SV Doppelsechs'], ['Steeldart Rot-Weiß', 'Pfeilfabrik', 'Kellerkinder', 'DC Volltreffer', 'Flutlicht Darts'], ['Team Ruhrstahl', 'Nordlicht Darts', 'Adler & Söhne', 'Team Bullauge', 'Süddart'], ['Union Triple', 'Bahnhof Darts', 'Team Grubenlicht', 'Hansepfeil', 'Rheinschiene'], ['Continental Oche', 'Team Silberpfeil', 'Blackline Darts', 'Oranje Arrows', 'Team Kopenhagen'], ['Crown Arrows', 'Global Bull', 'Team Monarch', 'Apex Darts', 'Golden Oche']];
 const MARKEN = [['Brause Bernd', 'Limo'], ['Matratzen Mertens', 'Betten'], ['Kabel Krause', 'Elektro'], ['Wurst Willi', 'Metzgerei'], ['Nordwind Reisen', 'Urlaub'], ['Rasant Reifen', 'Werkstatt'], ['Zack Zack Pizza', 'Lieferdienst'], ['Klarblick Optik', 'Brillen'], ['Hopfenhof', 'Alkoholfreies'], ['Turbo Tarif', 'Handy'], ['Glanzwerk', 'Uhren'], ['Volt & Co', 'Kopfhörer']];
 
+// ---------- Karriere-Medaillen (bleiben über Karrieren hinweg) ----------
+const KLEVEL = [[70, 1, 'Vereinsheld'], [75, 2, 'Regionalgröße'], [80, 3, 'Bundesligaprofi'], [85, 4, 'Tourspieler'], [90, 6, 'Major-Format'], [95, 8, 'Weltklasse'], [100, 10, 'Legende'], [105, 13, 'Unsterblich']]; // Average, Medaillen, Name
+const besterAvg = G => Math.max(0, ...G.hist.filter(h => h.sp >= 10).map(h => h.avg));
+const kLevel = a => KLEVEL.filter(k => a >= k[0]).length;
+const ERBE = [
+  { id: 'wert', n: 'Startniveau', p: [1, 1, 2, 2, 3, 3, 4, 5], t: s => `Alle Werte +${s * 2} zum Start` },
+  { id: 'geld', n: 'Startgeld', p: [1, 1, 2, 2, 3], t: s => `Du beginnst mit ${[80, 500, 2000, 8000, 30000, 100000][s].toLocaleString('de-DE')} €` },
+  { id: 'tal', n: 'Mehr Talente', p: [1, 2, 3, 4], t: s => `Du wählst ${5 + s} Talente` },
+  { id: 'lern', n: 'Schneller lernen', p: [2, 2, 3, 3, 4], t: s => `${s * 4} % mehr Punkte aus Training und Matches` },
+  { id: 'ausr', n: 'Erbstücke', p: [1, 2, 3], t: s => s ? `Ausrüstung startet auf Stufe ${s}` : 'Du startest mit Kneipendarts' },
+  { id: 'ruf', n: 'Bekannter Name', p: [1, 1, 2], t: s => s ? `Start mit ${[0, 100, 250, 600][s]} Fans und Bekanntheit ${2 + s * 2}` : 'Niemand kennt dich' },
+  { id: 'liga', n: 'Startliga', p: [2, 3, 4], t: s => s ? `Start bis hoch zur ${STUFEN[1 + s].n} möglich` : 'Start in der Kneipenliga' },
+  { id: 'fit', n: 'Fit im Alter', p: [2, 3, 4], t: s => `Deine Werte sinken erst ab ${42 + s * 2}` }];
+const neuesErbe = () => ({ m: 0, ges: 0, up: {}, k: [] });
+const erbeLevel = V => Object.values(V.up).reduce((a, b) => a + b, 0);
+function erbeKauf(V, id) { const e = ERBE.find(x => x.id === id), s = V.up[id] || 0; if (!e || s >= e.p.length || V.m < e.p[s]) return false; V.m -= e.p[s]; V.up[id] = s + 1; return true; }
+function vererben(G, V) { // am Karriereende, genau einmal
+  if (G.erbt) return G.erbt; const a = besterAvg(G), l = kLevel(a), m = l ? KLEVEL[l - 1][1] : 0; V.m += m; V.ges += m;
+  V.k.unshift({ n: G.sn || G.name, a, l, m, al: G.hist[G.hist.length - 1]?.a || G.alter, ti: Object.values(G.stat.titel).reduce((x, y) => x + y, 0), wm: G.stat.titel.wm || 0 }); V.k = V.k.slice(0, 30); return G.erbt = { a, l, m };
+}
 // ---------- Saison ----------
 const WOCHEN = 28;
 const MONAT = w => ['Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember', 'Januar'][[3, 6, 9, 11, 13, 15, 17, 21, 23, 25, 27, 28].findIndex(x => w <= x)];
@@ -319,11 +360,15 @@ function spielplan(ids) { // doppelte Runde für 12
   for (let r = 0; r < n - 1; r++) { const x = []; for (let i = 0; i < n / 2; i++) x.push(r % 2 ? [a[i], a[n - 1 - i]] : [a[n - 1 - i], a[i]]); R.push(x); a.splice(1, 0, a.pop()); }
   return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
 }
-function neueKarriere(c) {
+function neueKarriere(c, up = {}) {
   const G = { v: 2, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
   for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
+  const u = id => up[id] || 0; G.erbe = { ...up }; for (const w of WERTE) G.k[w.id] += u('wert') * 2; G.geld = [80, 500, 2000, 8000, 30000, 100000][u('geld')];
+  if (u('ausr')) for (const a of AUSR) G.ausr[a.id] = u('ausr'); if (u('ruf')) { G.ruf = 2 + u('ruf') * 2; G.fans = [0, 100, 250, 600][u('ruf')]; }
+  G.stufe = cl(c.liga || 1, 1, 1 + u('liga')); G.team = { n: pick(TEAMS[G.stufe]), lohn: STUFEN[G.stufe].lohn, saisons: 1 };
   weltNeu(G); saisonStart(G); return G;
 }
+const lernBonus = G => 1 + (G.erbe?.lern || 0) * .04, fit = G => (G.erbe?.fit || 0) * 2;
 function weltNeu(G) {
   G.welt = []; for (let t = 1; t <= TOUR; t++) for (let i = 0; i < soll(G, t); i++) G.welt.push(neuerGegner(t));
   G.rl = {}; G.woche = 1; for (let w = 1; w <= WOCHEN; w++) { G.woche = w; tourWoche(G); } rlWechsel(G); // ein Jahr Tour vorspielen, damit die Rangliste steht
@@ -393,7 +438,7 @@ function freiGrund(G) {
   if (T.land) return 'Für den Länderpokal wurden andere nominiert. Die besten 32 der Rangliste haben gute Karten.';
   return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
 }
-function meinSpieler(G, modus) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, modus: modus ?? 1, basis: .94 + G.laune * .0009 }; }
+function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
 const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), basis: .97 + rnd() * .05 });
 const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
 function naechstesSpiel(G) {
@@ -442,7 +487,7 @@ function nachSpiel(G, N, M) {
   const R = { win, note: Math.round(note * 10) / 10, zeilen: [] }; const n = T ? T.feld.length : 0;
   G.energie = M.P[0].energie; G.stat.sp++; G.sst.sp++; G.stat.avg += (a - G.stat.avg) / G.stat.sp; G.sst.avg += (a - G.sst.avg) / G.sst.sp;
   if (win) { G.stat.si++; G.sst.si++; } G.stat.m180 += S.m180; G.sst.m180 += S.m180; G.stat.hi = Math.max(G.stat.hi, S.hi); if (S.best && (!G.stat.best || S.best < G.stat.best)) G.stat.best = S.best; if (S.best === 9) G.stat.neun++;
-  let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp); G.sp += sp; R.sp = sp;
+  let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp * lernBonus(G)); G.sp += sp; R.sp = sp;
   let ruf = win ? (T ? 1.3 : .9) : -.25; ruf = rufGewinn(G, ruf * (note / 7)); let geld = 0;
   if (N.art === 'liga') {
     geld = win ? st.sieg : Math.round(st.sieg * .25);
@@ -471,7 +516,7 @@ function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der R
   T.feld = w; if (n === 2) auszahlen(G, T, id, 1); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
 }
 function rauswurf(G, T) { const i = T.feld.indexOf('ich'); T.feld[i] = T.qg; turnierZuEnde(G, T); }
-const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * (.85 + G.bez.kollegen * .003));
+const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * (.85 + G.bez.kollegen * .003) * lernBonus(G));
 const TRAINE = [14, 26, 40];
 function trainieren(G, h) {
   if (G.energie < TRAINE[h]) return null; G.energie -= TRAINE[h]; const p = trainPunkte(G, h); G.sp += p; G.trz = (G.trz || 0) + 1; let v = null;
@@ -518,8 +563,8 @@ function saisonEnde(G) {
   }
   G.welt = G.welt.filter(g => g.al < 54 && !(g.al > 44 && rnd() < .15));
   E.angebote = teamAngebote(G, platz); G.team.saisons--; medaillen(G, E); G.alter++; G.jahr++; G.saison++;
-  E.verlust = 0; if (G.alter >= 42) for (const w of WERTE) if (rnd() < (G.alter - 40) * .06) { const v = ri(1, G.alter > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
-  E.muss = G.alter >= 56; return E;
+  E.verlust = 0; const al = G.alter - fit(G); if (al >= 42) for (const w of WERTE) if (rnd() < (al - 40) * .06) { const v = ri(1, al > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
+  E.muss = al >= 56; return E;
 }
 function teamAngebote(G, platz) {
   const s = staerke(G), r = [], mk = (t, n, f) => ({ n, t, lohn: Math.round(STUFEN[t].lohn * f * (.7 + G.ruf / 130)), saisons: ri(1, 3), hand: Math.round(STUFEN[t].lohn * f * ri(2, 6)) });
@@ -616,12 +661,12 @@ const EREIGNISSE = [
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '2.0', KEY = 'bigfish';
+const VERSION = '2.1', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
-let G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
-function sichern() { try { if (G) localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(KEY + '-ton', ton ? 1 : 0); } catch (e) { } }
-function laden() { try { ton = localStorage.getItem(KEY + '-ton') !== '0'; const s = localStorage.getItem(KEY); if (s) G = umwandeln(JSON.parse(s)); } catch (e) { } }
+let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
+function sichern() { try { localStorage.setItem(KEY + '-erbe', JSON.stringify(V)); if (G) localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(KEY + '-ton', ton ? 1 : 0); } catch (e) { } }
+function laden() { try { ton = localStorage.getItem(KEY + '-ton') !== '0'; const v = localStorage.getItem(KEY + '-erbe'); if (v) V = { ...neuesErbe(), ...JSON.parse(v) }; const s = localStorage.getItem(KEY); if (s) G = umwandeln(JSON.parse(s)); } catch (e) { } }
 const inL = t => t === TOUR ? 'auf der European Tour' : 'in der ' + STUFEN[t].n;
 const bar = (v, f, m = 100) => `<div class="leiste"><i style="width:${cl(v / m * 100, 0, 100)}%;--fa:${f}"></i></div>`;
 
@@ -715,12 +760,12 @@ function vLeben() {
   <section class="stapel"><div><h2>Werbepartner</h2><small>Höchstens 3. Jeder kostet pro Woche 2 Energie.</small></div>${G.spons.map(s => `<div class="reihe"><div><b>${s.n}</b><br><small>noch ${s.w} Wochen</small></div><span class="z" style="font-size:20px">${euro(s.lohn)} / Woche</span></div>`).join('') || (G.angebote.length ? '' : '<p>Noch keine Verträge. Mit Bekanntheit und Glanz kommen Angebote.</p>')}${G.angebote.map((s, i) => `<div class="hell stapel" style="padding:14px;border-radius:14px;gap:10px"><div><b>Angebot von ${s.n}</b><br><small>${s.art}, ${euro(s.lohn)} pro Woche für ${s.w} Wochen</small></div><div class="zwei"><button data-a="spJa" data-v="${i}" ${G.spons.length >= 3 ? 'disabled' : ''}>Annehmen</button><button class="leer" data-a="spNein" data-v="${i}">Ablehnen</button></div></div>`).join('')}</section>`;
 }
 function vTour() {
-  const u = unter.tour, T = [['tab', 'Tabelle'], ['kal', 'Kalender'], ['kar', 'Karriere'], ['med', 'Medaillen']]; let h = '';
+  const u = unter.tour, T = [['tab', 'Tabelle'], ['kal', 'Kalender'], ['kar', 'Karriere'], ['med', 'Erfolge']]; let h = '';
   if (u === 'tab') h = vTabelle();
   if (u === 'kal') h = vKalender();
   if (u === 'kar') { const s = G.stat, W = [['Siege', `${zahl(s.si)} von ${zahl(s.sp)}`], ['Average', komma(s.avg)], ['180er', zahl(s.m180)], ['Höchstes Finish', s.hi || '–'], ['Bestes Leg', s.best ? s.best + ' Darts' : '–'], ['Verdient', euro(s.verdient)]]; const TN = { pokal: 'Pokal', open: 'Offene Meisterschaft', dm: 'Deutsche Meisterschaft', kirmes: 'Kirmesturnier', herbst: 'Herbstpokal', weih: 'Weihnachtsturnier', wmq: 'WM-Qualifikation', qs: 'Qualifikation zur Tour', et: 'European Tour', em: 'Europameisterschaft', wm: 'Weltmeisterschaft', nr1: 'Nummer 1 der Welt', region: 'Regionalpokal', masters: 'Masters', amateur: 'Amateur-Meisterschaft', ...Object.fromEntries(Object.values(MAJOR).map(m => [m.id, m.n])), ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ['liga' + i, STUFEN[i].n])) };
-    h = `<h2>${esc(G.name)}</h2><p>aus ${esc(G.ort)}</p><div class="zwei" style="margin:14px 0 20px">${W.map(([a, b]) => `<div><div class="z" style="font-size:25px">${b}</div><small>${a}</small></div>`).join('')}</div><h3>Titel</h3><div class="liste">${Object.entries(s.titel).map(([k, v]) => `<div class="reihe"><span>${TN[k] || k}</span><b class="z" style="font-size:20px">${v}</b></div>`).join('') || '<div>Noch keiner. Der erste Pokal kommt in Woche 6.</div>'}</div>${G.hist.length ? `<h3 style="margin-top:20px">Saisons</h3><table><tr><th>Alter</th><th>Liga</th><th>Platz</th><th>Avg.</th><th>Titel</th></tr>${[...G.hist].reverse().map(x => `<tr><td>${x.a}</td><td>${STUFEN[x.t].kurz}</td><td>${x.pl}</td><td>${komma(x.avg)}</td><td>${x.titel.length}</td></tr>`).join('')}</table>` : ''}<div class="stapel" style="margin-top:26px;gap:10px"><h3>Einstellungen</h3><button class="leer" data-a="ton">Ton ${ton ? 'ausschalten' : 'einschalten'}</button><button class="leer" data-a="export">Spielstand sichern oder laden</button><button class="leer" data-a="neuFrage">Neue Karriere</button><small>Big Fish, Version ${VERSION}</small></div>`; }
-  if (u === 'med') h = `<h2>${Object.keys(G.med).length} von ${MEDAILLEN.length} Medaillen</h2><div class="liste">${MEDAILLEN.map(m => `<div class="med ${G.med[m[0]] ? '' : 'zu'}">${MSVG(G.med[m[0]])}<div><b>${m[1]}</b><br><small>${m[2]}${G.med[m[0]] ? `, geschafft in Saison ${G.med[m[0]]}` : ''}</small></div></div>`).join('')}</div>`;
+    h = `<h2>${esc(G.name)}</h2><p>aus ${esc(G.ort)}</p>${kStand()}<div class="zwei" style="margin:14px 0 20px">${W.map(([a, b]) => `<div><div class="z" style="font-size:25px">${b}</div><small>${a}</small></div>`).join('')}</div><h3>Titel</h3><div class="liste">${Object.entries(s.titel).map(([k, v]) => `<div class="reihe"><span>${TN[k] || k}</span><b class="z" style="font-size:20px">${v}</b></div>`).join('') || '<div>Noch keiner. Der erste Pokal kommt in Woche 6.</div>'}</div>${G.hist.length ? `<h3 style="margin-top:20px">Saisons</h3><table><tr><th>Alter</th><th>Liga</th><th>Platz</th><th>Avg.</th><th>Titel</th></tr>${[...G.hist].reverse().map(x => `<tr><td>${x.a}</td><td>${STUFEN[x.t].kurz}</td><td>${x.pl}</td><td>${komma(x.avg)}</td><td>${x.titel.length}</td></tr>`).join('')}</table>` : ''}<div class="stapel" style="margin-top:26px;gap:10px"><h3>Einstellungen</h3><button class="leer" data-a="ton">Ton ${ton ? 'ausschalten' : 'einschalten'}</button><button class="leer" data-a="export">Spielstand sichern oder laden</button><button class="leer" data-a="neuFrage">Neue Karriere</button><small>Big Fish, Version ${VERSION}</small></div>`; }
+  if (u === 'med') h = `<h2>${Object.keys(G.med).length} von ${MEDAILLEN.length} Erfolgen</h2><div class="liste">${MEDAILLEN.map(m => `<div class="med ${G.med[m[0]] ? '' : 'zu'}">${MSVG(G.med[m[0]])}<div><b>${m[1]}</b><br><small>${m[2]}${G.med[m[0]] ? `, geschafft in Saison ${G.med[m[0]]}` : ''}</small></div></div>`).join('')}</div>`;
   return `<section><div class="tasten">${T.map(([i, n]) => `<button data-a="unter" data-v="tour:${i}" class="${u === i ? 'an' : ''}">${n}</button>`).join('')}</div></section><section class="hell" style="min-height:calc(100% - 82px)">${h}</section>`;
 }
 function vTabelle() {
@@ -740,16 +785,28 @@ function vKalender() {
   }
   return h + (tour ? '' : '<p style="margin-top:14px"><small>Die Profis spielen parallel: im Oktober die EM, von Dezember bis Januar die WM.</small></p>');
 }
+// ---------- Karriere-Medaillen ----------
+const MZ = n => n === 1 ? '1 Medaille' : n + ' Medaillen';
+function kStand() { const a = besterAvg(G), l = kLevel(a), n = KLEVEL[l]; return `<div style="background:var(--tinte);color:var(--sisal);border-radius:14px;padding:14px;margin-top:14px;display:grid;gap:8px"><div class="reihe"><b>Karriere-Level ${l} von ${KLEVEL.length}${l ? `: ${KLEVEL[l - 1][2]}` : ''}</b><span style="flex:none">${MZ(l ? KLEVEL[l - 1][1] : 0)}</span></div><div class="leiste" style="background:#fff2"><i style="width:${n ? cl((a - (l ? KLEVEL[l - 1][0] : 30)) / (n[0] - (l ? KLEVEL[l - 1][0] : 30)) * 100, 0, 100) : 100}%;--fa:#d9a21f"></i></div><span style="font-size:14px">Beste Saison: ${a ? komma(a) : '–'} im Average.${n ? ` Nächstes Level ab ${n[0]}.` : ' Mehr geht nicht.'} Die Medaillen bekommst du, wenn du ab 35 aufhörst.</span><button data-a="erbe" style="background:var(--rot)">Karriere-Medaillen ansehen</button></div>`; }
+function erbeBlatt() {
+  const da = $('#blatt.auf #erbe'), y = da ? $('#blatt>div').scrollTop : 0;
+  blatt(`<div class="reihe" id="erbe"><h2>Karriere-Medaillen</h2><div style="text-align:right;flex:none"><b class="z" style="font-size:34px">${V.m}</b><br><small>frei</small></div></div><p>Boni für jede neue Karriere. Medaillen gibt es am Karriereende für deinen besten Saison-Average. Dein Vermächtnis steht auf Level ${erbeLevel(V)}.</p><div class="liste">${ERBE.map(e => { const s = V.up[e.id] || 0, voll = s >= e.p.length; return `<div class="reihe"><div style="flex:1"><b>${e.n}</b><br><small>${e.t(s)}${voll ? '' : `<br>Danach: ${e.t(s + 1)}`}</small>${stufen(s, e.p.length)}</div>${voll ? '<span style="flex:none">Voll</span>' : `<button data-a="erbeKauf" data-v="${e.id}" style="flex:none;font-size:15px" ${V.m < e.p[s] ? 'disabled' : ''}>${MZ(e.p[s])}</button>`}</div>`; }).join('')}</div>
+  <h3>Karriere-Level</h3><table><tr><th>Level</th><th>Name</th><th>Average</th><th>Medaillen</th></tr>${KLEVEL.map((k, i) => `<tr><td>${i + 1}</td><td>${k[2]}</td><td>ab ${k[0]}</td><td>${k[1]}</td></tr>`).join('')}</table>
+  ${V.k.length ? `<h3>Frühere Karrieren</h3><div class="liste">${V.k.map(k => `<div class="reihe"><div><b>${esc(k.n)}</b><br><small>bis ${k.al}, ${k.ti} Titel${k.wm ? `, ${k.wm} mal Weltmeister` : ''}</small></div><span style="text-align:right;flex:none">Average ${komma(k.a)}<br><small>${MZ(k.m)}</small></span></div>`).join('')}</div>` : ''}<button class="dunkel" data-a="erbeZu" style="position:sticky;bottom:0">Fertig</button>`);
+  if (da) $('#blatt>div').style.animation = 'none'; $('#blatt>div').scrollTop = y;
+}
 // ---------- Neue Karriere ----------
-let N0 = { name: '', sn: '', ort: '', look: { haut: 0, haar: 1, frisur: 0, bart: 0, trikot: 0 }, staerken: [] };
+let N0 = { name: '', sn: '', ort: '', look: { haut: 0, haar: 1, frisur: 0, bart: 0, trikot: 0 }, staerken: [], liga: 1 };
 function start() {
+  const max = 5 + (V.up.tal || 0), ml = 1 + (V.up.liga || 0); N0.liga = Math.min(N0.liga || 1, ml);
   const l = N0.look, farb = (k, A) => `<div style="display:flex;gap:12px;flex-wrap:wrap">${A.map((f, i) => `<button class="farbe ${l[k] === i ? 'an' : ''}" style="background:${f}" aria-label="Farbe ${i + 1}" data-a="look" data-v="${k}:${i}"></button>`).join('')}</div>`;
   const y = $('#mitte')?.scrollTop || 0;
   $('#rahmen').innerHTML = `<div id="mitte" style="padding-top:env(safe-area-inset-top,0px)"><svg viewBox="0 0 400 268" style="display:block;width:100%;background:#7d1420" role="img" aria-label="Big Fish"><path d="M250 0 60 268H400V0Z" fill="#a51e25"/><g transform="translate(300 122) scale(.62)">${SCHEIBE}</g>${figur(l, 116, 100, 1.02)}<rect y="250" width="400" height="18" fill="#0a2a21"/></svg>
   <section class="stapel"><h1 style="font-size:52px">Big Fish</h1><p>170 Punkte, drei Pfeile, das höchste Finish im Darts. Du bist 16, wirfst in der Kneipe und willst auf die größte Bühne der Welt.</p></section>
   <section class="hell stapel"><h2>Dein Spieler</h2><label>Name<input type="text" id="iName" maxlength="22" value="${esc(N0.name)}" placeholder="Vor- und Nachname"></label><label>Spitzname<input type="text" id="iSn" maxlength="18" value="${esc(N0.sn)}" placeholder="Den ruft später die ganze Halle"></label><label>Heimatort<input type="text" id="iOrt" maxlength="22" value="${esc(N0.ort)}" placeholder="Wo steht deine Stammkneipe?"></label>
   <div>Trikot</div>${farb('trikot', TRIKOT)}<div>Haut</div>${farb('haut', HAUT)}<div>Haare</div>${farb('haar', HAAR)}<div style="display:flex;gap:8px;flex-wrap:wrap">${FRISUR.map((f, i) => `<button class="chip ${l.frisur === i ? 'an' : ''}" data-a="look" data-v="frisur:${i}">${f}</button>`).join('')}<button class="chip ${l.bart ? 'an' : ''}" data-a="look" data-v="bart:${l.bart ? 0 : 1}">Bart</button></div></section>
-  <section class="stapel"><div><h2>Fünf Talente</h2><p>Wähle fünf Werte, die von Anfang an stärker sind. Noch ${5 - N0.staerken.length} frei.</p></div>${Object.keys(GRUPPEN).map(k => `<div><b>${GRUPPEN[k].n}</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${WERTE.filter(w => w.g === k).map(w => `<button class="chip ${N0.staerken.includes(w.id) ? 'an' : ''}" data-a="talent" data-v="${w.id}">${w.n}</button>`).join('')}</div></div>`).join('')}<button class="haupt" data-a="los" ${N0.staerken.length < 5 ? 'disabled' : ''}>Karriere starten</button><button class="leer" data-a="export">Spielstand laden</button></section></div>`;
+  <section class="stapel"><div><h2>Karriere-Medaillen</h2><p>${V.ges ? `${V.m} frei, Vermächtnis auf Level ${erbeLevel(V)}. Deine Boni gelten auch für diese Karriere.` : 'Beendest du eine Karriere mit einem 70er Average oder besser, startet dein nächster Spieler mit Vorteilen.'}</p></div><button class="${V.m ? '' : 'leer'}" data-a="erbe">${V.m ? 'Medaillen einsetzen' : 'Boni ansehen'}</button>${ml > 1 ? `<div><b>Startliga</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${Array.from({ length: ml }, (_, i) => `<button class="chip ${N0.liga === i + 1 ? 'an' : ''}" data-a="liga" data-v="${i + 1}">${STUFEN[i + 1].n}</button>`).join('')}</div></div>` : ''}</section>
+  <section class="stapel" style="padding-top:0"><div><h2>${max} Talente</h2><p>Wähle ${max} Werte, die von Anfang an stärker sind. Noch ${max - N0.staerken.length} frei.</p></div>${Object.keys(GRUPPEN).map(k => `<div><b>${GRUPPEN[k].n}</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${WERTE.filter(w => w.g === k).map(w => `<button class="chip ${N0.staerken.includes(w.id) ? 'an' : ''}" data-a="talent" data-v="${w.id}">${w.n}</button>`).join('')}</div></div>`).join('')}<button class="haupt" data-a="los" ${N0.staerken.length < max ? 'disabled' : ''}>Karriere starten</button><button class="leer" data-a="export">Spielstand laden</button></section></div>`;
   $('#mitte').scrollTop = y;
 }
 const lies = () => { if ($('#iName')) { N0.name = $('#iName').value; N0.sn = $('#iSn').value; N0.ort = $('#iOrt').value; } };
@@ -761,9 +818,9 @@ function effText(e) { return Object.entries(e).map(([k, v]) => k === 'lohn' ? [v
 function warteZeigen() {
   const w = G.warte; if (!w) { zu(); return zeichne(); }
   if (w.typ === 'ereignis') { const e = EREIGNISSE.find(x => x[0] === w.id); if (!e) { G.warte = null; return zeichne(); } blatt(`<h2>${e[2]}</h2><p style="font-size:18px">${e[3]}</p>${e[4].map((o, i) => `<button data-a="wahl" data-v="${i}" class="${i ? 'dunkel' : ''}">${o[0]}</button>`).join('')}`); }
-  if (w.typ === 'saison') { const E = w.E, h = G.hist[G.hist.length - 1]; blatt(`<h2>${E.auf && E.alt === TOUR - 1 ? 'Du hast die Tourkarte!' : E.auf ? 'Aufstieg!' : E.ab ? 'Abgestiegen' : 'Saison vorbei'}</h2><p style="font-size:18px">${E.tour ? `Platz ${E.platz} der Weltrangliste.` : `Platz ${E.platz} ${inL(E.alt)}.`} ${E.qs ? 'Du hast dir die Tourkarte im Turnier erspielt. ' : ''}${E.auf ? `Nächste Saison spielst du ${inL(E.alt + 1)}.` : E.ab ? (E.tour ? 'Deine Tourkarte ist weg. Zurück in die Bundesliga, da kennst du dich aus.' : `Nächste Saison spielst du ${inL(E.alt - 1)}. Kopf hoch.`) : ''}</p><div class="drei"><div><div class="z" style="font-size:30px">${h.si}/${h.sp}</div><small>Siege</small></div><div><div class="z" style="font-size:30px">${komma(h.avg)}</div><small>Average</small></div><div><div class="z" style="font-size:30px">${h.titel.length}</div><small>Titel</small></div></div>${h.titel.length ? `<p>${h.titel.join(', ')}</p>` : ''}${E.weltm ? `<p>Weltmeister: ${esc(E.weltm)}</p>` : ''}${E.geld ? `<p>Platzierungsprämie: <b class="plus">+${euro(E.geld)}</b></p>` : ''}${E.verlust ? `<p class="minus">Das Alter macht sich bemerkbar: insgesamt −${E.verlust} auf deine Werte.</p>` : ''}${medText(E)}${E.muss ? '<p>Mit 56 ist Schluss. Der Rücken hat abgestimmt.</p>' : ''}${E.muss ? '' : `<button data-a="angebote">Zu den Vertragsangeboten</button>`}${G.alter >= 35 || E.muss ? `<button class="dunkel" data-a="ende">Karriere beenden</button>` : ''}`); }
+  if (w.typ === 'saison') { const E = w.E, h = G.hist[G.hist.length - 1]; blatt(`<h2>${E.auf && E.alt === TOUR - 1 ? 'Du hast die Tourkarte!' : E.auf ? 'Aufstieg!' : E.ab ? 'Abgestiegen' : 'Saison vorbei'}</h2><p style="font-size:18px">${E.tour ? `Platz ${E.platz} der Weltrangliste.` : `Platz ${E.platz} ${inL(E.alt)}.`} ${E.qs ? 'Du hast dir die Tourkarte im Turnier erspielt. ' : ''}${E.auf ? `Nächste Saison spielst du ${inL(E.alt + 1)}.` : E.ab ? (E.tour ? 'Deine Tourkarte ist weg. Zurück in die Bundesliga, da kennst du dich aus.' : `Nächste Saison spielst du ${inL(E.alt - 1)}. Kopf hoch.`) : ''}</p><div class="drei"><div><div class="z" style="font-size:30px">${h.si}/${h.sp}</div><small>Siege</small></div><div><div class="z" style="font-size:30px">${komma(h.avg)}</div><small>Average</small></div><div><div class="z" style="font-size:30px">${h.titel.length}</div><small>Titel</small></div></div>${h.titel.length ? `<p>${h.titel.join(', ')}</p>` : ''}${E.weltm ? `<p>Weltmeister: ${esc(E.weltm)}</p>` : ''}${E.geld ? `<p>Platzierungsprämie: <b class="plus">+${euro(E.geld)}</b></p>` : ''}${E.verlust ? `<p class="minus">Das Alter macht sich bemerkbar: insgesamt −${E.verlust} auf deine Werte.</p>` : ''}${medText(E)}${E.muss ? `<p>Mit ${G.alter} ist Schluss. Der Rücken hat abgestimmt.</p>` : ''}${E.muss ? '' : `<button data-a="angebote">Zu den Vertragsangeboten</button>`}${G.alter >= 35 || E.muss ? `<button class="dunkel" data-a="ende">Karriere beenden</button>` : ''}`); }
   if (w.typ === 'angebote') blatt(`<h2>Wo wirfst du nächste Saison?</h2>${w.E.angebote.map((a, i) => `<div class="stapel" style="gap:8px;border-top:1px solid #0003;padding-top:12px"><div><h3>${esc(a.n)}</h3><small>${STUFEN[a.t].n}${a.bleibt ? ', dein jetziges Team' : ''}</small></div>${a.wild ? '<p><b>Wildcard:</b> Du spielst sofort eine Liga höher.</p>' : ''}<p>${euro(a.lohn)} pro Woche für ${a.saisons} ${a.saisons > 1 ? 'Saisons' : 'Saison'}${a.hand ? `, dazu ${euro(a.hand)} Handgeld` : ''}</p><button data-a="team" data-v="${i}" class="${a.bleibt ? '' : 'dunkel'}">${a.bleibt ? 'Bleiben' : 'Wechseln'}</button></div>`).join('')}`);
-  if (w.typ === 'aus') { const s = G.stat, ti = Object.values(s.titel).reduce((a, b) => a + b, 0); blatt(`<h2>Danke, ${esc(G.sn || G.name)}</h2><p style="font-size:18px">${G.hist.length} Saisons, ${zahl(s.si)} Siege, ${ti} Titel${s.titel.wm ? `, davon ${s.titel.wm} mal Weltmeister` : ''}. ${s.titel.wm ? 'In deiner alten Kneipe hängt jetzt ein Schild: „Hier fing alles an.“' : 'Die alte Stammkneipe hat dir einen Hocker reserviert. Für immer.'}</p><button data-a="neu">Neue Karriere</button><button class="leer" data-a="zurueck">Karriere ansehen</button>`); }
+  if (w.typ === 'aus') { const X = vererben(G, V); sichern(); const s = G.stat, ti = Object.values(s.titel).reduce((a, b) => a + b, 0); blatt(`<h2>Danke, ${esc(G.sn || G.name)}</h2><p style="font-size:18px">${G.hist.length} Saisons, ${zahl(s.si)} Siege, ${ti} Titel${s.titel.wm ? `, davon ${s.titel.wm} mal Weltmeister` : ''}. ${s.titel.wm ? 'In deiner alten Kneipe hängt jetzt ein Schild: „Hier fing alles an.“' : 'Die alte Stammkneipe hat dir einen Hocker reserviert. Für immer.'}</p><div style="background:var(--tinte);color:var(--sisal);border-radius:14px;padding:16px;text-align:center"><div class="z" style="font-size:44px">${X.m ? '+' + MZ(X.m) : 'Keine Medaille'}</div><p>Bester Saison-Average ${komma(X.a)}${X.l ? `, Karriere-Level ${X.l}: ${KLEVEL[X.l - 1][2]}` : '. Ab 70 gibt es die erste'}</p></div><button class="${V.m ? 'haupt' : 'dunkel'}" data-a="erbe">${V.m ? 'Medaillen einsetzen' : 'Boni ansehen'}</button><button data-a="neu">Neue Karriere</button><button class="leer" data-a="zurueck">Karriere ansehen</button>`); }
 }
 const medText = R => (R.med || []).map(m => `<div class="med">${MSVG(1)}<div><b>${m[0]}</b><br><small>${m[1]}, +${m[2]} Punkte</small></div></div>`).join('');
 function ergebnis(R, N, M) {
@@ -781,11 +838,11 @@ function wocheZu() {
 let M = null, NS = null, uhr = 0, tempo = 1, AC = null;
 const klack = v => { if (!ton) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const n = AC.sampleRate * .07 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * Math.exp(-i / n * 9) * .5 + Math.sin(i / AC.sampleRate * 6.283 * 130) * Math.exp(-i / n * 5) * .7; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(AC.destination); s.start(); } catch (e) { } };
 function spielStart() {
-  NS = naechstesSpiel(G); M = new Match(meinSpieler(G, 1), alsSpieler(NS.g), NS.o); meldung = ''; plan = null;
-  $('#spiel').innerHTML = `<div id="tafel"></div><div id="feld"><svg viewBox="-228 -228 456 456" aria-hidden="true">${SCHEIBE}<g id="pfeile"></g></svg></div><div id="ruf" aria-live="polite"></div><div id="frage"></div><div id="steuer"><div class="reihe" style="font-size:14px"><span>Energie</span><div style="flex:1" id="mEn"></div></div><div class="tasten" id="modi"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px" id="tempo"></div></div>`;
+  NS = naechstesSpiel(G); M = new Match(meinSpieler(G), alsSpieler(NS.g), NS.o); meldung = ''; plan = null;
+  $('#spiel').innerHTML = `<div id="tafel"></div><div id="feld"><svg viewBox="-228 -228 456 456" aria-hidden="true">${SCHEIBE}<g id="pfeile"></g></svg></div><div id="ruf" aria-live="polite"></div><div id="frage"></div><div id="steuer"><div class="reihe" style="font-size:14px"><span>Energie</span><div style="flex:1" id="mEn"></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px" id="tempo"></div></div>`;
   $('#spiel').classList.add('auf'); tafel(); knoepfe(); ruf(`${NS.art === 'liga' ? 'Spieltag ' + NS.spieltag : NS.runde}`, `${M.P[M.dran].n} beginnt`); clearTimeout(uhr); uhr = setTimeout(zug, 1100);
 }
-function knoepfe() { $('#modi').innerHTML = ['Kräfte sparen', 'Normal', 'Vollgas'].map((n, i) => `<button data-a="modus" data-v="${i}" class="${M.P[0].modus === i ? 'an' : ''}">${n}</button>`).join(''); $('#tempo').innerHTML = ['1×', '3×', '8×'].map((n, i) => `<button data-a="tempo" data-v="${i}" class="${tempo === i ? '' : 'leer'}">${n}</button>`).join('') + '<button class="leer" data-a="ueber">Zum Ergebnis</button>'; }
+function knoepfe() { $('#tempo').innerHTML = ['1×', '3×', '8×'].map((n, i) => `<button data-a="tempo" data-v="${i}" class="${tempo === i ? '' : 'leer'}">${n}</button>`).join('') + '<button class="leer" data-a="ueber">Zum Ergebnis</button>'; }
 function tafel(rest) {
   const r = rest || M.rest; $('#tafel').innerHTML = `<div class="kz kopfz"><span></span><span style="text-align:left;font-weight:400">${NS.art === 'liga' ? STUFEN[G.stufe].n : esc(NS.T.n)}</span><span>${M.o.sets ? 'Sätze' : ''}</span><span>Legs</span><span style="text-align:right">Rest</span></div>` + [0, 1].map(i => `<div class="kz ${tafel.w === i ? 'wirft' : ''}"><span class="punkt"></span><span>${i ? flagge(NS.g) + ' ' + esc(NS.g.n) : esc(G.sn || G.name)}<br><small style="font-weight:400;color:#b9c0b8">Average ${komma(M.avg(i))}</small></span><span class="z">${M.o.sets ? M.sets[i] : ''}</span><span class="z">${M.legs[i]}</span><span class="z rest">${r[i]}</span></div>`).join('');
   $('#mEn').innerHTML = bar(M.P[0].energie, M.P[0].energie < 25 ? '#ef7d5a' : '#f0c23c');
@@ -821,8 +878,8 @@ const zeichne0 = () => { $('#kopf').innerHTML = kopf(); };
 const kauf = p => { if (G.geld < p) return false; G.geld -= p; return true; };
 const A = {
   tab: v => { if (G.warte?.typ === 'aus' && v !== 'tour') return warteZeigen(); tab = v; meldung = ''; zeichne(); $('#mitte').scrollTop = 0; }, unter: v => { const [a, b] = v.split(':'); unter[a] = b; zeichne(); $('#mitte').scrollTop = 0; }, mal: v => { mal = +v; zeichne(); },
-  look: v => { lies(); const [k, i] = v.split(':'); N0.look[k] = +i; start(); }, talent: v => { lies(); const i = N0.staerken.indexOf(v); i >= 0 ? N0.staerken.splice(i, 1) : N0.staerken.length < 5 && N0.staerken.push(v); start(); },
-  los: () => { lies(); G = neueKarriere({ ...N0, name: N0.name.trim() || 'Der Neue', sn: N0.sn.trim(), ort: N0.ort.trim() || 'Irgendwo im Pott' }); tab = 'woche'; zeichne(); $('#mitte').scrollTop = 0; },
+  look: v => { lies(); const [k, i] = v.split(':'); N0.look[k] = +i; start(); }, talent: v => { lies(); const i = N0.staerken.indexOf(v); i >= 0 ? N0.staerken.splice(i, 1) : N0.staerken.length < 5 + (V.up.tal || 0) && N0.staerken.push(v); start(); },
+  los: () => { lies(); G = neueKarriere({ ...N0, name: N0.name.trim() || 'Der Neue', sn: N0.sn.trim(), ort: N0.ort.trim() || 'Irgendwo im Pott' }, V.up); tab = 'woche'; zeichne(); $('#mitte').scrollTop = 0; },
   train: v => { const r = trainieren(G, +v); if (r) meldung = r.v || `+${r.p} Punkte. Verteilen kannst du sie unter „Können“.`; zeichne(); },
   trinken: () => { const p = Math.max(1, Math.round(einheit(G) * .5)); if (G.wd < 2 && kauf(p)) { G.wd++; G.energie = cl(G.energie + 20, 0, 100); } zeichne(); },
   job: () => { if (G.energie < 18) return; G.energie -= 18; const g = Math.round(einheit(G) * 1.1); G.geld += g; G.laune = cl(G.laune - 2, 0, 100); meldung = `+${euro(g)} verdient. Ein Glas ist runtergefallen, aber das war vorher schon wackelig.`; zeichne(); },
@@ -833,16 +890,17 @@ const A = {
   post: () => { if (G.energie < 8) return; G.gepostet = G.saison * 100 + G.woche; G.energie -= 8; const f = Math.round((6 + G.fans * (.02 + rnd() * .04)) * Math.max(.02, satt(G))); G.fans += f; meldung = `Dein Video bringt ${zahl(f)} neue Fans.`; zeichne(); },
   aus: () => { if (G.energie < 15) return; G.energie -= 15; if (rnd() < .3) { G.p = { ehe: false, kinder: 0 }; G.bez.partner = 50; G.laune = cl(G.laune + 12, 0, 100); meldung = 'Ihr habt bis zum Morgen geredet. Ihr seht euch wieder.'; } else { G.laune = cl(G.laune + 4, 0, 100); meldung = 'Netter Abend, aber der Funke sprang nicht über.'; } zeichne(); },
   spJa: v => { if (G.spons.length < 3) { const s = G.angebote.splice(+v, 1)[0]; if (s) G.spons.push({ n: s.n, lohn: s.lohn, w: s.w }); } zeichne(); }, spNein: v => { G.angebote.splice(+v, 1); zeichne(); },
-  frei: () => wocheZu(), spielen: () => spielStart(), schnell: () => { NS = naechstesSpiel(G); M = new Match(meinSpieler(G, 1), alsSpieler(NS.g), NS.o); while (!M.aus) M.aufnahme(); spielEnde(); },
+  frei: () => wocheZu(), spielen: () => spielStart(), schnell: () => { NS = naechstesSpiel(G); M = new Match(meinSpieler(G), alsSpieler(NS.g), NS.o); while (!M.aus) M.aufnahme(); spielEnde(); },
   plan: v => { if (!M || !$('#frage').classList.contains('auf')) return; plan = v; $('#frage').classList.remove('auf'); zug(); }, moment: v => { if (!M || !$('#frage').classList.contains('auf')) return; const ok = M.moment(v); $('#frage').classList.remove('auf'); tafel(); ruf(ok ? 'Das wirkt!' : 'Geht daneben', ok ? MOM[v][3] : MOM[v][4]); clearTimeout(uhr); uhr = setTimeout(zug, 1200); },
-  modus: v => { if (M) { M.P[0].modus = +v; M.form(0); knoepfe(); } }, tempo: v => { tempo = +v; knoepfe(); }, ueber: () => { if (!M) return; clearTimeout(uhr); while (!M.aus) M.aufnahme(); spielEnde(); },
+  tempo: v => { tempo = +v; knoepfe(); }, ueber: () => { if (!M) return; clearTimeout(uhr); while (!M.aus) M.aufnahme(); spielEnde(); },
   nachSpiel: () => { zu(); if (G.warte?.typ === 'woche') wocheZu(); else { tab = 'woche'; zeichne(); $('#mitte').scrollTop = 0; } },
   wahl: v => { const e = EREIGNISSE.find(x => x[0] === G.warte?.id); if (!e) return; const o = e[4][+v], gut = o[3] == null || rnd() < o[3], ef = gut ? o[2] : o[5], tx = effText(ef); add(G, ef); if (ef.neu && !G.p) { G.p = { ehe: false, kinder: 0 }; G.bez.partner = 55; } if (ef.ehe && G.p) G.p.ehe = true; if (ef.kind && G.p) G.p.kinder++; if (G.p && !G.p.ehe && G.bez.partner <= 0) G.p = null; G.warte = null; const R = {}; medaillen(G, R); zeichne(); blatt(`<h2>${o[0]}</h2><p style="font-size:18px">${gut ? o[1] : o[4]}</p><p>${tx}</p>${medText(R)}<button data-a="zurueck">Weiter</button>`); },
   zurueck: () => { if (G?.warte?.typ === 'aus') { tab = 'tour'; unter.tour = 'kar'; } zu(); G ? zeichne() : start(); }, angebote: () => { G.warte.typ = 'angebote'; sichern(); warteZeigen(); $('#blatt>div').scrollTop = 0; }, team: v => { const a = G.warte?.E?.angebote[+v]; if (!a) return; teamWahl(G, a); G.warte = null; const R = {}; medaillen(G, R); tab = 'woche'; zu(); zeichne(); $('#mitte').scrollTop = 0; if (R.med) blatt(medText(R) + '<button data-a="zurueck">Weiter</button>'); },
-  ende: () => { G.warte = { typ: 'aus' }; sichern(); warteZeigen(); }, neu: () => { G = null; try { localStorage.removeItem(KEY); } catch (e) { } N0.staerken = []; zu(); start(); $('#mitte').scrollTop = 0; }, neuFrage: () => blatt('<h2>Neue Karriere starten?</h2><p>Dein jetziger Spielstand wird gelöscht.</p><button class="haupt" data-a="neu">Löschen und neu starten</button><button class="leer" data-a="zurueck">Abbrechen</button>'),
-  ton: () => { ton = !ton; zeichne(); }, export: () => { const c = G ? btoa(unescape(encodeURIComponent(JSON.stringify(G)))) : ''; blatt(`<h2>Spielstand</h2><p>${G ? 'Kopiere den Code und hebe ihn auf, zum Beispiel in den Notizen. Zum Laden fügst du ihn hier wieder ein.' : 'Füge hier deinen gesicherten Code ein.'}</p><textarea id="code" rows="5" spellcheck="false" aria-label="Spielstand-Code">${c}</textarea>${G ? '<button data-a="kopie">Code kopieren</button>' : ''}<button class="dunkel" data-a="import">Code laden</button><button class="leer" data-a="zurueck">Schließen</button><p id="cm"></p>`); },
+  ende: () => { G.warte = { typ: 'aus' }; sichern(); warteZeigen(); }, neu: () => { G = null; try { localStorage.removeItem(KEY); } catch (e) { } N0.staerken = []; zu(); start(); $('#mitte').scrollTop = 0; }, neuFrage: () => blatt('<h2>Neue Karriere starten?</h2><p>Dein jetziger Spieler wird gelöscht. Karriere-Medaillen gibt es dafür nicht, nur wenn du ab 35 am Saisonende aufhörst. Dein Vermächtnis bleibt erhalten.</p><button class="haupt" data-a="neu">Löschen und neu starten</button><button class="leer" data-a="zurueck">Abbrechen</button>'),
+  erbe: () => { lies(); erbeBlatt(); }, erbeKauf: v => { erbeKauf(V, v); sichern(); erbeBlatt(); }, erbeZu: () => { if (G?.warte?.typ === 'aus') return warteZeigen(); zu(); G ? zeichne() : start(); }, liga: v => { lies(); N0.liga = +v; start(); },
+  ton: () => { ton = !ton; zeichne(); }, export: () => { const c = G || V.ges ? btoa(unescape(encodeURIComponent(JSON.stringify({ G, V })))) : ''; blatt(`<h2>Spielstand</h2><p>${G ? 'Kopiere den Code und hebe ihn auf, zum Beispiel in den Notizen. Zum Laden fügst du ihn hier wieder ein.' : 'Füge hier deinen gesicherten Code ein.'}</p><textarea id="code" rows="5" spellcheck="false" aria-label="Spielstand-Code">${c}</textarea>${G ? '<button data-a="kopie">Code kopieren</button>' : ''}<button class="dunkel" data-a="import">Code laden</button><button class="leer" data-a="zurueck">Schließen</button><p id="cm"></p>`); },
   kopie: async () => { const t = $('#code'); try { await navigator.clipboard.writeText(t.value); $('#cm').textContent = 'Kopiert.'; } catch (e) { t.focus(); t.select(); $('#cm').textContent = 'Der Code ist markiert. Tippe auf „Kopieren“.'; } },
-  import: () => { try { const g = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!g.k || !g.welt || !g.tab) throw 0; G = umwandeln(g); zu(); zeichne(); if (G.warte) weiter(); } catch (e) { $('#cm').textContent = 'Der Code ist unvollständig oder beschädigt.'; } }
+  import: () => { try { const g = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))), d = g.V || g.G ? g : { G: g }; if (d.G && (!d.G.k || !d.G.welt || !d.G.tab)) throw 0; if (d.V && d.V.ges >= V.ges) V = { ...neuesErbe(), ...d.V }; if (d.G) G = umwandeln(d.G); sichern(); zu(); zeichne(); if (G?.warte) weiter(); } catch (e) { $('#cm').textContent = 'Der Code ist unvollständig oder beschädigt.'; } }
 };
 const weiter = () => G.warte.typ === 'woche' ? wocheZu() : warteZeigen();
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset.v, b); });
