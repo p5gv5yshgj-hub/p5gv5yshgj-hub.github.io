@@ -1,4 +1,4 @@
-// Ablauf eines Cups: Deckpunkte, Reifen, Abstimmung, Wetter, Gegnerdecks, Wertung. Ohne Oberfläche, damit die Simulation dieselben Regeln nutzt
+// Ablauf eines Cups: Reifen, Abstimmung, Wetter, Gegnerdecks, Wertung. Ohne Oberfläche, damit die Simulation dieselben Regeln nutzt
 import { AUTOS, AUTO, STRECKE, WETTER } from './daten.js';
 import { gesamt, zeit, fahre } from './rennen.js';
 import { REGELN } from './kapitel.js';
@@ -24,7 +24,7 @@ export function plane(deck, lv, c, o = {}) {
   if (abstFrei(c)) P.forEach((x, i) => { if (zuf() > skill) return; const [s, w] = R[i]; let b = 1e9; for (const k in ABST) { const t = erwartet(aufbau(x.id, x.r, k), lv(x.id), STRECKE[s], w); if (t < b - .001) { b = t; x.ab = k; } } });
   return P;
 }
-// Gegnerdeck unter demselben Punktelimit: viele Decks ziehen, je nach Güte q ein gutes nehmen
+// Gegnerdeck mit vorgegebener Gesamtstärke: viele Decks ziehen, je nach Güte q ein gutes nehmen
 export function deckBauen(c, limit, q, zuf) {
   const l = AUTOS.filter(a => a.id !== 'wolfram71' && erlaubt(c, a)), T = new Map(l.map(a => [a.id, c.rennen.map(([s, w]) => erwartet(a, 1, STRECKE[s], w))])), B = c.rennen.map((_, r) => Math.min(...l.map(a => T.get(a.id)[r]))), f = c.fest || [], frei = 5 - f.length, lim = limit - (f.length ? 26 : 0), z = [];
   for (let v = 0; v < 2600 && z.length < 260; v++) { const d = []; let p = 0; while (d.length < frei) { const a = l[Math.floor(zuf() * l.length)]; if (!d.includes(a.id)) { d.push(a.id); p += punkte(a); } } if (p > lim || p < lim - 12) continue; const u = []; let s = 0; for (let r = 0; r < Math.min(frei, B.length); r++) { let b = null, m = 1e9; for (const i of d) if (!u.includes(i) && T.get(i)[r] / B[r] < m) { m = T.get(i)[r] / B[r]; b = i; } u.push(b); s += m; } z.push([s, d]); }
@@ -46,8 +46,8 @@ export function stand(c, L) { // { fertig, sieg, si, ve, diff, tab }
   if (c.art === 'aus') { const raus = E.some(e => e.raus === 0); return { fertig: raus || voll, sieg: voll && !raus, si, ve, raus }; }
   const z = n > 1 ? 3 : 1; return { fertig: si === z || ve === z || voll, sieg: si >= z, si, ve };
 }
-export function sterne(c, L, limit, deck) { // drei Ziele je Cup
-  const t = stand(c, L); if (!t.sieg) return 0; const klar = c.art === 'zeit' ? t.diff < -25 : c.art === 'gp' ? t.tab[0].p - t.tab[1].p >= 10 : c.art === 'aus' ? L.erg.every(e => e.platz <= 2) : t.ve === 0; return 1 | (klar ? 2 : 0) | (deckPunkte(deck) <= sternLimit(limit) ? 4 : 0);
+const klein = c => (c.k || 1) >= 4 ? 1 : 0; // dritter Stern: ein Rennen mit einem kleinen Auto gewinnen
+export function sterne(c, L) { // drei Ziele je Cup
+  const t = stand(c, L); if (!t.sieg) return 0; const klar = c.art === 'zeit' ? t.diff < -25 : c.art === 'gp' ? t.tab[0].p - t.tab[1].p >= 10 : c.art === 'aus' ? L.erg.every(e => e.platz <= 2) : t.ve === 0; return 1 | (klar ? 2 : 0) | (L.erg.some(e => e.sieg && (c.regel === 'serie' ? e.b - e.a > 5 : AUTO[e.ich].stufe <= klein(c))) ? 4 : 0);
 }
-export const sternLimit = l => Math.floor(l * .9);
-export const sternZiele = (c, limit) => ['Cup gewinnen', c.art === 'zeit' ? 'Mit über 25 Sekunden Vorsprung' : c.art === 'gp' ? 'Mit 10 Punkten Vorsprung' : c.art === 'aus' ? 'Immer unter den ersten 2' : 'Ohne Niederlage', `Mit einem Deck bis ${sternLimit(limit)} Punkte`];
+export const sternZiele = c => ['Cup gewinnen', c.art === 'zeit' ? 'Mit über 25 Sekunden Vorsprung' : c.art === 'gp' ? 'Mit 10 Punkten Vorsprung' : c.art === 'aus' ? 'Immer unter den ersten 2' : 'Ohne Niederlage', c.regel === 'serie' ? 'Ein Rennen mit über 5 Sekunden Vorsprung gewinnen' : klein(c) ? 'Ein Rennen mit einem Serien- oder Sportauto gewinnen' : 'Ein Rennen mit einem Serienauto gewinnen'];

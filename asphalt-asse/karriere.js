@@ -1,7 +1,7 @@
 import { AUTOS, AUTO, STRECKE, STRECKEN, WETTER } from './daten.js';
 import { gesamt, zeit } from './rennen.js';
 import { CUPS2 } from './kapitel.js';
-import { deckBauen, deckPunkte } from './regeln.js';
+import { deckBauen } from './regeln.js';
 export { KAPITEL, REGELN, ARTEN, AUFGABEN } from './kapitel.js';
 export const START = ['kolibri', 'kombi', 'twingo', 'pritsche', 'kasten'];
 export const INTRO = [
@@ -75,14 +75,14 @@ export function wuerfel(t) { let h = 2166136261; for (const c of String(t)) h = 
 export const STUFEN_MAX = 10;
 const gc = {};
 export function gegner(c, siege = 0) {
-  if (c.frei) return { ...c, stufe: 1 }; const n = Math.min(STUFEN_MAX - 1, siege), key = c.id + n; if (gc[key]) return gc[key]; if (!n && c.k === 1) return gc[key] = { ...c, stufe: 1, sternlimit: deckPunkte(c.deck) + 8 };
-  if (c.k > 1) { // neue Kapitel: Limit, Güte und Level steigen mit jeder Stufe
-    const z = wuerfel(key), limit = Math.round(Math.min(c.regel === 'serie' || c.regel === 'ps' ? 70 : 140, c.limit * (1 + n * .06))), q = Math.min(.97, c.q + n * .05), g = { ...c, limit, q, lv: Math.min(9, c.lv + Math.round(n * .6)), skill: Math.min(1, .45 + q * .55), geld: Math.round(c.geld * (n ? .5 + .1 * n : 1) / 10) * 10, stufe: n + 1, sternlimit: limit };
+  if (c.frei) return { ...c, stufe: 1 }; const n = Math.min(STUFEN_MAX - 1, siege), key = c.id + n; if (gc[key]) return gc[key]; if (!n && c.k === 1) return gc[key] = { ...c, stufe: 1 };
+  if (c.k > 1) { // neue Kapitel: Stärke, Güte und Level steigen mit jeder Stufe
+    const z = wuerfel(key), limit = Math.round(Math.min(c.regel === 'serie' || c.regel === 'ps' ? 72 : 148, c.budget * (1 + n * .06))), q = Math.min(.97, c.q + n * .05), g = { ...c, q, lv: Math.min(9, c.lv + Math.round(n * .6)), skill: Math.min(1, .45 + q * .55), geld: Math.round(c.geld * (n ? .5 + .1 * n : 1) / 10) * 10, stufe: n + 1 };
     if (c.riv) g.decks = c.riv.map((_, i) => deckBauen(c, limit, Math.max(.05, q - i * .12), z)); g.deck = c.riv ? g.decks[0] : deckBauen(c, limit, q, z); return gc[key] = g;
   }
   const zuf = wuerfel(key), basis = c.deck.reduce((a, i) => a + gesamt(AUTO[i]), 0) / 5, ziel = [0, 80, 83.5, 86.5, 88.5, 90, 91.5, 92.5, 93.5, 94.5][n] + (basis - 72) * .12, deck = [], lv = [1, 1, 1, 2, 2, 3, 3, 4, 4, 5][n];
   for (const [s, w] of c.rennen) { const l = AUTOS.filter(a => a.id !== 'wolfram71' && !deck.includes(a.id) && Math.abs(gesamt(a) - ziel) <= 3.2).map(a => [zeit(a, 1, STRECKE[s], WETTER[w].nass), a.id]).sort((a, b) => a[0] - b[0]); deck.push(l[Math.floor(zuf() * zuf() * l.length * .7)][1]); }
-  return gc[key] = { ...c, deck, lv, skill: Math.min(1, .72 + n * .04), geld: Math.round(c.geld * (.45 + .16 * n) / 10) * 10, stufe: n + 1, sternlimit: deckPunkte(deck) + 8 };
+  return gc[key] = { ...c, deck, lv, skill: Math.min(1, .72 + n * .04), geld: Math.round(c.geld * (.45 + .16 * n) / 10) * 10, stufe: n + 1 };
 }
 // Straßenrennen: ein einzelnes Rennen gegen jemanden auf Augenhöhe, geht immer
 const NAMEN = ['Pizzabote Enzo', 'Rentnerin Hilde', 'Azubi Kevin', 'Taxi-Toni', 'Doktor Schnell', 'Jule vom Kiosk', 'Bäcker Bernd', 'Nachtschicht-Nina', 'Hausmeister Horst', 'Schrauber-Susi', 'DJ Auspuff', 'Förster Franz'];
