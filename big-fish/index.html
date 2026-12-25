@@ -432,7 +432,7 @@ function spielplan(ids) { // doppelte Runde für 12
   return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
 }
 function neueKarriere(c, up = {}) {
-  const G = { v: 3, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
+  const G = { v: 4, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
   for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
   const u = id => up[id] || 0; G.erbe = { ...up }; for (const w of WERTE) G.k[w.id] += u('wert') * 2; G.geld = [80, 500, 2000, 8000, 30000, 100000][u('geld')];
   if (u('ausr')) for (const a of AUSR) G.ausr[a.id] = u('ausr'); if (u('ruf')) { G.ruf = 2 + u('ruf') * 2; G.fans = [0, 100, 250, 600][u('ruf')]; }
@@ -574,7 +574,8 @@ function add(G, e) { // Effekte
     else if (k === 'energie' || k === 'laune' || k === 'ruf') G[k] = cl(G[k] + v, 0, 100);
     else if (k === 'fansp') G.fans = Math.max(0, Math.round(G.fans * (1 + v / 100) + Math.sign(v) * 3));
     else if (k in G.bez) { if (k !== 'partner' || G.p) G.bez[k] = cl(G.bez[k] + v, 0, 100); }
-    else if (k === 'zust') G.zust = { ...v }; else if (k === 'wert') G.k[v[0]] = Math.min(MAXW, G.k[v[0]] + v[1]); else if (k === 'spaeter') (G.spaet = G.spaet || []).push({ id: v[0], w: G.saison * WOCHEN + G.woche + v[1] });
+    else if (k === 'zust') G.zust = { ...v, m: Math.max(1, Math.round(v.auf.reduce((a, x) => a + G.k[x], 0) / v.auf.length * .1)) }; // 10 % des eigenen Könnens
+     else if (k === 'wert') G.k[v[0]] = Math.min(MAXW, G.k[v[0]] + v[1]); else if (k === 'spaeter') (G.spaet = G.spaet || []).push({ id: v[0], w: G.saison * WOCHEN + G.woche + v[1] });
   }
 }
 const einheit = G => STUFEN[G.stufe].lohn; // Geldbeträge in Ereignissen wachsen mit der Liga
@@ -624,7 +625,6 @@ const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h]
 const TRAINE = [14, 26, 40];
 function trainieren(G, h) {
   if (G.energie < TRAINE[h]) return null; G.energie -= TRAINE[h]; const p = trainPunkte(G, h); G.sp += p; G.trz = (G.trz || 0) + 1; let v = null;
-  if (h === 2 && rnd() < .035 && !G.zust) { G.zust = { n: 'Schulter zwickt', auf: ['t20', 'grp', 'rhy'], m: Math.max(3, Math.round(gruppe(G, 's') * .15)), w: 3 }; v = 'Die Schulter zwickt. Drei Wochen lang ist dein Scoring schwächer.'; }
   return { p, v };
 }
 function steigern(G, id, mal = 1) { let n = 0; while (mal-- > 0 && G.k[id] < MAXW && G.sp >= preis(G, id)) { G.sp -= preis(G, id); G.k[id]++; n++; } return n; }
@@ -694,11 +694,12 @@ function ordnen(G) { // jede Liga wieder auf Sollgröße
   for (let t = TOUR; t >= 1; t--) while (L(t).length < soll(G, t)) { const u = t > 1 && t < TOUR && L(t - 1)[0]; if (u) { u.t = t; for (const k of ['s', 'd', 'ne']) u[k] = Math.max(u[k], STUFEN[t].b[0] + rnd() * 5); } else G.welt.push(neuerGegner(t, t > 1 || rnd() < .5)); }
 }
 function umwandeln(G) { // Spielstände aus Version 1
-  if (G.v >= 2) return auf3(G); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
+  if (G.v >= 2) return auf4(auf3(G)); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
   const t = {}; for (const [k, v] of Object.entries(G.stat.titel)) { const m = /^liga(\d)$/.exec(k); t[m ? (m[1] === '5' ? 'nr1' : 'liga' + M[m[1]]) : k] = v; } G.stat.titel = t;
   for (const k of ['auf2', 'auf3', 'auf4', 'auf5', 'liga5', 'masters']) delete G.med[k]; if (G.warte) { G.alter += G.warte.typ === 'ereignis' || G.warte.typ === 'woche' ? 0 : 0; G.warte = null; }
-  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf3(G);
+  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf4(auf3(G));
 }
+function auf4(G) { if (G.v < 4) { G.v = 4; G.zust = null; } return G; } // keine zufälligen Verletzungen mehr: einmalig wieder fit
 function auf3(G) { // von Version 2: Stars, Premier League und Talente kommen dazu
   if (G.v >= 3) return G; G.v = 3; G.spaet = []; G.duell = G.duell || {}; G.tal = null; // Talente wählt der Spieler einmal nach
   if (!G.welt.some(g => g.star)) { rangliste(G).map(x => gegner(G, x.id)).filter(Boolean).slice(0, 6).forEach((g, i) => alsStar(g, STARS[i], false)); G.starN = 6; }
@@ -723,7 +724,7 @@ const EREIGNISSE = [
   ['mama', G => G.alter < 21, 'Mama macht sich Sorgen', '„Junge, kann man davon denn leben?“ Der Auflauf steht auf dem Tisch, und sie meint es ernst.', [['Ihr alles in Ruhe erklären', 'Am Ende will sie wissen, was ein Bouncer ist. Fortschritt.', { familie: 10, energie: -4 }], ['„Wird schon“', 'Sie sagt nichts. Das ist schlimmer als schimpfen.', { familie: -6 }]]],
   ['loch', G => G.stufe <= 3, 'Loch in der Tapete', 'Ein Pfeil hat das Board um einen halben Meter verfehlt. Dahinter hängt jetzt ein Bild von Oma.', [['Beichten und zuspachteln', 'Oma hängt jetzt gerade, und du kannst spachteln.', { familie: 6, lohn: -.6 }], ['Bild hängen lassen', 'Hält drei Wochen. Dann putzt jemand.', { familie: 2 }, .5, 'Aufgeflogen. Die Stimmung ist im Keller, das Board jetzt auch.', { familie: -8 }]]],
   ['wette', G => G.stufe <= 3, 'Der Mann am Tresen', '„Wetten, du triffst keine Triple 20 mit einem Wurf?“ Er legt einen Schein auf die Theke. Die ganze Kneipe dreht sich um.', [['Wetten', 'Steckt. Mitten in der Triple. Die Kneipe tobt.', { lohn: 2, laune: 8, kollegen: 4 }, .5, 'Eine glatte Fünf. Er grinst und steckt den Schein ein.', { lohn: -2, laune: -6 }], ['Dankend ablehnen', '„Feigling“, brummt er. Dann verfehlt er selbst das Board.', { laune: 1 }]]],
-  ['dartitis', G => G.stufe >= 3, 'Der Pfeil will nicht raus', 'Mitten im Training klebt der Dart plötzlich an den Fingern. Jeder Spieler kennt das Wort, keiner spricht es aus.', [['Pause machen', 'Drei Tage ohne Board. Danach fliegt er wieder.', { energie: 15, laune: 4 }], ['Durchbeißen', 'Nach 200 Würfen löst sich der Knoten.', { sp: 10 }, .5, 'Es wird schlimmer. Drei Wochen lang wackeln deine Doppel.', { zust: { n: 'Wurfblockade', auf: ['top', 'aus', 'dru'], m: 8, w: 3 }, laune: -8 }]]],
+  ['dartitis', G => G.stufe >= 3, 'Der Pfeil will nicht raus', 'Mitten im Training klebt der Dart plötzlich an den Fingern. Jeder Spieler kennt das Wort, keiner spricht es aus.', [['Pause machen', 'Drei Tage ohne Board. Danach fliegt er wieder.', { energie: 15, laune: 4 }], ['Durchbeißen', 'Nach 200 Würfen löst sich der Knoten.', { sp: 10 }, .5, 'Es wird schlimmer. Zwei Wochen lang wackeln deine Doppel.', { zust: { n: 'Wurfblockade', auf: ['top', 'aus', 'dru'], w: 2 }, laune: -8 }]]],
   ['interview', G => G.stufe >= 5, 'Frage nach dem Gegner', 'Die Reporterin will wissen, was du vom nächsten Gegner hältst. Das Mikro ist sehr nah.', [['Höflich bleiben', 'Solide. Niemand wird es zitieren.', { manager: 4 }], ['Spruch raushauen', '„Ich hab schon Türsteher gesehen, die besser ausmachen.“ Das Netz feiert dich.', { fansp: 9, kollegen: -7, ruf: 1 }], ['Nur grinsen', 'Aus dem Grinsen wird ein Meme.', { fansp: 4 }]]],
   ['manager1', () => 1, 'Chef will reden', 'Dein Teamchef findet, du trainierst zu wenig Doppel. Er hat eine Mappe dabei. Mit Diagrammen.', [['Mappe durchgehen', 'Seite vier war tatsächlich gut.', { manager: 9, energie: -7, sp: 4 }], ['„Ich weiß, was ich tue“', 'Er klappt die Mappe zu. Langsam.', { manager: -9, laune: 3 }]]],
   ['kollege1', () => 1, 'Kumpel ohne Barrels', 'Ein Teamkollege hat seine Darts im Zug vergessen. In einer Stunde muss er ans Board.', [['Ersatzset leihen', 'Er gewinnt und widmet dir den Sieg. Die Darts siehst du nie wieder.', { kollegen: 12, lohn: -.4 }], ['Glück wünschen', 'Er spielt mit Kneipendarts und redet drei Wochen nicht mit dir.', { kollegen: -8 }]]],
@@ -755,7 +756,7 @@ const EREIGNISSE = [
   ['fanpost', G => G.fans > 400, 'Fanpost', 'Ein Paket ohne Absender. Drin ist ein gestrickter Pullover mit deinem Gesicht.', [['Beim Einlauf tragen', 'Die Strickerin meldet sich. Sie ist 91.', { fansp: 9, laune: 7 }], ['In den Schrank legen', 'Er schaut dich jeden Morgen an.', { laune: -1 }]]],
   ['trainlager', G => G.stufe >= 5, 'Trainingslager im Süden', 'Eine Woche Sonne, Board am Pool. Dein Team zahlt die Hälfte.', [['Mitfahren', 'Du wirfst barfuß besser als je zuvor.', { lohn: -1.5, sp: 18, kollegen: 8, energie: -6 }], ['Zu Hause bleiben', 'Es regnet. Du hast das Board für dich.', { sp: 5 }]]],
   ['jungstar', G => G.alter >= 26, 'Der Junge mit dem Notizbuch', 'Ein 15-Jähriger fragt, ob du ihm die Doppel erklären kannst. Er hat alle deine Matches mitgeschrieben.', [['Eine Stunde nehmen', 'Beim Erklären lernst du selbst was.', { energie: -9, sp: 9, laune: 7, ruf: .5 }], ['Tipp geben und weiter', '„Bleib unten, bis er steckt.“ Er schreibt es auf.', { fansp: 2 }]]],
-  ['ruecken', G => G.alter >= 34, 'Der Rücken meldet sich', 'Du bückst dich nach einem Bouncer und kommst nicht mehr hoch.', [['Physio bezahlen', 'Es knackt. Dann ist alles gut.', { lohn: -1.2, energie: 8 }], ['Geht schon', 'Geht nicht.', { zust: { n: 'Steifer Rücken', auf: ['kon', 'grp'], m: 9, w: 4 } }]]],
+  ['ruecken', G => G.alter >= 34, 'Der Rücken meldet sich', 'Du bückst dich nach einem Bouncer und kommst nicht mehr hoch.', [['Physio bezahlen', 'Es knackt. Dann ist alles gut.', { lohn: -1.2, energie: 8 }], ['Geht schon', 'Geht nicht.', { zust: { n: 'Steifer Rücken', auf: ['kon', 'grp'], w: 2 } }]]],
   ['kennen1', SOLO, 'Die Frage am Nebentisch', 'Beim Essen fragt dich jemand vom Nebentisch, warum du im Kopf ständig rückwärts zählst. Ihr kommt ins Gespräch.', [['Nummern tauschen', 'Aus einem Kaffee werden vier Stunden.', { neu: 1, laune: 10 }], ['Beim Zählen bleiben', '…170, 110, 50, aus. Auch schön.', { sp: 4 }]]],
   ['kennen2', SOLO, 'Schwester vom Kollegen', 'Dein Teamkollege warnt dich: „Die ist klüger als du.“ Dann stellt er euch vor.', [['Auf ein Date einladen', 'Er hatte recht. Du findest es großartig.', { neu: 1, laune: 10 }], ['Höflich bleiben', 'Du redest zu lange über Flights.', { kollegen: 2 }]]],
   ['jahrestag', PAAR, 'Welcher Tag ist heute?', 'Beim Frühstück liegt etwas in der Luft. Eine Erwartung. Du hast noch vier Sekunden.', [['Tisch reservieren', 'Gerade noch gerettet.', { partner: 13, lohn: -.8 }], ['„Donnerstag?“', 'Es war der Jahrestag.', { partner: -14, laune: -4 }]]],
@@ -900,7 +901,7 @@ const KOMM = {
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '3.5', KEY = 'bigfish';
+const VERSION = '3.6', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
