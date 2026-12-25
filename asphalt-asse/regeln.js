@@ -44,7 +44,7 @@ export function stand(c, L) { // { fertig, sieg, si, ve, diff, tab }
   if (c.art === 'zeit') { const diff = E.reduce((a, e) => a + e.a - e.b, 0); return { fertig: voll, sieg: voll && diff <= 0, si, ve, diff }; }
   if (c.art === 'gp') { const p = [0, ...L.riv.map(() => 0)]; E.forEach(e => e.o.forEach(([i], k) => p[i] += PUNKTE_GP[k])); const tab = p.map((x, i) => ({ i, n: i ? L.riv[i - 1].n : 'Du', p: x })).sort((a, b) => b.p - a.p || a.i - b.i); return { fertig: voll, sieg: voll && tab[0].i === 0, si, ve, tab }; }
   if (c.art === 'aus') { const raus = E.some(e => e.raus === 0); return { fertig: raus || voll, sieg: voll && !raus, si, ve, raus }; }
-  const z = n > 1 ? 3 : 1; return { fertig: si === z || ve === z || voll, sieg: si >= z, si, ve };
+  const z = Math.ceil(n / 2); return { fertig: si === z || ve === z || voll, sieg: si >= z, si, ve };
 }
 const klein = c => (c.k || 1) >= 4 ? 1 : 0; // dritter Stern: ein Rennen mit einem kleinen Auto gewinnen
 export function sterne(c, L) { // drei Ziele je Cup

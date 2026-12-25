@@ -8,6 +8,7 @@ Auto-Kartenspiel: 5 Autos ins Deck, Strecke lesen, pro Rennen eine Karte setzen.
 - `modelle/`: Automodelle und Streckendeko, gzip-gepackt (`ex_car.py`, `boden.py`)
 - `kapitel.js`: Kapitel 2 bis 6 (Cups, Regeln, Geschichte), Tagesaufgaben
 - `regeln.js`: Ablauf eines Cups (Reifen, Abstimmung, Wetter, Wertung), ohne Oberfläche
+- `arena.js`: Trophäen, Gegnersuche, Trophäenpfad, EP und Fahrerlevel (Simulation: `werkzeug/simulation_arena.mjs`)
 - `karriere.js`: Cups, Geschichte, Münzen, Packs, Händler, Sammlungen, Straßenrennen
 - `spiel.js`: Oberfläche und Spielstand (`localStorage`, Schlüssel `asphalt-asse`)
 - `werkzeug/`: Blender-Skripte für Autos und Luftbilder (`pip install bpy numpy pillow`)

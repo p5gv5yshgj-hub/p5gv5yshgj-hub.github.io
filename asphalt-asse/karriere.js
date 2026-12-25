@@ -60,7 +60,7 @@ export function ziehe(k, hat, sicher, mein = [], zuf = Math.random) {
 // Händler: drei bestimmte Autos am Tag, das erste mit Rabatt
 export const autoPreis = a => Math.round([420, 1500, 4800, 14000][a.stufe] * (1 + (gesamt(a) - [70, 84, 92, 96][a.stufe]) * .05) / 10) * 10;
 export function angebot(tag, cups, hat, mein = []) {
-  const zuf = wuerfel('h' + tag), k = packStufe(cups), l = AUTOS.filter(a => a.id !== 'wolfram71' && !hat(a.id) && gesamt(a) <= PACKS[k].bis + 2 && gesamt(a) >= PACKS[k].bis - 16), z = [];
+  const zuf = wuerfel('h' + tag), k = typeof cups === 'number' ? cups : packStufe(cups), l = AUTOS.filter(a => a.id !== 'wolfram71' && !hat(a.id) && gesamt(a) <= PACKS[k].bis + 2 && gesamt(a) >= PACKS[k].bis - 16), z = [];
   while (l.length && z.length < 3) z.push(l.splice(Math.floor(zuf() * l.length), 1)[0]); const r = z.map((a, i) => ({ id: a.id, preis: Math.round(autoPreis(a) * (i ? 1 : .75) / 10) * 10, rabatt: !i, weg: 0 }));
   const m = mein.filter(i => i !== 'wolfram71'); if (m.length) { const a = AUTO[m[Math.floor(zuf() * m.length)]], n = stapel(k, a, 2, zuf); r.unshift({ id: a.id, n, preis: Math.max(80, Math.round(n * kartenWert(a) * 2.4 / 10) * 10), weg: 0 }); } return r;
 }
