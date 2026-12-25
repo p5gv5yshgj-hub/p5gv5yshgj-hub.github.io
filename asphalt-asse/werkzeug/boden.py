@@ -49,6 +49,7 @@ def boxm(m,top=None):
     me['k']='box'
     if top: me.materials.append(top); me.polygons[4].material_index=1
     return me
+def kist(k,m,top): b=boxm(m,top); b['k']=k; return b
 def gable(m,roof):
     V=[(-.5,-.5,0),(.5,-.5,0),(.5,.5,0),(-.5,.5,0),(-.5,-.5,.6),(.5,-.5,.6),(.5,.5,.6),(-.5,.5,.6),(-.55,0,1.1),(.55,0,1.1),(-.55,-.58,.56),(.55,-.58,.56),(.55,.58,.56),(-.55,.58,.56)]
     me=mesh('h',V,[(0,1,5,4),(2,3,7,6),(1,2,6,9,5),(3,0,4,8,7),(10,11,9,8),(12,13,8,9)],m); me['k']='haus'; me.materials.append(roof); me.polygons[4].material_index=1; me.polygons[5].material_index=1; return me
@@ -59,7 +60,7 @@ def main(tid,res,smp):
     l=bpy.data.lights.new('s','SUN'); l.energy=4.6; l.angle=.012; l.color=(1,.93,.82); o=bpy.data.objects.new('s',l); o.rotation_euler=(math.radians(44),0,math.radians(218)); bpy.context.collection.objects.link(o)
     scene.cam((0,0,80),(0,0,0),ortho=100); sc.camera.rotation_euler=(0,0,0)
     tan=np.roll(P,-1,0)-np.roll(P,1,0); tan/=np.linalg.norm(tan,axis=1)[:,None]; nor=np.c_[-tan[:,1],tan[:,0]]
-    hw={'altstadt':1.05,'zubringer':1.55,'flugplatz':1.5}.get(tid,1.25); z0=[.02]
+    hw={'altstadt':1.05,'zubringer':1.55,'flugplatz':1.5,'fuerst':1.12,'hafen':1.2,'canyon':1.55,'eis':1.45,'duene':1.35}.get(tid,1.25); z0=[.02]
     def strip(a,b,m,sel=None,idx=None,mats=None):
         z0[0]+=.004; V=[];F=[];I=[]
         for i in range(n): V+=[(*(P[i]+nor[i]*a),z0[0]),(*(P[i]+nor[i]*b),z0[0])]
@@ -86,14 +87,21 @@ def main(tid,res,smp):
     def patch(x,y,wd,dp,rot,m,z):
         me=mesh('p',[(-.5,-.5,0),(.5,-.5,0),(.5,.5,0),(-.5,.5,0)],[(0,1,2,3)],m); ob(me,(x,y,z),rot,(wd,dp,1))
     ground={'gewerbe':((.10,.105,.10),(.17,.17,.16),(.07,.10,.045)),'zubringer':((.07,.12,.03),(.13,.17,.05),(.09,.14,.04)),'waldring':((.045,.075,.02),(.09,.12,.035),(.06,.09,.025)),'altstadt':((.16,.15,.135),(.23,.215,.19),(.11,.14,.06)),
-     'steinbruch':((.36,.27,.17),(.52,.43,.30),(.43,.34,.22)),'talsperre':((.06,.11,.03),(.12,.16,.05),(.08,.13,.035)),'flugplatz':((.10,.13,.045),(.19,.19,.085),(.13,.155,.055)),'weinberg':((.15,.14,.06),(.21,.17,.09),(.10,.13,.04))}[tid]
+     'steinbruch':((.36,.27,.17),(.52,.43,.30),(.43,.34,.22)),'talsperre':((.06,.11,.03),(.12,.16,.05),(.08,.13,.035)),'flugplatz':((.10,.13,.045),(.19,.19,.085),(.13,.155,.055)),'weinberg':((.15,.14,.06),(.21,.17,.09),(.10,.13,.04)),
+     'moor':((.06,.13,.03),(.13,.19,.05),(.12,.10,.06)),'hafen':((.13,.135,.14),(.20,.20,.20),(.16,.155,.15)),'pass':((.17,.19,.10),(.60,.62,.66),(.25,.24,.21)),'bergsee':((.06,.14,.03),(.13,.21,.05),(.09,.17,.04)),'eis':((.66,.71,.78),(.82,.85,.90),(.74,.78,.84)),
+     'duene':((.50,.30,.14),(.66,.43,.22),(.58,.36,.18)),'neon':((.07,.07,.08),(.12,.12,.13),(.09,.09,.10)),'canyon':((.36,.16,.08),(.50,.25,.13),(.42,.20,.10)),'kueste':((.20,.18,.09),(.32,.27,.16),(.12,.15,.05)),'fuerst':((.20,.19,.17),(.30,.28,.25),(.12,.16,.06))}[tid]
+    neu=tid in ('moor','hafen','pass','bergsee','eis','duene','neon','canyon','kueste','fuerst')
     G=node_mat('g',ground[0],ground[1],.10,.95,.35,ground[2],1.6)
     # Gelände (Steinbruch mit Terrassen)
-    if tid=='steinbruch':
+    if tid in('steinbruch','duene','canyon','eis'):
         k=240; V=[];F=[]
         for i in range(k+1):
             for j in range(k+1):
-                x=-52+104*i/k; y=-52+104*j/k; d=dist(x,y); h=1.8*math.sin(x*.09+1)*math.cos(y*.11)+1.4*math.sin(x*.21+y*.17); q=min(1,max(0,(d-2.4)/7)); hh=(abs(h)*1.5+1.0)*q; st=math.floor(hh/.8)*.8; fr=hh/.8-math.floor(hh/.8); V.append((x,y,st+.8*min(1,max(0,(fr-.7)/.3))+rnd.uniform(0,.05)*q))
+                x=-52+104*i/k; y=-52+104*j/k; d=dist(x,y); h=1.8*math.sin(x*.09+1)*math.cos(y*.11)+1.4*math.sin(x*.21+y*.17); q=min(1,max(0,(d-2.4)/7)); hh=(abs(h)*1.5+1.0)*q; st=math.floor(hh/.8)*.8;
+                if tid=='duene': hh=(1.5+1.3*math.sin(x*.16+math.sin(y*.09)*2.2)+.5*math.sin(x*.37+y*.11))*q*1.1; V.append((x,y,hh)); continue
+                if tid=='eis': V.append((x,y,(abs(h)*.5+.25*math.sin(x*.5)*math.sin(y*.45)+.25)*q)); continue
+                if tid=='canyon': q=min(1,max(0,(d-4.5)/3)); m2=max(0,h-.3)*q; V.append((x,y,min(4.2,math.floor(m2*2.2)*1.0+min(1,max(0,((m2*2.2)%1-.75)*4)))+.1*q)); continue
+                fr=hh/.8-math.floor(hh/.8); V.append((x,y,st+.8*min(1,max(0,(fr-.7)/.3))+rnd.uniform(0,.05)*q))
         for i in range(k):
             for j in range(k): a=i*(k+1)+j; F.append((a,a+k+1,a+k+2,a+1))
         ob(mesh('t',V,F,G)); GEL.append([V[(k-(b*k//120))+(a*k//120)*(k+1)][2] for b in range(121) for a in range(121)])
@@ -104,9 +112,11 @@ def main(tid,res,smp):
         for y,wd in ((34,13),(-35.5,13)): patch(0,y,112,wd,0,conc,.006)
         patch(45,-2,12,92,0,conc,.007); patch(-2,18.5,92,10,-.05,conc,.008)
         for i in range(14): patch(-46+i*7,38.2,3.2,.35,0,white,.012); patch(-46+i*7,-39.8,3.2,.35,0,white,.012)
-    if tid=='steinbruch': strip(-hw-.55,hw+.55,node_mat('sr2',(.27,.20,.125),(.40,.31,.20),.5,.95,0,None,4)); strip(-hw,hw,node_mat('sr',(.22,.165,.105),(.33,.25,.165),.6,.95,.2,None,5)); strip(-.75,-.4,dirt); strip(.4,.75,dirt)
+    if tid=='eis': strip(-hw-.5,hw+.5,node_mat('sn1',(.72,.77,.84),(.84,.87,.92),.6,.8)); strip(-hw,hw,node_mat('sn2',(.44,.53,.64),(.58,.66,.76),.5,.35,0,None,5)); sn=node_mat('sn3',(.33,.42,.54),(.48,.57,.68),.7,.3); strip(-.75,-.4,sn); strip(.4,.75,sn)
+    elif tid=='duene': strip(-hw-.5,hw+.5,node_mat('sd1',(.42,.25,.12),(.54,.34,.18),.5,.95)); strip(-hw,hw,node_mat('sd2',(.34,.20,.10),(.45,.28,.15),.6,.95,.2,None,5)); sd3=node_mat('sd3',(.28,.165,.08),(.38,.235,.12),.7,.95); strip(-.75,-.4,sd3); strip(.4,.75,sd3)
+    elif tid=='steinbruch': strip(-hw-.55,hw+.55,node_mat('sr2',(.27,.20,.125),(.40,.31,.20),.5,.95,0,None,4)); strip(-hw,hw,node_mat('sr',(.22,.165,.105),(.33,.25,.165),.6,.95,.2,None,5)); strip(-.75,-.4,dirt); strip(.4,.75,dirt)
     else:
-        if tid=='altstadt': strip(-hw-.6,hw+.6,node_mat('geh',(.25,.24,.22),(.36,.34,.31),.8,.9,0,None,8)); asp=node_mat('kopf',(.075,.072,.07),(.135,.13,.125),1.2,.75,.1,None,14)
+        if tid in('altstadt','fuerst','neon'): strip(-hw-.6,hw+.6,node_mat('geh',(.25,.24,.22),(.36,.34,.31),.8,.9,0,None,8)); asp=asp if tid!='altstadt' else node_mat('kopf',(.075,.072,.07),(.135,.13,.125),1.2,.75,.1,None,14)
         elif tid!='flugplatz': strip(-hw-.5,hw+.5,dirt)
         strip(-hw,hw,asp); strip(-.55,.45,rubber,lambda i: True)
         if 0: strip(-hw+.06,-hw+.16,white); strip(hw-.16,hw-.06,white)
@@ -224,6 +234,112 @@ def main(tid,res,smp):
                 if dist(x,y)>hw+1.0 and abs(x+.6)%13>.7 : ob(vb,(x,y+math.sin(x*.12)*.8,0),math.cos(x*.12)*.09+rnd.uniform(-.05,.05),(L,rnd.uniform(.38,.52),.8))
                 x+=1.25
         H=[gable(wall,flat('zz',(.33,.11,.06),.85,0,.2))]
+    if neu:
+        def streu(N,k,rmin,rmax,ok=lambda x,y:True,road=.9,sp=1,zz=0):
+            c=0
+            for _ in range(N*6):
+                if c>=N: break
+                x,y=rnd.uniform(-51,51),rnd.uniform(-51,51); r=rnd.uniform(rmin,rmax)
+                if not ok(x,y) or dist(x,y)<hw+road+r*sp or any((x-a)**2+(y-b)**2<(q*.95+r*.5)**2 for a,b,q in used): continue
+                ob(rnd.choice(k),(x,y,zz),rnd.uniform(0,6.3),r); c+=1
+        def reihe(H,wd,dp,hh,off=3.4,sch=3,gap=0):     # Haeuserzeile an der Strasse
+            for sd in (1,-1):
+                for i in range(0,n,sch):
+                    w,d=rnd.uniform(*wd),rnd.uniform(*dp); q=P[i]+nor[i]*sd*(hw+off+d/2-1.7); a=math.atan2(tan[i][1],tan[i][0])
+                    if rect(q[0],q[1],w+gap,d,a) and abs(q[0])<51 and abs(q[1])<51: ob(rnd.choice(H),(*q,0),a,(w,d,rnd.uniform(*hh))); used.append((*q,math.hypot(w,d)/2*.72))
+        def fuell(H,N,wd,dp,hh,ok=lambda x,y:True):
+            for _ in range(N):
+                x,y=rnd.uniform(-50,50),rnd.uniform(-50,50); w,d=rnd.uniform(*wd),rnd.uniform(*dp); a=rnd.choice([0,math.pi/2])+rnd.uniform(-.05,.05)
+                if ok(x,y) and rect(x,y,w,d,a): ob(rnd.choice(H),(x,y,0),a,(w,d,rnd.uniform(*hh))); used.append((x,y,math.hypot(w,d)/2*.85))
+        def wasser(Q,col=(.012,.05,.075),rand=None,z=.016):
+            mm=flat('w%d'%len(Q),col,.09); c=np.mean(Q,0)
+            if rand: me=mesh('ufer',[(*(c+(np.array(q)-c)*1.05),z-.003) for q in Q],[tuple(range(len(Q)))],rand); ob(me)
+            ob(mesh('see',[(*q,z) for q in Q],[tuple(range(len(Q)))],mm))
+        def innen(g=4.2,k=6):   # geglaettete Flaeche im Inneren
+            c=P.mean(0); Q=np.array([P[i]+(c-P[i])/np.linalg.norm(P[i]-c)*g for i in range(0,n,4)])
+            for _ in range(k): Q=(np.roll(Q,1,0)+2*Q+np.roll(Q,-1,0))/4
+            return Q
+        stein=flat('stein',(.42,.38,.32),.95,0,.12); import bmesh; RK=[]
+        fc={'pass':(.40,.39,.38),'canyon':(.52,.24,.12),'duene':(.55,.36,.20),'eis':(.50,.54,.60)}.get(tid,(.42,.38,.33))
+        for _ in range(3):
+            bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1)
+            for v in bm.verts: v.co*=rnd.uniform(.65,1.2)
+            me=bpy.data.meshes.new('r'); bm.to_mesh(me); me.materials.append(flat('fe',fc,.95,0,.15)); me['k']='fels'; RK.append(me); bm.free()
+        def zeug(k,c):       # Platzhalter fuer Palmen und Kakteen (Form kommt im Spiel)
+            V=[];F=[]
+            if k=='palme':
+                for i in range(7): a=i/7*6.283; b=len(V); V+=[(0,0,2.5),(.75*math.cos(a-.18),.75*math.sin(a-.18),2.55),(1.25*math.cos(a),1.25*math.sin(a),2.0),(.75*math.cos(a+.18),.75*math.sin(a+.18),2.55)]; F.append((b,b+1,b+2,b+3))
+            for x,h in (((0,2.5),) if k=='palme' else ((0,1.9),(.3,1.2),(-.3,1.0))): b=len(V); w=.09; V+=[(x-w,-w,0),(x+w,-w,0),(x+w,w,0),(x-w,w,0),(x-w,-w,h),(x+w,-w,h),(x+w,w,h),(x-w,w,h)]; F+=[(b,b+1,b+5,b+4),(b+1,b+2,b+6,b+5),(b+2,b+3,b+7,b+6),(b+3,b,b+4,b+7),(b+4,b+5,b+6,b+7)]
+            me=mesh(k,V,F,flat(k,c,.9,0,.25)); me['k']=k; return me
+        if tid=='moor':
+            for y in np.arange(-48,50,12.5):   # Trockenmauern
+                x=-50
+                while x<50:
+                    if dist(x,y+math.sin(x*.1)*1.5)>hw+1.4: ob(boxm(stein),(x,y+math.sin(x*.1)*1.5,0),math.cos(x*.1)*.15,(1.3,.28,.42))
+                    x+=1.25
+            for x in np.arange(-44,50,17):
+                y=-50
+                while y<50:
+                    if dist(x,y)>hw+1.4: ob(boxm(stein),(x,y,0),math.pi/2,(1.3,.28,.42))
+                    y+=1.25
+            fuell([gable(stein,flat('sch',(.10,.11,.13),.85,0,.2))],50,(3,4.4),(2.4,3),(2.0,2.6)); sf=boxm(flat('schaf',(.72,.70,.64)))
+            streu(150,[sf],.34,.42,road=.6); trees(330,.15,.6,1.3); streu(120,RK,.2,.55)
+        if tid in('hafen',):
+            Q=[(-52,-52),(-22,-52),(-22,-30),(-52,-30)]; wasser(Q,(.012,.045,.06)); Q2=[(4,15),(28,15),(28,0),(4,0)]
+            if min(dist(*q) for q in Q2)>3: wasser(Q2)
+            nass=lambda x,y:(x<-21 and y<-29) or (2<x<30 and -2<y<17)
+            cont=[boxm(flat('c%d'%i,c,.6)) for i,c in enumerate([(.45,.05,.03),(.03,.13,.35),(.05,.25,.12),(.6,.35,.03),(.5,.5,.48),(.35,.12,.30)])]; hallen=[kist('box',flat('zi',(.32,.12,.07)),flat('hd%d'%i,c,.6)) for i,c in enumerate([(.18,.19,.21),(.30,.31,.32)])]
+            fuell(hallen,220,(8,14),(6,9),(2.6,3.8),lambda x,y:not nass(x,y))
+            for _ in range(700):
+                x,y=rnd.uniform(-49,49),rnd.uniform(-49,49)
+                if nass(x,y) or not rect(x,y,2.6,1.1,0): continue
+                for l in range(rnd.choice([1,1,2,3])): ob(rnd.choice(cont),(x,y,l*1.0),0,(2.5,1.0,.98))
+                used.append((x,y,1.3))
+                if len(used)>230: break
+            kr=boxm(flat('kran',(.65,.20,.02),.5))
+            for x,y in ((-20,-20),(0,6),(31,6),(-36,-27)):
+                if dist(x,y)>4: [ob(kr,(x+dx,y+dy,0),0,(.3,.3,6)) for dx in(-1.1,1.1) for dy in(-1.1,1.1)]; ob(kr,(x,y,6),0,(2.7,2.7,.6)); ob(kr,(x-3,y,6.6),0,(11,.7,.5))
+            for x,y,a in ((-38,-42,.1),(15,7,1.5)): ob(boxm(flat('sr',(.35,.05,.04))),(x,y,0),a,(12,3,.9)); ob(boxm(flat('sw',(.7,.7,.68))),(x-4*math.cos(a),y-4*math.sin(a),.9),a,(2.4,2.4,1.7))
+        if tid=='pass':
+            streu(950,RK,.18,1.0,road=.7); streu(60,RK,1.4,2.6,road=1.2); trees(420,1,.7,1.4)
+        if tid=='bergsee':
+            Q=innen(5.5,10); wasser(Q,(.01,.075,.085),dirt); LQ=[tuple(P.mean(0)+(q-P.mean(0))*1.12) for q in Q]; frei=lambda x,y: not inside_poly(x,y,LQ)
+            fuell([gable(flat('hz',(.30,.17,.08)),flat('hr',(.15,.09,.06),.85,0,.2)),gable(flat('hw',(.62,.60,.55)),flat('hr2',(.20,.10,.06),.85,0,.2))],70,(3.4,4.6),(3,3.8),(2.2,2.9),frei); trees(1150,.85,.8,1.7,frei); streu(90,RK,.25,.8,frei)
+        if tid=='eis':
+            g2=flat('t2s',(.30,.38,.40),.9,0,.35); kon=[canopy(rnd,g2,True) for _ in range(3)]; trees(1300,1,.7,1.5,lambda x,y: math.sin(x*.13)+math.cos(y*.11)>-.5,.8); streu(100,RK,.3,.8)
+            fuell([gable(flat('rh',(.42,.05,.03)),flat('sd',(.78,.81,.86),.8,0,.05))],40,(3,4),(2.6,3.2),(2,2.6))
+        if tid=='duene':
+            lehm=[kist('flach',flat('lw%d'%i,c),flat('ld%d'%i,tuple(v*.92 for v in c),.9)) for i,c in enumerate([(.56,.33,.18),(.62,.42,.26),(.50,.27,.14)])]
+            streu(130,[zeug('palme',(.09,.17,.04))],.8,1.25,road=1.0); fuell(lehm,130,(2.6,5),(2.6,4.4),(1.6,3.4),lambda x,y: math.hypot(x+8,y+6)<17 or math.hypot(x-32,y-36)<11); streu(130,RK,.15,.6)
+        if tid=='neon':
+            tu=[kist('turm',flat('tw%d'%i,c),flat('td%d'%i,(.10,.10,.12))) for i,c in enumerate([(.16,.17,.21),(.22,.20,.22),(.12,.15,.20),(.26,.24,.25)])]
+            reihe(tu,(3,5),(3.2,5),(3.5,9),3.6,4,.2); fuell(tu,900,(3,7),(3,7),(4,13)); trees(130,0,.5,.8)
+        if tid=='canyon':
+            streu(420,RK,.15,.8,road=1); streu(26,RK,2.4,4.2,road=2.4); streu(240,[zeug('kaktus',(.09,.17,.06))],.7,1.25,road=.8); ho=boxm(flat('ht',(.45,.36,.25)),flat('hb',(.5,.08,.05)))
+            fuell([ho],25,(4,6),(3,4),(1.7,2.2))
+        if tid=='kueste':
+            Q=innen(4.6,3); Q=np.array(Q); half=[(-52,-52),(-52,-34),(-40,-40),(-22,-46),(0,-43),(22,-45),(40,-41),(52,-30),(52,-52)]; wasser(half,(.01,.09,.13),node_mat('sandk',(.55,.44,.28),(.66,.55,.37),1)); frei=lambda x,y: not inside_poly(x,y,[(a*1.0,b+2.5) for a,b in half])
+            vi=[kist('flach',flat('vw%d'%i,c),flat('vd%d'%i,d,.85,0,.1)) for i,(c,d) in enumerate([((.68,.62,.52),(.50,.45,.38)),((.68,.45,.30),(.45,.42,.38))])]+[gable(flat('vg',(.68,.60,.46)),flat('vgr',(.42,.17,.08),.85,0,.2))]
+            fuell(vi,170,(3,5),(3,4.4),(2,3.6),lambda x,y: frei(x,y) and rnd.random()<.8); streu(170,[zeug('palme',(.07,.15,.035))],.85,1.3,frei,.8); trees(420,.45,.5,1.1,frei); streu(120,RK,.2,.7,frei)
+            seg=boxm(flat('yw',(.78,.78,.78),.4))
+            for x,y,a in ((-30,-49,.2),(-8,-49,2),(12,-49,.1),(33,-48,1)): ob(seg,(x,y,0),a,(2.4,.75,.5)); ob(seg,(x,y,.5),a,(1.0,.55,.4))
+        if tid=='fuerst':
+            be=[(-14,-2),(20,-2),(20,12),(-14,12)]; hb=[q for q in be]; ok=min(dist(*q) for q in be)>2.6
+            half=[(-52,-52),(-52,-40),(52,-40),(52,-52)]; wasser(half,(.01,.08,.12)); 
+            frei=lambda x,y: y>-38.5
+            ho=[kist('flach',flat('mw%d'%i,c),flat('md%d'%i,d,.85,0,.15)) for i,(c,d) in enumerate([((.70,.62,.48),(.42,.36,.30)),((.72,.52,.36),(.40,.35,.30)),((.70,.68,.64),(.36,.36,.36)),((.66,.56,.50),(.42,.20,.10))])]+[gable(flat('mg',(.70,.58,.42)),flat('mgr',(.42,.16,.08),.85,0,.2))]
+            reihe(ho,(2.8,4.4),(3,4.2),(3.0,6.0),3.4,3,.1); fuell(ho,1300,(2.8,5.4),(2.8,5),(3,7.5),frei); streu(150,[zeug('palme',(.07,.15,.035))],.7,1.05,frei,.55); trees(150,.05,.5,.8,frei)
+            seg=boxm(flat('yw',(.80,.80,.80),.4)); stg=boxm(flat('stg',(.42,.30,.18)))
+            for i in range(14): x=-46+i*7; ob(seg,(x,-46+rnd.uniform(-1,1),0),math.pi/2+rnd.uniform(-.05,.05),(rnd.uniform(3,5),1.0,.6)); ob(seg,(x,-46.5,.6),math.pi/2,(1.6,.75,.5)); ob(stg,(x+3.5,-43.5,0),math.pi/2,(6,.4,.14))
+        # Luftbild fuer Vorschau und Streckenwahl, mit allem drauf
+        if smp:
+            for o_ in bpy.data.objects:
+                if o_.type=='MESH': o_.visible_camera=True
+            sc.render.resolution_x=sc.render.resolution_y=1600 if res>1500 else 400
+            if tid=='neon': sc.view_settings.exposure=-1.1
+            sc.render.filepath=f'/home/claude/aa/out/luft_{tid}.png'; bpy.ops.render.render(write_still=True); sc.view_settings.exposure=.25; sc.render.resolution_x=sc.render.resolution_y=res
+            for o_ in bpy.data.objects:
+                if o_.type=='MESH' and 'k' in o_.data: o_.visible_camera=False
     # Export: Dinge in der Landschaft als kompakte Liste
     hexc=lambda c:'%02x%02x%02x'%tuple(int(255*(12.92*x if x<.0031308 else 1.055*x**(1/2.4)-.055)) for x in c)
     grp={}
@@ -231,7 +347,7 @@ def main(tid,res,smp):
     import gzip
     D=dict(hw=hw,g=[dict(k=a,c=b,v=round(v,2),r=round(rr,2),d=q) for (a,b,v,rr),q in grp.items()]); 
     if GEL: D['h']=[round(x,2) for x in GEL[0]]
-    open(f'/home/claude/p5gv5yshgj-hub.github.io/asphalt-asse/modelle/s_{tid}.bin','wb').write(gzip.compress(json.dumps(D,separators=(',',':')).encode(),9,mtime=0)); print('REC',tid,len(REC),flush=True)
+    open(f'/home/claude/p5gv5yshgj-hub.github.io/asphalt-asse/modelle/s_{tid}.bin','wb').write(gzip.compress(json.dumps(D,separators=(',',':'),default=float).encode(),9,mtime=0)); print('REC',tid,len(REC),flush=True)
     if smp==0: return
     o=f'/home/claude/aa/out/boden_{tid}.png'; sc.render.filepath=o; t=time.time(); bpy.ops.render.render(write_still=True); print('OK',tid,len(bpy.data.objects),round(time.time()-t),flush=True)
 if __name__=='__main__':

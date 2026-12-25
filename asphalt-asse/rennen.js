@@ -38,22 +38,22 @@ const GRUND = { Front: ['Eckenbeißer', '+3 Handling in engen Ecken', 'handling'
 export function spezial(auto, level = 1) { const sp = auto.sp || (level >= 4 && GRUND[auto.antrieb]); if (!sp) return null; const w = sp[3] + Math.floor((level - (auto.sp ? 1 : 4)) / 2); return [sp[0], sp[1].replace(/\+\d+/, '+' + w), sp[2], w, sp[4]]; }
 export const gesamt = (auto, stufe = 1) => { const w = werte(auto, stufe); return Math.round(KEYS.reduce((a, k) => a + w[k], 0) / KEYS.length); };
 // Wie gut passen Antrieb und Reifen? +1 gut, −1 schlecht, 0 egal
-export const passt = (auto, s, nass) => { const g = s.sch.length > 0, b = s.typ === 'berg'; return { antrieb: auto.antrieb === 'Allrad' ? (nass || g || b ? 1 : 0) : auto.antrieb === 'Heck' ? (nass || g ? -1 : 1) : 0, reifen: auto.reifen === 'Semi-Slick' ? (nass || g ? -1 : 1) : auto.reifen === 'Gelände' ? (g ? 1 : -1) : 0 }; };
+export const passt = (auto, s, nass) => { const g = s.sch.length > 0, b = s.typ === 'berg'; return { antrieb: auto.antrieb === 'Allrad' ? (nass || g || b ? 1 : 0) : auto.antrieb === 'Heck' ? (nass || g ? -1 : 1) : 0, reifen: auto.reifen === 'Regen' ? (nass && !g ? 1 : nass ? 0 : -1) : auto.reifen === 'Semi-Slick' ? (nass || g ? -1 : 1) : auto.reifen === 'Gelände' ? (g ? 1 : -1) : 0 }; };
 export const ART = { gerade: 'Geraden', schnell: 'Schnelle Kurven', eng: 'Enge Ecken', berg: 'Steigung' };
 
 export function fahre(auto, stufe, s, nass) {
-  const P = pfad(s), N = P.length, T = N * s.r, ds = P.L * s.m / N, W = werte(auto, stufe), sp = spezial(auto, stufe), allrad = auto.antrieb === 'Allrad', heck = auto.antrieb === 'Heck';
+  const P = pfad(s), N = P.length, T = Math.round(N * s.r), ds = P.L * s.m / N, W = werte(auto, stufe), sp = spezial(auto, stufe), allrad = auto.antrieb === 'Allrad', heck = auto.antrieb === 'Heck';
   const vm = new Float64Array(T), gb = new Float64Array(T), ga = new Float64Array(T), vt = new Float64Array(T), br = new Float64Array(T), art = new Array(T);
-  const slick = auto.reifen === 'Semi-Slick', gel = auto.reifen === 'Gelände';
+  const slick = auto.reifen === 'Semi-Slick', gel = auto.reifen === 'Gelände', rr = auto.reifen === 'Regen';
   for (let i = 0; i < T; i++) {
     const q = i % N, f = q / N, lap = Math.floor(i / N), g = s.sch.some(([a, b]) => f >= a && f < b), R = P[q].R * s.m, st = (s.st.find(([a, b]) => f >= a && f < b) || [0, 0, 0])[2];
     // 60 → 20, 99 → 100
     const w = k => { let x = W[k]; if (sp && sp[2] === k) { const c = sp[4]; if (c === 'ecke' && R < 60 || c === 'berg' && st > .02 || c === 'trocken' && !nass && !g || c === 'erste' && !lap || c === 'letzte' && lap === s.r - 1 || c === 'schotter' && g || c === 'spaet' && i > T / 2 || c === 'regen' && nass) x += sp[3]; } return 20 + (x - 60) * 2.05; };
-    let grip = 1; if (nass) grip *= 1 - nass * (allrad ? .13 : heck ? .26 : .18) - (slick ? .09 * nass : 0); else if (slick && !g) grip *= 1.03;
-    if (nass && !allrad && R < 90) grip *= 1 - nass * (heck ? .11 : .05); // ohne Allrad rutscht das Auto in engen, nassen Ecken
-    if (g) grip *= .66 + (allrad ? .07 : heck ? -.05 : 0) + (gel ? .09 : slick ? -.07 : 0); else if (gel) grip *= .97;
+    let grip = 1; if (nass) grip *= 1 - nass * (allrad ? .13 : heck ? .26 : .18) - (slick ? .09 * nass : 0) + (rr ? .13 * nass : 0); else if (slick && !g) grip *= 1.03; else if (rr && !g) grip *= .93;
+    if (nass && !allrad && R < 90) grip *= 1 - nass * (heck ? .11 : .05) * (rr ? .5 : 1); // ohne Allrad rutscht das Auto in engen, nassen Ecken
+    if (g && s.schnee) grip *= .54 + (allrad ? .09 : heck ? -.05 : 0) + (gel ? .10 : slick ? -.08 : rr ? .02 : 0); else if (g) grip *= .66 + (allrad ? .07 : heck ? -.05 : 0) + (gel ? .09 : slick ? -.07 : 0); else if (gel) grip *= .97;
     const zug = nass || g ? (allrad ? 1 : heck ? .78 : .86) : st > .02 ? (allrad ? 1.1 : 1) : heck ? 1.03 : allrad ? 1 : .96;
-    const ay = (7.2 + .052 * w('handling')) * grip * (1 + Math.max(0, R - 150) / 110), vtop = (27 + .60 * w('tempo')) * (allrad ? .985 : 1) * (g ? gel ? .90 : .78 : 1);
+    const ay = (7.2 + .052 * w('handling')) * grip * (1 + Math.max(0, R - 150) / 110), vtop = (27 + .60 * w('tempo')) * (allrad ? .985 : 1) * (g ? s.schnee ? gel ? .95 : .87 : gel ? .90 : .78 : 1);
     vm[i] = Math.min(vtop, Math.sqrt(ay * R)); vt[i] = vtop; ga[i] = Math.min((.6 + .052 * w('beschl')) * zug, 11.5 * grip); gb[i] = Math.min(ga[i] * .62, 9.81 * st * (st > 0 ? 1.25 : .6));
     br[i] = (7.5 + .035 * w('handling')) * Math.min(1, grip * 1.04); art[i] = R < 75 ? 'eng' : R < 1000 ? 'schnell' : st > .02 ? 'berg' : 'gerade';
   }
@@ -67,4 +67,4 @@ export function fahre(auto, stufe, s, nass) {
   return { t, v, zeit, ges: t[T], T, N };
 }
 const fc = new Map();
-export function zeit(auto, stufe, s, nass) { const k = auto.id + stufe + s.id + nass; if (!fc.has(k)) fc.set(k, fahre(auto, stufe, s, nass).ges); return fc.get(k); }
+export function zeit(auto, stufe, s, nass) { const k = (auto.key || auto.id) + stufe + s.id + nass; if (!fc.has(k)) fc.set(k, fahre(auto, stufe, s, nass).ges); return fc.get(k); }

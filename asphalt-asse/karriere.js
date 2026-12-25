@@ -1,16 +1,16 @@
 import { AUTOS, AUTO, STRECKE, STRECKEN, WETTER } from './daten.js';
 import { gesamt, zeit } from './rennen.js';
+import { CUPS2 } from './kapitel.js';
+import { deckBauen, deckPunkte } from './regeln.js';
+export { KAPITEL, REGELN, ARTEN, AUFGABEN } from './kapitel.js';
 export const START = ['kolibri', 'kombi', 'twingo', 'pritsche', 'kasten'];
-export const KAPITEL = [
-  { n: 'Deutschland', t: 'Die Werkstatt', x: 50, y: 34 }, { n: 'England', t: 'Regen und Rivalen', x: 45, y: 30 }, { n: 'Alpen', t: 'Haarnadeln', x: 51, y: 38 },
-  { n: 'Finnland und Marokko', t: 'Schnee und Sand', x: 55, y: 22 }, { n: 'Japan und USA', t: 'Nacht und Highway', x: 86, y: 40 }, { n: 'Monaco', t: 'Das Finale', x: 50, y: 41 }];
 export const INTRO = [
   ['', 'Dein Onkel Theo hat dir seine Werkstatt vererbt. In der Kasse liegen 300 Münzen, auf dem Hof stehen fünf gebrauchte Autos.'],
   ['Ilse', 'Ich hab dreißig Jahre für Theo geschraubt. Die Bank will den Laden bis zum Sommer. Außer, du fährst wieder Rennen.'],
   ['Ilse', 'Hier, der hing noch an seinem Haken. Der Schlüssel zum 71er. Den Wagen hat Theo selbst gebaut.'],
   ['Du', 'Und wo steht der?'],
   ['Ilse', 'Weg. Bei einem Rennen verloren, das er nie hätte verlieren dürfen. Mehr weiß ich nicht. Aber einer von denen, die dabei waren, fährt noch hier in der Gegend.']];
-const c = (id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach) => ({ id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach });
+const c = (id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach) => ({ k: 1, id, n, geg, deck, lv, skill, rennen, geld, pack, vor, nach });
 export const CUPS = [
   c('hof', 'Hinterhof-Cup', 'Lieferfahrer Ole', ['kasten', 'elk', 'smart', 'sandero', 'up'], 1, .25, [['gewerbe', 'trocken'], ['zubringer', 'trocken'], ['steinbruch', 'trocken'], ['altstadt', 'trocken'], ['flugplatz', 'trocken']], 500, '',
     [['Ilse', 'Fünf Rennen, fünf Autos, jedes fährt genau einmal. Lange Geraden brauchen Tempo, Kurven brauchen Handling. Am Berg und aus engen Ecken raus zählt Beschleunigung.'], ['Ilse', 'Papas Raumwunder läuft auf der Geraden. In der Altstadt würd ich ihn nicht mal parken.']],
@@ -32,7 +32,7 @@ export const CUPS = [
     [['Mia', 'Na gut, du fährst. Aber was er sagt, erzählst du mir. Alles.']]),
   { ...c('boss', 'Kranz am Schrottplatz', 'Rolf Kranz', ['dakota', 'camaro', 'c63', 'strada', 'octars'], 1, .7, [['zubringer', 'trocken'], ['steinbruch', 'trocken'], ['flugplatz', 'niesel'], ['weinberg', 'trocken'], ['waldring', 'trocken']], 2500, '',
     [['Kranz', 'Theos Neffe, mit Theos Werkstatt und Theos dummem Blick.'], ['Kranz', 'Ich fahr nur eins: geradeaus und schneller als du. Gewinnst du, kriegst du meinen V8 und eine Antwort.']],
-    [['Kranz', 'Nimm den Schlüssel. Der V8 säuft, aber er springt immer an.'], ['Du', 'Und die Antwort?'], ['Kranz', 'Theos Bremsen. Ich hab die Leitung angeritzt, für zehntausend in bar. Der Auftrag kam aus England, unterschrieben mit einem S.'], ['Kranz', 'Theo hat den Wagen trotzdem ins Ziel gebracht. Als Zweiter. Den 71er haben sie noch in der Nacht verschifft.'], ['Ilse', 'Dann packen wir. Ich hoffe, du magst Regen.']]), boss: 'dakota' }];
+    [['Kranz', 'Nimm den Schlüssel. Der V8 säuft, aber er springt immer an.'], ['Du', 'Und die Antwort?'], ['Kranz', 'Theos Bremsen. Ich hab die Leitung angeritzt, für zehntausend in bar. Der Auftrag kam aus England, unterschrieben mit einem S.'], ['Kranz', 'Theo hat den Wagen trotzdem ins Ziel gebracht. Als Zweiter. Den 71er haben sie noch in der Nacht verschifft.'], ['Ilse', 'Dann packen wir. Ich hoffe, du magst Regen.']]), boss: 'dakota' }, ...CUPS2];
 // Packs kosten Münzen. Welche Stufen offen sind, hängt von allen Cup-Siegen ab. Chancen: Serie, Sport, Selten, Legende. bis = höchster Gesamtwert im Pack
 export const PACKS = [
   { n: 'Hinterhof-Pack', zahl: 2, preis: 400, chance: [1, 0, 0, 0], bis: 73, ab: 0 },
@@ -75,10 +75,14 @@ export function wuerfel(t) { let h = 2166136261; for (const c of String(t)) h = 
 export const STUFEN_MAX = 10;
 const gc = {};
 export function gegner(c, siege = 0) {
-  if (c.frei) return { ...c, stufe: 1 }; const n = Math.min(STUFEN_MAX - 1, siege); if (!n) return { ...c, stufe: 1 }; const key = c.id + n; if (gc[key]) return gc[key];
+  if (c.frei) return { ...c, stufe: 1 }; const n = Math.min(STUFEN_MAX - 1, siege), key = c.id + n; if (gc[key]) return gc[key]; if (!n && c.k === 1) return gc[key] = { ...c, stufe: 1, sternlimit: deckPunkte(c.deck) + 8 };
+  if (c.k > 1) { // neue Kapitel: Limit, Güte und Level steigen mit jeder Stufe
+    const z = wuerfel(key), limit = Math.round(Math.min(c.regel === 'serie' || c.regel === 'ps' ? 70 : 140, c.limit * (1 + n * .06))), q = Math.min(.97, c.q + n * .05), g = { ...c, limit, q, lv: Math.min(9, c.lv + Math.round(n * .6)), skill: Math.min(1, .45 + q * .55), geld: Math.round(c.geld * (n ? .5 + .1 * n : 1) / 10) * 10, stufe: n + 1, sternlimit: limit };
+    if (c.riv) g.decks = c.riv.map((_, i) => deckBauen(c, limit, Math.max(.05, q - i * .12), z)); g.deck = c.riv ? g.decks[0] : deckBauen(c, limit, q, z); return gc[key] = g;
+  }
   const zuf = wuerfel(key), basis = c.deck.reduce((a, i) => a + gesamt(AUTO[i]), 0) / 5, ziel = [0, 80, 83.5, 86.5, 88.5, 90, 91.5, 92.5, 93.5, 94.5][n] + (basis - 72) * .12, deck = [], lv = [1, 1, 1, 2, 2, 3, 3, 4, 4, 5][n];
   for (const [s, w] of c.rennen) { const l = AUTOS.filter(a => a.id !== 'wolfram71' && !deck.includes(a.id) && Math.abs(gesamt(a) - ziel) <= 3.2).map(a => [zeit(a, 1, STRECKE[s], WETTER[w].nass), a.id]).sort((a, b) => a[0] - b[0]); deck.push(l[Math.floor(zuf() * zuf() * l.length * .7)][1]); }
-  return gc[key] = { ...c, deck, lv, skill: Math.min(1, .72 + n * .04), geld: Math.round(c.geld * (.45 + .16 * n) / 10) * 10, stufe: n + 1 };
+  return gc[key] = { ...c, deck, lv, skill: Math.min(1, .72 + n * .04), geld: Math.round(c.geld * (.45 + .16 * n) / 10) * 10, stufe: n + 1, sternlimit: deckPunkte(deck) + 8 };
 }
 // Straßenrennen: ein einzelnes Rennen gegen jemanden auf Augenhöhe, geht immer
 const NAMEN = ['Pizzabote Enzo', 'Rentnerin Hilde', 'Azubi Kevin', 'Taxi-Toni', 'Doktor Schnell', 'Jule vom Kiosk', 'Bäcker Bernd', 'Nachtschicht-Nina', 'Hausmeister Horst', 'Schrauber-Susi', 'DJ Auspuff', 'Förster Franz'];
