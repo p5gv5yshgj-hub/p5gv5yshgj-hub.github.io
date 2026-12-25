@@ -886,6 +886,10 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .nwh{margin:18px 2px 8px;font-size:17px}.nwh:first-child{margin-top:2px}.nwl{border-radius:16px;overflow:hidden;background:rgba(255,255,255,.05);margin-bottom:12px}
 .nwr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:inherit;font:inherit;text-align:left}.nwr:last-child{border-bottom:0}.nwr>span{font-size:22px;width:28px;text-align:center}.nwr div{flex:1;min-width:0}.nwr b{display:block;font-size:16px}.nwr small{display:block;font-size:13px;opacity:.7}.nwr i{font-style:normal;font-size:20px;opacity:.6}.nwr.ok span,.nwr.ok b{opacity:.75}.nwr.ok i{color:#d4ff3a;opacity:1}
 .uthub>.uttile[data-v=wmx]{--tb:url(bilder/home.webp);--tp:50% 58%;--tc:#ffc23a}
+/* ===== v212 ===== */
+#main .abc{background:linear-gradient(120deg,#3a2c06,#6b4f0c 60%,#2a1f04)!important}.abc h2{margin:0 0 4px}.abc .big{margin-top:12px}
+.gp1{display:flex;align-items:center;gap:12px}.gp1>span{font-size:26px}.gp1 div{flex:1;min-width:0}.gp1 b{display:block;font-size:16px}.gp1 small{display:block;font-size:13px;opacity:.75}.gp1 em{font-style:normal;font-size:13px;color:#7dff9a;white-space:nowrap}.gp1 .chip{white-space:nowrap}
+.pwb{display:block;width:100%;min-height:44px;margin:10px 0;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#ffb03a;font:800 16px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase}.pwb.pwon{background:linear-gradient(90deg,#ff7a1a,#ffb03a);color:#1a0d00!important;opacity:1!important}.pwb:disabled:not(.pwon){opacity:.45}
 </style>
 </head>
 <body>
@@ -1755,7 +1759,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 211</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div class="hm-ver">Version 212</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -11090,11 +11094,11 @@ trnShow=(f=>function(){const s=S.ut.tn,x=s.q[0],p=trnDB()[x[0]];if(!p){s.q.shift
 trnList=(f=>function(){f();const s=trnS();if(!s)return;const d=Object.entries(s.d||{}).filter(x=>x[1]>0),m=$('#mod');if(!d.length||!m)return;const v=d.reduce((a,[id,n])=>a+trnV(trnDB()[+id])*n,0),n=d.reduce((a,x)=>a+x[1],0);d.forEach(([id,q])=>{const c=m.querySelector(`.trnc[data-v="${id}"]`);if(c)c.insertAdjacentHTML('beforeend',`<span class="trndp">×${q+1}</span>`)});const g=m.querySelector('.trng');if(g)g.insertAdjacentHTML('afterend',`<button class="quick" data-a="uttrs">Doppelte verkaufen (${n}) · +${v.toLocaleString('de-DE')} 🪙</button>`)})(trnList);
 utAct=(f=>function(a,v){if(a==='uttrs'){const s=trnS(),d=Object.entries(s.d||{}),c=d.reduce((q,[id,n])=>q+trnV(trnDB()[+id])*n,0);s.d={};S.ut.coins+=c;save();render();trnList();return toast(`+${c.toLocaleString('de-DE')} 🪙`)}return f.apply(this,arguments)})(utAct);
 /* ===== v210: Text-Ansicht – „Powerplay“ statt „Ergebnis“ ===== */
-const PWMIN=15,pwOn=()=>txM()&&M.pw!=null&&!M.done&&M.min-M.pw<PWMIN;
+const PWMIN=15,pwM=()=>!!M&&!M.quick&&(txM()||S.mode==='utm'),pwOn=()=>pwM()&&M.pw!=null&&!M.done&&M.min-M.pw<PWMIN;
 mf=(f=>function(side){return f(side)*(pwOn()?side===M.u?3.4:2.4:1)})(mf);
-function pwUpd(){const b=document.querySelector('[data-a="txpow"]');if(!b||!M)return;const on=pwOn(),used=M.pw!=null;b.disabled=used||!!M.done;b.classList.toggle('pwon',on);const t=on?`🔥 noch ${PWMIN-(M.min-M.pw)} Min.`:used?'Powerplay ✓':'🔥 Powerplay';if(b.textContent!==t)b.textContent=t}
-function pwGo(){if(!txM()||M.pw!=null||M.done)return;M.pw=M.min;txAdd({k:'info',side:M.u,t:`🔥 Powerplay! ${PWMIN} Minuten lang geht alles nach vorne, hinten wird es offen.`});pwUpd()}
-updMatch=(f=>function(){const r=f.apply(this,arguments);if(txM())pwUpd();return r})(updMatch);
+function pwUpd(){const b=document.querySelector('[data-a="txpow"],[data-a="utpow"]');if(!b||!M)return;const on=pwOn(),used=M.pw!=null;b.disabled=used||!!M.done;b.classList.toggle('pwon',on);const t=on?`🔥 noch ${PWMIN-(M.min-M.pw)} Min.`:used?'Powerplay ✓':'🔥 Powerplay';if(b.textContent!==t)b.textContent=t}
+function pwGo(){if(!pwM()||M.pw!=null||M.done)return;M.pw=M.min;const t=`🔥 Powerplay! ${PWMIN} Minuten lang geht alles nach vorne, hinten wird es offen.`;if(txM())txAdd({k:'info',side:M.u,t});else log(t,'g');pwUpd()}
+updMatch=(f=>function(){const r=f.apply(this,arguments);if(pwM())pwUpd();return r})(updMatch);
 /* ===== v211: „Aktuell“ sortiert, alles rund um die WM unter „Spielen“ ===== */
 ['utwmg','utll','utlegs','utwm'].forEach(k=>UTSUB[k]='utdiv');
 const wmxTile=()=>{const g=utWmg(),n=Object.keys(g.d).length,L=utLegs(),cl=utWmClaimable().length;return `<button class="uttile uthm wmxt" data-a="utwmx" data-v="wmx"><span class="uttile-ic">🌍</span><div><b>WM</b><small>Geschichte · Legenden-Liga · Sammlung</small><em>${cl?'🎁 Belohnung abholen':`${n}/14 WMs gewonnen · ${utOwnN(L)}/${L.length} Legenden`}</em></div></button>`};
@@ -11120,6 +11124,42 @@ utNews=(f=>function(){const h=f.apply(this,arguments);try{const T=document.creat
   run.sort((a,b)=>a.t-b.t);const g=(t,x)=>x?`<h2 class="nwh">${t}</h2>${x}`:'',A=utPxAll(),n=A.filter(i=>S.ut.own[i]).length;
   const more=nwRow('uttotw','📅','Team der Woche',`Neu jeden Montag · noch ${utWeekLeft()} Tag${utWeekLeft()>1?'e':''}`)+(px?nwRow('utpx','💎','Kartenserien 96–99',`${n}/${A.length} gefunden`):'')+nwRow('utser','✨','Sonderkarten','Zukunftsstars, Helden und Saison-Highlights');
   return g('Jetzt abholen',now.join(''))+g('Läuft gerade',run.map(x=>x.h).join(''))+rest.join('')+g('Besondere Karten',`<div class="nwl">${more}</div>`)+g('Fertig gespielt',done.length?`<div class="nwl">${done.join('')}</div>`:'')}catch(e){console.warn('Aktuell',e);return h}})(utNews);
+/* ===== v212: Alles abholen, Club-Seite sortiert, Powerplay überall, Gegner in einer Zeile ===== */
+/* Alles, was ohne Entscheidung bereitliegt: [Anzahl, Name, Aktion] */
+function abL(){const u=S.ut,L=[],add=(n,t,f)=>{if(n>0)L.push([n,t,f])},sf=f=>{try{return f()||0}catch(e){return 0}};
+  add(utDailyState().can?1:0,'Gratis-Pack',utDailyClaim);
+  add(utAdvReady(),'Adventskalender',()=>{const a=utAdv();for(let i=1;i<=a.av;i++)if(!a.o[i]){const g=utAdvGive(i);if(g&&g.lid)ABLEG.push(g.lid)}});
+  add(sf(()=>utAlbClaimable().length),'Album',()=>utAlbClaim('*'));
+  add(sf(utGalN),'Galerie',()=>utGalTake(utGalOpen()));
+  const bk=()=>utBkPages().filter(p=>!utBkStart().c[p.key]&&utBkFull(p));add(sf(()=>bk().length),'Sammelbuch',()=>bk().forEach(p=>utBkClaim(p.key)));
+  add(sf(()=>utWmClaimable().length),'WM-Sammlung',()=>utWmClaimable().forEach(k=>utWmClaim(k)));
+  add(sf(()=>utCol().back?1:0),'Sammler-Rang',utColBackClaim);
+  add(sf(()=>{const T=u.dt;return T&&!T.claimed&&T.g.length&&(T.g.length>=10||utDtOld(T))?1:0}),'Tagesturnier',utDtClaim);
+  return L}
+let ABLEG=[];
+function abAll(){const L=abL(),u=S.ut;if(!L.length||UTQ)return;const t0=tab,s0=UTSPL,c0=u.coins,p0=(u.inv||[]).length,m0=modal;ABLEG=[];UTQ=[];modal=()=>{};let Q=[];
+  try{L.forEach(([n,t,f])=>{try{f()}catch(e){console.warn('Abholen '+t,e)}})}finally{Q=UTQ;UTQ=null;modal=m0}
+  tab=t0;UTSPL=s0;save();render();const n=L.reduce((a,x)=>a+x[0],0),c=u.coins-c0,p=(u.inv||[]).length-p0,lg=ABLEG.slice(),
+  fin=()=>celebrate({kick:'ALLES ABGEHOLT',t:`${n} Belohnung${n>1?'en':''}`,s:[c>0?`+${c.toLocaleString('de-DE')} Münzen`:'',p>0?`${p} Pack${p>1?'s':''} unter „Packs“`:''].filter(Boolean).join(' · ')||'Alles gutgeschrieben',cb:()=>Q.forEach(q=>q.cb&&q.cb())});
+  const nx=()=>lg.length?utLegShow(lg.shift(),nx):fin();nx()}
+const abCard=()=>{const L=abL(),n=L.reduce((a,x)=>a+x[0],0);return n?`<div class="card abc"><div><h2>🎁 ${n} Belohnung${n>1?'en':''} bereit</h2><small class="lbl">${L.map(x=>x[1]+(x[0]>1?' ×'+x[0]:'')).join(' · ')}</small></div><button class="big" data-a="utaball">Alles abholen</button></div>`:''};
+utAct=(f=>function(a,v){if(a==='utaball')return abAll();if(a==='utpow')return pwGo();return f.apply(this,arguments)})(utAct);
+utNews=(f=>function(){const c=abCard(),T=document.createElement('template');T.innerHTML=f.apply(this,arguments);if(!c)return T.innerHTML;const K=T.content;K.querySelectorAll('.utdaily').forEach(x=>x.remove());const ad=K.querySelector('.utadvc');if(ad)ad.remove();
+  const h=K.querySelector('.nwh'),only=h&&h.textContent==='Jetzt abholen';if(only&&(!h.nextElementSibling||h.nextElementSibling.classList.contains('nwh')))h.remove();return c+T.innerHTML})(utNews);
+/* ---------- Club: erst das, was ansteht, dann der Rest als Liste ---------- */
+utHome=(f=>function(){const h=f.apply(this,arguments);try{const u=S.ut,T=document.createElement('template');T.innerHTML=h;const C=[...T.content.children],B={};
+  C.forEach(c=>{const x=c.textContent,t=(c.querySelector('h2')||{}).textContent||'';const k=c.classList.contains('utdaily')?'daily':c.classList.contains('utlvc')?'lv':c.classList.contains('utstp')?'st':c.classList.contains('utico-cta')?'icn':/Ikonen-Weg/.test(x)?'ic':t==='Ziele'?'z':/Legenden-Ziele/.test(t)?'lz':t==='Kader-Aufgaben'?'sb':t==='Deine Topspieler'?'top':/^Division /.test(t)?'dv':/^Trophäenraum/.test(t)?'tr':/Rekordbuch/.test(t)?'rec':/^Doppelte Spieler/.test(t)?'dup':/Club-Design/.test(x)?'des':c.querySelector('.stats')?'club':'';(B[k||'x']=B[k||'x']||[]).push(c.outerHTML)});
+  const g=k=>(B[k]||[]).join(''),P=utStSt(),L=u.lv||{l:1,xp:0},ic=u.ico,cur=ic?utIcoCur():null,dn=Object.values(u.dup).reduce((a,b)=>a+b,0);
+  const row=(a,v,i,n,s)=>nwRow(v,i,n,s).replace('data-a="tab"',`data-a="${a}"`);
+  const todo=row('tab','utsbc','🧩','Kader-Aufgaben',`${utSbList().filter(s=>!utSbLocked(s)).length} verfügbar · ${utDupIds().length} Doppelte zum Abgeben`)+(ic?row('tab','utico','👑',`Ikone ${esc(ic.n)} · ${ic.lv}`,cur?cur.lock?`Nächste Aufgabe in ${cur.lock} Spiel${cur.lock>1?'en':''}`:`${esc(cur.txt)} · ${cur.pr}/${cur.n}`:'Vollendet – 99!'):'')+row('tab','utpass','⭐',`Sternenpass · Stufe ${P.t}/${UTST_MAX}`,P.t<UTST_MAX?`${P.s}/${utStNeed(P.t+1)} ⭐ bis zur nächsten Stufe`:'Abgeschlossen')+row('tab','utlvl','📈',`Club-Level ${L.l}`,`${L.xp}/${utNeed(L.l)} EP`);
+  const mehr=row('tab','utrec','📕','Rekordbuch','Deine Club-Bestmarken')+row('tab','utdesign','🎨','Club-Design','Wappen und Trikot')+(dn?row('utqsdup','','♻️',`Doppelte verkaufen · ${dn}`,`+${utDupVal().toLocaleString('de-DE')} Münzen`):'');
+  return abCard()+g('dv')+g('icn')+`<h2 class="nwh">Deine Aufgaben</h2><div class="nwl">${todo}</div>`+g('z')+g('lz')+`<h2 class="nwh">Dein Verein</h2>`+g('club')+g('top')+g('tr')+`<div class="nwl">${mehr}</div>`+g('x')}catch(e){console.warn('Club',e);return h}})(utHome);
+/* ---------- Gegner in einer Zeile ---------- */
+Object.entries({aus:'Keine Stärke, keine Schwäche.',bet:'Hinten stark, vorne harmlos.',kon:'Lauert auf Konter.',bal:'Stark im Mittelfeld, hinten anfällig.',stu:'Vorne stark, hinten offen.',pre:'Macht früh Druck, wird ab der 70. müde.'}).forEach(([k,t])=>UTPF[k].tx=t);
+utPfBox=function(t){try{const F=UTPF[utProf(t)],tac=S.ut.tac??1;return `<div class="gpf gp1"><span>${F.ic}</span><div><b>${F.n}</b><small>${F.tx}</small></div>${F.t==null?'':tac===F.t?'<em>✓ Taktik passt</em>':`<button class="chip on" data-a="utpft" data-v="${F.t}">${UTTCN[F.t]} spielen</button>`}</div>`}catch(e){return ''}};
+log=(f=>function(t){if(txM()&&/^Gegner-Profil/.test(t)){const k=$('#tk');if(k){const l=document.createElement('li');l.className='tx-info';l.innerHTML=`<em>0'</em><span>${esc(String(t).replace('Gegner-Profil: ','Gegner: ').replace('. ',' – '))}</span>`;k.prepend(l)}return}return f.apply(this,arguments)})(log);
+/* ---------- Powerplay auch in 2D und 3D ---------- */
+matchView=(f=>function(){const h=f.apply(this,arguments);if(S.mode!=='utm'||txM()||M.quick)return h;const b='<button class="pwb" data-a="utpow">🔥 Powerplay</button>',i=h.indexOf('<div class="trb" id="trb"');return i<0?h.replace('<ul id="tk">',b+'<ul id="tk">'):h.slice(0,i)+b+h.slice(i)})(matchView);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
