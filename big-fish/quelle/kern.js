@@ -1,0 +1,488 @@
+// Big Fish – Spielkern ohne Oberfläche (läuft auch in Node für die Balance-Simulation)
+const rnd = () => Math.random(), ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283185 * rnd());
+
+// ---------- Werte ----------
+const GRUPPEN = { s: { n: 'Scoring', d: 'Ohne Punkte kommst du gar nicht erst zum Doppel.' }, d: { n: 'Doppel', d: 'Ohne Doppel bringt dir das beste Scoring nichts.' }, n: { n: 'Nerven', d: 'Entscheidet, was von deinem Können unter Druck übrig bleibt.' } };
+const WERTE = [
+  { id: 't20', g: 's', n: 'Triple 20', d: 'Wie eng deine Pfeile um die Triple 20 landen' },
+  { id: 'grp', g: 's', n: 'Gruppierung', d: 'Weniger Ausreißer in die 1 und die 5' },
+  { id: 'swi', g: 's', n: 'Ausweichen', d: 'Treffsicher auf 19, 18 und 17, wenn die 20 zu ist' },
+  { id: 'rhy', g: 's', n: 'Rhythmus', d: 'Nach einem Treffer sitzt der nächste Pfeil besser' },
+  { id: 'top', g: 'd', n: 'Lieblingsdoppel', d: 'Doppel 20, 16, 12 und 8' },
+  { id: 'aus', g: 'd', n: 'Krumme Doppel', d: 'Alle übrigen Doppel und das Bullseye' },
+  { id: 'weg', g: 'd', n: 'Stellen', d: 'Du lässt dir gute Reste und triffst die Einzelfelder' },
+  { id: 'fin', g: 'd', n: 'Hohe Finishes', d: 'Triple auf dem Weg zum Checkout' },
+  { id: 'dru', g: 'n', n: 'Eiskalt', d: 'Ruhige Hand, wenn das Leg auf der Kippe steht' },
+  { id: 'pub', g: 'n', n: 'Publikum', d: 'Große Hallen machen dir weniger aus' },
+  { id: 'com', g: 'n', n: 'Comeback', d: 'Du bleibst stark, wenn du hinten liegst' },
+  { id: 'kon', g: 'n', n: 'Ausdauer', d: 'Lange Matches kosten weniger Energie' }];
+const MAXW = 99;
+const kosten = l => Math.round(3 + l * .2 + Math.pow(l / 20.5, 3));
+
+// ---------- Dartscheibe ----------
+const RING = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const WINKEL = {}; RING.forEach((v, i) => WINKEL[v] = i * Math.PI / 10);
+function ziel(z) { // 'T20','D16','S5','BULL','SB'
+  if (z === 'BULL' || z === 'SB') return [0, 0];
+  const v = +z.slice(1), r = z[0] === 'T' ? 103 : z[0] === 'D' ? 166 : 132;
+  return [Math.sin(WINKEL[v]) * r, -Math.cos(WINKEL[v]) * r];
+}
+function feld(x, y) {
+  const r = Math.hypot(x, y);
+  if (r <= 6.35) return { t: 'BULL', p: 50, d: true };
+  if (r <= 15.9) return { t: '25', p: 25 };
+  if (r > 170) return { t: '0', p: 0 };
+  const w = (Math.atan2(x, -y) + 6.283185 + Math.PI / 20) % 6.283185, v = RING[Math.floor(w / (Math.PI / 10)) % 20];
+  if (r >= 162) return { t: 'D' + v, p: v * 2, d: true };
+  if (r >= 99 && r <= 107) return { t: 'T' + v, p: v * 3, tr: true };
+  return { t: '' + v, p: v };
+}
+// ---------- Checkout-Wege ----------
+const DPREF = { 20: 0, 16: 0, 8: .4, 12: .5, 10: .6, 18: .8, 4: .9, 14: 1.2, 6: 1, 2: 1.5, 1: 2.2 };
+const dk = v => DPREF[v] ?? 1.8;
+const WEG = [null, {}, {}, {}];
+for (let r = 2; r <= 40; r += 2) WEG[1][r] = { z: 'D' + r / 2, k: dk(r / 2) };
+WEG[1][50] = { z: 'BULL', k: 4 };
+for (let n = 2; n <= 3; n++) for (let r = 2; r <= 170; r++) {
+  let b = WEG[n - 1][r] || null;
+  for (let v = 1; v <= 20; v++) for (const [z, p, k] of [['S' + v, v, 1.2 - v * .001], ['T' + v, 3 * v, 2.9 + (20 - v) * .06]]) {
+    const w = WEG[n - 1][r - p]; if (w && (!b || w.k + k < b.k)) b = { z, k: w.k + k };
+  }
+  for (const [z, p, k] of [['BULL', 50, 5], ['SB', 25, 2.6]]) { const w = WEG[n - 1][r - p]; if (w && (!b || w.k + k < b.k)) b = { z, k: w.k + k }; }
+  if (b) WEG[n][r] = b;
+}
+const checkbar = r => r <= 170 && !!WEG[3][r];
+function weg(r, n) { const a = []; while (n > 0 && r > 0 && WEG[n]?.[r]) { const w = WEG[n][r]; a.push(w.z.replace(/^S(?!B)/, '')); const z = w.z, p = z === 'BULL' ? 50 : z === 'SB' ? 25 : (+z.slice(1)) * (z[0] === 'T' ? 3 : z[0] === 'D' ? 2 : 1); r -= p; n--; } return r === 0 ? a.map(z => z === 'SB' ? '25' : z === 'BULL' ? 'Bull' : z) : null; }
+
+// ---------- Wurf ----------
+const streu = (l, dopp) => dopp ? 30 * Math.pow(6.9 / 30, cl(l, 0, 112) / 99) : 24 * Math.pow(7.1 / 24, cl(l, 0, 112) / 99);
+// Spieler im Match: k = 12 Werte, form = Faktor auf das Können
+const GUTE_RESTE = [40, 32, 36, 24, 16, 20, 8];
+function stellen(r, n) { // sicher auf ein gutes Doppel: nur Einzelfelder, sobald das reicht
+  if (GUTE_RESTE.includes(r) || (r <= 40 && r % 2 === 0 && n === 1)) return null;
+  for (let m = 1; m <= n; m++) for (const q of GUTE_RESTE) {
+    const d = r - q; if (d <= 0) continue;
+    if (m === 1 && d <= 20) return 'S' + d; if (m === 1 && d === 25) return 'SB';
+    if (m === 2 && d <= 40) return 'S' + Math.min(20, d - 1); if (m === 3 && d <= 60) return 'S' + Math.min(20, d - 2);
+  }
+  return r > 100 ? 'T20' : 'S20';
+}
+function zielen(P, r, n, erste, plan) {
+  if (plan === 'stellen') { const z = stellen(r, n); if (z) return { z, art: z[0] === 'T' ? 't20' : 'ein' }; }
+  const w = P.k, schlau = plan === 'angriff' || rnd() < .45 + w.weg * .0056;
+  const W = plan === 'angriff' && n === 3 && WEG[2][r] ? WEG[2][r] : WEG[n][r]; // Angriff: lieber zwei Pfeile, damit der dritte ein zweites Doppel ist
+  if (W && schlau) { const z = W.z; return { z, art: z[0] === 'D' || z === 'BULL' ? 'dopp' : z[0] === 'T' ? 'fin' : 'ein' }; }
+  if (r > 62) {
+    if (r > 170 || !schlau) { if (n < 3 && !erste && rnd() < .3) return { z: rnd() < .7 ? 'T19' : 'T18', art: 'swi' }; return { z: 'T20', art: 't20' }; }
+    for (const v of [20, 19, 18, 17]) { const q = r - 3 * v; if (q >= 2 && q !== 3 && (q <= 40 || checkbar(q))) return { z: 'T' + v, art: v === 20 ? 't20' : 'swi' }; }
+    return { z: 'T20', art: 't20' };
+  }
+  if (r > 40) { if (schlau) for (const q of [40, 32, 24, 16, 36, 20]) if (r - q > 0 && r - q <= 20) return { z: 'S' + (r - q), art: 'ein' }; return { z: 'S' + ri(1, 20), art: 'ein' }; }
+  if (r % 2) { if (schlau) for (const q of [32, 16, 8, 24, 20, 4, 2]) if (r - q > 0 && r - q <= 20) return { z: 'S' + (r - q), art: 'ein' }; return { z: 'S1', art: 'ein' }; }
+  return { z: 'D' + r / 2, art: 'dopp' };
+}
+function wurf(P, zl, c) {
+  const w = P.k; let l;
+  if (zl.art === 't20') l = w.t20; else if (zl.art === 'swi') l = w.swi * .7 + w.t20 * .3;
+  else if (zl.art === 'fin') l = w.fin * .75 + w.t20 * .25; else if (zl.art === 'ein') l = w.weg * .7 + w.t20 * .3;
+  else { const v = +zl.z.slice(1); l = [20, 16, 12, 8].includes(v) ? w.top : w.aus; }
+  l = l * P.form;
+  let s = streu(l, zl.art === 'dopp');
+  if (c.treffer && zl.art !== 'dopp') s *= .97 - w.rhy * .0011;
+  if (rnd() < .22 - w.grp * .002) s *= 1.7;
+  if (c.druck) s *= 1 + .3 * (1 - cl(w.dru, 0, 105) / 105);
+  if (c.hinten) s *= 1 + .16 * (1 - cl(w.com, 0, 105) / 105);
+  s *= 1 + c.halle * (1 - cl(w.pub, 0, 105) / 105);
+  if (P.ruhig && zl.art === 'dopp') s *= .7;
+  s *= P.wirk ? P.wirk.f : 1;
+  const [zx, zy] = ziel(zl.z), x = zx + gauss() * s, y = zy + gauss() * s;
+  return { x, y, ...feld(x, y) };
+}
+// ---------- Match ----------
+class Match {
+  constructor(a, b, o) { // o: {legs, sets, stufe}
+    this.P = [a, b]; this.o = { legs: 3, sets: 0, stufe: 1, start: 501, ...o };
+    this.legs = [0, 0]; this.sets = [0, 0]; this.gl = [0, 0]; this.st = [0, 1].map(() => ({ p: 0, d: 0, m180: 0, m140: 0, m100: 0, dv: 0, dt: 0, hi: 0, best: 0 }));
+    this.anw = ri(0, 1); this.dran = this.anw; this.rest = [this.o.start, this.o.start]; this.ld = [0, 0]; this.aus = false; this.neu();
+  }
+  neu() { for (const i of [0, 1]) this.form(i); }
+  form(i) {
+    const P = this.P[i]; let f = P.basis ?? 1;
+    if (P.mensch) { f *= [.93, 1, 1.06][P.modus]; f *= P.energie >= 30 ? 1 : .8 + P.energie / 150; }
+    P.form = f;
+  }
+  lage(i) { const j = 1 - i, z = this.zumLeg() - 1; return { hinten: this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j], satz: !this.o.sets, z, matchleg: this.legs[i] === z && (!this.o.sets || this.sets[i] === this.o.sets - 1), gegnerleg: this.legs[j] === z && (!this.o.sets || this.sets[j] === this.o.sets - 1) }; }
+  // Chance aus 600 Probe-Aufnahmen mit den echten Werten
+  probe(i, plan, N = 600) {
+    const P = this.P[i], j = 1 - i, L = this.lage(i), start = this.rest[i]; let aus = 0, gut = 0;
+    for (let k = 0; k < N; k++) {
+      let r = start, tr = false;
+      for (let n = 3; n > 0; n--) { const z = zielen(P, r, n, n === 3, plan), w = wurf(P, z, { treffer: tr, druck: z.art === 'dopp' && (this.rest[j] <= 170 || L.matchleg || L.gegnerleg), hinten: L.hinten, halle: this.o.halle || 0 }), q = r - w.p; if (q < 0 || q === 1 || (q === 0 && !w.d)) { r = start; break; } r = q; tr = w.tr; if (!r) break; }
+      if (!r) aus++; else if (r <= 40 && r % 2 === 0) gut++;
+    }
+    return { aus: aus / N, gut: gut / N };
+  }
+  // Steht eine Entscheidung an? (nur für den Menschen, selten)
+  frage() {
+    if (this.aus || this.dran !== 0) return null; const F = this.fr = this.fr || { n: 0, c: 0, art: {} }, r = this.rest[0], g = this.rest[1], L = this.lage(0), neu = this.ld[0] === 0;
+    const mom = art => { if (F.n >= 2 || F.art[art]) return null; F.art[art] = 1; F.n++; return { typ: 'moment', art }; };
+    if (L.matchleg && L.gegnerleg && neu) { const m = mom('alles'); if (m) return m; }
+    if (L.matchleg && r <= 60 && checkbar(r)) { const m = mom('matchdart'); if (m) return m; }
+    if (neu && this.legs[1] - this.legs[0] >= 2) { const m = mom('rueckstand'); if (m) return m; }
+    if (neu && this.serie <= -3) { const m = mom('lauf'); if (m) return m; }
+    if (r > 40 && checkbar(r) && F.c < 3 && F.leg !== this.gl[0] + this.gl[1] && (g <= 170 || L.matchleg || L.gegnerleg) && (g <= 100 || r <= 130)) {
+      F.c++; F.leg = this.gl[0] + this.gl[1]; const a = this.probe(0, 'angriff'), b = this.probe(0, 'stellen'), d = this.probe(1, null, 400);
+      return { typ: 'checkout', rest: r, gegner: g, angriff: a, stellen: b, droht: d.aus, weg: weg(r, 3) };
+    }
+    return null;
+  }
+  momentChance(o) { const k = this.P[0].k; return cl(28 + k[o] * .6 - (this.o.halle || 0) * 40, 20, 92) / 100; }
+  moment(o) { // o: dru | rhy | com | pub
+    const ok = rnd() < this.momentChance(o), P = this.P[0], Q = this.P[1];
+    if (o === 'dru') P.wirk = ok ? { f: .8, n: 4 } : { f: 1.04, n: 2 };
+    if (o === 'rhy' || o === 'com') { P.wirk = ok ? { f: .72, n: 4 } : { f: 1.16, n: 3 }; P.energie = Math.max(0, P.energie - 4); }
+    if (o === 'pub') { if (ok) { P.wirk = { f: .92, n: 4 }; Q.wirk = { f: 1.22, n: 4 }; } else Q.wirk = { f: .88, n: 4 }; }
+    return ok;
+  }
+  aufnahme(plan) {
+    const i = this.dran, P = this.P[i], j = 1 - i, S = this.st[i], start = this.rest[i], darts = []; let r = start, treffer = false, bust = false, sieg = false;
+    const hinten = (this.o.sets ? this.sets[i] < this.sets[j] || (this.sets[i] === this.sets[j] && this.legs[i] < this.legs[j]) : this.legs[i] < this.legs[j]);
+    for (let n = 3; n > 0; n--) {
+      const z = zielen(P, r, n, n === 3, plan), kipp = z.art === 'dopp' && (this.rest[j] <= 170 || this.legs[j] === this.zumLeg() - 1 || this.legs[i] === this.zumLeg() - 1);
+      const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0 });
+      w.zl = z.z; w.dopp = z.art === 'dopp'; if (w.dopp) S.dv++;
+      darts.push(w); this.ld[i]++; const q = r - w.p;
+      if (q < 0 || q === 1 || (q === 0 && !w.d)) { bust = true; break; }
+      r = q; treffer = w.tr && !w.dopp;
+      if (r === 0) { sieg = true; S.dt++; if (!w.dopp) S.dv++; break; }
+    }
+    const punkte = bust ? 0 : start - r; if (bust) r = start;
+    if (P.wirk && --P.wirk.n <= 0) P.wirk = null; P.ruhig = plan === 'stellen' && !sieg && !bust && r <= 40 && r % 2 === 0; if (plan === 'angriff' && sieg) P.wirk = { f: .9, n: 5 };
+    S.p += punkte; S.d += bust ? 3 : darts.length; this.rest[i] = r;
+    if (punkte === 180) S.m180++; else if (punkte >= 140) S.m140++; else if (punkte >= 100) S.m100++;
+    const e = { i, darts, start, rest: r, punkte, bust, sieg };
+    if (sieg) {
+      S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
+      this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
+      for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - [1.1, 2, 3.4][Q.modus] * (1 - cl(Q.k.kon, 0, 105) * .0062)); }
+      if (this.legs[i] >= this.zumLeg()) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
+      if (this.aus) { this.sieger = i; e.ende = true; if (this.o.sets) this.legs = e.satz; }
+      else { this.rest = [this.o.start, this.o.start]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
+      this.neu();
+    } else this.dran = j;
+    return e;
+  }
+  zumLeg() { return this.o.legs; }
+  avg(i) { return this.st[i].d ? this.st[i].p / this.st[i].d * 3 : 0; }
+  quote(i) { return this.st[i].dv ? this.st[i].dt / this.st[i].dv * 100 : 0; }
+}
+
+// ---------- Welt ----------
+const STUFEN = [null,
+  { n: 'Kneipenliga', kurz: 'Kneipe', b: [3, 13], legs: 3, sieg: 30, lohn: 25, sp: 9, meister: 250, halle: 0, pokal: 'Thekenpokal' },
+  { n: 'Kreisliga', kurz: 'Kreis', b: [11, 23], legs: 3, sieg: 70, lohn: 60, sp: 12, meister: 600, halle: 0, pokal: 'Kreispokal' },
+  { n: 'Bezirksliga', kurz: 'Bezirk', b: [21, 33], legs: 3, sieg: 160, lohn: 150, sp: 15, meister: 1600, halle: .01, pokal: 'Bezirkspokal' },
+  { n: 'Landesliga', kurz: 'Land', b: [31, 43], legs: 4, sieg: 400, lohn: 380, sp: 19, meister: 4500, halle: .03, pokal: 'Landespokal' },
+  { n: 'Regionalliga', kurz: 'Region', b: [41, 54], legs: 4, sieg: 1000, lohn: 900, sp: 24, meister: 12000, halle: .05, pokal: 'Regionalpokal' },
+  { n: 'Bundesliga', kurz: 'Bund', b: [52, 67], legs: 5, sieg: 2600, lohn: 2300, sp: 30, meister: 45000, halle: .08, pokal: 'Deutscher Pokal' },
+  { n: 'European Tour', kurz: 'Tour', b: [60, 82], legs: 6, sieg: 7000, lohn: 9000, sp: 42, meister: 0, halle: .12, pokal: '' }];
+const TOUR = 7, TOURG = 64, KARTE = 56; // Tour: 64 Spieler, die besten 56 behalten ihre Tourkarte
+const LAND = {
+  DE: ['🇩🇪', 'Deutschland', ['Jonas', 'Kevin', 'Uwe', 'Ralf', 'Dennis', 'Timo', 'Sven', 'Bernd', 'Marcel', 'Holger', 'Nico', 'Detlef', 'Lukas', 'Torben'], ['Brinkhoff', 'Kowalke', 'Pottmeier', 'Lindnau', 'Schirrmann', 'Grabosch', 'Wuttkau', 'Hülsbeck', 'Dreesen', 'Nowatzki', 'Tillmanns', 'Rademann']],
+  EN: ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England', ['Gary', 'Liam', 'Steve', 'Barry', 'Callum', 'Darren', 'Reece', 'Terry', 'Alfie', 'Wayne'], ['Hobbleton', 'Thackwell', 'Crowhurst', 'Pinfold', 'Bramwick', 'Loxley', 'Marlowe', 'Dunstead', 'Oakridge', 'Fenwick']],
+  NL: ['🇳🇱', 'Niederlande', ['Jeroen', 'Daan', 'Sjors', 'Bram', 'Ruben', 'Wessel', 'Koen', 'Niels'], ['van Duinen', 'Hoekema', 'de Wulf', 'Terpstra', 'Kloosterman', 'van Leeuwarden', 'Brouwerij', 'Spaans']],
+  SC: ['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Schottland', ['Ewan', 'Hamish', 'Craig', 'Rory', 'Angus', 'Fraser'], ['McGlennan', 'Dunbarrow', 'Strathmore', 'Kilbride', 'McTavern', 'Abernath']],
+  WA: ['🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'Wales', ['Rhys', 'Dylan', 'Owain', 'Gethin', 'Iwan'], ['Prydderch', 'Llanwick', 'Cadwallon', 'Bevanson', 'Morganall']],
+  BE: ['🇧🇪', 'Belgien', ['Dries', 'Lander', 'Matthias', 'Jelle', 'Pieter'], ['Vanhoeck', 'Claessens', 'De Backere', 'Lambrechts', 'Verstappel']],
+  AT: ['🇦🇹', 'Österreich', ['Florian', 'Franz', 'Lorenz', 'Alois', 'Manuel'], ['Hinterholzer', 'Grubmair', 'Edlacher', 'Steinwandt', 'Pichlbauer']],
+  AU: ['🇦🇺', 'Australien', ['Brett', 'Lachlan', 'Shane', 'Jarrod', 'Cooper'], ['Whitcombe', 'Barramore', 'Dalgleash', 'Coolabah', 'Hartigan']],
+  PL: ['🇵🇱', 'Polen', ['Marek', 'Tomasz', 'Pawel', 'Kamil', 'Jacek'], ['Wisnowski', 'Zielonka', 'Kaminczyk', 'Borowiak', 'Sikorzak']],
+  US: ['🇺🇸', 'USA', ['Chuck', 'Tyler', 'Randy', 'Brandon', 'Earl'], ['Whitlocke', 'Harrigan', 'Buckner', 'Dillard', 'Tennyson']],
+  JP: ['🇯🇵', 'Japan', ['Haruto', 'Kenji', 'Daiki', 'Ryota', 'Sho'], ['Morisaki', 'Takahara', 'Okuda', 'Nishiyama', 'Hayakawa']] };
+const SPITZ = ['Der Hammer', 'Kühlschrank', 'Die Präzision', 'Opa', 'Turbo', 'Der Professor', 'Stahlhand', 'Der Schweiger', 'Donnerstag', 'Kaltstart', 'Der Buchhalter', 'Blitzableiter', 'Der Förster', 'Lokführer', 'Frikadelle', 'Der Notar', 'Zwiebel', 'Der Magnet', 'Taschenlampe', 'Kran', 'Der Leuchtturm', 'Mettigel', 'Der Zahnarzt', 'Pfeffer', 'Der Bagger', 'Sonntag', 'Der Bäcker', 'Kompass', 'Der Dachdecker', 'Räuber', 'Kaktus', 'Der Pate', 'Schnitzel', 'Der Kapitän', 'Nebel', 'Der Maurer', 'Kettensäge', 'Der Bademeister', 'Laterne', 'Der Lotse'];
+let uid = 1;
+const potenzial = t => t === TOUR ? (rnd() < .12 ? 92 + rnd() * 17 : 58 + Math.pow(rnd(), 1.2) * 34) : STUFEN[t].b[0] + 2 + rnd() * (STUFEN[t].b[1] - STUFEN[t].b[0]);
+function neuerGegner(t, jung) {
+  const l = t <= 4 ? 'DE' : t <= 6 ? (rnd() < .85 ? 'DE' : pick(['AT', 'NL'])) : pick(['DE', 'EN', 'EN', 'EN', 'NL', 'NL', 'SC', 'WA', 'BE', 'AT', 'AU', 'PL', 'US', 'JP']);
+  const [lo, hi] = STUFEN[t].b, r = lo + (hi - lo) * (jung ? rnd() * .4 : rnd()), sp = () => ri(-6, 6);
+  const a = sp(), b = sp();
+  return { id: 'g' + (uid++) + Date.now().toString(36).slice(-3), n: pick(LAND[l][2]) + ' ' + pick(LAND[l][3]), sn: pick(SPITZ), l, al: jung ? ri(18, 24) : ri(19, 48), s: cl(r + a, 1, 99), d: cl(r + b, 1, 99), ne: cl(r - (a + b) / 2, 1, 99), t, pot: potenzial(t) };
+}
+const gStark = g => g.s * .42 + g.d * .38 + g.ne * .2;
+const gKoennen = g => { const k = {}; for (const w of WERTE) k[w.id] = w.g === 's' ? g.s : w.g === 'd' ? g.d : g.ne; return k; };
+
+// ---------- Kaufbares ----------
+const AUSR = [
+  { id: 'barrel', n: 'Barrels', d: '+1 auf alle Scoring-Werte je Stufe', auf: ['t20', 'grp', 'swi', 'rhy'], st: ['Kneipendarts', 'Messing 18 g', 'Nickel-Silber', '80 % Tungsten', '90 % Tungsten', 'Handgedrehte Griffe', '95 % Tungsten', 'Maßanfertigung', 'Signature-Modell', 'Titan beschichtet', 'Meisterstück'] },
+  { id: 'flight', n: 'Flights und Schäfte', d: '+1 auf alle Doppel-Werte je Stufe', auf: ['top', 'aus', 'weg', 'fin'], st: ['Plastik vom Tresen', 'Standard-Set', 'Verstärkte Flights', 'Alu-Schäfte', 'Geformte Flights', 'Carbon-Schäfte', 'Drehkopf-Schäfte', 'Windkanal-Flights', 'Eigenes Muster', 'Laborfertigung', 'Perfekte Flugbahn'] },
+  { id: 'glueck', n: 'Glücksbringer', d: '+1 auf Eiskalt, Publikum und Comeback je Stufe', auf: ['dru', 'pub', 'com'], st: ['Nix dabei', 'Omas Pfennig', 'Bierdeckel vom ersten Sieg', 'Schweißband', 'Hasenpfote', 'Glückssocken', 'Alte Grubenlampe', 'Gravierter Ring', 'Erster Titelpfeil', 'Goldene Triple 20', 'Der heilige Bierdeckel'] },
+  { id: 'schuh', n: 'Schuhe', d: '+2 auf Ausdauer je Stufe', auf: ['kon', 'kon'], st: ['Alte Turnschuhe', 'Neue Sohlen', 'Hallenschuhe', 'Gelkissen', 'Einlagen vom Orthopäden', 'Profi-Modell', 'Stabilsohle', 'Maßschuh', 'Bühnenschuh', 'Dämpfung deluxe', 'Wie auf Wolken'] }];
+const ausrPreis = (s) => Math.round(40 * Math.pow(3.05, s) / 10) * 10;
+const TRAIN = [
+  { id: 'board', n: 'Trainingsboard', d: '+8 % Punkte aus Training je Stufe', st: ['Board in der Kneipe', 'Board an der Kellertür', 'Board mit Lichtring', 'Eigener Hobbykeller', 'Abwurflinie mit Laser', 'Kamerasystem', 'Trainingsraum', 'Zweite Bühne', 'Wurfanalyse', 'Akademie', 'Leistungszentrum'], pr: s => Math.round(60 * Math.pow(3, s) / 10) * 10 },
+  { id: 'coach', n: 'Trainer', d: '+10 % Punkte aus Training je Stufe, kostet Wochenlohn', st: ['Kein Trainer', 'Onkel Manni', 'Kneipenlegende', 'Vereinstrainer', 'Lizenztrainer', 'Ex-Profi', 'Doppel-Spezialist', 'Mentalcoach dazu', 'Trainerduo', 'Trainerstab', 'Weltmeister-Macher'], pr: s => Math.round(90 * Math.pow(2.9, s) / 10) * 10, lohn: s => s ? Math.round(6 * Math.pow(2.35, s - 1)) : 0 }];
+const LUXUS = [
+  { id: 'wohn', n: 'Wohnung', st: [['Kinderzimmer', 0, 0], ['WG-Zimmer', 1500, 3], ['Zwei Zimmer mit Balkon', 9000, 7], ['Altbau im Szeneviertel', 60000, 13], ['Haus mit Dartkeller', 350000, 20], ['Villa am See', 1800000, 28], ['Anwesen mit eigener Bühne', 9000000, 36]], d: 'Mehr Energie pro Woche' },
+  { id: 'auto', n: 'Fahrzeug', st: [['Fahrrad', 0, 0], ['Gebrauchter Kleinwagen', 1200, 2], ['Kombi mit Dachbox', 8000, 5], ['Sportcoupé', 55000, 11], ['Oldtimer-Cabrio', 220000, 17], ['Supersportwagen', 900000, 25], ['Privatjet', 7500000, 34]], d: 'Mehr Glanz für Werbepartner' },
+  { id: 'stil', n: 'Stil', st: [['T-Shirt vom Vatertag', 0, 0], ['Eigenes Trikot', 400, 2], ['Friseurtermin mit Folgen', 3000, 4], ['Maßgeschneiderte Bühnenhemden', 25000, 9], ['Goldkette, dezent', 120000, 14], ['Armbanduhr, nicht dezent', 600000, 21], ['Eigene Modelinie', 4000000, 30]], d: 'Mehr Glanz und bessere Laune' }];
+const INVEST = [
+  { id: 'imbiss', n: 'Imbissbude', pr: 4000, e: 70, d: 'Pommes gehen immer' }, { id: 'kneipe', n: 'Dartkneipe', pr: 28000, e: 430, d: 'Dein altes Stammlokal' }, { id: 'laden', n: 'Dartshop', pr: 110000, e: 1550, d: 'Auch mit Versand' },
+  { id: 'gym', n: 'Fitnessstudio', pr: 420000, e: 5400, d: 'Du selbst warst zweimal da' }, { id: 'haus', n: 'Mietshaus', pr: 1500000, e: 17500, d: 'Acht Parteien, ein Aufzug' }, { id: 'arena', n: 'Eventhalle', pr: 6500000, e: 72000, d: 'Hier läuft jetzt dein eigenes Turnier' }];
+const invPreis = (i, s) => Math.round(i.pr * Math.pow(1.7, s)), invErtrag = (i, s) => Math.round(i.e * (s ? (Math.pow(1.5, s) - 1) / .5 : 0));
+
+const TEAMS = [null, ['Zum Schiefen Eck', 'Thekenkraft 04', 'Bei Gerda', 'Die Letzte Runde', 'Hinterzimmer United'], ['DC Halbe Treppe', 'Kegelbahn Süd', 'Pfeilfreunde 98', 'Vereinsheim Ost', 'SV Doppelsechs'], ['Steeldart Rot-Weiß', 'Pfeilfabrik', 'Kellerkinder', 'DC Volltreffer', 'Flutlicht Darts'], ['Team Ruhrstahl', 'Nordlicht Darts', 'Adler & Söhne', 'Team Bullauge', 'Süddart'], ['Union Triple', 'Bahnhof Darts', 'Team Grubenlicht', 'Hansepfeil', 'Rheinschiene'], ['Continental Oche', 'Team Silberpfeil', 'Blackline Darts', 'Oranje Arrows', 'Team Kopenhagen'], ['Crown Arrows', 'Global Bull', 'Team Monarch', 'Apex Darts', 'Golden Oche']];
+const MARKEN = [['Brause Bernd', 'Limo'], ['Matratzen Mertens', 'Betten'], ['Kabel Krause', 'Elektro'], ['Wurst Willi', 'Metzgerei'], ['Nordwind Reisen', 'Urlaub'], ['Rasant Reifen', 'Werkstatt'], ['Zack Zack Pizza', 'Lieferdienst'], ['Klarblick Optik', 'Brillen'], ['Hopfenhof', 'Alkoholfreies'], ['Turbo Tarif', 'Handy'], ['Glanzwerk', 'Uhren'], ['Volt & Co', 'Kopfhörer']];
+
+// ---------- Saison ----------
+const WOCHEN = 28;
+const MONAT = w => ['Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember', 'Januar'][[3, 6, 9, 11, 13, 15, 17, 21, 23, 25, 27, 28].findIndex(x => w <= x)];
+const ET = { 1: 'Kiel', 2: 'Antwerpen', 4: 'Graz', 5: 'Utrecht', 7: 'Hannover', 9: 'Prag', 10: 'Dortmund', 12: 'Basel', 15: 'Budapest', 17: 'Göteborg', 19: 'Mannheim', 20: 'Krakau', 23: 'Kopenhagen', 24: 'Leipzig' };
+const MAJOR = { // top = wie viele über die Rangliste reinkommen
+  3: { id: 'wmasters', n: 'Winter-Masters', gr: 16, top: 16, g: 100000 }, 6: { id: 'insel', n: 'Insel-Open', gr: 64, top: 64, g: 110000 }, 11: { id: 'gprix', n: 'Großer Preis', gr: 32, top: 32, g: 120000 }, 13: { id: 'land', n: 'Länderpokal', gr: 16, land: 1, g: 80000 }, 16: { id: 'sommer', n: 'Sommer-Matchplay', gr: 32, top: 32, g: 200000, lang: 1 }, 21: { id: 'champ', n: 'Champions-Trophäe', gr: 32, top: 32, g: 150000 },
+  22: { id: 'em', n: 'Europameisterschaft', gr: 32, top: 32, etl: 1, g: 200000, lang: 1 }, 25: { id: 'finale', n: 'Tour-Finale', gr: 16, top: 16, g: 150000 }, 27: { id: 'wm', n: 'Weltmeisterschaft', gr: 64, top: 48, g: 1000000, wm: 1 } };
+const ANTEIL = { et: { 1: 1, 2: .4, 4: .28, 8: .2, 16: .13, 32: .067 }, m: { 1: 1, 2: .45, 4: .25, 8: .14, 16: .08, 32: .05, 64: .02 }, wm: { 1: 1, 2: .4, 4: .2, 8: .1, 16: .06, 32: .035, 64: .015 } };
+const RUNDE = { 64: 'Erste Runde', 32: 'Runde der letzten 32', 16: 'Achtelfinale', 8: 'Viertelfinale', 4: 'Halbfinale', 2: 'Finale' };
+function spielplan(ids) { // doppelte Runde für 12
+  const a = [...ids], n = a.length, R = [];
+  for (let r = 0; r < n - 1; r++) { const x = []; for (let i = 0; i < n / 2; i++) x.push(r % 2 ? [a[i], a[n - 1 - i]] : [a[n - 1 - i], a[i]]); R.push(x); a.splice(1, 0, a.pop()); }
+  return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
+}
+function neueKarriere(c) {
+  const G = { v: 2, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
+  for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
+  weltNeu(G); saisonStart(G); return G;
+}
+function weltNeu(G) {
+  G.welt = []; for (let t = 1; t <= TOUR; t++) for (let i = 0; i < soll(G, t); i++) G.welt.push(neuerGegner(t));
+  G.rl = {}; G.woche = 1; for (let w = 1; w <= WOCHEN; w++) { G.woche = w; tourWoche(G); } rlWechsel(G); // ein Jahr Tour vorspielen, damit die Rangliste steht
+}
+const soll = (G, t) => (t === TOUR ? TOURG : 12) - (t === G.stufe ? 1 : 0);
+function rlWechsel(G) { const n = {}; for (const [id, x] of Object.entries(G.rl)) if (id === 'ich' ? G.stufe === TOUR : G.welt.some(g => g.id === id)) n[id] = { v: x.l, l: 0, e: 0 }; G.rl = n; }
+function saisonStart(G) {
+  G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = [];
+  if (G.stufe < TOUR) { const ids = ['ich', ...G.welt.filter(g => g.t === G.stufe).map(g => g.id)].sort(() => rnd() - .5); ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); }
+  G.sst = { sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
+}
+// ---------- Tour und Ranglisten ----------
+const rlWert = (G, id) => { const x = G.rl[id]; return x ? x.v * (1 - (G.woche - 1) / 27) + x.l : 0; };
+const tourIds = G => [...G.welt.filter(g => g.t === TOUR).map(g => g.id), ...(G.stufe === TOUR ? ['ich'] : [])];
+function rangliste(G, et) { const f = et ? id => G.rl[id]?.e || 0 : id => rlWert(G, id); return tourIds(G).map(id => ({ id, g: Math.round(f(id)) })).sort((a, b) => b.g - a.g || (gegner(G, b.id) ? gStark(gegner(G, b.id)) : 0) - (gegner(G, a.id) ? gStark(gegner(G, a.id)) : 0)); }
+const meinRang = (G, et) => { const i = rangliste(G, et).findIndex(x => x.id === 'ich'); return i < 0 ? 0 : i + 1; };
+function setzen(ids) { // gesetzte Spieler treffen spät aufeinander, der Rest wird gelost
+  const n = ids.length; let o = [0]; while (o.length < n) o = o.flatMap(x => [x, o.length * 2 - 1 - x]);
+  const k = n / 4 | 0, rest = ids.slice(k).sort(() => rnd() - .5), a = [...ids.slice(0, k), ...rest]; return o.map(i => a[i]);
+}
+function tourTermin(G, w) { if (ET[w]) return { id: 'et', n: 'European Tour ' + ET[w], gr: 32, top: 32, g: 30000, art: 'et', st: TOUR }; if (w === 28) w = 27; const m = MAJOR[w]; return m ? { ...m, art: m.wm ? 'wm' : 'm', st: TOUR, major: 1 } : null; }
+function tourFeld(G, T, mitMir) {
+  let r = rangliste(G, T.etl).map(x => x.id).filter(x => x !== 'ich' || mitMir);
+  if (mitMir) { const drin = r.slice(0, T.gr).includes('ich'); if (!drin) { r = r.filter(x => x !== 'ich'); r.splice(T.gr - 1, 0, 'ich'); } }
+  while (r.length < T.gr) { const b = G.welt.filter(g => g.t === TOUR - 1 && !r.includes(g.id)).sort((a, b) => gStark(b) - gStark(a))[0]; r.push(b.id); }
+  return setzen(r.slice(0, T.gr));
+}
+const finde = (G, T, id) => gegner(G, id) || T.extra?.[id];
+function auszahlen(G, T, id, n) { if (!T.art) return; const g = Math.round(T.g * ANTEIL[T.art][n]); const x = G.rl[id] = G.rl[id] || { v: 0, l: 0, e: 0 }; if (!T.land) { x.l += g; if (T.art === 'et') x.e += g; } }
+function rundeAndere(G, T) { // spielt alle Partien ohne mich, gibt Sieger zurück
+  const w = [], n = T.feld.length; for (let i = 0; i < n; i += 2) { const p = T.feld[i], q = T.feld[i + 1]; if (p === 'ich' || q === 'ich') { w.push('ich'); continue; } const s = rnd() < pSieg(gStark(finde(G, T, p)), gStark(finde(G, T, q)), 4) ? [p, q] : [q, p]; w.push(s[0]); auszahlen(G, T, s[1], n); if (n === 2) auszahlen(G, T, s[0], 1); }
+  T.feld = w;
+}
+function turnierZuEnde(G, T) { while (T.feld.length > 1) rundeAndere(G, T); T.sieger = T.feld[0]; const g = finde(G, T, T.sieger); if (T.art && g) G.news = [...(G.news || []), [T.n, g.n, g.l]].slice(-8); }
+function tourWoche(G) { // Tour läuft weiter, auch wenn ich nicht dabei bin
+  if (G.woche === 27) return; const T = tourTermin(G, G.woche); if (!T) return;
+  if (T.land) return; T.feld = tourFeld(G, T, false); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
+}
+const gegner = (G, id) => G.welt.find(g => g.id === id);
+const wert = (G, id) => { let l = G.k[id]; for (const a of AUSR) l += a.auf.filter(x => x === id).length * G.ausr[a.id]; return l - (G.zust?.auf?.includes(id) ? G.zust.m : 0); };
+const gruppe = (G, g) => { const a = WERTE.filter(w => w.g === g); return a.reduce((s, w) => s + wert(G, w.id), 0) / a.length; };
+const staerke = G => Math.pow(Math.max(1, gruppe(G, 's')), .42) * Math.pow(Math.max(1, gruppe(G, 'd')), .38) * Math.pow(Math.max(1, gruppe(G, 'n')), .2);
+const glanz = G => cl(Math.round(LUXUS.reduce((s, l) => s + l.st[G.lux[l.id]][2], 0) * .55 + G.ruf * .45), 0, 100);
+const tabelle = G => Object.entries(G.tab).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.p - a.p || (b.lp - b.lm) - (a.lp - a.lm) || b.lp - a.lp);
+function turnierDieseWoche(G, w = G.woche) { // mein Turnier in dieser Woche, sonst null
+  const s = G.stufe, S = STUFEN[s], mk = (id, n, gr, f, x) => ({ id, n, gr, f, st: s, ...x });
+  if (w >= 27 && !(w === 28 && !G.tur) && (G.wmQ || (s === TOUR && meinRang(G) <= 48))) return tourTermin(G, 27);
+  if (s === TOUR) {
+    if (w === 26 && meinRang(G) > 48) return mk('wmq', 'WM-Qualifikation', 16, 2, { wmq: 1 });
+    if (w >= 27) return null; const T = tourTermin(G, w); if (!T) return null;
+    if (T.id === 'et') return { ...T, quali: meinRang(G) > 32 };
+    if (T.land) return meinRang(G) <= 32 || G.ruf >= 50 ? T : null;
+    return meinRang(G, T.etl) <= T.top ? T : null;
+  }
+  if (w === 6) return mk('pokal', S.pokal, 16, 6); if (w === 12) return mk('open', 'Offene Meisterschaft', 16, 9);
+  if (w === 18) return s >= 4 ? mk('dm', 'Deutsche Meisterschaft', 16, 12) : mk('kirmes', 'Kirmesturnier', 16, 8);
+  if (w === 25) return s >= 5 ? mk('wmq', 'WM-Qualifikation', 16, 4, { wmq: 1 }) : mk('herbst', 'Herbstpokal', 16, 8);
+  if (w === 27) return mk('weih', 'Weihnachtsturnier', 16, 8);
+  if (w === 28 && s === TOUR - 1) return mk('qs', 'Qualifikationsturnier zur Tour', 16, 3, { qs: 1 });
+  return null;
+}
+const ligaWoche = w => ![6, 12, 18, 25, 27, 28].includes(w);
+function freiGrund(G) {
+  const T = tourTermin(G, G.woche); if (G.stufe < TOUR) return 'Neujahr. Die Liga macht Pause, und du hast das Board für dich.';
+  if (!T) return G.woche === 26 ? 'Letzte Pause vor der Weltmeisterschaft.' : 'Kein Turnier in dieser Woche. Zeit zum Trainieren oder Ausruhen.';
+  if (T.wm) return G.woche === 28 ? 'Die WM läuft, aber ohne dich.' : 'Für die WM reicht dein Ranglistenplatz nicht. Die besten 48 sind dabei.';
+  if (T.land) return 'Für den Länderpokal wurden andere nominiert. Die besten 32 der Rangliste haben gute Karten.';
+  return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
+}
+function meinSpieler(G, modus) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, mensch: true, energie: G.energie, modus: modus ?? 1, basis: .94 + G.laune * .0009 }; }
+const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), basis: .97 + rnd() * .05 });
+const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
+function naechstesSpiel(G) {
+  const T = G.tur?.feld?.includes('ich') ? G.tur : turnierDieseWoche(G);
+  if (T) {
+    if (!G.tur) turnierStart(G, T); const t = G.tur, n = t.feld.length, s = STUFEN[t.st];
+    if (t.quali) { const g = gegner(G, t.qg); return { art: 'turnier', T: t, runde: 'Qualifikation', g, o: { legs: 6, halle: .06, start: 501 } }; }
+    const i = t.feld.indexOf('ich'), g = finde(G, t, t.feld[i ^ 1]);
+    const o = t.wm ? { sets: n > 8 ? 3 : n > 2 ? 4 : 5, legs: 3 } : t.art ? { legs: (t.lang ? 8 : 6) + (n <= 4 ? 1 : 0) + (n === 2 ? 1 : 0) } : { legs: s.legs + (n <= 4 ? 1 : 0) + (n === 2 ? 1 : 0) };
+    return { art: 'turnier', T: t, runde: RUNDE[n], g, o: { ...o, halle: t.wm ? .2 : t.major ? .16 : s.halle + (n === 2 ? .02 : 0), start: t.st <= 1 ? 301 : 501 } };
+  }
+  if (G.stufe === TOUR || !ligaWoche(G.woche)) return { art: 'frei', grund: freiGrund(G) };
+  const m = G.plan[G.rnd].find(x => x.includes('ich')), g = gegner(G, m[0] === 'ich' ? m[1] : m[0]), s = STUFEN[G.stufe];
+  return { art: 'liga', g, spieltag: G.rnd + 1, o: { legs: s.legs, halle: s.halle, start: G.stufe === 1 ? 301 : 501 } };
+}
+function turnierStart(G, T) {
+  let f = [], extra = {};
+  if (T.land) { for (const l of [...Object.keys(LAND).filter(l => l !== 'DE'), 'EN', 'NL', 'SC', 'WA', 'BE']) { const g = neuerGegner(TOUR); g.l = l; g.n = pick(LAND[l][2]) + ' ' + pick(LAND[l][3]); extra[g.id] = g; f.push(g.id); } f = f.slice(0, 15); f.push('ich'); f.sort(() => rnd() - .5); }
+  else if (T.art) { f = tourFeld(G, T, true); }
+  else {
+    const kand = G.welt.filter(g => T.qs || T.wmq ? (g.t === T.st && g.t < TOUR) || (T.st === TOUR && g.t === TOUR - 1) || g.t === Math.min(T.st, 6) - 1 : g.t === T.st || (g.t === T.st + 1 && g.t < TOUR && gStark(g) < STUFEN[T.st].b[1] + 5) || g.t === T.st - 1).sort((a, b) => gStark(b) - gStark(a));
+    f = kand.slice(0, T.gr - 1).map(g => g.id); while (f.length < T.gr - 1) { const g = neuerGegner(T.st); extra[g.id] = g; f.push(g.id); }
+    f.push('ich'); f.sort(() => rnd() - .5);
+  }
+  G.tur = { ...T, feld: f, extra, weg: [] };
+  if (T.quali) { const r = rangliste(G).slice(32).filter(x => x.id !== 'ich' && !f.includes(x.id)); G.tur.qg = pick(r).id; }
+}
+const praemie = (G, T, n) => T.art ? Math.round(T.g * ANTEIL[T.art][n]) : Math.round(STUFEN[T.st].sieg * T.f * { 1: 2, 2: 1, 4: .4, 8: .2, 16: .1 }[n]); // n = Feldgröße beim Aus, 1 = Sieg
+
+// ---------- Nach dem Spiel ----------
+function add(G, e) { // Effekte
+  for (const [k, v] of Object.entries(e || {})) {
+    if (k === 'geld') G.geld += v; else if (k === 'lohn') G.geld += Math.round(v * einheit(G)); else if (k === 'sp') G.sp += Math.round(v * STUFEN[G.stufe].sp / 9);
+    else if (k === 'energie' || k === 'laune' || k === 'ruf') G[k] = cl(G[k] + v, 0, 100);
+    else if (k === 'fansp') G.fans = Math.max(0, Math.round(G.fans * (1 + v / 100) + Math.sign(v) * 3));
+    else if (k in G.bez) { if (k !== 'partner' || G.p) G.bez[k] = cl(G.bez[k] + v, 0, 100); }
+    else if (k === 'zust') G.zust = { ...v };
+  }
+}
+const einheit = G => STUFEN[G.stufe].lohn; // Geldbeträge in Ereignissen wachsen mit der Liga
+const satt = G => Math.max(0, 1 - G.fans / [0, 300, 900, 3000, 9000, 30000, 120000, 7000000][G.stufe]);
+function rufGewinn(G, basis) { const deckel = [0, 7, 13, 21, 31, 43, 57, 100][G.stufe]; return basis > 0 ? basis * cl((deckel - G.ruf) / deckel + .15, .05, 1) : basis; }
+function nachSpiel(G, N, M) {
+  const win = M.sieger === 0, S = M.st[0], a = M.avg(0), b = M.avg(1), T = N.T, st = STUFEN[T ? T.st : G.stufe];
+  const note = cl(5.6 + (a - b) / 7 + (win ? 1.3 : -.4) + (M.gl[0] - M.gl[1]) * .12 + S.m180 * .15 + (M.quote(0) - 30) / 60, 2, 10);
+  const R = { win, note: Math.round(note * 10) / 10, zeilen: [] }; const n = T ? T.feld.length : 0;
+  G.energie = M.P[0].energie; G.stat.sp++; G.sst.sp++; G.stat.avg += (a - G.stat.avg) / G.stat.sp; G.sst.avg += (a - G.sst.avg) / G.sst.sp;
+  if (win) { G.stat.si++; G.sst.si++; } G.stat.m180 += S.m180; G.sst.m180 += S.m180; G.stat.hi = Math.max(G.stat.hi, S.hi); if (S.best && (!G.stat.best || S.best < G.stat.best)) G.stat.best = S.best; if (S.best === 9) G.stat.neun++;
+  let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp); G.sp += sp; R.sp = sp;
+  let ruf = win ? (T ? 1.3 : .9) : -.25; ruf = rufGewinn(G, ruf * (note / 7)); let geld = 0;
+  if (N.art === 'liga') {
+    geld = win ? st.sieg : Math.round(st.sieg * .25);
+    const t = G.tab.ich, u = G.tab[N.g.id]; for (const [x, y, i] of [[t, u, 0], [u, t, 1]]) { x.lp += M.gl[i]; x.lm += M.gl[1 - i]; if (M.sieger === i) { x.s++; x.p += 2; } else x.n++; }
+    for (const [p, q] of G.plan[G.rnd]) if (p !== 'ich' && q !== 'ich') { const A = gegner(G, p), B = gegner(G, q), w = rnd() < pSieg(gStark(A), gStark(B), st.legs) ? [p, q] : [q, p], v = ri(0, st.legs - 1); const x = G.tab[w[0]], y = G.tab[w[1]]; x.p += 2; x.s++; y.n++; x.lp += st.legs; x.lm += v; y.lp += v; y.lm += st.legs; }
+    G.rnd++;
+  } else if (T.quali) {
+    if (win) { T.quali = false; T.weg.push(['Qualifikation', N.g.n]); G.energie = cl(G.energie + 10, 0, 100); } else { R.aus = true; rauswurf(G, T); }
+  } else {
+    if (!win) { geld = praemie(G, T, n); auszahlen(G, T, 'ich', n); R.aus = true; T.feld[T.feld.indexOf('ich')] = N.g.id; const i = T.feld.indexOf(N.g.id); const p = i & ~1; T.feld.splice(p, 2, N.g.id); // Gegner zieht weiter
+      const rest = [...T.feld.slice(0, p), ...T.feld.slice(p + 1)]; T.feld = rest; andereNach(G, T, n, p / 2, N.g.id); }
+    else {
+      auszahlen(G, T, N.g.id, n); rundeAndere(G, T); G.energie = cl(G.energie + 14, 0, 100);
+      if (T.qs && n === 4) { G.qs = true; R.karte = true; } if (T.wm && n === 16 && G.stufe < TOUR) { G.qs = true; R.karte = true; }
+      if (n === 2) { geld = praemie(G, T, 1); auszahlen(G, T, 'ich', 1); R.titel = T.n; T.sieger = 'ich'; G.stat.titel[T.id] = (G.stat.titel[T.id] || 0) + 1; G.sst.titel.push(T.n); ruf += rufGewinn(G, T.wm ? 14 : T.major ? 7 : 3 + T.st * .3); G.laune = cl(G.laune + 20, 0, 100); G.fans = Math.round(G.fans * (1 + (T.wm ? .5 : .15) * satt(G))) + 20; if (T.wmq) { G.wmQ = true; R.wmq = true; } if (T.wm) G.weltm = G.name; }
+      else if (T.wm && n === 16) R.pause = true;
+    }
+  }
+  G.ruf = cl(G.ruf + ruf, 0, 100); G.geld += geld; G.stat.verdient += geld; R.geld = geld;
+  const f = Math.round((win ? 1 : .2) * (2 + G.fans * .02 * satt(G) * (note / 6)) * (T ? 1.4 : 1)); G.fans += f; R.fans = f;
+  G.laune = cl(G.laune + (win ? 5 : -5), 0, 100); G.bez.manager = cl(G.bez.manager + (win ? 1.5 : -1), 0, 100);
+  R.fertig = N.art === 'liga' || R.aus || R.titel || R.pause; medaillen(G, R); return R;
+}
+function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der Rest der Runde und des Turniers läuft
+  const w = []; for (let i = 0, k = 0; k < n / 2; k++) { if (k === platz) { w.push(id); continue; } const p = T.feld[i], q = T.feld[i + 1]; i += 2; const s = rnd() < pSieg(gStark(finde(G, T, p)), gStark(finde(G, T, q)), 4) ? [p, q] : [q, p]; w.push(s[0]); auszahlen(G, T, s[1], n); if (n === 2) auszahlen(G, T, s[0], 1); }
+  T.feld = w; if (n === 2) auszahlen(G, T, id, 1); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
+}
+function rauswurf(G, T) { const i = T.feld.indexOf('ich'); T.feld[i] = T.qg; turnierZuEnde(G, T); }
+const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * (.85 + G.bez.kollegen * .003));
+const TRAINE = [14, 26, 40];
+function trainieren(G, h) {
+  if (G.energie < TRAINE[h]) return null; G.energie -= TRAINE[h]; const p = trainPunkte(G, h); G.sp += p; G.trz = (G.trz || 0) + 1; let v = null;
+  if (h === 2 && rnd() < .035 && !G.zust) { G.zust = { n: 'Schulter zwickt', auf: ['t20', 'grp', 'rhy'], m: Math.max(3, Math.round(gruppe(G, 's') * .15)), w: 3 }; v = 'Die Schulter zwickt. Drei Wochen lang ist dein Scoring schwächer.'; }
+  return { p, v };
+}
+function steigern(G, id, mal = 1) { let n = 0; while (mal-- > 0 && G.k[id] < MAXW && G.sp >= kosten(G.k[id])) { G.sp -= kosten(G.k[id]); G.k[id]++; n++; } return n; }
+const regen = G => 46 + G.lux.wohn * 3 + Math.round(G.bez.familie * .08) + (G.laune > 70 ? 4 : 0);
+function wochenGeld(G) {
+  const z = [['Teamgehalt', G.team.lohn]]; for (const s of G.spons) z.push([s.n, s.lohn]);
+  const inv = INVEST.reduce((s, i) => s + invErtrag(i, G.inv[i.id] || 0), 0); if (inv) z.push(['Investitionen', inv]);
+  const merch = Math.round(G.fans * .01); if (merch > 4) z.push(['Fanartikel', merch]);
+  const c = TRAIN[1].lohn(G.tr.coach); if (c) z.push(['Trainer', -c]);
+  const l = LUXUS.reduce((s, x) => s + Math.round(x.st[G.lux[x.id]][1] * .0012), 0); if (l) z.push(['Unterhalt Luxus', -l]);
+  return z;
+}
+function wocheWeiter(G) { // gibt {geld, ereignis, saisonende}
+  const z = wochenGeld(G), sum = z.reduce((s, x) => s + x[1], 0); G.geld += sum; G.stat.verdient += Math.max(0, sum);
+  if (G.tur?.wm && G.tur.feld.includes('ich') && G.woche === 27) { /* WM geht im Januar weiter */ } else { const W = G.tur; if (!W?.art && !(G.woche === 28 && G.wmAus)) tourWoche(G); if (W?.wm) G.wmAus = G.woche === 27; else if (G.woche === 28) G.wmAus = false; G.tur = null; }
+  G.trz = 0; G.wd = 0;
+  G.energie = cl(G.energie + regen(G) - G.spons.length * 2, 0, 100);
+  G.laune += (55 + LUXUS[2].st[G.lux.stil][2] * .5 + (G.p ? (G.bez.partner - 40) * .12 : 0) + (G.bez.familie - 50) * .1 - G.laune) * .08;
+  if (G.geld < 0) G.laune -= 4; G.laune = cl(G.laune, 0, 100);
+  for (const k of ['kollegen', 'familie', 'manager']) G.bez[k] = cl(G.bez[k] - (k === 'manager' ? .4 : 1.1), 0, 100); if (G.p) G.bez.partner = cl(G.bez.partner - 1.5, 0, 100);
+  if (G.zust && --G.zust.w <= 0) G.zust = null;
+  G.spons.forEach(s => s.w--); G.spons = G.spons.filter(s => s.w > 0);
+  G.angebote = G.angebote.filter(a => --a.bis > 0);
+  if (rnd() < .1 + glanz(G) * .003 && G.angebote.length < 2 && G.ruf > 5) { const m = pick(MARKEN.filter(m => !G.spons.some(s => s.n === m[0]) && !G.angebote.some(s => s.n === m[0]))); if (m) G.angebote.push({ n: m[0], art: m[1], lohn: Math.round(einheit(G) * (.15 + glanz(G) / 90) * (.8 + rnd() * .5)), w: ri(10, 30), bis: 5 }); }
+  if (G.woche >= WOCHEN) return { sum, z, ende: true }; G.woche++; return { sum, z };
+}
+function saisonEnde(G) {
+  G.wmAus = false; const alt = G.stufe, tour = alt === TOUR, tab = tour ? rangliste(G) : tabelle(G), platz = tab.findIndex(t => t.id === 'ich') + 1, E = { platz, alt, tour };
+  const auf = {}, ab = {};
+  for (let t = 1; t <= TOUR; t++) { const o = t === alt ? tab.map(x => x.id) : t === TOUR ? rangliste(G).map(x => x.id) : G.welt.filter(g => g.t === t).map(g => [g.id, gStark(g) + gauss() * 5]).sort((a, b) => b[1] - a[1]).map(x => x[0]); if (t < TOUR) auf[t] = o.slice(0, 2); if (t > 1) ab[t] = o.slice(-2); }
+  if (tour) { ab[TOUR] = ab[TOUR].filter(x => x !== 'ich'); if (platz > KARTE) ab[TOUR].push('ich'); } else if (G.qs && !auf[alt].includes('ich')) { auf[alt].push('ich'); E.qs = true; }
+  for (let t = 1; t <= TOUR; t++) { for (const id of auf[t] || []) id === 'ich' ? (G.stufe = t + 1, E.auf = true) : gegner(G, id).t = t + 1; for (const id of ab[t] || []) id === 'ich' ? (E.auf ? 0 : (G.stufe = t - 1, E.ab = true)) : gegner(G, id).t = t - 1; }
+  E.geld = tour ? 0 : Math.round(STUFEN[alt].meister * ([1, .5, .3, .15][platz - 1] || 0)); G.geld += E.geld; G.stat.verdient += E.geld;
+  if (platz === 1) { const k = tour ? 'nr1' : 'liga' + alt; G.stat.titel[k] = (G.stat.titel[k] || 0) + 1; G.sst.titel.unshift(tour ? 'Nummer 1 der Welt' : STUFEN[alt].n); G.ruf = cl(G.ruf + 4, 0, 100); }
+  E.weltm = G.weltm; rlWechsel(G);
+  G.hist.push({ s: G.saison, a: G.alter, t: alt, pl: platz, avg: Math.round(G.sst.avg * 10) / 10, si: G.sst.si, sp: G.sst.sp, titel: G.sst.titel, st: Math.round(staerke(G)) });
+  for (const g of G.welt) { // altern und Entwicklung
+    g.al++; if (g.pt !== g.t) { g.pt = g.t; g.pot = potenzial(g.t); } const m = g.pot, d = g.al < 28 ? 1.4 : g.al < 40 ? 0 : -1.6;
+    for (const k of ['s', 'd', 'ne']) g[k] = cl(g[k] + d + gauss() * 2 + (m - g[k]) * .3, 1, 110);
+  }
+  G.welt = G.welt.filter(g => g.al < 54 && !(g.al > 44 && rnd() < .15));
+  E.angebote = teamAngebote(G, platz); G.team.saisons--; medaillen(G, E); G.alter++; G.jahr++; G.saison++;
+  E.verlust = 0; if (G.alter >= 42) for (const w of WERTE) if (rnd() < (G.alter - 40) * .06) { const v = ri(1, G.alter > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
+  E.muss = G.alter >= 56; return E;
+}
+function teamAngebote(G, platz) {
+  const s = staerke(G), r = [], mk = (t, n, f) => ({ n, t, lohn: Math.round(STUFEN[t].lohn * f * (.7 + G.ruf / 130)), saisons: ri(1, 3), hand: Math.round(STUFEN[t].lohn * f * ri(2, 6)) });
+  if (G.team.saisons > 1) r.push({ ...G.team, saisons: G.team.saisons - 1, bleibt: true, t: G.stufe, hand: 0 });
+  else if (G.bez.manager > 25) r.push({ ...mk(G.stufe, G.team.n, .85 + G.bez.manager / 200), bleibt: true });
+  const namen = t => pick(TEAMS[t].filter(n => n !== G.team.n && !r.some(x => x.n === n)));
+  r.push(mk(G.stufe, namen(G.stufe), .85 + rnd() * .45));
+  if (G.stufe < TOUR - 1 && s > STUFEN[G.stufe + 1].b[0] + 2 && rnd() < .85) r.push({ ...mk(G.stufe + 1, namen(G.stufe + 1), .75 + rnd() * .3), wild: true });
+  else if (rnd() < .6) r.push(mk(G.stufe, namen(G.stufe), .7 + rnd() * .7));
+  return r;
+}
+function teamWahl(G, a) {
+  if (!a.bleibt) { if (G.team.saisons > 0) add(G, { ruf: -1 }); G.bez.manager = 50; G.bez.kollegen = Math.min(G.bez.kollegen, 45); }
+  G.team = { n: a.n, lohn: a.lohn, saisons: a.saisons }; G.geld += a.hand || 0; G.stufe = a.t; ordnen(G); saisonStart(G);
+}
+function ordnen(G) { // jede Liga wieder auf Sollgröße
+  const L = t => G.welt.filter(g => g.t === t).sort((a, b) => gStark(b) - gStark(a));
+  for (let t = TOUR; t >= 1; t--) { const l = L(t); while (l.length > soll(G, t)) { const x = l.pop(); if (t > 1) x.t = t - 1; else G.welt.splice(G.welt.indexOf(x), 1); } }
+  for (let t = TOUR; t >= 1; t--) while (L(t).length < soll(G, t)) { const u = t > 1 && t < TOUR && L(t - 1)[0]; if (u) { u.t = t; for (const k of ['s', 'd', 'ne']) u[k] = Math.max(u[k], STUFEN[t].b[0] + rnd() * 5); } else G.welt.push(neuerGegner(t, t > 1 || rnd() < .5)); }
+}
+function umwandeln(G) { // Spielstände aus Version 1
+  if (G.v >= 2) return G; const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
+  const t = {}; for (const [k, v] of Object.entries(G.stat.titel)) { const m = /^liga(\d)$/.exec(k); t[m ? (m[1] === '5' ? 'nr1' : 'liga' + M[m[1]]) : k] = v; } G.stat.titel = t;
+  for (const k of ['auf2', 'auf3', 'auf4', 'auf5', 'liga5', 'masters']) delete G.med[k]; if (G.warte) { G.alter += G.warte.typ === 'ereignis' || G.warte.typ === 'woche' ? 0 : 0; G.warte = null; }
+  G.v = 2; G.angebote = []; weltNeu(G); saisonStart(G); return G;
+}
+// ---------- Medaillen ----------
+const MEDAILLEN = [
+  ['sieg1', 'Erster Sieg', 'Gewinne ein Match', G => G.stat.si >= 1], ['sieg50', 'Stammgast', '50 Siege', G => G.stat.si >= 50], ['sieg250', 'Maschine', '250 Siege', G => G.stat.si >= 250], ['sieg500', 'Unersättlich', '500 Siege', G => G.stat.si >= 500],
+  ['m1', 'Einhundertachtzig!', 'Wirf deine erste 180', G => G.stat.m180 >= 1], ['m100', 'Dauerbrenner', '100 mal die 180', G => G.stat.m180 >= 100], ['m1000', 'Tausendmal getroffen', '1.000 mal die 180', G => G.stat.m180 >= 1000],
+  ['h100', 'Dreistellig raus', 'Checkout ab 100', G => G.stat.hi >= 100], ['h170', 'Big Fish', 'Checkout mit 170', G => G.stat.hi >= 170], ['neun', 'Das perfekte Leg', 'Ein Leg mit 9 Darts', G => G.stat.neun >= 1],
+  ['l2', 'Raus aus der Kneipe', 'Erreiche die Kreisliga', G => G.stufe >= 2], ['l4', 'Landesweit', 'Erreiche die Landesliga', G => G.stufe >= 4], ['l6', 'Bundesweit', 'Erreiche die Bundesliga', G => G.stufe >= 6], ['l7', 'Tourkarte', 'Schaffe es auf die European Tour', G => G.stufe >= TOUR],
+  ['pokal', 'Pokalheld', 'Gewinne einen Pokal', G => G.stat.titel.pokal], ['dm', 'Deutscher Meister', 'Gewinne die Deutsche Meisterschaft', G => G.stat.titel.dm], ['et', 'Toursieger', 'Gewinne ein Turnier der European Tour', G => G.stat.titel.et], ['major', 'Major-Sieger', 'Gewinne ein Major-Turnier', G => ['wmasters', 'insel', 'gprix', 'sommer', 'champ', 'finale'].some(k => G.stat.titel[k])], ['land', 'Für Deutschland', 'Gewinne den Länderpokal', G => G.stat.titel.land], ['em', 'Europameister', 'Gewinne die Europameisterschaft', G => G.stat.titel.em], ['nr1', 'Die Nummer 1', 'Beende eine Saison an der Spitze der Weltrangliste', G => G.stat.titel.nr1], ['wm', 'Weltmeister', 'Gewinne die Weltmeisterschaft', G => G.stat.titel.wm], ['wm3', 'Ära', 'Werde dreimal Weltmeister', G => G.stat.titel.wm >= 3],
+  ['mio', 'Erste Million', 'Besitze 1.000.000 €', G => G.geld >= 1e6], ['w99', 'Perfektion', 'Bringe einen Wert auf 99', G => WERTE.some(w => G.k[w.id] >= 99)], ['alle90', 'Komplett', 'Alle Werte auf mindestens 90', G => WERTE.every(w => G.k[w.id] >= 90)], ['ehe', 'Ja, ich will', 'Heirate', G => G.p?.ehe], ['kind', 'Nachwuchs', 'Bekomme ein Kind', G => G.p?.kinder > 0], ['arena', 'Hausherr', 'Kaufe die Eventhalle', G => G.inv.arena]];
+function medaillen(G, R) { for (const m of MEDAILLEN) if (!G.med[m[0]] && m[3](G)) { G.med[m[0]] = G.saison; const b = STUFEN[G.stufe].sp * 2; G.sp += b; (R.med = R.med || []).push([m[1], m[2], b]); } }
+if (typeof module !== 'undefined') module.exports = { rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN };
