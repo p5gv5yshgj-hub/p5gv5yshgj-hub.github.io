@@ -96,7 +96,7 @@ export const FREUND_FURN = {
 export function freunde(g) {
   const { P, burst, say, panel, btn, close, nm, toast } = g, S = () => g.S;
   const wert = (id, i) => { const m = MAG[id], k = ITEMS[i].k; return m.top.includes(i) ? 2 : m.nein.includes(i) || m.nk.includes(k) ? -1 : m.k.includes(k) ? 1 : 0; };
-  const plus = (id, n) => { const s = S(), a = stufe(s.fp[id] || 0); s.fp[id] = Math.min(STUFE[4], (s.fp[id] || 0) + n); return stufe(s.fp[id]) > a; };
+  const plus = (id, n) => { n = g.frPlus?.(n) ?? n; const s = S(), a = stufe(s.fp[id] || 0); s.fp[id] = Math.min(STUFE[4], (s.fp[id] || 0) + n); return stufe(s.fp[id]) > a; };
   const herzen = id => { const p = S().fp[id] || 0, l = stufe(p); return `<span class="fh" role="img" aria-label="Freundschaft ${l} von 5">${[0, 1, 2, 3, 4].map(i => { const lo = i ? STUFE[i - 1] : 0, k = Math.max(0, Math.min(1, (p - lo) / (STUFE[i] - lo))); return `<i style="--v:${Math.round(k * 100)}%"></i>`; }).join('')}</span>`; };
   const perk = id => stufe(S().fp[id] || 0) > 3 && (S().lv[id] || 0) > 3;
   // Stufenaufstieg: kleine Szene, wenn man das nächste Mal redet
