@@ -387,6 +387,7 @@ function naechstesSpiel(G) {
     return { art: 'turnier', T: t, runde: RUNDE[n], g, o: { ...o, halle: t.wm ? .2 : t.major ? .16 : s.halle + (n === 2 ? .02 : 0), start: t.st <= 1 ? 301 : 501 } };
   }
   if (G.stufe === TOUR || !ligaWoche(G.woche)) return { art: 'frei', grund: freiGrund(G) };
+  if (!G.plan?.[G.rnd]) return { art: 'frei', grund: 'Kein Spieltag in dieser Woche.' };
   const m = G.plan[G.rnd].find(x => x.includes('ich')), g = gegner(G, m[0] === 'ich' ? m[1] : m[0]), s = STUFEN[G.stufe];
   return { art: 'liga', g, spieltag: G.rnd + 1, o: { legs: s.legs, halle: s.halle, start: G.stufe === 1 ? 301 : 501 } };
 }
