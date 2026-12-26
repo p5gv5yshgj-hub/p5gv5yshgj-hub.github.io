@@ -506,7 +506,7 @@ function weltNeu(G) {
 const soll = (G, t) => (t === TOUR ? TOURG : 12) - (t === G.stufe ? 1 : 0);
 function rlWechsel(G) { const n = {}; for (const [id, x] of Object.entries(G.rl)) if (id === 'ich' ? G.stufe === TOUR : G.welt.some(g => g.id === id)) n[id] = { v: x.l, l: 0, e: 0 }; G.rl = n; }
 function saisonStart(G) {
-  G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = [];
+  G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = []; G.halb = false;
   if (G.stufe < TOUR) { const ids = ['ich', ...G.welt.filter(g => g.t === G.stufe).map(g => g.id)].sort(() => rnd() - .5); ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); }
   plStart(G);
   G.sst = { k0: { ...G.k }, mo: {}, sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
@@ -599,6 +599,7 @@ function turnierStart(G, T) {
     f.push('ich'); f.sort(() => rnd() - .5);
   }
   G.tur = { ...T, feld: f, extra, weg: [], baum: [[...f]] };
+  if (!T.art && !T.qs && !T.wmq && G.stufe < TOUR && T.gr === 16 && G.rnd >= 3 && tabelle(G).findIndex(x => x.id === 'ich') < 4) { rundeAndere(G, G.tur); G.tur.gesetzt = true; G.tur.baum = [[...G.tur.feld]]; } // Setzliste: die ersten vier der Tabelle steigen im Viertelfinale ein
   if (T.quali) { const r = rangliste(G).slice(32).filter(x => x.id !== 'ich' && !f.includes(x.id)); G.tur.qg = pick(r).id; }
 }
 const praemie = (G, T, n) => T.art ? Math.round(T.g * ANTEIL[T.art][n]) : Math.round(STUFEN[T.st].sieg * T.f * { 1: 2, 2: 1, 4: .4, 8: .2, 16: .1 }[n]); // n = Feldgröße beim Aus, 1 = Sieg
@@ -639,6 +640,24 @@ function add(G, e) { // Effekte
 const einheit = G => STUFEN[G.stufe].lohn; // Geldbeträge in Ereignissen wachsen mit der Liga
 const satt = G => Math.max(0, 1 - G.fans / [0, 300, 900, 3000, 9000, 30000, 120000, 7000000][G.stufe]);
 function rufGewinn(G, basis) { const deckel = [0, 7, 13, 21, 31, 43, 57, 100][G.stufe]; return basis > 0 ? basis * cl((deckel - G.ruf) / deckel + .15, .05, 1) : basis; }
+// ---------- Sofortaufstieg nach der Hinrunde ----------
+const HALB = 11; // Spieltage der Hinrunde
+function spieltagAndere(G, t) { // alle Partien des Spieltags ohne mich
+  const legs = STUFEN[t].legs;
+  for (const [p, q] of G.plan[G.rnd]) if (p !== 'ich' && q !== 'ich') { const w = rnd() < pSieg(gStark(gegner(G, p)), gStark(gegner(G, q)), legs) ? [p, q] : [q, p], v = ri(0, legs - 1); const x = G.tab[w[0]], y = G.tab[w[1]]; x.p += 2; x.s++; y.n++; x.lp += legs; x.lm += v; y.lp += v; y.lm += legs; }
+}
+function sprungReif(G) { // einmal je Saison geprüft, sobald die Hinrunde gespielt ist
+  if (G.stufe >= TOUR - 1 || G.halb || G.rnd < HALB) return false; G.halb = true; if (G.rnd > HALB + 6) return false;
+  return tabelle(G).findIndex(x => x.id === 'ich') < 2; // wer auf einem Aufstiegsplatz steht, darf sofort hoch
+}
+const ligaSchnitt = (G, t) => { const a = G.welt.filter(g => g.t === t); return a.reduce((s, g) => s + gStark(g), 0) / a.length; };
+function sprung(G) { // übernimmt mitten in der Saison den Platz eines Spielers aus dem Mittelfeld der höheren Liga
+  const alt = G.stufe, neu = alt + 1, ids = G.welt.filter(g => g.t === neu).map(g => g.id).sort(() => rnd() - .5), n = G.rnd;
+  G.tab = {}; ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); for (G.rnd = 0; G.rnd < n;) { spieltagAndere(G, neu); G.rnd++; }
+  const x = gegner(G, tabelle(G)[6].id); G.tab.ich = G.tab[x.id]; delete G.tab[x.id]; G.plan = G.plan.map(R => R.map(P => P.map(i => i === x.id ? 'ich' : i))); x.t = alt; G.stufe = neu; G.tur = null;
+  const geld = Math.round(STUFEN[alt].meister * .5); G.geld += geld; G.stat.verdient += geld; G.ruf = cl(G.ruf + 2, 0, 100); G.laune = cl(G.laune + 10, 0, 100);
+  G.team = { n: pick(TEAMS[neu]), lohn: Math.max(G.team.lohn, Math.round(STUFEN[neu].lohn * .9 * (.7 + G.ruf / 130))), saisons: 1 }; return { x, geld, platz: tabelle(G).findIndex(q => q.id === 'ich') + 1 };
+}
 function nachSpiel(G, N, M) {
   const win = M.sieger === 0, S = M.st[0], a = M.avg(0), b = M.avg(1), T = N.T, st = STUFEN[T ? T.st : G.stufe];
   const note = cl(5.6 + (a - b) / 7 + (win ? 1.3 : -.4) + (M.gl[0] - M.gl[1]) * .12 + S.m180 * .15 + (M.quote(0) - 30) / 60, 2, 10);
@@ -656,7 +675,7 @@ function nachSpiel(G, N, M) {
   } else if (N.art === 'liga') {
     geld = win ? st.sieg : Math.round(st.sieg * .25);
     const t = G.tab.ich, u = G.tab[N.g.id]; for (const [x, y, i] of [[t, u, 0], [u, t, 1]]) { x.lp += M.gl[i]; x.lm += M.gl[1 - i]; if (M.sieger === i) { x.s++; x.p += 2; } else x.n++; }
-    for (const [p, q] of G.plan[G.rnd]) if (p !== 'ich' && q !== 'ich') { const A = gegner(G, p), B = gegner(G, q), w = rnd() < pSieg(gStark(A), gStark(B), st.legs) ? [p, q] : [q, p], v = ri(0, st.legs - 1); const x = G.tab[w[0]], y = G.tab[w[1]]; x.p += 2; x.s++; y.n++; x.lp += st.legs; x.lm += v; y.lp += v; y.lm += st.legs; }
+    spieltagAndere(G, G.stufe);
     G.rnd++;
   } else if (T.quali) {
     if (win) { T.quali = false; T.weg.push(['Qualifikation', N.g.n]); G.energie = cl(G.energie + 10, 0, 100); } else { R.aus = true; rauswurf(G, T); }
@@ -987,7 +1006,7 @@ const KOMM = {
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '4.1', KEY = 'bigfish';
+const VERSION = '4.2', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, EIN = { pfeil: false, jubel: true, wach: true, rueck: true }, meldung = '';
@@ -1096,7 +1115,7 @@ function vWoche() {
   const N = naechstesSpiel(G), tour = G.stufe === TOUR, pl = tour ? meinRang(G) : tabelle(G).findIndex(t => t.id === 'ich') + 1; sichern();
   let spiel;
   if (N.art === 'frei') spiel = `<h2>Spielfreie Woche</h2><p>${N.grund}</p><button class="haupt" data-a="frei">Woche abschließen</button>`;
-  else spiel = `<div class="reihe"><h2>${N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.art === 'pl' ? 'Premier League' : esc(N.T.n)}</h2><small>${N.art === 'liga' ? '' : N.runde}</small></div>${N.art === 'pl' ? `<p>${N.n ? 'Finalabend. Wer verliert, ist raus.' : `Du stehst auf Platz ${plTab(G).findIndex(x => x.id === 'ich') + 1} von 8. Die ersten vier kommen ins Halbfinale.`}</p>` : ''}${N.T && N.T.quali ? '<p>Außerhalb der Top 32 musst du erst durch die Qualifikation.</p>' : ''}${N.T && N.T.qs ? '<p>Erreichst du das Finale, bekommst du die Tourkarte.</p>' : ''}${N.T && N.T.wmq ? '<p>Der Sieger fährt zur Weltmeisterschaft.</p>' : ''}<div class="reihe"><div><b>${esc(G.sn || G.name)}</b></div><div style="text-align:right"><b>${flagge(N.g)} ${esc(N.g.n)}</b><br><small>„${esc(N.g.sn)}“, ${N.g.al} Jahre, ${LAND[N.g.l][1]}</small></div></div>${sternKarte(N.g) || gegnerKarte(N.g)}<div class="stapel" style="gap:6px">${vergleich(N.g)}</div><small>${N.o.sets ? `${N.o.sets} Sätze zum Sieg, je Satz 3 Legs` : `${N.o.legs} Legs zum Sieg`}, ${N.o.start} Punkte</small>${regel(N.o)}<button class="haupt" data-a="spielen">Spielen</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`;
+  else spiel = `<div class="reihe"><h2>${N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.art === 'pl' ? 'Premier League' : esc(N.T.n)}</h2><small>${N.art === 'liga' ? '' : N.runde}</small></div>${N.art === 'pl' ? `<p>${N.n ? 'Finalabend. Wer verliert, ist raus.' : `Du stehst auf Platz ${plTab(G).findIndex(x => x.id === 'ich') + 1} von 8. Die ersten vier kommen ins Halbfinale.`}</p>` : ''}${N.T?.gesetzt && N.T.feld.length === 8 ? '<p>Du stehst in deiner Liga unter den ersten vier und bist deshalb gesetzt. Du steigst im Viertelfinale ein.</p>' : ''}${N.T && N.T.quali ? '<p>Außerhalb der Top 32 musst du erst durch die Qualifikation.</p>' : ''}${N.T && N.T.qs ? '<p>Erreichst du das Finale, bekommst du die Tourkarte.</p>' : ''}${N.T && N.T.wmq ? '<p>Der Sieger fährt zur Weltmeisterschaft.</p>' : ''}<div class="reihe"><div><b>${esc(G.sn || G.name)}</b></div><div style="text-align:right"><b>${flagge(N.g)} ${esc(N.g.n)}</b><br><small>„${esc(N.g.sn)}“, ${N.g.al} Jahre, ${LAND[N.g.l][1]}</small></div></div>${sternKarte(N.g) || gegnerKarte(N.g)}<div class="stapel" style="gap:6px">${vergleich(N.g)}</div><small>${N.o.sets ? `${N.o.sets} Sätze zum Sieg, je Satz 3 Legs` : `${N.o.legs} Legs zum Sieg`}, ${N.o.start} Punkte</small>${regel(N.o)}<button class="haupt" data-a="spielen">Spielen</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`;
   const tp = Math.max(1, Math.round(einheit(G) * .5));
   return `${speicherFehler ? '<p style="background:var(--rot);padding:12px 16px"><b>Dein Handy speichert gerade nicht.</b> Sichere den Spielstand unter Tour, Karriere als Code.</p>' : ''}${szene()}<section class="hell stapel" style="padding-top:14px"><div class="reihe" style="border-bottom:1px solid #0003;padding-bottom:10px"><span>${MONAT(G.woche)}, Woche ${G.woche} von ${WOCHEN}</span><span>${tour ? 'Weltrangliste' : STUFEN[G.stufe].n}, Platz ${pl}</span></div>${spiel}</section>
   <section class="stapel"><div><h3>Training</h3><small>Kostet Energie, die dir im Match fehlen kann.</small></div>${meldung ? `<p style="background:#0004;padding:10px 12px;border-radius:10px">${meldung}</p>` : ''}<div class="drei">${['Locker', 'Normal', 'Hart'].map((n, i) => `<button data-a="train" data-v="${i}" ${G.energie < TRAINE[i] ? 'disabled' : ''} style="line-height:1.25;padding:10px 4px">${n}<br><span style="font-weight:400;font-size:14px">+${trainPunkte(G, i)} Punkte<br>−${TRAINE[i]} Energie</span></button>`).join('')}</div>
@@ -1203,6 +1222,7 @@ function warteZeigen() {
   if (w.typ === 'saison') { const E = w.E, h = G.hist[G.hist.length - 1]; blatt(`<h2>${E.auf && E.alt === TOUR - 1 ? 'Du hast die Tourkarte!' : E.auf ? 'Aufstieg!' : E.ab ? 'Abgestiegen' : 'Saison vorbei'}</h2><p style="font-size:18px">${E.tour ? `Platz ${E.platz} der Weltrangliste.` : `Platz ${E.platz} ${inL(E.alt)}.`} ${E.qs ? 'Du hast dir die Tourkarte im Turnier erspielt. ' : ''}${E.auf ? `Nächste Saison spielst du ${inL(E.alt + 1)}.` : E.ab ? (E.tour ? 'Deine Tourkarte ist weg. Zurück in die Bundesliga, da kennst du dich aus.' : `Nächste Saison spielst du ${inL(E.alt - 1)}. Kopf hoch.`) : ''}</p><div class="drei"><div><div class="z" style="font-size:30px">${h.si}/${h.sp}</div><small>Siege</small></div><div><div class="z" style="font-size:30px">${komma(h.avg)}</div><small>Average</small></div><div><div class="z" style="font-size:30px">${h.titel.length}</div><small>Titel</small></div></div>${h.titel.length ? `<p>${h.titel.join(', ')}</p>` : ''}${E.weltm ? `<p>Weltmeister: ${esc(E.weltm)}</p>` : ''}${E.abschied?.length ? `<p>${esc(E.abschied.join(' und '))} ${E.abschied.length > 1 ? 'beenden ihre Karrieren' : 'beendet die Karriere'}.</p>` : ''}${E.geld ? `<p>Platzierungsprämie: <b class="plus">+${euro(E.geld)}</b></p>` : ''}${E.verlust ? `<p class="minus">Das Alter macht sich bemerkbar: insgesamt −${E.verlust} auf deine Werte.</p>` : ''}${medText(E)}${E.muss ? `<p>Mit ${G.alter} ist Schluss. Der Rücken hat abgestimmt.</p>` : ''}${E.rb ? '<button class="leer" data-a="rbAn">Saisonrückblick ansehen</button>' : ''}${E.muss ? '' : `<button data-a="angebote">Zu den Vertragsangeboten</button>`}${G.alter >= 35 || E.muss ? `<button class="dunkel" data-a="ende">Karriere beenden</button>` : ''}`); }
   if (w.typ === 'angebote') blatt(`<h2>Wo wirfst du nächste Saison?</h2>${w.E.angebote.map((a, i) => `<div class="stapel" style="gap:8px;border-top:1px solid #0003;padding-top:12px"><div><h3>${esc(a.n)}</h3><small>${STUFEN[a.t].n}${a.bleibt ? ', dein jetziges Team' : ''}</small></div>${a.wild ? '<p><b>Wildcard:</b> Du spielst sofort eine Liga höher.</p>' : ''}<p>${euro(a.lohn)} pro Woche für ${a.saisons} ${a.saisons > 1 ? 'Saisons' : 'Saison'}${a.hand ? `, dazu ${euro(a.hand)} Handgeld` : ''}</p><button data-a="team" data-v="${i}" class="${a.bleibt ? '' : 'dunkel'}">${a.bleibt ? 'Bleiben' : 'Wechseln'}</button></div>`).join('')}`);
   if (w.typ === 'alltag') { const e = ALLTAG.find(x => x[0] === w.id); if (!e) { G.warte = null; return zeichne(); } blatt(`<p>Alltag</p><h2>${e[2]}</h2><p style="font-size:18px">${e[3]}</p>${e[4].map((o, i) => `<button data-a="alltag" data-v="${i}" class="${i ? 'dunkel' : ''}">${o[0]}</button>`).join('')}`); }
+  if (w.typ === 'sprung') { const p = tabelle(G).findIndex(x => x.id === 'ich') + 1, n = G.stufe + 1, a = Math.round(ligaSchnitt(G, n)), ich = Math.round(staerke(G)); blatt(`<p>Halbzeit in der Saison</p><h2>Du kannst sofort aufsteigen</h2><p style="font-size:18px">Du stehst nach der Hinrunde auf Platz ${p}. In der ${STUFEN[n].n} ist ein Platz frei geworden. Du kannst gleich hoch und dort die Rückrunde spielen.</p><p>Die Spieler dort haben im Schnitt Stärke ${a}, du hast ${ich}. ${ich < a - 3 ? 'Das wird erst mal hart.' : ich <= a + 2 ? 'Das passt gut.' : 'Auch dort kannst du oben mitspielen.'}</p><button class="haupt" data-a="hoch">Sofort aufsteigen</button><button class="leer" data-a="bleib">Bis zum Saisonende bleiben</button>`); }
   if (w.typ === 'pl') blatt(`<h2>Einladung zur Premier League</h2><p style="font-size:18px">Du gehörst zu den besten 8 der Welt. Von Februar bis April spielst du an sieben Abenden gegen alle anderen, zusätzlich zu den Turnieren am Wochenende.</p><p>Jeder Sieg bringt 10.000 €. Die ersten vier spielen im Mai um den Titel und 300.000 €. Für die Weltrangliste zählt das Geld nicht.</p><button class="haupt" data-a="plJa">Ich bin dabei</button>`);
   if (w.typ === 'aus') { const X = vererben(G, V); sichern(); const s = G.stat, ti = Object.values(s.titel).reduce((a, b) => a + b, 0); blatt(`<h2>Danke, ${esc(G.sn || G.name)}</h2><p style="font-size:18px">${G.hist.length} Saisons, ${zahl(s.si)} Siege, ${ti} Titel${s.titel.wm ? `, davon ${s.titel.wm} mal Weltmeister` : ''}. ${s.titel.wm ? 'In deiner alten Kneipe hängt jetzt ein Schild: „Hier fing alles an.“' : 'Die alte Stammkneipe hat dir einen Hocker reserviert. Für immer.'}</p><div style="background:var(--tinte);color:var(--sisal);border-radius:14px;padding:16px;text-align:center"><div class="z" style="font-size:44px">${X.m ? '+' + MZ(X.m) : 'Keine Medaille'}</div><p>Bester Saison-Average ${komma(X.a)}${X.l ? `, Karriere-Level ${X.l}: ${KLEVEL[X.l - 1][2]}` : '. Ab 70 gibt es die erste'}</p></div><button class="${V.m ? 'haupt' : 'dunkel'}" data-a="erbe">${V.m ? 'Medaillen einsetzen' : 'Boni ansehen'}</button><button data-a="neu">Neue Karriere</button><button class="leer" data-a="zurueck">Karriere ansehen</button>`); }
 }
@@ -1230,6 +1250,7 @@ function wocheZu() {
   const r = wocheWeiter(G); G.buch = r.z; meldung = ''; G.warte = null;
   const jz = G.saison * 28 + G.woche, sp = r.ende ? -1 : (G.spaet || []).findIndex(x => x.w <= jz);
   if (r.ende) { G.warte = { typ: 'saison', E: saisonEnde(G) }; }
+  else if (sprungReif(G)) G.warte = { typ: 'sprung' };
   else if (sp >= 0) { const x = G.spaet.splice(sp, 1)[0]; if (EREIGNISSE.some(e => e[0] === x.id)) { G.ev[x.id] = jz; G.warte = { typ: 'ereignis', id: x.id }; } }
   else if (alltagDran()) { }
   else if (rnd() < .36) { const jetzt = G.saison * 28 + G.woche, a = EREIGNISSE.filter(e => { const l = G.ev[e[0]]; return !l || (['baby', 'antrag', 'streit'].includes(e[0]) ? jetzt - l > (e[0] === 'streit' ? 56 : 14) : !EINMAL.has(e[0]) && jetzt - l > 168); }).filter(e => e[1](G)); const n = a.filter(e => !G.ev[e[0]]), e = pick(n.length ? n : a); if (e) { G.ev[e[0]] = jetzt; G.warte = { typ: 'ereignis', id: e[0], star: pick(G.welt.filter(g => g.star))?.n }; } }
@@ -1252,7 +1273,7 @@ function trefferQuote(id, l) { // echte Trefferfläche aus der Wurfphysik, 100 P
   const dopp = id === 'top' || id === 'aus', z = id === 'aus' ? 'D18' : id === 'top' ? 'D20' : 'T20', s = streu(l, dopp), [x, y] = ziel(z); let n = 0; for (let i = 0; i < 12000; i++) if (feld(x + gauss() * s, y + gauss() * s).t === z) n++; return Math.round(n / 120);
 }
 function momentText(m) {
-  const g = esc(m.g), wo = m.ru.startsWith('Spieltag') ? `${m.ru} ${inL(G.hist[G.hist.length - 1].t)}` : `${m.ru}, ${esc(m.wo)}`, erg = `${m.e} gegen ${g}`, av = typeof m.x === 'number' ? komma(m.x) : '';
+  const g = esc(m.g), wo = m.ru.startsWith('Spieltag') ? `${m.ru} ${inL(Math.max(1, STUFEN.findIndex(x => x && x.n === m.wo)))}` : `${m.ru}, ${esc(m.wo)}`, erg = `${m.e} gegen ${g}`, av = typeof m.x === 'number' ? komma(m.x) : '';
   const T = {
     titel: [[`Der Pfeil zum Titel`, `Mit diesen Darts gehört dir: ${esc(m.x)}.`], [`${esc(m.x)}`, `${m.v} Rest, und dann das. So holst du den Pokal.`], ['Der letzte Dart sitzt', `${esc(m.x)}, gewonnen mit einem ${m.v}er-Finish.`]],
     karte: [['Das war die Tourkarte', `${m.v} Rest, und du bist auf der European Tour.`]],
@@ -1296,6 +1317,7 @@ function rbKarte(i) {
 }
 function rbEnde() { if (!rb) return; clearTimeout(rb.u); clearTimeout(rb.v); rb = null; window.RUECK?.ende(); $('#rueck').classList.remove('auf'); $('#rueck').innerHTML = ''; if (G?.warte) warteZeigen(); }
 // ---------- Match-Ansicht ----------
+let nahVoll = false; // nach einer Schlüsselentscheidung wird die nächste Aufnahme ausführlich gezeigt
 let M = null, NS = null, uhr = 0, AC = null;
 const klack = v => { if (!EIN.pfeil) return; v *= .5; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const n = AC.sampleRate * .07 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * Math.exp(-i / n * 9) * .5 + Math.sin(i / AC.sampleRate * 6.283 * 130) * Math.exp(-i / n * 5) * .7; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(AC.destination); s.start(); } catch (e) { } };
 const KONF = ['#ffd23c', '#d3302a', '#ecdcb8', '#1c7a55', '#fff'];
@@ -1349,17 +1371,18 @@ function kommentar(z) { // sparsam: starke Momente immer, sonst mit Abstand; nic
 let kLetzt = 0, kPf = 0, kMatch = false;
 function zug() {
   if (!M || M.aus) return; if (M.dran === 0 && !plan) { const f = M.frage(); if (f) return fragen(f); }
-  const v = M.dran, alt = [...M.rest]; kLetzt = alt[1 - v]; kPf = M.ld[v] + 3; kMatch = M.lage(v).matchleg && alt[v] <= 170; const z = M.aufnahme(v ? null : plan); if (!v) plan = null; G.lauf = M; sichern(); tafel.w = v; $('#pfeile').innerHTML = ''; let k = 0; const ms = 620;
+  const v = M.dran, alt = [...M.rest]; kLetzt = alt[1 - v]; kPf = M.ld[v] + 3; kMatch = M.lage(v).matchleg && alt[v] <= 170; const gefragt = !!plan || nahVoll; nahVoll = false; const z = M.aufnahme(v ? null : plan); if (!v) plan = null; G.lauf = M; sichern(); tafel.w = v; $('#pfeile').innerHTML = ''; let k = 0; const ms = 620;
+  const voll = z.leg || z.punkte >= 140 || (v ? alt[1] <= 60 || kMatch && alt[1] <= 100 : alt[0] <= 170 || gefragt || NS.T?.wm || NS.runde === 'Finale'); // ausführlich nur, was zählt
   const legs = M.legs, sets = M.sets; let lauf = z.start; { $('#tafel .rest') && z.leg ? 0 : tafel(alt); const w = z.zu ? null : weg(z.start, 3, M.o.aus); ruf(z.zu ? 'Double In' : w ? w.join('  ') : '&nbsp;', `${esc(M.P[v].sn || M.P[v].n)} ${z.zu ? 'braucht ein Doppel zum Start' : w ? 'braucht ' + z.start : 'wirft'}`); }
   const wurf1 = () => {
     if (!M) return; if (k < z.darts.length) {
-      const d = z.darts[k++]; const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('transform', `translate(${cl(d.x, -218, 218).toFixed(1)} ${cl(d.y, -218, 218).toFixed(1)})`); p.innerHTML = `<g class="fall"><circle cx="3" cy="4" r="11" fill="#0005"/><path d="M0-12 4-4 12 0 4 4 0 12-4 4-12 0-4-4Z" fill="${v ? '#2f7fd6' : '#ffd23c'}" stroke="#111" stroke-width="1.6"/><circle r="3.4" fill="#fff"/></g>`; $('#pfeile').append(p); klack(d.p ? .5 : .15);
-      lauf -= d.p; ruf(z.darts.slice(0, k).map(x => x.t).join('  '), z.bust && k === z.darts.length ? 'Überworfen' : `Rest ${Math.max(0, lauf)}`); uhr = setTimeout(wurf1, ms); return;
+      const d = z.darts[k++]; const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('transform', `translate(${cl(d.x, -218, 218).toFixed(1)} ${cl(d.y, -218, 218).toFixed(1)})`); p.innerHTML = `<g class="fall"><circle cx="3" cy="4" r="11" fill="#0005"/><path d="M0-12 4-4 12 0 4 4 0 12-4 4-12 0-4-4Z" fill="${v ? '#2f7fd6' : '#ffd23c'}" stroke="#111" stroke-width="1.6"/><circle r="3.4" fill="#fff"/></g>`; $('#pfeile').append(p); if (voll || k === 1) klack(d.p ? .5 : .15);
+      lauf -= d.p; if (!voll) return wurf1(); ruf(z.darts.slice(0, k).map(x => x.t).join('  '), z.bust && k === z.darts.length ? 'Überworfen' : `Rest ${Math.max(0, lauf)}`); uhr = setTimeout(wurf1, ms); return;
     }
     tafel(z.leg ? (M.aus ? (v ? [alt[0], 0] : [0, alt[1]]) : M.rest) : null);
     if (NS.T?.wm && (z.leg || z.punkte === 180)) { jubel(z.ende ? 2.4 : 1.1, .45); const q = $('#spiel .rang'); if (q) { q.classList.remove('tobt'); void q.offsetWidth; q.classList.add('tobt'); } }
     if (z.leg) ruf(z.ende ? 'Spiel, Satz und Sieg!'.replace(', Satz', M.o.sets ? ', Satz' : '') : z.set ? 'Satzgewinn' : `Leg für ${esc(M.P[v].sn || M.P[v].n)}`, `Checkout ${z.start} mit ${z.darts[z.darts.length - 1].t}`); else ruf(z.start0 ? 'Noch kein Doppel' : z.bust ? 'Überworfen' : WORT[z.punkte] || z.punkte, esc(M.P[v].sn || M.P[v].n));
-    kommentar(z); if (M.aus) uhr = setTimeout(spielEnde, 1500); else uhr = setTimeout(zug, z.leg ? ms * 2.4 + 200 : z.punkte === 180 ? ms * 2 + 300 : ms * 1.3);
+    kommentar(z); if (M.aus) uhr = setTimeout(spielEnde, 1500); else uhr = setTimeout(zug, !voll ? 720 : z.leg ? ms * 2.4 + 200 : z.punkte === 180 ? ms * 2 + 300 : ms * 1.3);
   }; wurf1();
 }
 function spielEnde() { clearTimeout(uhr); const m = M; M = null; schlaf(); G.lauf = null; const R = nachSpiel(G, NS, m); $('#spiel').classList.remove('auf'); zeichne0(); ergebnis(R, NS, m); if (['Weltmeisterschaft', 'Europameisterschaft', 'Premier League'].includes(R.titel)) ehrung(R, NS.T); }
@@ -1384,9 +1407,11 @@ const A = {
   aus: () => { if (G.energie < 15) return; G.energie -= 15; if (rnd() < .3) { G.p = { ehe: false, kinder: 0 }; G.bez.partner = 50; G.laune = cl(G.laune + 12, 0, 100); meldung = 'Ihr habt bis zum Morgen geredet. Ihr seht euch wieder.'; } else { G.laune = cl(G.laune + 4, 0, 100); meldung = 'Netter Abend, aber der Funke sprang nicht über.'; } zeichne(); },
   spJa: v => { if (G.spons.length < 3) { const s = G.angebote.splice(+v, 1)[0]; if (s) G.spons.push({ n: s.n, lohn: s.lohn, w: s.w }); } zeichne(); }, spNein: v => { G.angebote.splice(+v, 1); zeichne(); },
   frei: () => wocheZu(), spielen: () => { const N = naechstesSpiel(G); N.T?.wm ? einlauf(N) : spielStart(); }, aufBuehne: () => { $('#buehne').classList.remove('auf'); $('#buehne').innerHTML = ''; spielStart(); }, ehrZu: () => { $('#buehne').classList.remove('auf'); $('#buehne').innerHTML = ''; },
-  plan: v => { if (!M || !$('#frage').classList.contains('auf')) return; plan = v; $('#frage').classList.remove('auf'); zug(); }, moment: v => { if (!M || !$('#frage').classList.contains('auf')) return; const ok = M.moment(v); $('#frage').classList.remove('auf'); tafel(); ruf(ok ? 'Das wirkt!' : 'Geht daneben', ok ? MOM[v][3] : MOM[v][4]); clearTimeout(uhr); uhr = setTimeout(zug, 1200); },
+  plan: v => { if (!M || !$('#frage').classList.contains('auf')) return; plan = v; $('#frage').classList.remove('auf'); zug(); }, moment: v => { if (!M || !$('#frage').classList.contains('auf')) return; const ok = M.moment(v); $('#frage').classList.remove('auf'); nahVoll = true; tafel(); ruf(ok ? 'Das wirkt!' : 'Geht daneben', ok ? MOM[v][3] : MOM[v][4]); clearTimeout(uhr); uhr = setTimeout(zug, 1200); },
  
   alltag: v => { const e = ALLTAG.find(x => x[0] === G.warte?.id); if (!e) return; const o = e[4][+v]; G.lebt = [...(G.lebt || []), { n: o[2], w: o[3], e: { ...o[4] } }]; G.warte = null; zeichne(); blatt(`<h2>${o[2]}</h2><p style="font-size:18px">${o[1]}</p><p>${wirkText(o[4])}<br><small>Wirkt ${o[3]} Wochen lang</small></p><button data-a="zurueck">Weiter</button>`); },
+  hoch: () => { if (G.warte?.typ !== 'sprung') return; const S = sprung(G); G.warte = null; const R = {}; medaillen(G, R); tab = 'woche'; zeichne(); blatt(`<h2>Willkommen ${inL(G.stufe)}</h2><p style="font-size:18px">Du übernimmst Platz ${S.platz} mit ${G.tab.ich.p} Punkten von ${esc(S.x.n)}. Dein neues Team heißt ${esc(G.team.n)}.</p><p>Prämie: <b class="plus">+${euro(S.geld)}</b></p>${medText(R)}<button data-a="zurueck">Auf geht’s</button>`); },
+  bleib: () => { G.warte = null; zu(); zeichne(); },
   plJa: () => { G.warte = null; zu(); zeichne(); }, tal: v => { const i = TW.indexOf(v), m = 5 + (G.erbe?.tal || 0); i >= 0 ? TW.splice(i, 1) : TW.length < m && TW.push(v); talentBlatt(); }, talOk: () => { G.tal = [...TW]; zu(); zeichne(); if (G.warte) weiter(); }, baum: () => baumBlatt(), baumZu: () => { if (letztesBlatt) { $('#blatt').innerHTML = letztesBlatt; letztesBlatt = null; } else zu(); },
   nachSpiel: () => { zu(); if (G.warte?.typ === 'woche') wocheZu(); else { tab = 'woche'; zeichne(); $('#mitte').scrollTop = 0; } },
   wahl: v => { const e = EREIGNISSE.find(x => x[0] === G.warte?.id); if (!e) return; const o = e[4][+v], gut = o[3] == null || rnd() < o[3], ef = gut ? o[2] : o[5], tx = effText(ef); add(G, ef); if (ef.neu && !G.p) { G.p = { ehe: false, kinder: 0 }; G.bez.partner = 55; } if (ef.ehe && G.p) G.p.ehe = true; if (ef.kind && G.p) G.p.kinder++; if (G.p && !G.p.ehe && G.bez.partner <= 0) G.p = null; G.warte = null; const R = {}; medaillen(G, R); zeichne(); blatt(`<h2>${o[0]}</h2><p style="font-size:18px">${gut ? o[1] : o[4]}</p><p>${tx}</p>${medText(R)}<button data-a="zurueck">Weiter</button>`); },

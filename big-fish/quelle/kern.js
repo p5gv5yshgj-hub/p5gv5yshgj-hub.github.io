@@ -388,7 +388,7 @@ function weltNeu(G) {
 const soll = (G, t) => (t === TOUR ? TOURG : 12) - (t === G.stufe ? 1 : 0);
 function rlWechsel(G) { const n = {}; for (const [id, x] of Object.entries(G.rl)) if (id === 'ich' ? G.stufe === TOUR : G.welt.some(g => g.id === id)) n[id] = { v: x.l, l: 0, e: 0 }; G.rl = n; }
 function saisonStart(G) {
-  G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = [];
+  G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = []; G.halb = false;
   if (G.stufe < TOUR) { const ids = ['ich', ...G.welt.filter(g => g.t === G.stufe).map(g => g.id)].sort(() => rnd() - .5); ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); }
   plStart(G);
   G.sst = { k0: { ...G.k }, mo: {}, sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
@@ -481,6 +481,7 @@ function turnierStart(G, T) {
     f.push('ich'); f.sort(() => rnd() - .5);
   }
   G.tur = { ...T, feld: f, extra, weg: [], baum: [[...f]] };
+  if (!T.art && !T.qs && !T.wmq && G.stufe < TOUR && T.gr === 16 && G.rnd >= 3 && tabelle(G).findIndex(x => x.id === 'ich') < 4) { rundeAndere(G, G.tur); G.tur.gesetzt = true; G.tur.baum = [[...G.tur.feld]]; } // Setzliste: die ersten vier der Tabelle steigen im Viertelfinale ein
   if (T.quali) { const r = rangliste(G).slice(32).filter(x => x.id !== 'ich' && !f.includes(x.id)); G.tur.qg = pick(r).id; }
 }
 const praemie = (G, T, n) => T.art ? Math.round(T.g * ANTEIL[T.art][n]) : Math.round(STUFEN[T.st].sieg * T.f * { 1: 2, 2: 1, 4: .4, 8: .2, 16: .1 }[n]); // n = Feldgröße beim Aus, 1 = Sieg
@@ -521,6 +522,24 @@ function add(G, e) { // Effekte
 const einheit = G => STUFEN[G.stufe].lohn; // Geldbeträge in Ereignissen wachsen mit der Liga
 const satt = G => Math.max(0, 1 - G.fans / [0, 300, 900, 3000, 9000, 30000, 120000, 7000000][G.stufe]);
 function rufGewinn(G, basis) { const deckel = [0, 7, 13, 21, 31, 43, 57, 100][G.stufe]; return basis > 0 ? basis * cl((deckel - G.ruf) / deckel + .15, .05, 1) : basis; }
+// ---------- Sofortaufstieg nach der Hinrunde ----------
+const HALB = 11; // Spieltage der Hinrunde
+function spieltagAndere(G, t) { // alle Partien des Spieltags ohne mich
+  const legs = STUFEN[t].legs;
+  for (const [p, q] of G.plan[G.rnd]) if (p !== 'ich' && q !== 'ich') { const w = rnd() < pSieg(gStark(gegner(G, p)), gStark(gegner(G, q)), legs) ? [p, q] : [q, p], v = ri(0, legs - 1); const x = G.tab[w[0]], y = G.tab[w[1]]; x.p += 2; x.s++; y.n++; x.lp += legs; x.lm += v; y.lp += v; y.lm += legs; }
+}
+function sprungReif(G) { // einmal je Saison geprüft, sobald die Hinrunde gespielt ist
+  if (G.stufe >= TOUR - 1 || G.halb || G.rnd < HALB) return false; G.halb = true; if (G.rnd > HALB + 6) return false;
+  return tabelle(G).findIndex(x => x.id === 'ich') < 2; // wer auf einem Aufstiegsplatz steht, darf sofort hoch
+}
+const ligaSchnitt = (G, t) => { const a = G.welt.filter(g => g.t === t); return a.reduce((s, g) => s + gStark(g), 0) / a.length; };
+function sprung(G) { // übernimmt mitten in der Saison den Platz eines Spielers aus dem Mittelfeld der höheren Liga
+  const alt = G.stufe, neu = alt + 1, ids = G.welt.filter(g => g.t === neu).map(g => g.id).sort(() => rnd() - .5), n = G.rnd;
+  G.tab = {}; ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); for (G.rnd = 0; G.rnd < n;) { spieltagAndere(G, neu); G.rnd++; }
+  const x = gegner(G, tabelle(G)[6].id); G.tab.ich = G.tab[x.id]; delete G.tab[x.id]; G.plan = G.plan.map(R => R.map(P => P.map(i => i === x.id ? 'ich' : i))); x.t = alt; G.stufe = neu; G.tur = null;
+  const geld = Math.round(STUFEN[alt].meister * .5); G.geld += geld; G.stat.verdient += geld; G.ruf = cl(G.ruf + 2, 0, 100); G.laune = cl(G.laune + 10, 0, 100);
+  G.team = { n: pick(TEAMS[neu]), lohn: Math.max(G.team.lohn, Math.round(STUFEN[neu].lohn * .9 * (.7 + G.ruf / 130))), saisons: 1 }; return { x, geld, platz: tabelle(G).findIndex(q => q.id === 'ich') + 1 };
+}
 function nachSpiel(G, N, M) {
   const win = M.sieger === 0, S = M.st[0], a = M.avg(0), b = M.avg(1), T = N.T, st = STUFEN[T ? T.st : G.stufe];
   const note = cl(5.6 + (a - b) / 7 + (win ? 1.3 : -.4) + (M.gl[0] - M.gl[1]) * .12 + S.m180 * .15 + (M.quote(0) - 30) / 60, 2, 10);
@@ -538,7 +557,7 @@ function nachSpiel(G, N, M) {
   } else if (N.art === 'liga') {
     geld = win ? st.sieg : Math.round(st.sieg * .25);
     const t = G.tab.ich, u = G.tab[N.g.id]; for (const [x, y, i] of [[t, u, 0], [u, t, 1]]) { x.lp += M.gl[i]; x.lm += M.gl[1 - i]; if (M.sieger === i) { x.s++; x.p += 2; } else x.n++; }
-    for (const [p, q] of G.plan[G.rnd]) if (p !== 'ich' && q !== 'ich') { const A = gegner(G, p), B = gegner(G, q), w = rnd() < pSieg(gStark(A), gStark(B), st.legs) ? [p, q] : [q, p], v = ri(0, st.legs - 1); const x = G.tab[w[0]], y = G.tab[w[1]]; x.p += 2; x.s++; y.n++; x.lp += st.legs; x.lm += v; y.lp += v; y.lm += st.legs; }
+    spieltagAndere(G, G.stufe);
     G.rnd++;
   } else if (T.quali) {
     if (win) { T.quali = false; T.weg.push(['Qualifikation', N.g.n]); G.energie = cl(G.energie + 10, 0, 100); } else { R.aus = true; rauswurf(G, T); }
@@ -682,4 +701,4 @@ const MEDAILLEN = [
   ['pokal', 'Pokalheld', 'Gewinne einen Pokal', G => G.stat.titel.pokal], ['dm', 'Deutscher Meister', 'Gewinne die Deutsche Meisterschaft', G => G.stat.titel.dm], ['et', 'Toursieger', 'Gewinne ein Turnier der European Tour', G => G.stat.titel.et], ['major', 'Major-Sieger', 'Gewinne ein Major-Turnier', G => ['wmasters', 'insel', 'gprix', 'sommer', 'champ', 'finale'].some(k => G.stat.titel[k])], ['land', 'Für Deutschland', 'Gewinne den Länderpokal', G => G.stat.titel.land], ['em', 'Europameister', 'Gewinne die Europameisterschaft', G => G.stat.titel.em], ['pl', 'Donnerstagskönig', 'Gewinne die Premier League', G => G.stat.titel.pl], ['stars', 'Alle geknackt', 'Schlage sechs verschiedene Stars', G => Object.values(G.duell || {}).filter(d => d[0]).length >= 6], ['nr1', 'Die Nummer 1', 'Beende eine Saison an der Spitze der Weltrangliste', G => G.stat.titel.nr1], ['wm', 'Weltmeister', 'Gewinne die Weltmeisterschaft', G => G.stat.titel.wm], ['wm3', 'Ära', 'Werde dreimal Weltmeister', G => G.stat.titel.wm >= 3],
   ['mio', 'Erste Million', 'Besitze 1.000.000 €', G => G.geld >= 1e6], ['w99', 'Perfektion', 'Bringe einen Wert auf 99', G => WERTE.some(w => G.k[w.id] >= 99)], ['alle90', 'Komplett', 'Alle Werte auf mindestens 90', G => WERTE.every(w => G.k[w.id] >= 90)], ['ehe', 'Ja, ich will', 'Heirate', G => G.p?.ehe], ['kind', 'Nachwuchs', 'Bekomme ein Kind', G => G.p?.kinder > 0], ['arena', 'Hausherr', 'Kaufe die Eventhalle', G => G.inv.arena]];
 function medaillen(G, R) { for (const m of MEDAILLEN) if (!G.med[m[0]] && m[3](G)) { G.med[m[0]] = G.saison; const b = STUFEN[G.stufe].sp * 2; G.sp += b; (R.med = R.med || []).push([m[1], m[2], b]); } }
-if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner, LAND, TYPEN, typVon, merke };
+if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner, LAND, TYPEN, typVon, merke, sprungReif, sprung, ligaSchnitt };
