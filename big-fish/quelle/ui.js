@@ -1,9 +1,9 @@
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '4.2', KEY = 'bigfish';
+const VERSION = '4.3', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
-let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, EIN = { pfeil: false, jubel: true, wach: true, rueck: true }, meldung = '';
+let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, EIN = { schnell: false, pfeil: false, jubel: true, wach: true, rueck: true }, meldung = '';
 // Speichern doppelt: localStorage und IndexedDB. Ein Stand wird nie stillschweigend verworfen.
 let ROH = null, ladeFehler = '', speicherFehler = false, dbUhr = 0, dbZu = null;
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return v === undefined ? null : false; } };
@@ -72,7 +72,7 @@ const NAV = [['woche', 'Woche', '<rect x="4" y="5" width="16" height="15" rx="2"
 // ---------- Zeichnen ----------
 const ZAHN = `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="${Array.from({ length: 8 }, (_, i) => [[-.2, 6.9], [-.13, 9.7], [.13, 9.7], [.2, 6.9]].map(([d, q]) => { const a = i * Math.PI / 4 + d; return (12 + Math.sin(a) * q).toFixed(1) + ' ' + (12 - Math.cos(a) * q).toFixed(1); }).join('L')).map((x, i) => (i ? 'L' : 'M') + x).join('')}Z"/><circle cx="12" cy="12" r="2.9"/></svg>`;
 function einstBlatt(ruhig) { // auch während eines Matches erreichbar, das Match läuft weiter
-  const Z = [['pfeil', 'Pfeile im Board', 'Das Klopfen bei jedem Wurf'], ['jubel', 'Publikum', 'Jubel bei großen Momenten'], ['wach', 'Display bleibt an', 'Nur während eines Matches'], ['rueck', 'Saisonrückblick', 'Drei Karten am Saisonende']];
+  const Z = [['pfeil', 'Pfeile im Board', 'Das Klopfen bei jedem Wurf'], ['jubel', 'Publikum', 'Jubel bei großen Momenten'], ['schnell', 'Schnellmodus', 'Zeigt nur wichtige Aufnahmen ausführlich'], ['wach', 'Display bleibt an', 'Nur während eines Matches'], ['rueck', 'Saisonrückblick', 'Drei Karten am Saisonende']];
   const zeile = ([k, n, d]) => `<button class="schalter" role="switch" aria-checked="${EIN[k]}" data-a="ein" data-v="${k}"><span><b>${n}</b><small>${d}</small></span><i></i></button>`;
   blatt(`<h2>Einstellungen</h2><div><h3>Ton</h3>${Z.slice(0, 2).map(zeile).join('')}</div><div><h3>Spiel</h3>${Z.slice(2).map(zeile).join('')}</div>${M ? '' : '<div class="stapel" style="gap:10px"><h3>Karriere</h3><button class="leer" data-a="export">Spielstand sichern oder laden</button><button class="leer" data-a="neuFrage">Neue Karriere</button></div>'}<button data-a="einZu">Fertig</button><small>Big Fish, Version ${VERSION}</small>`);
   if (ruhig) $('#blatt>div').style.animation = 'none';
@@ -366,7 +366,7 @@ let kLetzt = 0, kPf = 0, kMatch = false;
 function zug() {
   if (!M || M.aus) return; if (M.dran === 0 && !plan) { const f = M.frage(); if (f) return fragen(f); }
   const v = M.dran, alt = [...M.rest]; kLetzt = alt[1 - v]; kPf = M.ld[v] + 3; kMatch = M.lage(v).matchleg && alt[v] <= 170; const gefragt = !!plan || nahVoll; nahVoll = false; const z = M.aufnahme(v ? null : plan); if (!v) plan = null; G.lauf = M; sichern(); tafel.w = v; $('#pfeile').innerHTML = ''; let k = 0; const ms = 620;
-  const voll = z.leg || z.punkte >= 140 || (v ? alt[1] <= 60 || kMatch && alt[1] <= 100 : alt[0] <= 170 || gefragt || NS.T?.wm || NS.runde === 'Finale'); // ausführlich nur, was zählt
+  const voll = !EIN.schnell || z.leg || z.punkte >= 140 || (v ? alt[1] <= 60 || kMatch && alt[1] <= 100 : alt[0] <= 170 || gefragt || NS.T?.wm || NS.runde === 'Finale'); // ausführlich nur, was zählt
   const legs = M.legs, sets = M.sets; let lauf = z.start; { $('#tafel .rest') && z.leg ? 0 : tafel(alt); const w = z.zu ? null : weg(z.start, 3, M.o.aus); ruf(z.zu ? 'Double In' : w ? w.join('  ') : '&nbsp;', `${esc(M.P[v].sn || M.P[v].n)} ${z.zu ? 'braucht ein Doppel zum Start' : w ? 'braucht ' + z.start : 'wirft'}`); }
   const wurf1 = () => {
     if (!M) return; if (k < z.darts.length) {
