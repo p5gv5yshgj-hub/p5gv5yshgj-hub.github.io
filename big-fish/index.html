@@ -22,7 +22,7 @@ html.voll{height:auto;min-height:calc(100% + env(safe-area-inset-top))}html.voll
 #kopf .z{font-size:23px}#kopf small{color:var(--matt);font-size:13px}
 .leiste{height:9px;border-radius:5px;background:#0005;overflow:hidden;position:relative}
 .leiste i{position:absolute;inset:0 auto 0 0;background:var(--fa,#fff);border-radius:5px}
-#kopf .paar{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto auto 1fr auto;gap:8px;align-items:center;font-size:13px;font-weight:600}
+#kopf button{background:none;padding:0;min-height:0;text-align:left;border-radius:6px;font-weight:400}#kopf .paar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-3px 0 -8px}#kopf .paar button{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;font-weight:600;min-height:40px}
 #mitte{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #mitte>section{padding:18px 16px}
 nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--wand2);padding:4px 4px max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
@@ -83,7 +83,17 @@ input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border
 .faeh{display:grid;gap:4px;grid-column:1}.stern{display:inline-flex;gap:3px;margin-left:4px;vertical-align:1px}.stern i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.stern i.an{background:#d9a21f;box-shadow:none}
 .nachtw .plus{color:#8fe0b8}.nachtw .minus{color:#ffab94}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="buehne"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
+
+.fz{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;font:600 12px/1 Barlow,sans-serif;margin-left:7px;opacity:.55;vertical-align:2px}
+#rueck{position:absolute;inset:0;z-index:40;display:none;background:var(--rt,#000);color:#fff;overflow:hidden}#rueck.auf{display:block}#rueck canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .28s}#rueck.wechsel canvas{opacity:0}
+#rueck .rand{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0008,#0000 16%,#0000 48%,#000a 72%,#000d)}
+#rbKopf{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 0}#rbKopf .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#rbKopf i{height:3px;border-radius:2px;background:#fff4}#rbKopf i.an{background:#fff}#rbKopf button{background:none;float:right;padding:8px 0 8px 20px;font-weight:600;font-size:15px}
+#rbText{position:absolute;left:0;right:0;bottom:0;padding:0 22px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:10px}#rbText h1{font-size:58px;line-height:.92;letter-spacing:-.01em;text-wrap:balance}#rbText p{font-size:18px;line-height:1.35;color:#fffd}#rbText .haupt{margin-top:8px;background:#fff;color:#111}
+#rbText .auf1{animation:rauf .55s cubic-bezier(.2,.8,.2,1) both}@keyframes rauf{from{transform:translateY(26px);opacity:0}}
+#rbText .zl{display:flex;gap:26px}#rbText .zl .z{font-size:34px}#rbText .zl small{color:#fffb}
+#rueck .ohne{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:200px}
+@media (max-height:700px){#rbText h1{font-size:46px}}
+</style></head><body><div id="app"><div id="rahmen" style="display:contents"></div><div id="spiel"></div><div id="buehne"></div><div id="rueck" role="dialog" aria-label="Saisonrückblick"></div><div id="blatt" role="dialog" aria-modal="true"></div></div>
 <script>
 // Volle Bildschirmhöhe auf dem iPhone (nur als App vom Home-Bildschirm).
 // iOS meldet dort eine Höhe, der oben die Statusleiste fehlt; unten blieb ein leerer Streifen.
@@ -316,6 +326,9 @@ class Match {
       else { this.rest = [this.o.start, this.o.start]; this.offen = [!this.o.ein, !this.o.ein]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
       this.neu();
     } else this.dran = j;
+    if (!i) { // für den Saisonrückblick: die besten Aufnahmen mit den echten Trefferpunkten
+      const B = this.mom = this.mom || {}, d = darts.map(w => [Math.round(w.x * 10) / 10, Math.round(w.y * 10) / 10, w.t]); if (sieg && start > (B.hf?.[0] || 0)) B.hf = [start, d]; if (punkte === 180) B.m = [180, d]; if (punkte > (B.b?.[0] || 0)) B.b = [punkte, d]; if (e.ende) B.ende = [start, d];
+    } else if (sieg && !this.o.sets) this.tief = Math.max(this.tief || 0, this.legs[1] - this.legs[0]);
     return e;
   }
   zumLeg() { return this.o.legs; }
@@ -335,26 +348,68 @@ const STUFEN = [null,
   { n: 'Bundesliga', kurz: 'Bund', b: [52, 67], legs: 5, sieg: 2600, lohn: 2300, sp: 30, meister: 45000, halle: .08, pokal: 'Deutscher Pokal' },
   { n: 'European Tour', kurz: 'Tour', b: [60, 82], legs: 6, sieg: 7000, lohn: 9000, sp: 42, meister: 0, halle: .12, pokal: '' }];
 const TOUR = 7, TOURG = 64, KARTE = 56; // Tour: 64 Spieler, die besten 56 behalten ihre Tourkarte
+const W_ = s => s.split(' '); // Vornamen und Nachnamen je Land, alle Personen sind erfunden
 const LAND = {
-  DE: ['🇩🇪', 'Deutschland', ['Jonas', 'Kevin', 'Uwe', 'Ralf', 'Dennis', 'Timo', 'Sven', 'Bernd', 'Marcel', 'Holger', 'Nico', 'Detlef', 'Lukas', 'Torben'], ['Brinkhoff', 'Kowalke', 'Pottmeier', 'Lindnau', 'Schirrmann', 'Grabosch', 'Wuttkau', 'Hülsbeck', 'Dreesen', 'Nowatzki', 'Tillmanns', 'Rademann']],
-  EN: ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England', ['Gary', 'Liam', 'Steve', 'Barry', 'Callum', 'Darren', 'Reece', 'Terry', 'Alfie', 'Wayne'], ['Hobbleton', 'Thackwell', 'Crowhurst', 'Pinfold', 'Bramwick', 'Loxley', 'Marlowe', 'Dunstead', 'Oakridge', 'Fenwick']],
-  NL: ['🇳🇱', 'Niederlande', ['Jeroen', 'Daan', 'Sjors', 'Bram', 'Ruben', 'Wessel', 'Koen', 'Niels'], ['van Duinen', 'Hoekema', 'de Wulf', 'Terpstra', 'Kloosterman', 'van Leeuwarden', 'Brouwerij', 'Spaans']],
-  SC: ['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Schottland', ['Ewan', 'Hamish', 'Craig', 'Rory', 'Angus', 'Fraser'], ['McGlennan', 'Dunbarrow', 'Strathmore', 'Kilbride', 'McTavern', 'Abernath']],
-  WA: ['🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'Wales', ['Rhys', 'Dylan', 'Owain', 'Gethin', 'Iwan'], ['Prydderch', 'Llanwick', 'Cadwallon', 'Bevanson', 'Morganall']],
-  BE: ['🇧🇪', 'Belgien', ['Dries', 'Lander', 'Matthias', 'Jelle', 'Pieter'], ['Vanhoeck', 'Claessens', 'De Backere', 'Lambrechts', 'Verstappel']],
-  AT: ['🇦🇹', 'Österreich', ['Florian', 'Franz', 'Lorenz', 'Alois', 'Manuel'], ['Hinterholzer', 'Grubmair', 'Edlacher', 'Steinwandt', 'Pichlbauer']],
-  AU: ['🇦🇺', 'Australien', ['Brett', 'Lachlan', 'Shane', 'Jarrod', 'Cooper'], ['Whitcombe', 'Barramore', 'Dalgleash', 'Coolabah', 'Hartigan']],
-  PL: ['🇵🇱', 'Polen', ['Marek', 'Tomasz', 'Pawel', 'Kamil', 'Jacek'], ['Wisnowski', 'Zielonka', 'Kaminczyk', 'Borowiak', 'Sikorzak']],
-  US: ['🇺🇸', 'USA', ['Chuck', 'Tyler', 'Randy', 'Brandon', 'Earl'], ['Whitlocke', 'Harrigan', 'Buckner', 'Dillard', 'Tennyson']],
-  JP: ['🇯🇵', 'Japan', ['Haruto', 'Kenji', 'Daiki', 'Ryota', 'Sho'], ['Morisaki', 'Takahara', 'Okuda', 'Nishiyama', 'Hayakawa']] };
-const SPITZ = ['Der Hammer', 'Kühlschrank', 'Die Präzision', 'Opa', 'Turbo', 'Der Professor', 'Stahlhand', 'Der Schweiger', 'Donnerstag', 'Kaltstart', 'Der Buchhalter', 'Blitzableiter', 'Der Förster', 'Lokführer', 'Frikadelle', 'Der Notar', 'Zwiebel', 'Der Magnet', 'Taschenlampe', 'Kran', 'Der Leuchtturm', 'Mettigel', 'Der Zahnarzt', 'Pfeffer', 'Der Bagger', 'Sonntag', 'Der Bäcker', 'Kompass', 'Der Dachdecker', 'Räuber', 'Kaktus', 'Der Pate', 'Schnitzel', 'Der Kapitän', 'Nebel', 'Der Maurer', 'Kettensäge', 'Der Bademeister', 'Laterne', 'Der Lotse'];
+  DE: ['🇩🇪', 'Deutschland', W_('Jonas Kevin Uwe Ralf Dennis Timo Sven Bernd Marcel Holger Nico Detlef Lukas Torben Sabine Anke Silke Jule Marlene Heike Finn Ole Hinnerk Wolfgang Jupp Hotte Manni Günther Klaus Rüdiger Achim Volker Emil Oskar Anton Mats Leon Pascal Rico Maik Ronny Enrico Birte Nele Frauke Wiebke Carsten Olaf Heiner Ludger Jannik Malte Sören Hauke Xaver Korbinian Veit Alwin Eberhard Lotte Greta Trude Ingo Falk'), W_('Brinkhoff Kowalke Pottmeier Lindnau Schirrmann Grabosch Wuttkau Hülsbeck Dreesen Nowatzki Tillmanns Rademann Oberhuber Petersen-Loh Quast Zumbrink Eickelpasch Kleinschmitt Hagedoorn Butzke Krawuttke Stratmann Overbeck Möllenkamp Dudenhöffner Fassbinder Sauerbier Knopp Zirkel Ellerbrock Wischnewski Tetzlaff Pannekamp Bollwerk Hasenkrug Drosselmann Nagelschmidt Ziegenhals Unterberg Rosshuber Moosgruber Zandermann Klabuhn Ostermoor Fischbach-Ruhl Schlotterbeck Hinrichsen Wattenberg Kieselbach Donnerberg Speckmann Lohkamp Rübsam Schmittke Wendehorst Bierbichler Kaltwasser Trommler Goldacker Hammerstein')],
+  EN: ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England', W_('Gary Liam Steve Barry Callum Darren Reece Terry Alfie Wayne Nigel Trevor Kieran Ollie Stuart Dean Lee Tracy Gemma Poppy Archie Colin Duncan Neville Rupert Shaun'), W_('Hobbleton Thackwell Crowhurst Pinfold Bramwick Loxley Marlowe Dunstead Oakridge Fenwick Tewksby Ashcombe Grimshawe Wetherall Puddlecott Sidebotham Hartwick Ramsbury Clutterby Nettleford Birtwhistle Stanhope Cobbold Wexcombe Larkhill Thistlewood Bagshott Ormesby')],
+  NL: ['🇳🇱', 'Niederlande', W_('Jeroen Daan Sjors Bram Ruben Wessel Koen Niels Joost Sander Femke Anouk Thijs Bas Gijs Maarten Lotte Henk Willem Floris'), W_('van_Duinen Hoekema de_Wulf Terpstra Kloosterman van_Leeuwarden Brouwerij Spaans Dijkhuis van_der_Zwaan Boersma Kuipers Oosterhof Tulpenberg de_Graafland Vlietstra Molenkamp van_Schoonhoven Hagelaar Waterdrinker')],
+  SC: ['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Schottland', W_('Ewan Hamish Craig Rory Angus Fraser Isla Gordon Struan Kirsty Lachie Murdo'), W_('McGlennan Dunbarrow Strathmore Kilbride McTavern Abernath Lochhead Glenmuir Carnoch McWhistle Inverbrae Dalkeith Ballantrae')],
+  WA: ['🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'Wales', W_('Rhys Dylan Owain Gethin Iwan Carys Emrys Gareth Huw Sian'), W_('Prydderch Llanwick Cadwallon Bevanson Morganall Trefor Penrhyn Llewellock Caerwyn Glyndale')],
+  IE: ['🇮🇪', 'Irland', W_('Cormac Declan Padraig Finbar Aoife Brendan Niall Siobhan Eoin Donal'), W_("O'Rafferty Kilkerry McGonnagh Doolanan Ballymore Fitzwarren O'Clannon Tullyard Corrigall Shandon")],
+  BE: ['🇧🇪', 'Belgien', W_('Dries Lander Matthias Jelle Pieter Lore Wout Bavo Tine Joris'), W_('Vanhoeck Claessens De_Backere Lambrechts Verstappel Goossens Van_Eyckhout Pralinaerts Vermeulebroek Desmedt')],
+  AT: ['🇦🇹', 'Österreich', W_('Florian Franz Lorenz Alois Manuel Resi Valentin Hannes Kathi Leopold'), W_('Hinterholzer Grubmair Edlacher Steinwandt Pichlbauer Knödlseder Almberger Wurzinger Haselsteger Brandstätten')],
+  CH: ['🇨🇭', 'Schweiz', W_('Urs Beat Reto Ueli Vreni Luca Noah Köbi Regula Jürg'), W_('Zumbrunn Aebischer Gantenbeil Rüttimatt Hugentobel Oberalp Schüpbacher Niederhauser Bünzlin Käsermann')],
+  DK: ['🇩🇰', 'Dänemark', W_('Mikkel Søren Lars Rasmus Freja Kasper Anders Jeppe Signe'), W_('Østerby Hvidberg Kragelund Smørholm Vestergaarden Lindeskov Bjerrehus Tangvig Skovlund')],
+  SE: ['🇸🇪', 'Schweden', W_('Anton Gustav Elsa Björn Nils Viggo Linnea Sixten Torsten'), W_('Bergqvistad Elgstrand Nordlunden Snöbäck Lingonberg Hammarholm Stjärnfeldt Åkesund Granlöv')],
+  FI: ['🇫🇮', 'Finnland', W_('Mika Teemu Aino Jari Veikko Ville Pekka Onni'), W_('Hirvelainen Koskimaa Saunala Lumimäki Järvikoski Karhulahti Pohjola Salmivaara')],
+  PL: ['🇵🇱', 'Polen', W_('Marek Tomasz Pawel Kamil Jacek Agnieszka Bartosz Wojtek Kasia Zbigniew'), W_('Wisnowski Zielonka Kaminczyk Borowiak Sikorzak Pierogowski Grzybowiec Dabrowniak Wrzoski Lipinczak')],
+  CZ: ['🇨🇿', 'Tschechien', W_('Karel Jiri Vaclav Ondrej Zdenka Honza Radek Milos'), W_('Hornicek Pivonka Vrabecny Kolarik Smetanka Bublik Dolezalek Kratochwil')],
+  HU: ['🇭🇺', 'Ungarn', W_('Gabor Zoltan Istvan Andras Ilona Laszlo Bence'), W_('Kerekesfalvi Paprikas Baranyai Csillaghegyi Fazekasy Tothfalusi Szilvas')],
+  HR: ['🇭🇷', 'Kroatien', W_('Ante Goran Luka Zvonimir Ivana Dario Marin Josip'), W_('Brankovac Jadranic Vuletin Maslinar Perkovac Kamenjak Radosevac Sokolic')],
+  TR: ['🇹🇷', 'Türkei', W_('Emre Mehmet Yusuf Serkan Elif Kerem Hakan Deniz Tolga Aylin'), W_('Yildizhan Karadenizli Demirkol Tasbasi Altinok Günesli Bozdaglar Kayaalp Simsekoglu Firtina')],
+  IT: ['🇮🇹', 'Italien', W_('Matteo Gianni Luca Salvatore Chiara Enzo Paolo Raffaele Giulia'), W_('Bellacorte Montefusco Tagliarini Passalaqua Fontanabella Rossignolo Campodoro Vespucciani Lombardini')],
+  ES: ['🇪🇸', 'Spanien', W_('Iker Pablo Javier Carmen Rafa Diego Nuria Alvaro'), W_('Montalbán Riovega Castroviejo Olivares-Ruiz Peñalba Torrequemada Valdemora Zamorana')],
+  PT: ['🇵🇹', 'Portugal', W_('Tiago Joao Rui Duarte Ines Nuno Vasco'), W_('Pedrabranca Montenovo Carvalheira Farolinho Azulejo Ribamarim Sardinheira')],
+  FR: ['🇫🇷', 'Frankreich', W_('Luc Bastien Thierry Camille Hugo Jean-Marc Margaux Pascal'), W_('Beaumarchand Delacroisette Fromagère Tournesol Clairefontaine Moulinard Rochebrune Pontallier')],
+  GR: ['🇬🇷', 'Griechenland', W_('Kostas Yannis Nikos Eleni Stavros Dimitra Petros'), W_('Papalexiou Theodorakopoulos Meltemidis Kalamatas Olympiakakis Zografidis')],
+  AU: ['🇦🇺', 'Australien', W_('Brett Lachlan Shane Jarrod Cooper Kylie Bruce Mitch Tahlia'), W_('Whitcombe Barramore Dalgleash Coolabah Hartigan Wattlebrook Billabongs Redfernley Outridge')],
+  NZ: ['🇳🇿', 'Neuseeland', W_('Tane Aroha Blair Wiremu Hemi Greer'), W_('Kahurangi Whakamore Ferndale-Low Tuiwhare Ashburner Rimuhana')],
+  CA: ['🇨🇦', 'Kanada', W_('Wyatt Logan Maddie Guy Tanner Brooke'), W_('Mapleton Saskatoonian Northcott Tremblayne Iceford Beaverbrook')],
+  US: ['🇺🇸', 'USA', W_('Chuck Tyler Randy Brandon Earl Dolly Hank Savannah Duke'), W_('Whitlocke Harrigan Buckner Dillard Tennyson Rattlesby Oakhurst Bluefield Cartwheeler')],
+  JP: ['🇯🇵', 'Japan', W_('Haruto Kenji Daiki Ryota Sho Yui Sakura Takumi'), W_('Morisaki Takahara Okuda Nishiyama Hayakawa Fujimoriya Kisaragi Tachikaze Aozora')],
+  PH: ['🇵🇭', 'Philippinen', W_('Jomar Rizal Dante Marisol Benjie Crisanto'), W_('Dalisayan Macaraeg-Luz Bayaniham Santolanes Maliwanag Tindalo')],
+  IN: ['🇮🇳', 'Indien', W_('Arjun Vikram Priya Nitin Rohan Kavita'), W_('Chandrapuri Mangalwadi Banerjana Rathorekar Suryavan Deshmukhi')],
+  ZA: ['🇿🇦', 'Südafrika', W_('Pieter Thabo Kobus Lindiwe Riaan Sipho'), W_('van_Rensdorp Mokoenalo Bothmaskop Springveld Ndlovane Kruisfontein')] };
+for (const l in LAND) LAND[l][3] = LAND[l][3].map(x => x.replaceAll('_', ' '));
+const SPITZ = 'Der Hammer|Kühlschrank|Die Präzision|Opa|Turbo|Der Professor|Stahlhand|Der Schweiger|Donnerstag|Kaltstart|Der Buchhalter|Blitzableiter|Der Förster|Lokführer|Frikadelle|Der Notar|Zwiebel|Der Magnet|Taschenlampe|Kran|Der Leuchtturm|Mettigel|Der Zahnarzt|Pfeffer|Der Bagger|Sonntag|Der Bäcker|Kompass|Der Dachdecker|Räuber|Kaktus|Der Pate|Schnitzel|Der Kapitän|Nebel|Der Maurer|Kettensäge|Der Bademeister|Laterne|Der Lotse|Wackelkontakt|Teilzeit|Gewitter|Der Pinguin|Zebrastreifen|Beton|Espresso|Dosenöffner|Der Graf|Wühltisch|Mittagspause|Vollmond|Der Installateur|Kurzschluss|Die Wand|Hagelschlag|Gurkenglas|Der Hausmeister|Nachspielzeit|Dynamit|Der Uhu|Schraubstock|Rückenwind|Sparfuchs|Klappstuhl|Der Pilot|Glatteis|Lampenfieber|Die Lawine|Bienenstich|Der Imker|Tacho|Autopilot|Die Säge|Seemann|Blaulicht|Feuermelder|Der Dirigent|Einkaufswagen|Kellergeist|Büroklammer|Der Bär|Zuckerwatte|Karussell|Der Anwalt|Stichflamme|Regenschirm|Die Rakete|Pustekuchen|Lawinenhund|Sperrstunde|Freilauf|Der Gärtner|Lötkolben|Wolkenbruch|Der Schaffner|Eiswürfel|Paukenschlag|Der Wecker|Heimvorteil|Zollstock|Der Fuchs|Goldrand|Reißverschluss|Der Angler|Klingelton|Vorfahrt|Eichhörnchen|Der Tischler|Schleudergang|Vulkan|Teebeutel|Der Klempner|Rolltor|Kreisverkehr|Stoppuhr|Der Clown|Sandsack|Seitenwind|Murmeltier'.split('|');
+// Spielertypen: gleiche Gesamtstärke, aber ganz andere Stärken. o = Scoring, Doppel, Nerven
+const TYPEN = {
+  sc: { n: 'Scoring-Maschine', d: 'Hohe Aufnahmen am laufenden Band, aber viele Doppel gehen daneben.', o: [11, -13, -4] },
+  do: { n: 'Doppel-Killer', d: 'Kommt langsam runter. Beim ersten Doppel ist dann aber oft Schluss.', o: [-7, 13, -4] },
+  ei: { n: 'Eisblock', d: 'Wird erst richtig gut, wenn es eng wird.', o: [-2, -2, 17] },
+  zi: { n: 'Trainingsweltmeister', d: 'Technisch stark. Unter Druck fängt die Hand an zu zittern.', o: [5, 3, -24] },
+  wu: { n: 'Wundertüte', d: 'An guten Tagen kaum zu schlagen, an schlechten trifft der Pfeil die Wand.', o: [0, 0, 0] },
+  al: { n: 'Allrounder', d: 'Keine echte Schwäche, aber auch nichts, wovor du Angst haben musst.', o: [0, 0, 0] },
+  ro: { n: 'Alter Fuchs', d: 'Wirft nicht mehr spektakulär, stellt sich aber immer das richtige Doppel.', o: [-5, 6, 8], al: [42, 52] },
+  ju: { n: 'Jungspund', d: 'Wirft schnell und mutig. Läuft es nicht, wird die Hand hektisch.', o: [7, -5, -13], al: [16, 21] } };
+const MACKE = ['Trinkt vor jedem Match genau einen Espresso.', 'Bringt immer die eigene Thermoskanne mit.', 'Redet beim Werfen leise mit den Pfeilen.', 'Trägt seit Jahren dieselben Socken.', 'Reist grundsätzlich mit dem Nachtzug an.', 'Hat drei Hunde, alle heißen Bully.', 'Verlässt die Halle immer durch den Hinterausgang.', 'Summt beim Werfen Schlager.', 'Spitzt die Darts mit einem Küchenmesser.', 'Kommt direkt von der Nachtschicht.', 'Schreibt jeden Wurf in ein kleines Heft.', 'Isst vor dem Match ein ganzes Glas Gurken.', 'Hat noch nie ein Auswärtsspiel ohne Stau erlebt.', 'Klopft vor jedem Leg zweimal aufs Holz.', 'Verkauft nebenbei selbst gemachten Honig.', 'Schaut nie auf die Anzeigetafel.', 'Hat das Board zu Hause im Badezimmer hängen.', 'Wurde einmal Dritter bei einer Kürbis-Meisterschaft.', 'Bezahlt Runden nur mit Kleingeld.', 'Hat den ersten Dartpfeil auf dem Flohmarkt gefunden.', 'Zieht nach jeder 180 den Hut, auch ohne Hut.', 'Übt nur sonntags, dafür den ganzen Tag.', 'Fährt mit dem Traktor zum Spiel.', 'Hat 14 Paar Glückshandschuhe und benutzt keins.', 'Diskutiert gern über Zugluft.', 'Kann alle Checkouts rückwärts aufsagen.', 'War früher Schiedsrichter beim Tischtennis.', 'Bringt eigene Fans mit. Es sind die Eltern.', 'Hat einen Papagei, der Spielstände ruft.', 'Putzt vor jedem Leg die Brille.', 'Sammelt Bierdeckel aus 40 Ländern.', 'Trainiert im Hühnerstall, wegen der Ruhe.', 'Wechselt die Flights nach jedem verlorenen Leg.', 'Hat schon mal ein Match verschlafen und trotzdem gewonnen.', 'Lächelt nur bei der Doppel 1.', 'Nimmt die Treppe, auch in den elften Stock.', 'Hat früher Klaviere geschleppt.', 'Kennt jeden Hallenwart mit Vornamen.', 'Wirft zu Hause mit Blick aufs Meer.', 'Legt vor dem Match das Handy in den Kühlschrank.', 'Hat eine eigene Hymne. Sie dauert vier Minuten.', 'Steht jeden Tag um fünf auf, freiwillig.', 'Bastelt Schiffe in Flaschen, für die ruhige Hand.', 'Hat angeblich nie ein Handtuch gebraucht.', 'Isst nach Siegen Milchreis.', 'Zählt laut mit, manchmal falsch.', 'Hat einmal gegen den eigenen Trauzeugen gewonnen. Auf der Hochzeit.', 'Fegt vor dem ersten Wurf die Abwurflinie.'];
 let uid = 1;
 const potenzial = t => t === TOUR ? (rnd() < .12 ? 92 + rnd() * 17 : 58 + Math.pow(rnd(), 1.2) * 34) : STUFEN[t].b[0] + 2 + rnd() * (STUFEN[t].b[1] - STUFEN[t].b[0]);
-function neuerGegner(t, jung) {
-  const l = t <= 4 ? 'DE' : t <= 6 ? (rnd() < .85 ? 'DE' : pick(['AT', 'NL'])) : pick(['DE', 'EN', 'EN', 'EN', 'NL', 'NL', 'SC', 'WA', 'BE', 'AT', 'AU', 'PL', 'US', 'JP']);
-  const [lo, hi] = STUFEN[t].b, r = lo + (hi - lo) * (jung ? rnd() * .4 : rnd()), sp = () => ri(-6, 6);
-  const a = sp(), b = sp();
-  return { id: 'g' + (uid++) + Date.now().toString(36).slice(-3), n: pick(LAND[l][2]) + ' ' + pick(LAND[l][3]), sn: pick(SPITZ), l, al: jung ? ri(18, 24) : ri(19, 48), s: cl(r + a, 1, 99), d: cl(r + b, 1, 99), ne: cl(r - (a + b) / 2, 1, 99), t, pot: potenzial(t) };
+const VERGEBEN = []; // zuletzt vergebene Nachnamen, Spitznamen und Macken, damit sich nichts wiederholt
+const frisch = (a, n = 40) => { let x; do x = pick(a); while (VERGEBEN.includes(x) && --n > 0); VERGEBEN.push(x); if (VERGEBEN.length > 420) VERGEBEN.shift(); return x; };
+const nameFuer = l => { const q = l === 'DE' && rnd() < .22 ? pick(['TR', 'PL', 'IT', 'HR', 'GR', 'NL', 'CZ', 'PT']) : l; return pick(LAND[q][2]) + ' ' + frisch(LAND[q][3]); };
+const NAH = ['NL', 'NL', 'AT', 'AT', 'PL', 'PL', 'TR', 'TR', 'CH', 'BE', 'CZ', 'IT', 'HR', 'DK', 'FR', 'GR', 'ES', 'PT', 'EN', 'IE', 'SE', 'HU'], FERN = ['EN', 'EN', 'EN', 'EN', 'EN', 'EN', 'NL', 'NL', 'NL', 'NL', 'SC', 'SC', 'WA', 'WA', 'IE', 'BE', 'BE', 'DE', 'DE', 'DE', 'AT', 'CH', 'DK', 'SE', 'FI', 'PL', 'PL', 'CZ', 'HU', 'HR', 'TR', 'IT', 'ES', 'PT', 'FR', 'GR', 'AU', 'AU', 'NZ', 'CA', 'US', 'US', 'JP', 'JP', 'PH', 'IN', 'ZA'];
+const landFuer = t => t === TOUR ? pick(FERN) : rnd() < (t <= 2 ? .6 : t <= 4 ? .52 : .45) ? 'DE' : pick(NAH);
+const typMass = r => cl(r / 42, .3, 1); // in den unteren Ligen sind die Unterschiede kleiner
+const typVon = g => g?.typ && TYPEN[g.typ];
+function person(g, t) { // gibt einem Gegner Land, Namen, Spitznamen und Spielertyp
+  g.l = landFuer(t); g.n = nameFuer(g.l); g.sn = frisch(SPITZ); g.mk = frisch(MACKE); if (g.typ) return g;
+  const jung = g.al <= 21, alt = g.al >= 42, r = g.s * .42 + g.d * .38 + g.ne * .2; g.typ = pick(jung ? ['ju', 'ju', 'sc', 'zi', 'wu', 'do'] : alt ? ['ro', 'ro', 'ro', 'ei', 'do', 'al'] : ['sc', 'sc', 'do', 'do', 'ei', 'ei', 'zi', 'zi', 'wu', 'al']);
+  TYPEN[g.typ].o.forEach((o, i) => { const k = ['s', 'd', 'ne'][i]; g[k] = cl(r + o * typMass(r) + ri(-2, 2), 1, 108); }); return g;
+}
+function neuerGegner(t, jung, staerke) {
+  const [lo, hi] = STUFEN[t].b, r = staerke ?? lo + (hi - lo) * (jung ? rnd() * .4 : rnd());
+  return person({ id: 'g' + (uid++) + Date.now().toString(36).slice(-3), al: jung ? ri(17, 24) : ri(18, 48), s: r, d: r, ne: r, t, pot: potenzial(t) }, t);
 }
 const gStark = g => g.s * .42 + g.d * .38 + g.ne * .2;
 const gKoennen = g => { const k = {}; for (const w of WERTE) k[w.id] = w.g === 's' ? g.s : w.g === 'd' ? g.d : g.ne; return k; };
@@ -373,7 +428,7 @@ const STARS = [
   { id: 'tyler', n: 'Tyler Maddock', sn: 'Rodeo', l: 'US', al: 19, pot: 102, o: [0, -2, 5], stil: 'Eisblock', bio: 'Ritt mit sechzehn Bullen. Danach kam ihm ein Matchdart ziemlich ruhig vor.', look: { haut: 2, haar: 0, frisur: 4, bart: 1, trikot: 3 }, z: ['„Acht Sekunden musst du dich halten. Dann reden wir.“', '„Wieder im Sattel, was?“', '„Hast mich abgeworfen. Passiert den Besten.“'] }];
 const starVon = g => g?.star && STARS.find(x => x.id === g.star);
 function alsStar(g, S, neu) { // gibt einem Tourspieler die feste Figur
-  Object.assign(g, { n: S.n, sn: S.sn, l: S.l, star: S.id, t: TOUR, pt: TOUR, pot: S.pot }); if (neu) { g.al = S.al; const b = S.pot - (S.al < 22 ? 14 : 7); ['s', 'd', 'ne'].forEach((k, i) => g[k] = cl(b + S.o[i], 1, 108)); } return g;
+  Object.assign(g, { n: S.n, sn: S.sn, l: S.l, star: S.id, t: TOUR, pt: TOUR, pot: S.pot }); if (neu) { g.al = S.al; const b = S.pot - (S.al < 22 ? 14 : 7); ['s', 'd', 'ne'].forEach((k, i) => g[k] = cl(b + S.o[i], 1, 108)); } delete g.typ; delete g.mk; return g;
 }
 // ---------- Kaufbares ----------
 const AUSR = [
@@ -432,7 +487,7 @@ function spielplan(ids) { // doppelte Runde für 12
   return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
 }
 function neueKarriere(c, up = {}) {
-  const G = { v: 4, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
+  const G = { v: 5, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
   for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
   const u = id => up[id] || 0; G.erbe = { ...up }; for (const w of WERTE) G.k[w.id] += u('wert') * 2; G.geld = [80, 500, 2000, 8000, 30000, 100000][u('geld')];
   if (u('ausr')) for (const a of AUSR) G.ausr[a.id] = u('ausr'); if (u('ruf')) { G.ruf = 2 + u('ruf') * 2; G.fans = [0, 100, 250, 600][u('ruf')]; }
@@ -452,7 +507,7 @@ function saisonStart(G) {
   G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = [];
   if (G.stufe < TOUR) { const ids = ['ich', ...G.welt.filter(g => g.t === G.stufe).map(g => g.id)].sort(() => rnd() - .5); ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); }
   plStart(G);
-  G.sst = { sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
+  G.sst = { k0: { ...G.k }, mo: {}, sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
 }
 // ---------- Tour und Ranglisten ----------
 const rlWert = (G, id) => { const x = G.rl[id]; return x ? x.v * (1 - (G.woche - 1) / 27) + x.l : 0; };
@@ -514,7 +569,7 @@ function freiGrund(G) {
   return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
 }
 function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, fs: fsVon(G.k), mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
-const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), fs: fsVon(gKoennen(g)), basis: .97 + rnd() * .05 });
+const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), fs: fsVon(gKoennen(g)), basis: g.typ === 'wu' ? .89 + rnd() * .21 : .97 + rnd() * .05 });
 const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
 function naechstesSpiel(G) {
   const pl = plPartie(G); if (pl) return pl;
@@ -533,11 +588,12 @@ function naechstesSpiel(G) {
 }
 function turnierStart(G, T) {
   let f = [], extra = {};
-  if (T.land) { for (const l of [...Object.keys(LAND).filter(l => l !== 'DE'), 'EN', 'NL', 'SC', 'WA', 'BE']) { const g = neuerGegner(TOUR); g.l = l; g.n = pick(LAND[l][2]) + ' ' + pick(LAND[l][3]); extra[g.id] = g; f.push(g.id); } f = f.slice(0, 15); f.push('ich'); f.sort(() => rnd() - .5); }
+  if (T.land) { for (const l of [...Object.keys(LAND).filter(l => l !== 'DE'), 'EN', 'NL', 'SC', 'WA', 'BE']) { const g = neuerGegner(TOUR); g.l = l; g.n = pick(LAND[l][2]) + ' ' + frisch(LAND[l][3]); extra[g.id] = g; f.push(g.id); } f.sort(() => rnd() - .5); f = f.slice(0, 15); f.push('ich'); f.sort(() => rnd() - .5); }
   else if (T.art) { f = tourFeld(G, T, true); }
   else {
     const kand = G.welt.filter(g => T.qs || T.wmq ? (g.t === T.st && g.t < TOUR) || (T.st === TOUR && g.t === TOUR - 1) || g.t === Math.min(T.st, 6) - 1 : g.t === T.st || (g.t === T.st + 1 && g.t < TOUR && gStark(g) < STUFEN[T.st].b[1] + 5) || g.t === T.st - 1).sort((a, b) => gStark(b) - gStark(a));
     f = kand.slice(0, T.gr - 1).map(g => g.id); while (f.length < T.gr - 1) { const g = neuerGegner(T.st); extra[g.id] = g; f.push(g.id); }
+    if (!T.qs) f = f.map(id => { const a = extra[id] || gegner(G, id); if (extra[id] || a.star || rnd() < .4) return id; const g = neuerGegner(a.t, false, gStark(a)); extra[g.id] = g; return g.id; }); // Gäste aus anderen Ligen, gleich stark wie die Ersetzten
     f.push('ich'); f.sort(() => rnd() - .5);
   }
   G.tur = { ...T, feld: f, extra, weg: [], baum: [[...f]] };
@@ -589,6 +645,7 @@ function nachSpiel(G, N, M) {
   if (win) { G.stat.si++; G.sst.si++; } G.stat.m180 += S.m180; G.sst.m180 += S.m180; G.stat.hi = Math.max(G.stat.hi, S.hi); if (S.best && (!G.stat.best || S.best < G.stat.best)) G.stat.best = S.best; if (S.best === 9) G.stat.neun++;
   let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp * lernBonus(G)); G.sp += sp; R.sp = sp;
   let ruf = win ? (T ? 1.3 : .9) : -.25; ruf = rufGewinn(G, ruf * (note / 7)); let geld = 0;
+  if (!N.g.star) { N.g.du = N.g.du || [0, 0]; N.g.du[win ? 0 : 1]++; }
   if (N.g.star) { const d = G.duell[N.g.star] = G.duell[N.g.star] || [0, 0]; d[win ? 0 : 1]++; d[2] = win ? 1 : 0; }
   if (N.art === 'pl') {
     const P = G.pl; R.pl = true; G.energie = cl(G.energie + 12, 0, 100);
@@ -614,7 +671,7 @@ function nachSpiel(G, N, M) {
   G.ruf = cl(G.ruf + ruf, 0, 100); G.geld += geld; G.stat.verdient += geld; R.geld = geld;
   const f = Math.round((win ? 1 : .2) * (2 + G.fans * .02 * satt(G) * (note / 6)) * (T ? 1.4 : 1)); G.fans += f; R.fans = f;
   G.laune = cl(G.laune + (win ? 5 : -5), 0, 100); G.bez.manager = cl(G.bez.manager + (win ? 1.5 : -1), 0, 100);
-  R.fertig = N.art === 'liga' || R.aus || (R.titel && !R.pl) || R.pause; medaillen(G, R); return R;
+  R.fertig = N.art === 'liga' || R.aus || (R.titel && !R.pl) || R.pause; merke(G, N, M, R); medaillen(G, R); return R;
 }
 function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der Rest der Runde und des Turniers läuft
   const w = []; for (let i = 0, k = 0; k < n / 2; k++) { if (k === platz) { w.push(id); continue; } const p = T.feld[i], q = T.feld[i + 1]; i += 2; const s = rnd() < pSieg(gStark(finde(G, T, p)), gStark(finde(G, T, q)), 4) ? [p, q] : [q, p]; w.push(s[0]); auszahlen(G, T, s[1], n); if (n === 2) auszahlen(G, T, s[0], 1); }
@@ -653,6 +710,24 @@ function wocheWeiter(G) { // gibt {geld, ereignis, saisonende}
   if (rnd() < .1 + glanz(G) * .003 && G.angebote.length < 2 && G.ruf > 5) { const m = pick(MARKEN.filter(m => !G.spons.some(s => s.n === m[0]) && !G.angebote.some(s => s.n === m[0]))); if (m) G.angebote.push({ n: m[0], art: m[1], lohn: Math.round(einheit(G) * (.15 + glanz(G) / 90) * (.8 + rnd() * .5)), w: ri(10, 30), bis: 5 }); }
   if (G.woche >= WOCHEN) return { sum, z, ende: true }; G.woche++; return { sum, z };
 }
+// ---------- Saisonrückblick ----------
+function merke(G, N, M, R) { // merkt sich je Art den stärksten Moment der Saison
+  const B = M.mom; if (!B) return; const mo = G.sst.mo = G.sst.mo || {}, T = N.T, S = M.st[0], a = M.avg(0), wo = N.art === 'liga' ? STUFEN[G.stufe].n : N.art === 'pl' ? 'Premier League' : T.n;
+  const setz = (k, w, A, x) => { if (A && !(mo[k]?.w >= w)) mo[k] = { k, w, v: A[0], d: A[1], g: N.g.n, l: N.g.l, e: M.o.sets ? M.sets.join(':') : M.legs.join(':'), wo, ru: N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.runde, mt: MONAT(G.woche), x }; };
+  if (R.titel) setz('titel', T?.wm ? 110 : T?.id === 'em' ? 95 : N.art === 'pl' ? 92 : T?.major ? 82 : T?.art ? 64 : T?.id === 'dm' ? 62 : 40 + T.st * 2, B.ende, R.titel);
+  if (R.karte) setz('karte', 74, B.ende);
+  if (R.win && N.g.star) setz('stern', G.duell[N.g.star][0] === 1 ? 60 : 26 + rnd() * 8, B.ende, G.duell[N.g.star][0]);
+  if (B.hf?.[0] >= 60) setz('hoch', B.hf[0] === 170 ? 98 : B.hf[0] >= 100 ? 32 + (B.hf[0] - 100) * .45 : B.hf[0] * .3, B.hf);
+  if (B.m) setz('m180', G.stat.m180 === S.m180 ? 70 : 18 + S.m180 * 5, B.m, G.stat.m180 === S.m180 ? 0 : S.m180);
+  if (R.win && tief(M) >= 2) setz('dreh', 30 + tief(M) * 7, B.ende, tief(M));
+  setz('spiel', (R.win ? 14 : 6) + a * .2, B.b, Math.round(a * 10) / 10);
+}
+const tief = M => M.tief || 0;
+function rueckblick(G, E) { // muss vor dem Altern der Werte laufen
+  const mo = Object.values(G.sst.mo || {}).map(m => [m.w - (m.k === G.rbAlt ? 25 : 0) + rnd() * 5, m]).sort((a, b) => b[0] - a[0])[0]?.[1], k0 = G.sst.k0 || G.k;
+  const zu = WERTE.map(w => ({ id: w.id, von: k0[w.id], bis: G.k[w.id] })).sort((a, b) => (b.bis - b.von) - (a.bis - a.von) || rnd() - .5); G.rbAlt = mo?.k;
+  E.rb = { mo: mo || null, sp: zu[0].bis > zu[0].von ? zu[0] : null, top: zu.slice().sort((a, b) => b.bis - a.bis)[0], sum: zu.reduce((s, x) => s + Math.max(0, x.bis - x.von), 0), s: G.saison, titel: [...G.sst.titel] };
+}
 function saisonEnde(G) {
   G.wmAus = false; const alt = G.stufe, tour = alt === TOUR, tab = tour ? rangliste(G) : tabelle(G), platz = tab.findIndex(t => t.id === 'ich') + 1, E = { platz, alt, tour };
   const auf = {}, ab = {};
@@ -665,11 +740,12 @@ function saisonEnde(G) {
   G.hist.push({ s: G.saison, a: G.alter, t: alt, pl: platz, avg: Math.round(G.sst.avg * 10) / 10, si: G.sst.si, sp: G.sst.sp, titel: G.sst.titel, st: Math.round(staerke(G)) });
   for (const g of G.welt) { // altern und Entwicklung
     g.al++; if (g.pt !== g.t) { g.pt = g.t; g.pot = potenzial(g.t); } const m = g.pot, d = g.al < 28 ? 1.4 : g.al < 40 ? 0 : -1.6;
-    for (const k of ['s', 'd', 'ne']) g[k] = cl(g[k] + d + gauss() * 2 + (m + (g.star ? starVon(g).o[k === 's' ? 0 : k === 'd' ? 1 : 2] : 0) - g[k]) * .3, 1, 110);
+    for (const k of ['s', 'd', 'ne']) g[k] = cl(g[k] + d + gauss() * 2 + (m + (g.star ? starVon(g).o[k === 's' ? 0 : k === 'd' ? 1 : 2] : g.typ ? TYPEN[g.typ].o[k === 's' ? 0 : k === 'd' ? 1 : 2] * typMass(m) : 0) - g[k]) * .3, 1, 110);
   }
-  E.abschied = [];
+  rueckblick(G, E); E.abschied = [];
   G.welt = G.welt.filter(g => { const w = g.al < 54 && !(g.al > (g.star ? 41 : 44) && rnd() < (g.star ? .3 : .15)); if (!w && g.star) E.abschied.push(g.n); return w; });
   while (G.starN < STARS.length && G.welt.filter(g => g.star).length < 6) { G.welt.push(alsStar(neuerGegner(TOUR), STARS[G.starN++], true)); }
+  G.welt = G.welt.map(g => g.star || g.t === TOUR || rnd() > .35 ? g : Object.assign(neuerGegner(g.t, false, gStark(g)), { pot: g.pot, pt: g.pt })); // Vereinswechsel: jede Saison ein paar neue Gesichter
   E.angebote = teamAngebote(G, platz); G.team.saisons--; medaillen(G, E); G.alter++; G.jahr++; G.saison++;
   E.verlust = 0; const al = G.alter - fit(G); if (al >= 42) for (const w of WERTE) if (rnd() < (al - 40) * .06) { const v = ri(1, al > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
   E.muss = al >= 56; return E;
@@ -694,10 +770,18 @@ function ordnen(G) { // jede Liga wieder auf Sollgröße
   for (let t = TOUR; t >= 1; t--) while (L(t).length < soll(G, t)) { const u = t > 1 && t < TOUR && L(t - 1)[0]; if (u) { u.t = t; for (const k of ['s', 'd', 'ne']) u[k] = Math.max(u[k], STUFEN[t].b[0] + rnd() * 5); } else G.welt.push(neuerGegner(t, t > 1 || rnd() < .5)); }
 }
 function umwandeln(G) { // Spielstände aus Version 1
-  if (G.v >= 2) return auf4(auf3(G)); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
+  if (G.v >= 2) return auf5(auf4(auf3(G))); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
   const t = {}; for (const [k, v] of Object.entries(G.stat.titel)) { const m = /^liga(\d)$/.exec(k); t[m ? (m[1] === '5' ? 'nr1' : 'liga' + M[m[1]]) : k] = v; } G.stat.titel = t;
   for (const k of ['auf2', 'auf3', 'auf4', 'auf5', 'liga5', 'masters']) delete G.med[k]; if (G.warte) { G.alter += G.warte.typ === 'ereignis' || G.warte.typ === 'woche' ? 0 : 0; G.warte = null; }
-  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf4(auf3(G));
+  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf5(auf4(auf3(G)));
+}
+function auf5(G) { // neue Namen, Länder und Spielertypen, auch für laufende Karrieren
+  if (G.v < 5) {
+    let halt = null; if (G.lauf) try { halt = naechstesSpiel(G).g.id; } catch (e) { } // Gegner eines laufenden Matches bleibt, wie er ist
+    for (const g of [...G.welt, ...Object.values(G.tur?.extra || {})]) if (!g.star && g.id !== halt) { const land = g.l; person(g, g.t); if (G.tur?.land) { g.l = land; g.n = nameFuer(land); } }
+    G.sst.k0 = G.sst.k0 || { ...G.k }; G.sst.mo = G.sst.mo || {}; G.v = 5;
+  } else for (const g of G.welt) VERGEBEN.push(g.n.split(' ').slice(1).join(' '), g.sn, g.mk);
+  return G;
 }
 function auf4(G) { if (G.v < 4) { G.v = 4; G.zust = null; } return G; } // keine zufälligen Verletzungen mehr: einmalig wieder fit
 function auf3(G) { // von Version 2: Stars, Premier League und Talente kommen dazu
@@ -901,7 +985,7 @@ const KOMM = {
 </script><script>
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '3.6', KEY = 'bigfish';
+const VERSION = '4.0', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, ton = true, meldung = '';
@@ -971,7 +1055,16 @@ const MSVG = an => `<svg viewBox="0 0 40 44"><path d="M10 0H18L22 16H14ZM30 0H22
 const NAV = [['woche', 'Woche', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10H20M8 3V7M16 3V7"/>'], ['koennen', 'Können', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 20 4"/>'], ['shop', 'Kaufen', '<path d="M5 8H19L18 20H6ZM9 8a3 3 0 0 1 6 0"/>'], ['leben', 'Leben', '<circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-9 12-9 12 0M15 5a3.4 3.4 0 0 1 0 6.6M17 14c3 .6 4 3 4 6"/>'], ['tour', 'Tour', '<path d="M7 4H17V10a5 5 0 0 1-10 0ZM12 15V19M8 20H16M7 6H4c0 4 1 5 3 5M17 6H20c0 4-1 5-3 5"/>']];
 
 // ---------- Zeichnen ----------
-const kopf = () => `<div><h2>${esc(G.sn || G.name)}</h2><small>${G.alter} Jahre, Stärke ${Math.round(staerke(G))}</small></div><div style="text-align:right"><div class="z">${zahl(G.sp)}</div><small>Punkte</small></div><div style="text-align:right"><div class="z">${euro(G.geld)}</div><small>Geld</small></div><div class="paar"><span>Energie</span>${bar(G.energie, '#f0c23c')}<span class="z">${Math.round(G.energie)}</span><span>Laune</span>${bar(G.laune, '#ef7d5a')}<span class="z">${Math.round(G.laune)}</span></div>`;
+const INFO = {
+  energie: () => ['Energie', `Im Match wirfst du ab 30 Energie ganz normal. Darunter triffst du immer schlechter. Mehr als 30 bringt keinen Vorteil, aber jedes Leg kostet 1 bis 2 Energie.`, `Du brauchst sie vor allem für Training, Kellnern und Treffen. Jede Woche kommen gerade ${Math.round(regen(G) - G.spons.length * 2 + lebt(G, 'energie'))} dazu. Eine bessere Wohnung und die Familie helfen, jeder Werbepartner kostet 2.`, 'Geh mit mindestens 40 ins Match, bei langen Matches besser mit 60.'],
+  laune: () => ['Laune', 'Deine Tagesform. Mit guter Laune triffst du etwas besser, mit schlechter etwas schlechter. Bei etwa 67 ist sie neutral.', 'Über 70 bekommst du außerdem jede Woche 4 Energie extra. Siege heben die Laune, Niederlagen und Schulden drücken sie. Auch Familie und Beziehung spielen mit.', 'Kümmern musst du dich erst, wenn sie deutlich unter 50 fällt.'],
+  sp: () => ['Punkte', 'Damit steigerst du unter „Können“ deine zwölf Werte. Je höher ein Wert, desto teurer der nächste Schritt. Deine Talente kosten 20 % weniger.', 'Punkte gibt es für jedes Match und für Training. Siege und eine gute Note bringen mehr, höhere Ligen auch.'],
+  geld: () => ['Geld', 'Kommt jede Woche vom Team, von Werbepartnern, Fanartikeln und Anlagen, dazu Prämien aus Matches und Turnieren.', 'Ausrüstung macht deine Werte sofort besser. Board und Trainer bringen mehr Punkte aus dem Training. Luxus kostet Unterhalt, lockt aber Werbepartner an.'],
+  staerke: () => ['Stärke', 'Fasst deine drei Bereiche zusammen: Scoring zählt am meisten, dann Doppel, dann Nerven. Ausrüstung ist mit eingerechnet.', 'Ein schwacher Bereich zieht die Stärke spürbar nach unten. Ausgewogen steigern lohnt sich.'],
+  fans: () => ['Fans', `Kaufen Fanartikel, das bringt dir gerade ${euro(Math.round(G.fans * .01))} pro Woche. Neue kommen durch Matches, vor allem durch Siege, Titel und Videos.`, 'In jeder Liga wächst die Zahl nur bis zu einer Grenze. Danach hilft der Aufstieg.'],
+  ruf: () => ['Bekanntheit', 'Je bekannter du bist, desto besser zahlen dir Teams, und desto mehr Werbepartner melden sich.', 'Sie steigt durch Siege und Titel. Für große Sprünge musst du aufsteigen.'] };
+const WINFO = { t20: 'Dein wichtigster Wert, solange du über 170 Punkte hast. Er hilft auch beim Stellen und bei hohen Finishes ein bisschen mit.', grp: 'Ab und zu geht jedem ein Pfeil richtig daneben. Mit diesem Wert passiert das seltener. Wichtig bei jedem Wurf, auch auf Doppel.', swi: 'Zählt, wenn du auf die 19, 18 oder 17 gehst, zum Beispiel weil die Triple 20 zugestellt ist oder ein Rest danach verlangt.', rhy: 'Steckt ein Pfeil im Triple, streut der nächste weniger. So entstehen 140er und 180er.', top: 'Gilt für Doppel 20, 16, 12 und 8. Darauf stellst du dich am häufigsten, deshalb bringt dieser Wert beim Ausmachen am meisten.', aus: 'Gilt für alle anderen Doppel und das Bullseye. Die brauchst du, wenn ein Pfeil danebenging oder der Rest krumm ist.', weg: 'Du rechnest besser: Mit diesem Wert wählst du öfter den richtigen Weg und triffst die Einzelfelder, die dich auf ein gutes Doppel bringen.', fin: 'Zählt bei Triples, die zum Ausmachen führen, also vor allem bei Resten über 60.', dru: 'Greift beim Wurf auf Doppel, wenn der Gegner auch schon ausmachen kann oder ein Match- oder Satzgewinn ansteht. Hilft auch bei „Durchatmen“.', pub: 'Je größer die Halle, desto mehr lenkt sie ab. In der Kneipe ist das egal, bei Major-Turnieren und der WM entscheidend.', com: 'Liegst du zurück, wirfst du etwas unruhiger. Dieser Wert hält dagegen. Hilft auch bei „Alles reinlegen“.', kon: 'Jedes Leg kostet Energie. Mit hoher Ausdauer ist es weniger als die Hälfte. Wichtig bei langen Matches.' };
+const kopf = () => `<button data-a="info" data-v="staerke"><h2>${esc(G.sn || G.name)}</h2><small>${G.alter} Jahre, Stärke ${Math.round(staerke(G))}</small></button><button data-a="info" data-v="sp" style="text-align:right"><div class="z">${zahl(G.sp)}</div><small>Punkte</small></button><button data-a="info" data-v="geld" style="text-align:right"><div class="z">${euro(G.geld)}</div><small>Geld</small></button><div class="paar">${[['energie', 'Energie', '#f0c23c'], ['laune', 'Laune', '#ef7d5a']].map(([k, n, f]) => `<button data-a="info" data-v="${k}"><span>${n}</span>${bar(G[k], f)}<span class="z">${Math.round(G[k])}</span></button>`).join('')}</div>`;
 function zeichne() {
   if (!G) return start();
   const neu = $('#mitte')?.dataset.t === tab ? $('#mitte').scrollTop : 0;
@@ -987,13 +1080,14 @@ function vergleich(g) {
 function sternKarte(g) { // Stars: nur vor dem Match, nicht im Match
   const S = starVon(g); if (!S) return ''; const d = G.duell[S.id]; return `<div class="reihe" style="justify-content:flex-start;gap:14px;background:#0001;border-radius:14px;padding:12px">${portrait(S)}<div><p>${S.z[!d ? 0 : d[2] ? 2 : 1]}</p><small>${S.stil}${d ? `, direkter Vergleich ${d[0]}:${d[1]}` : ', euer erstes Duell'}</small></div></div>`;
 }
+function gegnerKarte(g) { const T = typVon(g); return T ? `<div style="background:#0001;border-radius:14px;padding:10px 12px"><p><b>${T.n}.</b> ${T.d}</p><small>${g.mk || ''}${g.du ? ` Bisher ${g.du[0]}:${g.du[1]} ${g.du[0] > g.du[1] ? 'für dich' : g.du[0] < g.du[1] ? 'gegen dich' : 'zwischen euch'}.` : ''}</small></div>` : ''; }
 const REGEL = { ein: ['Double In, Double Out', 'Jedes Leg beginnt erst mit einem Doppel. Vorher zählt kein Punkt.'], s: ['Single Out', 'Du darfst mit jedem Feld ausmachen.'], m: ['Master Out', 'Ausmachen mit Doppel, Triple oder Bullseye.'], immer: ['Zwei Legs Vorsprung', 'Bei engem Stand geht es weiter, höchstens 3 Legs länger.'], satz: ['Entscheidungssatz', 'Im letzten Satz brauchst du zwei Legs Vorsprung. Bei 5:5 entscheidet das nächste Leg.'] };
 const regel = o => [o.ein && 'ein', o.aus, o.klar].filter(k => REGEL[k]).map(k => `<p style="background:#0001;border-radius:10px;padding:8px 12px;font-size:15px"><b>${REGEL[k][0]}:</b> ${REGEL[k][1]}</p>`).join('');
 function vWoche() {
   const N = naechstesSpiel(G), tour = G.stufe === TOUR, pl = tour ? meinRang(G) : tabelle(G).findIndex(t => t.id === 'ich') + 1; sichern();
   let spiel;
   if (N.art === 'frei') spiel = `<h2>Spielfreie Woche</h2><p>${N.grund}</p><button class="haupt" data-a="frei">Woche abschließen</button>`;
-  else spiel = `<div class="reihe"><h2>${N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.art === 'pl' ? 'Premier League' : esc(N.T.n)}</h2><small>${N.art === 'liga' ? '' : N.runde}</small></div>${N.art === 'pl' ? `<p>${N.n ? 'Finalabend. Wer verliert, ist raus.' : `Du stehst auf Platz ${plTab(G).findIndex(x => x.id === 'ich') + 1} von 8. Die ersten vier kommen ins Halbfinale.`}</p>` : ''}${N.T && N.T.quali ? '<p>Außerhalb der Top 32 musst du erst durch die Qualifikation.</p>' : ''}${N.T && N.T.qs ? '<p>Erreichst du das Finale, bekommst du die Tourkarte.</p>' : ''}${N.T && N.T.wmq ? '<p>Der Sieger fährt zur Weltmeisterschaft.</p>' : ''}<div class="reihe"><div><b>${esc(G.sn || G.name)}</b></div><div style="text-align:right"><b>${flagge(N.g)} ${esc(N.g.n)}</b><br><small>„${esc(N.g.sn)}“, ${N.g.al} Jahre</small></div></div>${sternKarte(N.g)}<div class="stapel" style="gap:6px">${vergleich(N.g)}</div><small>${N.o.sets ? `${N.o.sets} Sätze zum Sieg, je Satz 3 Legs` : `${N.o.legs} Legs zum Sieg`}, ${N.o.start} Punkte</small>${regel(N.o)}<button class="haupt" data-a="spielen">Spielen</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`;
+  else spiel = `<div class="reihe"><h2>${N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.art === 'pl' ? 'Premier League' : esc(N.T.n)}</h2><small>${N.art === 'liga' ? '' : N.runde}</small></div>${N.art === 'pl' ? `<p>${N.n ? 'Finalabend. Wer verliert, ist raus.' : `Du stehst auf Platz ${plTab(G).findIndex(x => x.id === 'ich') + 1} von 8. Die ersten vier kommen ins Halbfinale.`}</p>` : ''}${N.T && N.T.quali ? '<p>Außerhalb der Top 32 musst du erst durch die Qualifikation.</p>' : ''}${N.T && N.T.qs ? '<p>Erreichst du das Finale, bekommst du die Tourkarte.</p>' : ''}${N.T && N.T.wmq ? '<p>Der Sieger fährt zur Weltmeisterschaft.</p>' : ''}<div class="reihe"><div><b>${esc(G.sn || G.name)}</b></div><div style="text-align:right"><b>${flagge(N.g)} ${esc(N.g.n)}</b><br><small>„${esc(N.g.sn)}“, ${N.g.al} Jahre, ${LAND[N.g.l][1]}</small></div></div>${sternKarte(N.g) || gegnerKarte(N.g)}<div class="stapel" style="gap:6px">${vergleich(N.g)}</div><small>${N.o.sets ? `${N.o.sets} Sätze zum Sieg, je Satz 3 Legs` : `${N.o.legs} Legs zum Sieg`}, ${N.o.start} Punkte</small>${regel(N.o)}<button class="haupt" data-a="spielen">Spielen</button>${N.T?.baum && !N.T.quali ? '<button class="leer" data-a="baum">Turnierbaum ansehen</button>' : ''}`;
   const tp = Math.max(1, Math.round(einheit(G) * .5));
   return `${speicherFehler ? '<p style="background:var(--rot);padding:12px 16px"><b>Dein Handy speichert gerade nicht.</b> Sichere den Spielstand unter Tour, Karriere als Code.</p>' : ''}${szene()}<section class="hell stapel" style="padding-top:14px"><div class="reihe" style="border-bottom:1px solid #0003;padding-bottom:10px"><span>${MONAT(G.woche)}, Woche ${G.woche} von ${WOCHEN}</span><span>${tour ? 'Weltrangliste' : STUFEN[G.stufe].n}, Platz ${pl}</span></div>${spiel}</section>
   <section class="stapel"><div><h3>Training</h3><small>Kostet Energie, die dir im Match fehlen kann.</small></div>${meldung ? `<p style="background:#0004;padding:10px 12px;border-radius:10px">${meldung}</p>` : ''}<div class="drei">${['Locker', 'Normal', 'Hart'].map((n, i) => `<button data-a="train" data-v="${i}" ${G.energie < TRAINE[i] ? 'disabled' : ''} style="line-height:1.25;padding:10px 4px">${n}<br><span style="font-weight:400;font-size:14px">+${trainPunkte(G, i)} Punkte<br>−${TRAINE[i]} Energie</span></button>`).join('')}</div>
@@ -1008,7 +1102,7 @@ function vKoennen() {
   return `<section class="stapel"><div class="reihe"><h2>${spielstil(G.tal)}</h2><small>Talente kosten 20 % weniger</small></div><div class="drei" style="text-align:center">${Object.keys(g).map(k => `<div><div class="z" style="font-size:54px;color:${k === min && abst > 8 ? '#ff9b7d' : 'inherit'}">${Math.round(g[k])}</div>${GRUPPEN[k].n}</div>`).join('')}</div><p>${abst > 8 ? `Deine Schwachstelle ist gerade <b>${GRUPPEN[min].n}</b>. ${GRUPPEN[min].d}` : 'Du bist ausgewogen. Alle drei Bereiche greifen ineinander.'}</p><div class="tasten">${[1, 5, 99].map(m => `<button data-a="mal" data-v="${m}" class="${mal === m ? 'an' : ''}">${m === 99 ? 'Maximal' : '+' + m}</button>`).join('')}</div></section>`
     + Object.keys(g).map((k, i) => `<section class="${i % 2 ? 'nacht' : 'hell'}"><h2>${GRUPPEN[k].n}</h2><div class="liste ${i % 2 ? 'nacht' : ''}">${WERTE.filter(w => w.g === k).map(w => {
       const l = G.k[w.id], e = wert(G, w.id); let n = 0, c = 0; while (n < mal && l + n < MAXW && (n === 0 || c + preis(G, w.id, l + n) <= G.sp)) { c += preis(G, w.id, l + n); n++; } const ta = talent(G, w.id);
-      return `<div class="wert"><div class="reihe"><b>${w.n}${ta ? `<span class="tal">Talent</span>` : ''}</b><span class="z" style="font-size:22px">${l}${e !== l ? `<span style="font-size:16px;opacity:.75"> ${e > l ? '+' : '−'}${Math.abs(e - l)}</span>` : ''}</span></div><div class="leiste" style="${i % 2 ? 'background:#0005' : ''}"><i style="width:${cl(e, 0, 100)}%;--fa:#d9a21f"></i><i style="width:${Math.min(l, e)}%;--fa:${i % 2 ? '#fff' : 'var(--rot)'}"></i>${MARKEN_W.slice(0, 3).map(m => `<u style="left:${m}%"></u>`).join('')}</div><div class="faeh"><small>${w.d}</small><small><b>${FAEHIG[w.id][0]}</b> <span class="stern">${[1, 2, 3, 4].map(x => `<i class="${fStufe(l) >= x ? 'an' : ''}"></i>`).join('')}</span><br>${FAEHIG[w.id][1]}${fStufe(l) < 4 ? `. ${fStufe(l) ? 'Stärker' : 'Ab'} ${fStufe(l) ? 'ab ' : ''}${MARKEN_W[fStufe(l)]}` : ''}</small></div><button data-a="steig" data-v="${w.id}" ${l >= MAXW || G.sp < preis(G, w.id) ? 'disabled' : ''} style="${i % 2 ? 'background:var(--rot)' : ''}">${l >= MAXW ? 'Voll' : `+${Math.max(1, n)}<small>${zahl(Math.max(c, preis(G, w.id)))} P.</small>`}</button></div>`;
+      return `<div class="wert"><div class="reihe" data-a="winfo" data-v="${w.id}" role="button"><b>${w.n}<i class="fz">?</i>${ta ? `<span class="tal">Talent</span>` : ''}</b><span class="z" style="font-size:22px">${l}${e !== l ? `<span style="font-size:16px;opacity:.75"> ${e > l ? '+' : '−'}${Math.abs(e - l)}</span>` : ''}</span></div><div class="leiste" style="${i % 2 ? 'background:#0005' : ''}"><i style="width:${cl(e, 0, 100)}%;--fa:#d9a21f"></i><i style="width:${Math.min(l, e)}%;--fa:${i % 2 ? '#fff' : 'var(--rot)'}"></i>${MARKEN_W.slice(0, 3).map(m => `<u style="left:${m}%"></u>`).join('')}</div><div class="faeh"><small>${w.d}</small><small><b>${FAEHIG[w.id][0]}</b> <span class="stern">${[1, 2, 3, 4].map(x => `<i class="${fStufe(l) >= x ? 'an' : ''}"></i>`).join('')}</span><br>${FAEHIG[w.id][1]}${fStufe(l) < 4 ? `. ${fStufe(l) ? 'Stärker' : 'Ab'} ${fStufe(l) ? 'ab ' : ''}${MARKEN_W[fStufe(l)]}` : ''}</small></div><button data-a="steig" data-v="${w.id}" ${l >= MAXW || G.sp < preis(G, w.id) ? 'disabled' : ''} style="${i % 2 ? 'background:var(--rot)' : ''}">${l >= MAXW ? 'Voll' : `+${Math.max(1, n)}<small>${zahl(Math.max(c, preis(G, w.id)))} P.</small>`}</button></div>`;
     }).join('')}</div></section>`).join('');
 }
 const kaufZeile = (n, s, d, knopf) => `<div class="reihe"><div><b>${n}</b><br><small>${d}</small>${s}</div>${knopf}</div>`;
@@ -1026,7 +1120,7 @@ const KONTAKT = () => { const e = einheit(G); return [
   ['manager', 'Teamchef', 'Bessere Verträge am Saisonende', 'Gespräch', 8, 0, 10], ['kollegen', 'Teamkollegen', 'Mehr Punkte aus dem Training', 'Runde ausgeben', 6, Math.round(e * .3), 12], ['familie', 'Familie', 'Mehr Energie jede Woche', 'Besuchen', 10, 0, 13],
   ...(G.p ? [['partner', G.p.ehe ? 'Ehe' : 'Beziehung', `${G.p.kinder ? `${G.p.kinder} ${G.p.kinder > 1 ? 'Kinder' : 'Kind'}. ` : ''}Hebt deine Laune`, 'Zeit zu zweit', 10, Math.round(e * .2), 14]] : [])]; };
 function vLeben() {
-  return `<section class="stapel"><div><h2>${esc(G.team.n)}</h2><p>${euro(G.team.lohn)} pro Woche, Vertrag läuft noch ${G.team.saisons} ${G.team.saisons > 1 ? 'Saisons' : 'Saison'}</p></div><div class="zwei"><div><div class="z" style="font-size:36px">${zahl(G.fans)}</div>Fans</div><div><div class="z" style="font-size:36px">${Math.round(G.ruf)}</div>Bekanntheit</div></div><button data-a="post" ${G.energie < 8 || G.gepostet === G.saison * 100 + G.woche ? 'disabled' : ''}>Video posten, −8 Energie</button>${meldung ? `<p>${meldung}</p>` : ''}</section>
+  return `<section class="stapel"><div><h2>${esc(G.team.n)}</h2><p>${euro(G.team.lohn)} pro Woche, Vertrag läuft noch ${G.team.saisons} ${G.team.saisons > 1 ? 'Saisons' : 'Saison'}</p></div><div class="zwei"><div><div class="z" style="font-size:36px">${zahl(G.fans)}</div><span data-a="info" data-v="fans" role="button">Fans<i class="fz">?</i></span></div><div><div class="z" style="font-size:36px">${Math.round(G.ruf)}</div><span data-a="info" data-v="ruf" role="button">Bekanntheit<i class="fz">?</i></span></div></div><button data-a="post" ${G.energie < 8 || G.gepostet === G.saison * 100 + G.woche ? 'disabled' : ''}>Video posten, −8 Energie</button>${meldung ? `<p>${meldung}</p>` : ''}</section>
   <section class="hell"><h2>Beziehungen</h2><div class="liste">${KONTAKT().map(([i, n, d, k, en, ge]) => `<div class="stapel" style="gap:8px"><div class="reihe"><div><b>${n}</b><br><small>${d}</small></div><button data-a="kontakt" data-v="${i}" style="flex:none;font-size:15px;line-height:1.2" ${G.energie < en || G.geld < ge ? 'disabled' : ''}>${k}<br><span style="font-weight:400">−${en} Energie${ge ? `, ${euro(ge)}` : ''}</span></button></div><div class="leiste" style="background:#0002"><i style="width:${G.bez[i]}%;--fa:${G.bez[i] < 30 ? 'var(--rot)' : 'var(--gruen)'}"></i></div></div>`).join('')}${!G.p && G.alter >= 18 ? `<div class="reihe"><div><b>Single</b><br><small>Vielleicht lernst du jemanden kennen</small></div><button data-a="aus" style="flex:none;font-size:15px" ${G.energie < 15 ? 'disabled' : ''}>Ausgehen<br><span style="font-weight:400">−15 Energie</span></button></div>` : ''}</div></section>
   <section class="stapel"><div><h2>Werbepartner</h2><small>Höchstens 3. Jeder kostet pro Woche 2 Energie.</small></div>${G.spons.map(s => `<div class="reihe"><div><b>${s.n}</b><br><small>noch ${s.w} Wochen</small></div><span class="z" style="font-size:20px">${euro(s.lohn)} / Woche</span></div>`).join('') || (G.angebote.length ? '' : '<p>Noch keine Verträge. Mit Bekanntheit und Glanz kommen Angebote.</p>')}${G.angebote.map((s, i) => `<div class="hell stapel" style="padding:14px;border-radius:14px;gap:10px"><div><b>Angebot von ${s.n}</b><br><small>${s.art}, ${euro(s.lohn)} pro Woche für ${s.w} Wochen</small></div><div class="zwei"><button data-a="spJa" data-v="${i}" ${G.spons.length >= 3 ? 'disabled' : ''}>Annehmen</button><button class="leer" data-a="spNein" data-v="${i}">Ablehnen</button></div></div>`).join('')}</section>`;
 }
@@ -1035,7 +1129,7 @@ function vTour() {
   if (u === 'tab') h = vTabelle();
   if (u === 'kal') h = vKalender();
   if (u === 'kar') { const s = G.stat, W = [['Siege', `${zahl(s.si)} von ${zahl(s.sp)}`], ['Average', komma(s.avg)], ['180er', zahl(s.m180)], ['Höchstes Finish', s.hi || '–'], ['Bestes Leg', s.best ? s.best + ' Darts' : '–'], ['Verdient', euro(s.verdient)]]; const TN = { pokal: 'Pokal', open: 'Offene Meisterschaft', dm: 'Deutsche Meisterschaft', kirmes: 'Kirmesturnier', herbst: 'Herbstpokal', weih: 'Weihnachtsturnier', wmq: 'WM-Qualifikation', qs: 'Qualifikation zur Tour', et: 'European Tour', em: 'Europameisterschaft', wm: 'Weltmeisterschaft', nr1: 'Nummer 1 der Welt', pl: 'Premier League', region: 'Regionalpokal', masters: 'Masters', amateur: 'Amateur-Meisterschaft', ...Object.fromEntries(Object.values(MAJOR).map(m => [m.id, m.n])), ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ['liga' + i, STUFEN[i].n])) };
-    h = `<h2>${esc(G.name)}</h2><p>aus ${esc(G.ort)}</p>${kStand()}<div class="zwei" style="margin:14px 0 20px">${W.map(([a, b]) => `<div><div class="z" style="font-size:25px">${b}</div><small>${a}</small></div>`).join('')}</div><h3>Titel</h3><div class="liste">${Object.entries(s.titel).map(([k, v]) => `<div class="reihe"><span>${TN[k] || k}</span><b class="z" style="font-size:20px">${v}</b></div>`).join('') || '<div>Noch keiner. Der erste Pokal kommt in Woche 6.</div>'}</div>${G.hist.length ? `<h3 style="margin-top:20px">Saisons</h3><table><tr><th>Alter</th><th>Liga</th><th>Platz</th><th>Avg.</th><th>Titel</th></tr>${[...G.hist].reverse().map(x => `<tr><td>${x.a}</td><td>${STUFEN[x.t].kurz}</td><td>${x.pl}</td><td>${komma(x.avg)}</td><td>${x.titel.length}</td></tr>`).join('')}</table>` : ''}<div class="stapel" style="margin-top:26px;gap:10px"><h3>Einstellungen</h3><button class="leer" data-a="ton">Ton ${ton ? 'ausschalten' : 'einschalten'}</button><button class="leer" data-a="export">Spielstand sichern oder laden</button><button class="leer" data-a="neuFrage">Neue Karriere</button><small>Big Fish, Version ${VERSION}</small></div>`; }
+    h = `<h2>${esc(G.name)}</h2><p>aus ${esc(G.ort)}</p>${kStand()}<div class="zwei" style="margin:14px 0 20px">${W.map(([a, b]) => `<div><div class="z" style="font-size:25px">${b}</div><small>${a}</small></div>`).join('')}</div><h3>Titel</h3><div class="liste">${Object.entries(s.titel).map(([k, v]) => `<div class="reihe"><span>${TN[k] || k}</span><b class="z" style="font-size:20px">${v}</b></div>`).join('') || '<div>Noch keiner. Der erste Pokal kommt in Woche 6.</div>'}</div>${G.hist.length ? `<h3 style="margin:20px 0 8px">Saisons</h3>${G.hist.length > 1 ? kurve(G.hist, 'var(--rot)', 'currentColor') : ''}<table><tr><th>Alter</th><th>Liga</th><th>Platz</th><th>Avg.</th><th>Titel</th></tr>${[...G.hist].reverse().map(x => `<tr><td>${x.a}</td><td>${STUFEN[x.t].kurz}</td><td>${x.pl}</td><td>${komma(x.avg)}</td><td>${x.titel.length}</td></tr>`).join('')}</table>` : ''}<div class="stapel" style="margin-top:26px;gap:10px"><h3>Einstellungen</h3><button class="leer" data-a="ton">Ton ${ton ? 'ausschalten' : 'einschalten'}</button><button class="leer" data-a="export">Spielstand sichern oder laden</button><button class="leer" data-a="neuFrage">Neue Karriere</button><small>Big Fish, Version ${VERSION}</small></div>`; }
   if (u === 'med') h = `<h2>${Object.keys(G.med).length} von ${MEDAILLEN.length} Erfolgen</h2><div class="liste">${MEDAILLEN.map(m => `<div class="med ${G.med[m[0]] ? '' : 'zu'}">${MSVG(G.med[m[0]])}<div><b>${m[1]}</b><br><small>${m[2]}${G.med[m[0]] ? `, geschafft in Saison ${G.med[m[0]]}` : ''}</small></div></div>`).join('')}</div>`;
   return `<section><div class="tasten">${T.map(([i, n]) => `<button data-a="unter" data-v="tour:${i}" class="${u === i ? 'an' : ''}">${n}</button>`).join('')}</div></section><section class="hell" style="min-height:calc(100% - 82px)">${h}</section>`;
 }
@@ -1096,7 +1190,8 @@ function effText(e) { return Object.entries(e).map(([k, v]) => k === 'lohn' ? [v
 function warteZeigen() {
   const w = G.warte; if (!w) { zu(); return zeichne(); }
   if (w.typ === 'ereignis') { const e = EREIGNISSE.find(x => x[0] === w.id); if (!e) { G.warte = null; return zeichne(); } blatt(`<h2>${e[2]}</h2><p style="font-size:18px">${e[3].replace('{star}', w.star || 'Ein Tourkollege')}</p>${e[4].map((o, i) => `<button data-a="wahl" data-v="${i}" class="${i ? 'dunkel' : ''}">${o[0]}</button>`).join('')}`); }
-  if (w.typ === 'saison') { const E = w.E, h = G.hist[G.hist.length - 1]; blatt(`<h2>${E.auf && E.alt === TOUR - 1 ? 'Du hast die Tourkarte!' : E.auf ? 'Aufstieg!' : E.ab ? 'Abgestiegen' : 'Saison vorbei'}</h2><p style="font-size:18px">${E.tour ? `Platz ${E.platz} der Weltrangliste.` : `Platz ${E.platz} ${inL(E.alt)}.`} ${E.qs ? 'Du hast dir die Tourkarte im Turnier erspielt. ' : ''}${E.auf ? `Nächste Saison spielst du ${inL(E.alt + 1)}.` : E.ab ? (E.tour ? 'Deine Tourkarte ist weg. Zurück in die Bundesliga, da kennst du dich aus.' : `Nächste Saison spielst du ${inL(E.alt - 1)}. Kopf hoch.`) : ''}</p><div class="drei"><div><div class="z" style="font-size:30px">${h.si}/${h.sp}</div><small>Siege</small></div><div><div class="z" style="font-size:30px">${komma(h.avg)}</div><small>Average</small></div><div><div class="z" style="font-size:30px">${h.titel.length}</div><small>Titel</small></div></div>${h.titel.length ? `<p>${h.titel.join(', ')}</p>` : ''}${E.weltm ? `<p>Weltmeister: ${esc(E.weltm)}</p>` : ''}${E.abschied?.length ? `<p>${esc(E.abschied.join(' und '))} ${E.abschied.length > 1 ? 'beenden ihre Karrieren' : 'beendet die Karriere'}.</p>` : ''}${E.geld ? `<p>Platzierungsprämie: <b class="plus">+${euro(E.geld)}</b></p>` : ''}${E.verlust ? `<p class="minus">Das Alter macht sich bemerkbar: insgesamt −${E.verlust} auf deine Werte.</p>` : ''}${medText(E)}${E.muss ? `<p>Mit ${G.alter} ist Schluss. Der Rücken hat abgestimmt.</p>` : ''}${E.muss ? '' : `<button data-a="angebote">Zu den Vertragsangeboten</button>`}${G.alter >= 35 || E.muss ? `<button class="dunkel" data-a="ende">Karriere beenden</button>` : ''}`); }
+  if (w.typ === 'saison' && w.E.rb && !w.E.rbda) { w.E.rbda = 1; sichern(); return rueckStart(); }
+  if (w.typ === 'saison') { const E = w.E, h = G.hist[G.hist.length - 1]; blatt(`<h2>${E.auf && E.alt === TOUR - 1 ? 'Du hast die Tourkarte!' : E.auf ? 'Aufstieg!' : E.ab ? 'Abgestiegen' : 'Saison vorbei'}</h2><p style="font-size:18px">${E.tour ? `Platz ${E.platz} der Weltrangliste.` : `Platz ${E.platz} ${inL(E.alt)}.`} ${E.qs ? 'Du hast dir die Tourkarte im Turnier erspielt. ' : ''}${E.auf ? `Nächste Saison spielst du ${inL(E.alt + 1)}.` : E.ab ? (E.tour ? 'Deine Tourkarte ist weg. Zurück in die Bundesliga, da kennst du dich aus.' : `Nächste Saison spielst du ${inL(E.alt - 1)}. Kopf hoch.`) : ''}</p><div class="drei"><div><div class="z" style="font-size:30px">${h.si}/${h.sp}</div><small>Siege</small></div><div><div class="z" style="font-size:30px">${komma(h.avg)}</div><small>Average</small></div><div><div class="z" style="font-size:30px">${h.titel.length}</div><small>Titel</small></div></div>${h.titel.length ? `<p>${h.titel.join(', ')}</p>` : ''}${E.weltm ? `<p>Weltmeister: ${esc(E.weltm)}</p>` : ''}${E.abschied?.length ? `<p>${esc(E.abschied.join(' und '))} ${E.abschied.length > 1 ? 'beenden ihre Karrieren' : 'beendet die Karriere'}.</p>` : ''}${E.geld ? `<p>Platzierungsprämie: <b class="plus">+${euro(E.geld)}</b></p>` : ''}${E.verlust ? `<p class="minus">Das Alter macht sich bemerkbar: insgesamt −${E.verlust} auf deine Werte.</p>` : ''}${medText(E)}${E.muss ? `<p>Mit ${G.alter} ist Schluss. Der Rücken hat abgestimmt.</p>` : ''}${E.rb ? '<button class="leer" data-a="rbAn">Saisonrückblick ansehen</button>' : ''}${E.muss ? '' : `<button data-a="angebote">Zu den Vertragsangeboten</button>`}${G.alter >= 35 || E.muss ? `<button class="dunkel" data-a="ende">Karriere beenden</button>` : ''}`); }
   if (w.typ === 'angebote') blatt(`<h2>Wo wirfst du nächste Saison?</h2>${w.E.angebote.map((a, i) => `<div class="stapel" style="gap:8px;border-top:1px solid #0003;padding-top:12px"><div><h3>${esc(a.n)}</h3><small>${STUFEN[a.t].n}${a.bleibt ? ', dein jetziges Team' : ''}</small></div>${a.wild ? '<p><b>Wildcard:</b> Du spielst sofort eine Liga höher.</p>' : ''}<p>${euro(a.lohn)} pro Woche für ${a.saisons} ${a.saisons > 1 ? 'Saisons' : 'Saison'}${a.hand ? `, dazu ${euro(a.hand)} Handgeld` : ''}</p><button data-a="team" data-v="${i}" class="${a.bleibt ? '' : 'dunkel'}">${a.bleibt ? 'Bleiben' : 'Wechseln'}</button></div>`).join('')}`);
   if (w.typ === 'alltag') { const e = ALLTAG.find(x => x[0] === w.id); if (!e) { G.warte = null; return zeichne(); } blatt(`<p>Alltag</p><h2>${e[2]}</h2><p style="font-size:18px">${e[3]}</p>${e[4].map((o, i) => `<button data-a="alltag" data-v="${i}" class="${i ? 'dunkel' : ''}">${o[0]}</button>`).join('')}`); }
   if (w.typ === 'pl') blatt(`<h2>Einladung zur Premier League</h2><p style="font-size:18px">Du gehörst zu den besten 8 der Welt. Von Februar bis April spielst du an sieben Abenden gegen alle anderen, zusätzlich zu den Turnieren am Wochenende.</p><p>Jeder Sieg bringt 10.000 €. Die ersten vier spielen im Mai um den Titel und 300.000 €. Für die Weltrangliste zählt das Geld nicht.</p><button class="haupt" data-a="plJa">Ich bin dabei</button>`);
@@ -1129,8 +1224,68 @@ function wocheZu() {
   else if (sp >= 0) { const x = G.spaet.splice(sp, 1)[0]; if (EREIGNISSE.some(e => e[0] === x.id)) { G.ev[x.id] = jz; G.warte = { typ: 'ereignis', id: x.id }; } }
   else if (alltagDran()) { }
   else if (rnd() < .36) { const jetzt = G.saison * 28 + G.woche, a = EREIGNISSE.filter(e => { const l = G.ev[e[0]]; return !l || (['baby', 'antrag', 'streit'].includes(e[0]) ? jetzt - l > (e[0] === 'streit' ? 56 : 14) : !EINMAL.has(e[0]) && jetzt - l > 168); }).filter(e => e[1](G)); const n = a.filter(e => !G.ev[e[0]]), e = pick(n.length ? n : a); if (e) { G.ev[e[0]] = jetzt; G.warte = { typ: 'ereignis', id: e[0], star: pick(G.welt.filter(g => g.star))?.n }; } }
+  if (G.woche >= 27) MAX3D().catch(() => { }); // Rückblick schon mal laden
   tab = 'woche'; zu(); zeichne(); if (G.warte) warteZeigen();
 }
+// ---------- Saisonrückblick ----------
+function kurve(H, f, k) { // Average über die Karriere, klein nebenbei
+  const a = H.slice(-24).map(h => h.avg), lo = Math.min(...a) - 2, hi = Math.max(...a) + 2, n = a.length, X = i => 6 + i * 308 / (n - 1), Y = v => 50 - (v - lo) / (hi - lo) * 42, p = a.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`);
+  return `<svg viewBox="0 0 320 72" style="display:block;width:100%" role="img" aria-label="Average von ${komma(a[0])} auf ${komma(a[n - 1])}"><path d="M${p.join('L')}L${X(n - 1)} 54L6 54Z" fill="${f}" opacity=".18"/><path d="M${p.join('L')}" fill="none" stroke="${f}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(n - 1)}" cy="${Y(a[n - 1])}" r="5" fill="${f}"/><g fill="${k}" font-size="13" font-family="Barlow,sans-serif"><text x="6" y="69">Average ${komma(a[0])}</text><text x="314" y="69" text-anchor="end" font-weight="600">${komma(a[n - 1])}</text></g></svg>`;
+}
+const RFARBE = [null, // Licht und Raum je Liga, jeweils drei Varianten
+  [{ tief: '#140a05', boden: '#3a1f10', a: '#ff8f33', b: '#ffce7a', wand: 'holz', kranz: '#4a0f0c' }, { tief: '#12070a', boden: '#331016', a: '#ff5a3c', b: '#ffb65a', wand: 'holz', kranz: '#141210' }, { tief: '#0a0d08', boden: '#1f2a14', a: '#ffc23c', b: '#8fd06a', wand: 'holz', kranz: '#1c3a22' }]];
+RFARBE[2] = RFARBE[1]; RFARBE[3] = [{ tief: '#04120d', boden: '#0d2b20', a: '#35d08a', b: '#ffd27a', kranz: '#0b1a14' }, { tief: '#0c0f12', boden: '#20262b', a: '#ffb13c', b: '#9fc4d8', kranz: '#15181b' }, { tief: '#120609', boden: '#33101a', a: '#ff4f5e', b: '#ffd27a', kranz: '#1a0c0f' }]; RFARBE[4] = RFARBE[3];
+RFARBE[5] = [{ tief: '#040b18', boden: '#0d2444', a: '#3c9bff', b: '#ffd27a', kranz: '#0b1220' }, { tief: '#150507', boden: '#3c0d14', a: '#ff3b3b', b: '#ffcf6a', kranz: '#160a0b' }, { tief: '#031214', boden: '#0a3036', a: '#2fd6d0', b: '#ffb27a', kranz: '#0a1719' }]; RFARBE[6] = RFARBE[5];
+RFARBE[7] = [{ tief: '#0b0616', boden: '#1f1238', a: '#8a5cff', b: '#ff4f7b', kranz: '#101014' }, { tief: '#160406', boden: '#40090f', a: '#ff2f3f', b: '#ffc64a', kranz: '#120909' }, { tief: '#04101c', boden: '#0b2a48', a: '#2fa8ff', b: '#ff8a3c', kranz: '#0a0f16' }, { tief: '#120d02', boden: '#33260a', a: '#ffc33c', b: '#ff6a3c', kranz: '#14110a' }];
+const MAX3D = () => new Promise((ok, nein) => { if (window.RUECK) return ok(); const s = document.createElement('script'); s.src = 'rueck3d.js'; s.onload = () => window.RUECK ? ok() : nein(); s.onerror = nein; document.head.append(s); });
+let rb = null;
+function trefferQuote(id, l) { // echte Trefferfläche aus der Wurfphysik, 100 Pfeile
+  const dopp = id === 'top' || id === 'aus', z = id === 'aus' ? 'D18' : id === 'top' ? 'D20' : 'T20', s = streu(l, dopp), [x, y] = ziel(z); let n = 0; for (let i = 0; i < 12000; i++) if (feld(x + gauss() * s, y + gauss() * s).t === z) n++; return Math.round(n / 120);
+}
+function momentText(m) {
+  const g = esc(m.g), wo = m.ru.startsWith('Spieltag') ? `${m.ru} ${inL(G.hist[G.hist.length - 1].t)}` : `${m.ru}, ${esc(m.wo)}`, erg = `${m.e} gegen ${g}`, av = typeof m.x === 'number' ? komma(m.x) : '';
+  const T = {
+    titel: [[`Der Pfeil zum Titel`, `Mit diesen Darts gehört dir: ${esc(m.x)}.`], [`${esc(m.x)}`, `${m.v} Rest, und dann das. So holst du den Pokal.`], ['Der letzte Dart sitzt', `${esc(m.x)}, gewonnen mit einem ${m.v}er-Finish.`]],
+    karte: [['Das war die Tourkarte', `${m.v} Rest, und du bist auf der European Tour.`]],
+    stern: [[m.x === 1 ? `${g} geschlagen` : `Wieder ${g} besiegt`, m.x === 1 ? 'Zum ersten Mal. Vor der ganzen Halle.' : `Schon dein ${m.x}. Sieg in diesem Duell.`]],
+    hoch: m.v === 170 ? [['Der Big Fish', '170 Punkte, drei Pfeile. Höher geht es nicht.']] : [[`${m.v} mit drei Pfeilen`.replace('drei', ['', 'einem', 'zwei', 'drei'][m.d.length]).replace('einem Pfeilen', 'einem Pfeil'), 'Dein höchstes Finish der Saison.'], [`Finish ${m.v}`, `${m.d.map(d => d[2]).join(', ')}. Besser hast du dieses Jahr nicht ausgemacht.`]],
+    m180: m.x === 0 ? [['Deine erste 180', 'Drei Pfeile, ein winziges Feld. Diesen Abend vergisst du nicht.']] : [['Einhundertachtzig', m.x > 1 ? `Und das ${m.x} mal in einem einzigen Match.` : 'Dreimal Triple 20, sauber nebeneinander.']],
+    dreh: [['Schon verloren geglaubt', `${m.x} Legs Rückstand. Du hast es trotzdem noch gedreht.`], ['Das Comeback', `Du lagst ${m.x} Legs hinten. Dann kam dieses Finish.`]],
+    spiel: [[`Average ${av}`, 'Dein bestes Match der Saison. Das war die stärkste Aufnahme.'], ['An dem Abend lief es', `Average ${av}, dazu diese ${m.v}.`]] }[m.k];
+  const [t, p] = T[G.saison % T.length]; return [t, p, `${wo}, ${m.mt}<br>${erg}`];
+}
+function rueckStart() {
+  const E = G.warte?.E; if (!E?.rb) return warteZeigen(); zu(); const h = G.hist[G.hist.length - 1], s = E.rb.s, F = RFARBE[E.alt][(s + E.alt) % RFARBE[E.alt].length], karten = ['saison']; if (E.rb.mo) karten.push('moment'); if (E.rb.sp || E.rb.top) karten.push('sprung');
+  rb = { i: -1, E, h, F, karten, s, farbe3d: true }; const el = $('#rueck'); el.style.setProperty('--rt', F.tief); el.innerHTML = `<canvas></canvas><div class="rand"></div><div id="rbKopf"><div class="st">${karten.map(() => '<i></i>').join('')}</div><button data-a="rbZu">Überspringen</button></div><div id="rbText" aria-live="polite"></div>`; el.classList.add('auf');
+  rbKarte(0);
+}
+function rbKarte(i) {
+  if (!rb) return; if (i >= rb.karten.length) return rbEnde(); rb.i = i; const { E, h, F, s } = rb, k = rb.karten[i], el = $('#rueck'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; let o, text, warten = 0;
+  document.querySelectorAll('#rbKopf i').forEach((x, j) => x.classList.toggle('an', j <= i));
+  if (k === 'saison') {
+    const t = E.rb.titel, gr = ['Weltmeisterschaft', 'Europameisterschaft', 'Premier League'].find(x => t.includes(x)), po = t.find(x => !/liga$|Nummer 1/.test(x)), art = gr ? 'gross' : po && Object.values(MAJOR).some(m => m.n === po) ? 'schale' : po ? ['kelch', 'pfeil', 'schale'][(s + E.alt) % 3] : null, zeigPokal = art && (gr || E.platz > 1 || s % 2);
+    const stoff = ['', 'holz', 'kupfer', 'stahl', 'lack', 'bronze', 'silber', 'gold'][E.alt]; o = { platz: E.platz, pokal: zeigPokal ? art : null, stoff: E.ab ? 'matt' : zeigPokal ? ['', 'kupfer', 'kupfer', 'bronze', 'silber', 'silber', 'gold', 'gold'][E.alt] : E.platz === 1 ? 'gold' : stoff, duster: !!E.ab, dreh: s + E.alt, saat: s * 13 + E.alt };
+    const kopfz = gr ? (gr === 'Premier League' ? 'Premier-League-Sieger' : gr === 'Weltmeisterschaft' ? 'Weltmeister' : 'Europameister') : E.auf && E.alt === TOUR - 1 ? 'Auf die Tour' : E.auf ? 'Aufstieg' : E.ab ? 'Abgestiegen' : zeigPokal ? po : E.platz === 1 ? (E.tour ? 'Die Nummer 1' : 'Meister') : E.platz <= 3 ? 'Ganz oben dabei' : E.tour && E.platz <= 16 ? 'Weltklasse' : E.platz <= (E.tour ? 32 : 6) ? 'Stark mitgehalten' : 'Ein hartes Jahr';
+    text = `<p>Saison ${s}, ${E.tour ? 'Weltrangliste' : STUFEN[E.alt].n}${zeigPokal ? `, Platz ${E.platz}` : ''}</p><h1>${esc(kopfz)}</h1><div class="zl"><div><div class="z">${h.si}</div><small>Siege</small></div><div><div class="z">${komma(h.avg)}</div><small>Average</small></div><div><div class="z">${h.titel.length}</div><small>Titel</small></div></div>${G.hist.length > 2 ? kurve(G.hist, '#fff', '#fff') : ''}`;
+  }
+  if (k === 'moment') { const m = E.rb.mo, [t, p, w] = momentText(m); o = { pfeile: m.d, farbe: TRIKOT[G.look.trikot] || '#d3302a', dreh: s + m.d.length + E.alt, saat: s * 17 + 3 }; warten = .75 + (m.d.length - 1) * 1.12 + .6; text = `<p>${w}</p><h1>${t}</h1><p>${p}</p>`; }
+  if (k === 'sprung') {
+    const x = E.rb.sp || E.rb.top, w = WERTE.find(q => q.id === x.id), d = x.bis - x.von, f0 = fStufe(x.von), f1 = fStufe(x.bis); let p = w.d + '.'; warten = 1.2;
+    if (d && ['t20', 'top', 'aus'].includes(x.id)) { const a = trefferQuote(x.id, x.von), b = trefferQuote(x.id, x.bis); if (b > a) p = `Von 100 Pfeilen auf die ${{ t20: 'Triple 20', top: 'Doppel 20', aus: 'Doppel 18' }[x.id]} sitzen jetzt ${b}. Vorher waren es ${a}.`; }
+    if (f1 > f0) p += ` Neu: ${FAEHIG[x.id][0]}${f1 > 1 ? `, Stufe ${f1}` : ''}.`;
+    o = { von: d ? x.von : 0, bis: x.bis, farbe: { s: '#ff2a1f', d: '#14c274', n: '#2f9bff' }[w.g], stoff: ['creme', 'gold', 'kupfer'][(s + E.alt) % 3], dreh: s, saat: s * 11 + 5 };
+    text = `<p>${d ? 'Dein größter Sprung' : 'Dein stärkster Wert'}</p><h1>${w.n}${d ? ` +${d}` : ''}</h1><p>${p}${E.rb.sum > d ? ` Zusammen sind deine zwölf Werte um ${E.rb.sum} gestiegen.` : ''}</p>`;
+  }
+  const letzte = i === rb.karten.length - 1, tx = $('#rbText'), ich = rb; tx.innerHTML = `<button class="haupt" data-a="rbWeiter">${letzte ? 'Zum Saisonabschluss' : 'Weiter'}</button>`;
+  const schreib = () => { if (rb === ich && rb.i === i) { tx.innerHTML = text.replace(/<(p|h1|div class="zl"|svg)/g, m => m) + tx.innerHTML; [...tx.children].slice(0, -1).forEach((c, j) => { c.classList.add('auf1'); c.style.animationDelay = j * .09 + 's'; }); } };
+  el.classList.add('wechsel'); clearTimeout(rb.u); clearTimeout(rb.v);
+  rb.v = setTimeout(async () => {
+    let da = true; if (!rb.ohne3d) try { await MAX3D(); if (rb !== ich || rb.i !== i) return; RUECK.zeig(el.querySelector('canvas'), k, o, F, j => { if (k === 'moment') klack(.5); if (j === 9 && k === 'sprung') klack(.35); }, ruhig); } catch (e) { rb && (rb.ohne3d = true); }
+    if (rb !== ich || rb.i !== i) return; if (rb.ohne3d) { da = false; el.querySelector('.ohne')?.remove(); el.insertAdjacentHTML('beforeend', `<div class="ohne z">${k === 'saison' ? E.platz + '.' : k === 'moment' ? E.rb.mo.v : o.bis}</div>`); }
+    el.classList.remove('wechsel'); if (k === 'saison' && !E.ab && (o.pokal || E.auf || E.platz === 1)) jubel(1.8, .3); rb.u = setTimeout(schreib, da && !ruhig ? warten * 1000 + 250 : 0);
+  }, i ? 260 : 60);
+}
+function rbEnde() { if (!rb) return; clearTimeout(rb.u); clearTimeout(rb.v); rb = null; window.RUECK?.ende(); $('#rueck').classList.remove('auf'); $('#rueck').innerHTML = ''; if (G?.warte) warteZeigen(); }
 // ---------- Match-Ansicht ----------
 let M = null, NS = null, uhr = 0, AC = null;
 const klack = v => { if (!ton) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const n = AC.sampleRate * .07 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * Math.exp(-i / n * 9) * .5 + Math.sin(i / AC.sampleRate * 6.283 * 130) * Math.exp(-i / n * 5) * .7; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(AC.destination); s.start(); } catch (e) { } };
@@ -1203,6 +1358,9 @@ const zeichne0 = () => { $('#kopf').innerHTML = kopf(); };
 // ---------- Aktionen ----------
 const kauf = p => { if (G.geld < p) return false; G.geld -= p; return true; };
 const A = {
+  info: v => { if ($('#blatt').classList.contains('auf')) return; const [t, ...p] = INFO[v](); blatt(`<h2>${t}</h2>${p.map((x, i) => `<p style="font-size:17px">${i === 2 ? `<b>${x}</b>` : x}</p>`).join('')}<button data-a="infoZu">Alles klar</button>`); },
+  winfo: v => { const w = WERTE.find(x => x.id === v), s = fStufe(G.k[v]); blatt(`<h2>${w.n}</h2><p style="font-size:17px">${WINFO[v]}</p><p style="font-size:17px"><b>Fähigkeit „${FAEHIG[v][0]}“:</b> ${FAEHIG[v][1]}. ${s >= 4 ? 'Du hast die höchste Stufe.' : `${s ? `Du hast Stufe ${s}, die nächste kommt` : 'Du bekommst sie'} bei ${MARKEN_W[s]}.`}</p><button data-a="infoZu">Alles klar</button>`); },
+  infoZu: () => zu(), rbWeiter: () => rbKarte(rb.i + 1), rbZu: () => rbEnde(), rbAn: () => rueckStart(),
   tab: v => { if (G.warte?.typ === 'aus' && v !== 'tour') return warteZeigen(); tab = v; meldung = ''; zeichne(); $('#mitte').scrollTop = 0; }, unter: v => { const [a, b] = v.split(':'); unter[a] = b; zeichne(); $('#mitte').scrollTop = 0; }, mal: v => { mal = +v; zeichne(); },
   look: v => { lies(); const [k, i] = v.split(':'); N0.look[k] = +i; start(); }, talent: v => { lies(); const i = N0.staerken.indexOf(v); i >= 0 ? N0.staerken.splice(i, 1) : N0.staerken.length < 5 + (V.up.tal || 0) && N0.staerken.push(v); start(); },
   los: () => { lies(); ablegen(); ROH = null; ladeFehler = ''; G = neueKarriere({ ...N0, name: N0.name.trim() || 'Der Neue', sn: N0.sn.trim(), ort: N0.ort.trim() || 'Irgendwo im Pott' }, V.up); tab = 'woche'; zeichne(); $('#mitte').scrollTop = 0; },

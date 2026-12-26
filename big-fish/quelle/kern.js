@@ -210,6 +210,9 @@ class Match {
       else { this.rest = [this.o.start, this.o.start]; this.offen = [!this.o.ein, !this.o.ein]; this.ld = [0, 0]; this.anw = 1 - this.anw; this.dran = this.anw; }
       this.neu();
     } else this.dran = j;
+    if (!i) { // für den Saisonrückblick: die besten Aufnahmen mit den echten Trefferpunkten
+      const B = this.mom = this.mom || {}, d = darts.map(w => [Math.round(w.x * 10) / 10, Math.round(w.y * 10) / 10, w.t]); if (sieg && start > (B.hf?.[0] || 0)) B.hf = [start, d]; if (punkte === 180) B.m = [180, d]; if (punkte > (B.b?.[0] || 0)) B.b = [punkte, d]; if (e.ende) B.ende = [start, d];
+    } else if (sieg && !this.o.sets) this.tief = Math.max(this.tief || 0, this.legs[1] - this.legs[0]);
     return e;
   }
   zumLeg() { return this.o.legs; }
@@ -229,26 +232,68 @@ const STUFEN = [null,
   { n: 'Bundesliga', kurz: 'Bund', b: [52, 67], legs: 5, sieg: 2600, lohn: 2300, sp: 30, meister: 45000, halle: .08, pokal: 'Deutscher Pokal' },
   { n: 'European Tour', kurz: 'Tour', b: [60, 82], legs: 6, sieg: 7000, lohn: 9000, sp: 42, meister: 0, halle: .12, pokal: '' }];
 const TOUR = 7, TOURG = 64, KARTE = 56; // Tour: 64 Spieler, die besten 56 behalten ihre Tourkarte
+const W_ = s => s.split(' '); // Vornamen und Nachnamen je Land, alle Personen sind erfunden
 const LAND = {
-  DE: ['🇩🇪', 'Deutschland', ['Jonas', 'Kevin', 'Uwe', 'Ralf', 'Dennis', 'Timo', 'Sven', 'Bernd', 'Marcel', 'Holger', 'Nico', 'Detlef', 'Lukas', 'Torben'], ['Brinkhoff', 'Kowalke', 'Pottmeier', 'Lindnau', 'Schirrmann', 'Grabosch', 'Wuttkau', 'Hülsbeck', 'Dreesen', 'Nowatzki', 'Tillmanns', 'Rademann']],
-  EN: ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England', ['Gary', 'Liam', 'Steve', 'Barry', 'Callum', 'Darren', 'Reece', 'Terry', 'Alfie', 'Wayne'], ['Hobbleton', 'Thackwell', 'Crowhurst', 'Pinfold', 'Bramwick', 'Loxley', 'Marlowe', 'Dunstead', 'Oakridge', 'Fenwick']],
-  NL: ['🇳🇱', 'Niederlande', ['Jeroen', 'Daan', 'Sjors', 'Bram', 'Ruben', 'Wessel', 'Koen', 'Niels'], ['van Duinen', 'Hoekema', 'de Wulf', 'Terpstra', 'Kloosterman', 'van Leeuwarden', 'Brouwerij', 'Spaans']],
-  SC: ['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Schottland', ['Ewan', 'Hamish', 'Craig', 'Rory', 'Angus', 'Fraser'], ['McGlennan', 'Dunbarrow', 'Strathmore', 'Kilbride', 'McTavern', 'Abernath']],
-  WA: ['🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'Wales', ['Rhys', 'Dylan', 'Owain', 'Gethin', 'Iwan'], ['Prydderch', 'Llanwick', 'Cadwallon', 'Bevanson', 'Morganall']],
-  BE: ['🇧🇪', 'Belgien', ['Dries', 'Lander', 'Matthias', 'Jelle', 'Pieter'], ['Vanhoeck', 'Claessens', 'De Backere', 'Lambrechts', 'Verstappel']],
-  AT: ['🇦🇹', 'Österreich', ['Florian', 'Franz', 'Lorenz', 'Alois', 'Manuel'], ['Hinterholzer', 'Grubmair', 'Edlacher', 'Steinwandt', 'Pichlbauer']],
-  AU: ['🇦🇺', 'Australien', ['Brett', 'Lachlan', 'Shane', 'Jarrod', 'Cooper'], ['Whitcombe', 'Barramore', 'Dalgleash', 'Coolabah', 'Hartigan']],
-  PL: ['🇵🇱', 'Polen', ['Marek', 'Tomasz', 'Pawel', 'Kamil', 'Jacek'], ['Wisnowski', 'Zielonka', 'Kaminczyk', 'Borowiak', 'Sikorzak']],
-  US: ['🇺🇸', 'USA', ['Chuck', 'Tyler', 'Randy', 'Brandon', 'Earl'], ['Whitlocke', 'Harrigan', 'Buckner', 'Dillard', 'Tennyson']],
-  JP: ['🇯🇵', 'Japan', ['Haruto', 'Kenji', 'Daiki', 'Ryota', 'Sho'], ['Morisaki', 'Takahara', 'Okuda', 'Nishiyama', 'Hayakawa']] };
-const SPITZ = ['Der Hammer', 'Kühlschrank', 'Die Präzision', 'Opa', 'Turbo', 'Der Professor', 'Stahlhand', 'Der Schweiger', 'Donnerstag', 'Kaltstart', 'Der Buchhalter', 'Blitzableiter', 'Der Förster', 'Lokführer', 'Frikadelle', 'Der Notar', 'Zwiebel', 'Der Magnet', 'Taschenlampe', 'Kran', 'Der Leuchtturm', 'Mettigel', 'Der Zahnarzt', 'Pfeffer', 'Der Bagger', 'Sonntag', 'Der Bäcker', 'Kompass', 'Der Dachdecker', 'Räuber', 'Kaktus', 'Der Pate', 'Schnitzel', 'Der Kapitän', 'Nebel', 'Der Maurer', 'Kettensäge', 'Der Bademeister', 'Laterne', 'Der Lotse'];
+  DE: ['🇩🇪', 'Deutschland', W_('Jonas Kevin Uwe Ralf Dennis Timo Sven Bernd Marcel Holger Nico Detlef Lukas Torben Sabine Anke Silke Jule Marlene Heike Finn Ole Hinnerk Wolfgang Jupp Hotte Manni Günther Klaus Rüdiger Achim Volker Emil Oskar Anton Mats Leon Pascal Rico Maik Ronny Enrico Birte Nele Frauke Wiebke Carsten Olaf Heiner Ludger Jannik Malte Sören Hauke Xaver Korbinian Veit Alwin Eberhard Lotte Greta Trude Ingo Falk'), W_('Brinkhoff Kowalke Pottmeier Lindnau Schirrmann Grabosch Wuttkau Hülsbeck Dreesen Nowatzki Tillmanns Rademann Oberhuber Petersen-Loh Quast Zumbrink Eickelpasch Kleinschmitt Hagedoorn Butzke Krawuttke Stratmann Overbeck Möllenkamp Dudenhöffner Fassbinder Sauerbier Knopp Zirkel Ellerbrock Wischnewski Tetzlaff Pannekamp Bollwerk Hasenkrug Drosselmann Nagelschmidt Ziegenhals Unterberg Rosshuber Moosgruber Zandermann Klabuhn Ostermoor Fischbach-Ruhl Schlotterbeck Hinrichsen Wattenberg Kieselbach Donnerberg Speckmann Lohkamp Rübsam Schmittke Wendehorst Bierbichler Kaltwasser Trommler Goldacker Hammerstein')],
+  EN: ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England', W_('Gary Liam Steve Barry Callum Darren Reece Terry Alfie Wayne Nigel Trevor Kieran Ollie Stuart Dean Lee Tracy Gemma Poppy Archie Colin Duncan Neville Rupert Shaun'), W_('Hobbleton Thackwell Crowhurst Pinfold Bramwick Loxley Marlowe Dunstead Oakridge Fenwick Tewksby Ashcombe Grimshawe Wetherall Puddlecott Sidebotham Hartwick Ramsbury Clutterby Nettleford Birtwhistle Stanhope Cobbold Wexcombe Larkhill Thistlewood Bagshott Ormesby')],
+  NL: ['🇳🇱', 'Niederlande', W_('Jeroen Daan Sjors Bram Ruben Wessel Koen Niels Joost Sander Femke Anouk Thijs Bas Gijs Maarten Lotte Henk Willem Floris'), W_('van_Duinen Hoekema de_Wulf Terpstra Kloosterman van_Leeuwarden Brouwerij Spaans Dijkhuis van_der_Zwaan Boersma Kuipers Oosterhof Tulpenberg de_Graafland Vlietstra Molenkamp van_Schoonhoven Hagelaar Waterdrinker')],
+  SC: ['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Schottland', W_('Ewan Hamish Craig Rory Angus Fraser Isla Gordon Struan Kirsty Lachie Murdo'), W_('McGlennan Dunbarrow Strathmore Kilbride McTavern Abernath Lochhead Glenmuir Carnoch McWhistle Inverbrae Dalkeith Ballantrae')],
+  WA: ['🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'Wales', W_('Rhys Dylan Owain Gethin Iwan Carys Emrys Gareth Huw Sian'), W_('Prydderch Llanwick Cadwallon Bevanson Morganall Trefor Penrhyn Llewellock Caerwyn Glyndale')],
+  IE: ['🇮🇪', 'Irland', W_('Cormac Declan Padraig Finbar Aoife Brendan Niall Siobhan Eoin Donal'), W_("O'Rafferty Kilkerry McGonnagh Doolanan Ballymore Fitzwarren O'Clannon Tullyard Corrigall Shandon")],
+  BE: ['🇧🇪', 'Belgien', W_('Dries Lander Matthias Jelle Pieter Lore Wout Bavo Tine Joris'), W_('Vanhoeck Claessens De_Backere Lambrechts Verstappel Goossens Van_Eyckhout Pralinaerts Vermeulebroek Desmedt')],
+  AT: ['🇦🇹', 'Österreich', W_('Florian Franz Lorenz Alois Manuel Resi Valentin Hannes Kathi Leopold'), W_('Hinterholzer Grubmair Edlacher Steinwandt Pichlbauer Knödlseder Almberger Wurzinger Haselsteger Brandstätten')],
+  CH: ['🇨🇭', 'Schweiz', W_('Urs Beat Reto Ueli Vreni Luca Noah Köbi Regula Jürg'), W_('Zumbrunn Aebischer Gantenbeil Rüttimatt Hugentobel Oberalp Schüpbacher Niederhauser Bünzlin Käsermann')],
+  DK: ['🇩🇰', 'Dänemark', W_('Mikkel Søren Lars Rasmus Freja Kasper Anders Jeppe Signe'), W_('Østerby Hvidberg Kragelund Smørholm Vestergaarden Lindeskov Bjerrehus Tangvig Skovlund')],
+  SE: ['🇸🇪', 'Schweden', W_('Anton Gustav Elsa Björn Nils Viggo Linnea Sixten Torsten'), W_('Bergqvistad Elgstrand Nordlunden Snöbäck Lingonberg Hammarholm Stjärnfeldt Åkesund Granlöv')],
+  FI: ['🇫🇮', 'Finnland', W_('Mika Teemu Aino Jari Veikko Ville Pekka Onni'), W_('Hirvelainen Koskimaa Saunala Lumimäki Järvikoski Karhulahti Pohjola Salmivaara')],
+  PL: ['🇵🇱', 'Polen', W_('Marek Tomasz Pawel Kamil Jacek Agnieszka Bartosz Wojtek Kasia Zbigniew'), W_('Wisnowski Zielonka Kaminczyk Borowiak Sikorzak Pierogowski Grzybowiec Dabrowniak Wrzoski Lipinczak')],
+  CZ: ['🇨🇿', 'Tschechien', W_('Karel Jiri Vaclav Ondrej Zdenka Honza Radek Milos'), W_('Hornicek Pivonka Vrabecny Kolarik Smetanka Bublik Dolezalek Kratochwil')],
+  HU: ['🇭🇺', 'Ungarn', W_('Gabor Zoltan Istvan Andras Ilona Laszlo Bence'), W_('Kerekesfalvi Paprikas Baranyai Csillaghegyi Fazekasy Tothfalusi Szilvas')],
+  HR: ['🇭🇷', 'Kroatien', W_('Ante Goran Luka Zvonimir Ivana Dario Marin Josip'), W_('Brankovac Jadranic Vuletin Maslinar Perkovac Kamenjak Radosevac Sokolic')],
+  TR: ['🇹🇷', 'Türkei', W_('Emre Mehmet Yusuf Serkan Elif Kerem Hakan Deniz Tolga Aylin'), W_('Yildizhan Karadenizli Demirkol Tasbasi Altinok Günesli Bozdaglar Kayaalp Simsekoglu Firtina')],
+  IT: ['🇮🇹', 'Italien', W_('Matteo Gianni Luca Salvatore Chiara Enzo Paolo Raffaele Giulia'), W_('Bellacorte Montefusco Tagliarini Passalaqua Fontanabella Rossignolo Campodoro Vespucciani Lombardini')],
+  ES: ['🇪🇸', 'Spanien', W_('Iker Pablo Javier Carmen Rafa Diego Nuria Alvaro'), W_('Montalbán Riovega Castroviejo Olivares-Ruiz Peñalba Torrequemada Valdemora Zamorana')],
+  PT: ['🇵🇹', 'Portugal', W_('Tiago Joao Rui Duarte Ines Nuno Vasco'), W_('Pedrabranca Montenovo Carvalheira Farolinho Azulejo Ribamarim Sardinheira')],
+  FR: ['🇫🇷', 'Frankreich', W_('Luc Bastien Thierry Camille Hugo Jean-Marc Margaux Pascal'), W_('Beaumarchand Delacroisette Fromagère Tournesol Clairefontaine Moulinard Rochebrune Pontallier')],
+  GR: ['🇬🇷', 'Griechenland', W_('Kostas Yannis Nikos Eleni Stavros Dimitra Petros'), W_('Papalexiou Theodorakopoulos Meltemidis Kalamatas Olympiakakis Zografidis')],
+  AU: ['🇦🇺', 'Australien', W_('Brett Lachlan Shane Jarrod Cooper Kylie Bruce Mitch Tahlia'), W_('Whitcombe Barramore Dalgleash Coolabah Hartigan Wattlebrook Billabongs Redfernley Outridge')],
+  NZ: ['🇳🇿', 'Neuseeland', W_('Tane Aroha Blair Wiremu Hemi Greer'), W_('Kahurangi Whakamore Ferndale-Low Tuiwhare Ashburner Rimuhana')],
+  CA: ['🇨🇦', 'Kanada', W_('Wyatt Logan Maddie Guy Tanner Brooke'), W_('Mapleton Saskatoonian Northcott Tremblayne Iceford Beaverbrook')],
+  US: ['🇺🇸', 'USA', W_('Chuck Tyler Randy Brandon Earl Dolly Hank Savannah Duke'), W_('Whitlocke Harrigan Buckner Dillard Tennyson Rattlesby Oakhurst Bluefield Cartwheeler')],
+  JP: ['🇯🇵', 'Japan', W_('Haruto Kenji Daiki Ryota Sho Yui Sakura Takumi'), W_('Morisaki Takahara Okuda Nishiyama Hayakawa Fujimoriya Kisaragi Tachikaze Aozora')],
+  PH: ['🇵🇭', 'Philippinen', W_('Jomar Rizal Dante Marisol Benjie Crisanto'), W_('Dalisayan Macaraeg-Luz Bayaniham Santolanes Maliwanag Tindalo')],
+  IN: ['🇮🇳', 'Indien', W_('Arjun Vikram Priya Nitin Rohan Kavita'), W_('Chandrapuri Mangalwadi Banerjana Rathorekar Suryavan Deshmukhi')],
+  ZA: ['🇿🇦', 'Südafrika', W_('Pieter Thabo Kobus Lindiwe Riaan Sipho'), W_('van_Rensdorp Mokoenalo Bothmaskop Springveld Ndlovane Kruisfontein')] };
+for (const l in LAND) LAND[l][3] = LAND[l][3].map(x => x.replaceAll('_', ' '));
+const SPITZ = 'Der Hammer|Kühlschrank|Die Präzision|Opa|Turbo|Der Professor|Stahlhand|Der Schweiger|Donnerstag|Kaltstart|Der Buchhalter|Blitzableiter|Der Förster|Lokführer|Frikadelle|Der Notar|Zwiebel|Der Magnet|Taschenlampe|Kran|Der Leuchtturm|Mettigel|Der Zahnarzt|Pfeffer|Der Bagger|Sonntag|Der Bäcker|Kompass|Der Dachdecker|Räuber|Kaktus|Der Pate|Schnitzel|Der Kapitän|Nebel|Der Maurer|Kettensäge|Der Bademeister|Laterne|Der Lotse|Wackelkontakt|Teilzeit|Gewitter|Der Pinguin|Zebrastreifen|Beton|Espresso|Dosenöffner|Der Graf|Wühltisch|Mittagspause|Vollmond|Der Installateur|Kurzschluss|Die Wand|Hagelschlag|Gurkenglas|Der Hausmeister|Nachspielzeit|Dynamit|Der Uhu|Schraubstock|Rückenwind|Sparfuchs|Klappstuhl|Der Pilot|Glatteis|Lampenfieber|Die Lawine|Bienenstich|Der Imker|Tacho|Autopilot|Die Säge|Seemann|Blaulicht|Feuermelder|Der Dirigent|Einkaufswagen|Kellergeist|Büroklammer|Der Bär|Zuckerwatte|Karussell|Der Anwalt|Stichflamme|Regenschirm|Die Rakete|Pustekuchen|Lawinenhund|Sperrstunde|Freilauf|Der Gärtner|Lötkolben|Wolkenbruch|Der Schaffner|Eiswürfel|Paukenschlag|Der Wecker|Heimvorteil|Zollstock|Der Fuchs|Goldrand|Reißverschluss|Der Angler|Klingelton|Vorfahrt|Eichhörnchen|Der Tischler|Schleudergang|Vulkan|Teebeutel|Der Klempner|Rolltor|Kreisverkehr|Stoppuhr|Der Clown|Sandsack|Seitenwind|Murmeltier'.split('|');
+// Spielertypen: gleiche Gesamtstärke, aber ganz andere Stärken. o = Scoring, Doppel, Nerven
+const TYPEN = {
+  sc: { n: 'Scoring-Maschine', d: 'Hohe Aufnahmen am laufenden Band, aber viele Doppel gehen daneben.', o: [11, -13, -4] },
+  do: { n: 'Doppel-Killer', d: 'Kommt langsam runter. Beim ersten Doppel ist dann aber oft Schluss.', o: [-7, 13, -4] },
+  ei: { n: 'Eisblock', d: 'Wird erst richtig gut, wenn es eng wird.', o: [-2, -2, 17] },
+  zi: { n: 'Trainingsweltmeister', d: 'Technisch stark. Unter Druck fängt die Hand an zu zittern.', o: [5, 3, -24] },
+  wu: { n: 'Wundertüte', d: 'An guten Tagen kaum zu schlagen, an schlechten trifft der Pfeil die Wand.', o: [0, 0, 0] },
+  al: { n: 'Allrounder', d: 'Keine echte Schwäche, aber auch nichts, wovor du Angst haben musst.', o: [0, 0, 0] },
+  ro: { n: 'Alter Fuchs', d: 'Wirft nicht mehr spektakulär, stellt sich aber immer das richtige Doppel.', o: [-5, 6, 8], al: [42, 52] },
+  ju: { n: 'Jungspund', d: 'Wirft schnell und mutig. Läuft es nicht, wird die Hand hektisch.', o: [7, -5, -13], al: [16, 21] } };
+const MACKE = ['Trinkt vor jedem Match genau einen Espresso.', 'Bringt immer die eigene Thermoskanne mit.', 'Redet beim Werfen leise mit den Pfeilen.', 'Trägt seit Jahren dieselben Socken.', 'Reist grundsätzlich mit dem Nachtzug an.', 'Hat drei Hunde, alle heißen Bully.', 'Verlässt die Halle immer durch den Hinterausgang.', 'Summt beim Werfen Schlager.', 'Spitzt die Darts mit einem Küchenmesser.', 'Kommt direkt von der Nachtschicht.', 'Schreibt jeden Wurf in ein kleines Heft.', 'Isst vor dem Match ein ganzes Glas Gurken.', 'Hat noch nie ein Auswärtsspiel ohne Stau erlebt.', 'Klopft vor jedem Leg zweimal aufs Holz.', 'Verkauft nebenbei selbst gemachten Honig.', 'Schaut nie auf die Anzeigetafel.', 'Hat das Board zu Hause im Badezimmer hängen.', 'Wurde einmal Dritter bei einer Kürbis-Meisterschaft.', 'Bezahlt Runden nur mit Kleingeld.', 'Hat den ersten Dartpfeil auf dem Flohmarkt gefunden.', 'Zieht nach jeder 180 den Hut, auch ohne Hut.', 'Übt nur sonntags, dafür den ganzen Tag.', 'Fährt mit dem Traktor zum Spiel.', 'Hat 14 Paar Glückshandschuhe und benutzt keins.', 'Diskutiert gern über Zugluft.', 'Kann alle Checkouts rückwärts aufsagen.', 'War früher Schiedsrichter beim Tischtennis.', 'Bringt eigene Fans mit. Es sind die Eltern.', 'Hat einen Papagei, der Spielstände ruft.', 'Putzt vor jedem Leg die Brille.', 'Sammelt Bierdeckel aus 40 Ländern.', 'Trainiert im Hühnerstall, wegen der Ruhe.', 'Wechselt die Flights nach jedem verlorenen Leg.', 'Hat schon mal ein Match verschlafen und trotzdem gewonnen.', 'Lächelt nur bei der Doppel 1.', 'Nimmt die Treppe, auch in den elften Stock.', 'Hat früher Klaviere geschleppt.', 'Kennt jeden Hallenwart mit Vornamen.', 'Wirft zu Hause mit Blick aufs Meer.', 'Legt vor dem Match das Handy in den Kühlschrank.', 'Hat eine eigene Hymne. Sie dauert vier Minuten.', 'Steht jeden Tag um fünf auf, freiwillig.', 'Bastelt Schiffe in Flaschen, für die ruhige Hand.', 'Hat angeblich nie ein Handtuch gebraucht.', 'Isst nach Siegen Milchreis.', 'Zählt laut mit, manchmal falsch.', 'Hat einmal gegen den eigenen Trauzeugen gewonnen. Auf der Hochzeit.', 'Fegt vor dem ersten Wurf die Abwurflinie.'];
 let uid = 1;
 const potenzial = t => t === TOUR ? (rnd() < .12 ? 92 + rnd() * 17 : 58 + Math.pow(rnd(), 1.2) * 34) : STUFEN[t].b[0] + 2 + rnd() * (STUFEN[t].b[1] - STUFEN[t].b[0]);
-function neuerGegner(t, jung) {
-  const l = t <= 4 ? 'DE' : t <= 6 ? (rnd() < .85 ? 'DE' : pick(['AT', 'NL'])) : pick(['DE', 'EN', 'EN', 'EN', 'NL', 'NL', 'SC', 'WA', 'BE', 'AT', 'AU', 'PL', 'US', 'JP']);
-  const [lo, hi] = STUFEN[t].b, r = lo + (hi - lo) * (jung ? rnd() * .4 : rnd()), sp = () => ri(-6, 6);
-  const a = sp(), b = sp();
-  return { id: 'g' + (uid++) + Date.now().toString(36).slice(-3), n: pick(LAND[l][2]) + ' ' + pick(LAND[l][3]), sn: pick(SPITZ), l, al: jung ? ri(18, 24) : ri(19, 48), s: cl(r + a, 1, 99), d: cl(r + b, 1, 99), ne: cl(r - (a + b) / 2, 1, 99), t, pot: potenzial(t) };
+const VERGEBEN = []; // zuletzt vergebene Nachnamen, Spitznamen und Macken, damit sich nichts wiederholt
+const frisch = (a, n = 40) => { let x; do x = pick(a); while (VERGEBEN.includes(x) && --n > 0); VERGEBEN.push(x); if (VERGEBEN.length > 420) VERGEBEN.shift(); return x; };
+const nameFuer = l => { const q = l === 'DE' && rnd() < .22 ? pick(['TR', 'PL', 'IT', 'HR', 'GR', 'NL', 'CZ', 'PT']) : l; return pick(LAND[q][2]) + ' ' + frisch(LAND[q][3]); };
+const NAH = ['NL', 'NL', 'AT', 'AT', 'PL', 'PL', 'TR', 'TR', 'CH', 'BE', 'CZ', 'IT', 'HR', 'DK', 'FR', 'GR', 'ES', 'PT', 'EN', 'IE', 'SE', 'HU'], FERN = ['EN', 'EN', 'EN', 'EN', 'EN', 'EN', 'NL', 'NL', 'NL', 'NL', 'SC', 'SC', 'WA', 'WA', 'IE', 'BE', 'BE', 'DE', 'DE', 'DE', 'AT', 'CH', 'DK', 'SE', 'FI', 'PL', 'PL', 'CZ', 'HU', 'HR', 'TR', 'IT', 'ES', 'PT', 'FR', 'GR', 'AU', 'AU', 'NZ', 'CA', 'US', 'US', 'JP', 'JP', 'PH', 'IN', 'ZA'];
+const landFuer = t => t === TOUR ? pick(FERN) : rnd() < (t <= 2 ? .6 : t <= 4 ? .52 : .45) ? 'DE' : pick(NAH);
+const typMass = r => cl(r / 42, .3, 1); // in den unteren Ligen sind die Unterschiede kleiner
+const typVon = g => g?.typ && TYPEN[g.typ];
+function person(g, t) { // gibt einem Gegner Land, Namen, Spitznamen und Spielertyp
+  g.l = landFuer(t); g.n = nameFuer(g.l); g.sn = frisch(SPITZ); g.mk = frisch(MACKE); if (g.typ) return g;
+  const jung = g.al <= 21, alt = g.al >= 42, r = g.s * .42 + g.d * .38 + g.ne * .2; g.typ = pick(jung ? ['ju', 'ju', 'sc', 'zi', 'wu', 'do'] : alt ? ['ro', 'ro', 'ro', 'ei', 'do', 'al'] : ['sc', 'sc', 'do', 'do', 'ei', 'ei', 'zi', 'zi', 'wu', 'al']);
+  TYPEN[g.typ].o.forEach((o, i) => { const k = ['s', 'd', 'ne'][i]; g[k] = cl(r + o * typMass(r) + ri(-2, 2), 1, 108); }); return g;
+}
+function neuerGegner(t, jung, staerke) {
+  const [lo, hi] = STUFEN[t].b, r = staerke ?? lo + (hi - lo) * (jung ? rnd() * .4 : rnd());
+  return person({ id: 'g' + (uid++) + Date.now().toString(36).slice(-3), al: jung ? ri(17, 24) : ri(18, 48), s: r, d: r, ne: r, t, pot: potenzial(t) }, t);
 }
 const gStark = g => g.s * .42 + g.d * .38 + g.ne * .2;
 const gKoennen = g => { const k = {}; for (const w of WERTE) k[w.id] = w.g === 's' ? g.s : w.g === 'd' ? g.d : g.ne; return k; };
@@ -267,7 +312,7 @@ const STARS = [
   { id: 'tyler', n: 'Tyler Maddock', sn: 'Rodeo', l: 'US', al: 19, pot: 102, o: [0, -2, 5], stil: 'Eisblock', bio: 'Ritt mit sechzehn Bullen. Danach kam ihm ein Matchdart ziemlich ruhig vor.', look: { haut: 2, haar: 0, frisur: 4, bart: 1, trikot: 3 }, z: ['„Acht Sekunden musst du dich halten. Dann reden wir.“', '„Wieder im Sattel, was?“', '„Hast mich abgeworfen. Passiert den Besten.“'] }];
 const starVon = g => g?.star && STARS.find(x => x.id === g.star);
 function alsStar(g, S, neu) { // gibt einem Tourspieler die feste Figur
-  Object.assign(g, { n: S.n, sn: S.sn, l: S.l, star: S.id, t: TOUR, pt: TOUR, pot: S.pot }); if (neu) { g.al = S.al; const b = S.pot - (S.al < 22 ? 14 : 7); ['s', 'd', 'ne'].forEach((k, i) => g[k] = cl(b + S.o[i], 1, 108)); } return g;
+  Object.assign(g, { n: S.n, sn: S.sn, l: S.l, star: S.id, t: TOUR, pt: TOUR, pot: S.pot }); if (neu) { g.al = S.al; const b = S.pot - (S.al < 22 ? 14 : 7); ['s', 'd', 'ne'].forEach((k, i) => g[k] = cl(b + S.o[i], 1, 108)); } delete g.typ; delete g.mk; return g;
 }
 // ---------- Kaufbares ----------
 const AUSR = [
@@ -326,7 +371,7 @@ function spielplan(ids) { // doppelte Runde für 12
   return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
 }
 function neueKarriere(c, up = {}) {
-  const G = { v: 4, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
+  const G = { v: 5, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
   for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
   const u = id => up[id] || 0; G.erbe = { ...up }; for (const w of WERTE) G.k[w.id] += u('wert') * 2; G.geld = [80, 500, 2000, 8000, 30000, 100000][u('geld')];
   if (u('ausr')) for (const a of AUSR) G.ausr[a.id] = u('ausr'); if (u('ruf')) { G.ruf = 2 + u('ruf') * 2; G.fans = [0, 100, 250, 600][u('ruf')]; }
@@ -346,7 +391,7 @@ function saisonStart(G) {
   G.woche = 1; G.tur = null; G.wmQ = false; G.qs = false; G.tab = {}; G.plan = null; G.rnd = 0; G.news = [];
   if (G.stufe < TOUR) { const ids = ['ich', ...G.welt.filter(g => g.t === G.stufe).map(g => g.id)].sort(() => rnd() - .5); ids.forEach(i => G.tab[i] = { p: 0, s: 0, n: 0, lp: 0, lm: 0 }); G.plan = spielplan(ids); }
   plStart(G);
-  G.sst = { sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
+  G.sst = { k0: { ...G.k }, mo: {}, sp: 0, si: 0, m180: 0, avg: 0, titel: [], geld0: G.geld }; G.energie = Math.max(G.energie, 85);
 }
 // ---------- Tour und Ranglisten ----------
 const rlWert = (G, id) => { const x = G.rl[id]; return x ? x.v * (1 - (G.woche - 1) / 27) + x.l : 0; };
@@ -408,7 +453,7 @@ function freiGrund(G) {
   return `${T.n}: Du bist nicht qualifiziert. Dabei sind die besten ${T.top} der ${T.etl ? 'Tour-Wertung' : 'Weltrangliste'}, du stehst auf Platz ${meinRang(G, T.etl)}.`;
 }
 function meinSpieler(G) { const k = {}; for (const w of WERTE) k[w.id] = Math.max(1, wert(G, w.id)); return { n: G.name, sn: G.sn, k, fs: fsVon(G.k), mensch: true, energie: G.energie, basis: .94 + G.laune * .0009 }; }
-const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), fs: fsVon(gKoennen(g)), basis: .97 + rnd() * .05 });
+const alsSpieler = g => ({ n: g.n, sn: g.sn, l: g.l, k: gKoennen(g), fs: fsVon(gKoennen(g)), basis: g.typ === 'wu' ? .89 + rnd() * .21 : .97 + rnd() * .05 });
 const pSieg = (a, b, l = 3) => 1 / (1 + Math.exp(-(a - b) / (8.5 - l * .5)));
 function naechstesSpiel(G) {
   const pl = plPartie(G); if (pl) return pl;
@@ -427,11 +472,12 @@ function naechstesSpiel(G) {
 }
 function turnierStart(G, T) {
   let f = [], extra = {};
-  if (T.land) { for (const l of [...Object.keys(LAND).filter(l => l !== 'DE'), 'EN', 'NL', 'SC', 'WA', 'BE']) { const g = neuerGegner(TOUR); g.l = l; g.n = pick(LAND[l][2]) + ' ' + pick(LAND[l][3]); extra[g.id] = g; f.push(g.id); } f = f.slice(0, 15); f.push('ich'); f.sort(() => rnd() - .5); }
+  if (T.land) { for (const l of [...Object.keys(LAND).filter(l => l !== 'DE'), 'EN', 'NL', 'SC', 'WA', 'BE']) { const g = neuerGegner(TOUR); g.l = l; g.n = pick(LAND[l][2]) + ' ' + frisch(LAND[l][3]); extra[g.id] = g; f.push(g.id); } f.sort(() => rnd() - .5); f = f.slice(0, 15); f.push('ich'); f.sort(() => rnd() - .5); }
   else if (T.art) { f = tourFeld(G, T, true); }
   else {
     const kand = G.welt.filter(g => T.qs || T.wmq ? (g.t === T.st && g.t < TOUR) || (T.st === TOUR && g.t === TOUR - 1) || g.t === Math.min(T.st, 6) - 1 : g.t === T.st || (g.t === T.st + 1 && g.t < TOUR && gStark(g) < STUFEN[T.st].b[1] + 5) || g.t === T.st - 1).sort((a, b) => gStark(b) - gStark(a));
     f = kand.slice(0, T.gr - 1).map(g => g.id); while (f.length < T.gr - 1) { const g = neuerGegner(T.st); extra[g.id] = g; f.push(g.id); }
+    if (!T.qs) f = f.map(id => { const a = extra[id] || gegner(G, id); if (extra[id] || a.star || rnd() < .4) return id; const g = neuerGegner(a.t, false, gStark(a)); extra[g.id] = g; return g.id; }); // Gäste aus anderen Ligen, gleich stark wie die Ersetzten
     f.push('ich'); f.sort(() => rnd() - .5);
   }
   G.tur = { ...T, feld: f, extra, weg: [], baum: [[...f]] };
@@ -483,6 +529,7 @@ function nachSpiel(G, N, M) {
   if (win) { G.stat.si++; G.sst.si++; } G.stat.m180 += S.m180; G.sst.m180 += S.m180; G.stat.hi = Math.max(G.stat.hi, S.hi); if (S.best && (!G.stat.best || S.best < G.stat.best)) G.stat.best = S.best; if (S.best === 9) G.stat.neun++;
   let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp * lernBonus(G)); G.sp += sp; R.sp = sp;
   let ruf = win ? (T ? 1.3 : .9) : -.25; ruf = rufGewinn(G, ruf * (note / 7)); let geld = 0;
+  if (!N.g.star) { N.g.du = N.g.du || [0, 0]; N.g.du[win ? 0 : 1]++; }
   if (N.g.star) { const d = G.duell[N.g.star] = G.duell[N.g.star] || [0, 0]; d[win ? 0 : 1]++; d[2] = win ? 1 : 0; }
   if (N.art === 'pl') {
     const P = G.pl; R.pl = true; G.energie = cl(G.energie + 12, 0, 100);
@@ -508,7 +555,7 @@ function nachSpiel(G, N, M) {
   G.ruf = cl(G.ruf + ruf, 0, 100); G.geld += geld; G.stat.verdient += geld; R.geld = geld;
   const f = Math.round((win ? 1 : .2) * (2 + G.fans * .02 * satt(G) * (note / 6)) * (T ? 1.4 : 1)); G.fans += f; R.fans = f;
   G.laune = cl(G.laune + (win ? 5 : -5), 0, 100); G.bez.manager = cl(G.bez.manager + (win ? 1.5 : -1), 0, 100);
-  R.fertig = N.art === 'liga' || R.aus || (R.titel && !R.pl) || R.pause; medaillen(G, R); return R;
+  R.fertig = N.art === 'liga' || R.aus || (R.titel && !R.pl) || R.pause; merke(G, N, M, R); medaillen(G, R); return R;
 }
 function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der Rest der Runde und des Turniers läuft
   const w = []; for (let i = 0, k = 0; k < n / 2; k++) { if (k === platz) { w.push(id); continue; } const p = T.feld[i], q = T.feld[i + 1]; i += 2; const s = rnd() < pSieg(gStark(finde(G, T, p)), gStark(finde(G, T, q)), 4) ? [p, q] : [q, p]; w.push(s[0]); auszahlen(G, T, s[1], n); if (n === 2) auszahlen(G, T, s[0], 1); }
@@ -547,6 +594,24 @@ function wocheWeiter(G) { // gibt {geld, ereignis, saisonende}
   if (rnd() < .1 + glanz(G) * .003 && G.angebote.length < 2 && G.ruf > 5) { const m = pick(MARKEN.filter(m => !G.spons.some(s => s.n === m[0]) && !G.angebote.some(s => s.n === m[0]))); if (m) G.angebote.push({ n: m[0], art: m[1], lohn: Math.round(einheit(G) * (.15 + glanz(G) / 90) * (.8 + rnd() * .5)), w: ri(10, 30), bis: 5 }); }
   if (G.woche >= WOCHEN) return { sum, z, ende: true }; G.woche++; return { sum, z };
 }
+// ---------- Saisonrückblick ----------
+function merke(G, N, M, R) { // merkt sich je Art den stärksten Moment der Saison
+  const B = M.mom; if (!B) return; const mo = G.sst.mo = G.sst.mo || {}, T = N.T, S = M.st[0], a = M.avg(0), wo = N.art === 'liga' ? STUFEN[G.stufe].n : N.art === 'pl' ? 'Premier League' : T.n;
+  const setz = (k, w, A, x) => { if (A && !(mo[k]?.w >= w)) mo[k] = { k, w, v: A[0], d: A[1], g: N.g.n, l: N.g.l, e: M.o.sets ? M.sets.join(':') : M.legs.join(':'), wo, ru: N.art === 'liga' ? 'Spieltag ' + N.spieltag : N.runde, mt: MONAT(G.woche), x }; };
+  if (R.titel) setz('titel', T?.wm ? 110 : T?.id === 'em' ? 95 : N.art === 'pl' ? 92 : T?.major ? 82 : T?.art ? 64 : T?.id === 'dm' ? 62 : 40 + T.st * 2, B.ende, R.titel);
+  if (R.karte) setz('karte', 74, B.ende);
+  if (R.win && N.g.star) setz('stern', G.duell[N.g.star][0] === 1 ? 60 : 26 + rnd() * 8, B.ende, G.duell[N.g.star][0]);
+  if (B.hf?.[0] >= 60) setz('hoch', B.hf[0] === 170 ? 98 : B.hf[0] >= 100 ? 32 + (B.hf[0] - 100) * .45 : B.hf[0] * .3, B.hf);
+  if (B.m) setz('m180', G.stat.m180 === S.m180 ? 70 : 18 + S.m180 * 5, B.m, G.stat.m180 === S.m180 ? 0 : S.m180);
+  if (R.win && tief(M) >= 2) setz('dreh', 30 + tief(M) * 7, B.ende, tief(M));
+  setz('spiel', (R.win ? 14 : 6) + a * .2, B.b, Math.round(a * 10) / 10);
+}
+const tief = M => M.tief || 0;
+function rueckblick(G, E) { // muss vor dem Altern der Werte laufen
+  const mo = Object.values(G.sst.mo || {}).map(m => [m.w - (m.k === G.rbAlt ? 25 : 0) + rnd() * 5, m]).sort((a, b) => b[0] - a[0])[0]?.[1], k0 = G.sst.k0 || G.k;
+  const zu = WERTE.map(w => ({ id: w.id, von: k0[w.id], bis: G.k[w.id] })).sort((a, b) => (b.bis - b.von) - (a.bis - a.von) || rnd() - .5); G.rbAlt = mo?.k;
+  E.rb = { mo: mo || null, sp: zu[0].bis > zu[0].von ? zu[0] : null, top: zu.slice().sort((a, b) => b.bis - a.bis)[0], sum: zu.reduce((s, x) => s + Math.max(0, x.bis - x.von), 0), s: G.saison, titel: [...G.sst.titel] };
+}
 function saisonEnde(G) {
   G.wmAus = false; const alt = G.stufe, tour = alt === TOUR, tab = tour ? rangliste(G) : tabelle(G), platz = tab.findIndex(t => t.id === 'ich') + 1, E = { platz, alt, tour };
   const auf = {}, ab = {};
@@ -559,11 +624,12 @@ function saisonEnde(G) {
   G.hist.push({ s: G.saison, a: G.alter, t: alt, pl: platz, avg: Math.round(G.sst.avg * 10) / 10, si: G.sst.si, sp: G.sst.sp, titel: G.sst.titel, st: Math.round(staerke(G)) });
   for (const g of G.welt) { // altern und Entwicklung
     g.al++; if (g.pt !== g.t) { g.pt = g.t; g.pot = potenzial(g.t); } const m = g.pot, d = g.al < 28 ? 1.4 : g.al < 40 ? 0 : -1.6;
-    for (const k of ['s', 'd', 'ne']) g[k] = cl(g[k] + d + gauss() * 2 + (m + (g.star ? starVon(g).o[k === 's' ? 0 : k === 'd' ? 1 : 2] : 0) - g[k]) * .3, 1, 110);
+    for (const k of ['s', 'd', 'ne']) g[k] = cl(g[k] + d + gauss() * 2 + (m + (g.star ? starVon(g).o[k === 's' ? 0 : k === 'd' ? 1 : 2] : g.typ ? TYPEN[g.typ].o[k === 's' ? 0 : k === 'd' ? 1 : 2] * typMass(m) : 0) - g[k]) * .3, 1, 110);
   }
-  E.abschied = [];
+  rueckblick(G, E); E.abschied = [];
   G.welt = G.welt.filter(g => { const w = g.al < 54 && !(g.al > (g.star ? 41 : 44) && rnd() < (g.star ? .3 : .15)); if (!w && g.star) E.abschied.push(g.n); return w; });
   while (G.starN < STARS.length && G.welt.filter(g => g.star).length < 6) { G.welt.push(alsStar(neuerGegner(TOUR), STARS[G.starN++], true)); }
+  G.welt = G.welt.map(g => g.star || g.t === TOUR || rnd() > .35 ? g : Object.assign(neuerGegner(g.t, false, gStark(g)), { pot: g.pot, pt: g.pt })); // Vereinswechsel: jede Saison ein paar neue Gesichter
   E.angebote = teamAngebote(G, platz); G.team.saisons--; medaillen(G, E); G.alter++; G.jahr++; G.saison++;
   E.verlust = 0; const al = G.alter - fit(G); if (al >= 42) for (const w of WERTE) if (rnd() < (al - 40) * .06) { const v = ri(1, al > 48 ? 3 : 2); G.k[w.id] = Math.max(5, G.k[w.id] - v); E.verlust += v; }
   E.muss = al >= 56; return E;
@@ -588,10 +654,18 @@ function ordnen(G) { // jede Liga wieder auf Sollgröße
   for (let t = TOUR; t >= 1; t--) while (L(t).length < soll(G, t)) { const u = t > 1 && t < TOUR && L(t - 1)[0]; if (u) { u.t = t; for (const k of ['s', 'd', 'ne']) u[k] = Math.max(u[k], STUFEN[t].b[0] + rnd() * 5); } else G.welt.push(neuerGegner(t, t > 1 || rnd() < .5)); }
 }
 function umwandeln(G) { // Spielstände aus Version 1
-  if (G.v >= 2) return auf4(auf3(G)); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
+  if (G.v >= 2) return auf5(auf4(auf3(G))); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
   const t = {}; for (const [k, v] of Object.entries(G.stat.titel)) { const m = /^liga(\d)$/.exec(k); t[m ? (m[1] === '5' ? 'nr1' : 'liga' + M[m[1]]) : k] = v; } G.stat.titel = t;
   for (const k of ['auf2', 'auf3', 'auf4', 'auf5', 'liga5', 'masters']) delete G.med[k]; if (G.warte) { G.alter += G.warte.typ === 'ereignis' || G.warte.typ === 'woche' ? 0 : 0; G.warte = null; }
-  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf4(auf3(G));
+  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf5(auf4(auf3(G)));
+}
+function auf5(G) { // neue Namen, Länder und Spielertypen, auch für laufende Karrieren
+  if (G.v < 5) {
+    let halt = null; if (G.lauf) try { halt = naechstesSpiel(G).g.id; } catch (e) { } // Gegner eines laufenden Matches bleibt, wie er ist
+    for (const g of [...G.welt, ...Object.values(G.tur?.extra || {})]) if (!g.star && g.id !== halt) { const land = g.l; person(g, g.t); if (G.tur?.land) { g.l = land; g.n = nameFuer(land); } }
+    G.sst.k0 = G.sst.k0 || { ...G.k }; G.sst.mo = G.sst.mo || {}; G.v = 5;
+  } else for (const g of G.welt) VERGEBEN.push(g.n.split(' ').slice(1).join(' '), g.sn, g.mk);
+  return G;
 }
 function auf4(G) { if (G.v < 4) { G.v = 4; G.zust = null; } return G; } // keine zufälligen Verletzungen mehr: einmalig wieder fit
 function auf3(G) { // von Version 2: Stars, Premier League und Talente kommen dazu
@@ -608,4 +682,4 @@ const MEDAILLEN = [
   ['pokal', 'Pokalheld', 'Gewinne einen Pokal', G => G.stat.titel.pokal], ['dm', 'Deutscher Meister', 'Gewinne die Deutsche Meisterschaft', G => G.stat.titel.dm], ['et', 'Toursieger', 'Gewinne ein Turnier der European Tour', G => G.stat.titel.et], ['major', 'Major-Sieger', 'Gewinne ein Major-Turnier', G => ['wmasters', 'insel', 'gprix', 'sommer', 'champ', 'finale'].some(k => G.stat.titel[k])], ['land', 'Für Deutschland', 'Gewinne den Länderpokal', G => G.stat.titel.land], ['em', 'Europameister', 'Gewinne die Europameisterschaft', G => G.stat.titel.em], ['pl', 'Donnerstagskönig', 'Gewinne die Premier League', G => G.stat.titel.pl], ['stars', 'Alle geknackt', 'Schlage sechs verschiedene Stars', G => Object.values(G.duell || {}).filter(d => d[0]).length >= 6], ['nr1', 'Die Nummer 1', 'Beende eine Saison an der Spitze der Weltrangliste', G => G.stat.titel.nr1], ['wm', 'Weltmeister', 'Gewinne die Weltmeisterschaft', G => G.stat.titel.wm], ['wm3', 'Ära', 'Werde dreimal Weltmeister', G => G.stat.titel.wm >= 3],
   ['mio', 'Erste Million', 'Besitze 1.000.000 €', G => G.geld >= 1e6], ['w99', 'Perfektion', 'Bringe einen Wert auf 99', G => WERTE.some(w => G.k[w.id] >= 99)], ['alle90', 'Komplett', 'Alle Werte auf mindestens 90', G => WERTE.every(w => G.k[w.id] >= 90)], ['ehe', 'Ja, ich will', 'Heirate', G => G.p?.ehe], ['kind', 'Nachwuchs', 'Bekomme ein Kind', G => G.p?.kinder > 0], ['arena', 'Hausherr', 'Kaufe die Eventhalle', G => G.inv.arena]];
 function medaillen(G, R) { for (const m of MEDAILLEN) if (!G.med[m[0]] && m[3](G)) { G.med[m[0]] = G.saison; const b = STUFEN[G.stufe].sp * 2; G.sp += b; (R.med = R.med || []).push([m[1], m[2], b]); } }
-if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner };
+if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner, LAND, TYPEN, typVon, merke };
