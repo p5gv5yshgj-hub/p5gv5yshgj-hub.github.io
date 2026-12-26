@@ -17,6 +17,7 @@ h=f'''<!DOCTYPE html>
 </script><script>
 {js('ereignisse.js')}
 {js('alltag.js')}
+{js('beziehung.js')}
 {r('kommentar.js')}
 </script><script>
 {r('ui.js')}

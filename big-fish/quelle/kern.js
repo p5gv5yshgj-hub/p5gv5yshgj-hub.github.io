@@ -371,7 +371,7 @@ function spielplan(ids) { // doppelte Runde für 12
   return [...R, ...R.map(x => x.map(([p, q]) => [q, p]))];
 }
 function neueKarriere(c, up = {}) {
-  const G = { v: 5, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 45, kollegen: 40, familie: 75, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
+  const G = { v: 6, abs: {}, serie: 0, tal: [...c.staerken], spaet: [], duell: {}, name: c.name, sn: c.sn, ort: c.ort, look: c.look, alter: 16, jahr: 2027, saison: 1, woche: 1, stufe: 1, k: {}, sp: 10, geld: 80, energie: 100, laune: 70, ruf: 2, fans: 12, bez: { manager: 32, kollegen: 32, familie: 62, partner: 0 }, p: null, ausr: { barrel: 0, flight: 0, glueck: 0, schuh: 0 }, tr: { board: 0, coach: 0 }, lux: { wohn: 0, auto: 0, stil: 0 }, inv: {}, spons: [], angebote: [], team: { n: pick(TEAMS[1]), lohn: 25, saisons: 1 }, stat: { sp: 0, si: 0, m180: 0, hi: 0, best: 0, avg: 0, titel: {}, neun: 0, verdient: 0 }, med: {}, hist: [], ev: {}, zust: null, buch: [], wd: 0, trz: 0 };
   for (const w of WERTE) G.k[w.id] = ri(4, 7) + (c.staerken.includes(w.id) ? 5 : 0);
   const u = id => up[id] || 0; G.erbe = { ...up }; for (const w of WERTE) G.k[w.id] += u('wert') * 2; G.geld = [80, 500, 2000, 8000, 30000, 100000][u('geld')];
   if (u('ausr')) for (const a of AUSR) G.ausr[a.id] = u('ausr'); if (u('ruf')) { G.ruf = 2 + u('ruf') * 2; G.fans = [0, 100, 250, 600][u('ruf')]; }
@@ -508,13 +508,34 @@ function plWoche(G) { // läuft am Wochenende weiter, wenn ich nicht (mehr) dabe
   const P = G.pl; if (!P || P.fehlt) return; const i = PLW.indexOf(G.woche); if (i >= 0 && P.n === i && !plDabei(G)) plAbend(G);
   if (G.woche === PLF && P.feld) { let k = 0; while (P.feld.length > 1 && !P.feld.includes('ich') && k++ < 3) plRunde(G); }
 }
+// ---------- Beziehungen: vier Stufen, nichts sinkt von allein ----------
+const BEZ_AB = [0, 30, 60, 90], BEZ_N = ['Okay', 'Gut', 'Eng', 'Unzertrennlich'], BEZ_MIN = 10, BEZ_VON_SELBST = 72;
+const bStufe = (G, k) => k === 'partner' && !G.p ? -1 : BEZ_AB.filter(x => G.bez[k] >= x).length - 1;
+const bWert = (G, k, a) => { const s = bStufe(G, k); return s < 0 ? 0 : a[s]; };
+const BVOR = { familie: [2, 4, 6, 9], kollegen: [0, 5, 10, 16], manager: [0, 10, 20, 35], partner: [1, 3, 5, 8] }; // Energie pro Woche, % Trainingspunkte, % Vertrag, Laune
+const waechst = (G, k, v) => { if (k === 'partner' && !G.p) return; if (G.bez[k] < BEZ_VON_SELBST) G.bez[k] = Math.min(BEZ_VON_SELBST, G.bez[k] + v); };
+function bezEffekt(G, k, v) { // Zusagen verbinden, Absagen zählen erst ab der dritten hintereinander
+  if (k === 'partner' && !G.p) return; G.abs = G.abs || {}; if (v > 0) { G.bez[k] = Math.min(100, G.bez[k] + v * (G.bez[k] >= BEZ_AB[2] ? .6 : 1)); G.abs[k] = 0; return; }
+  G.abs[k] = (G.abs[k] || 0) + 1; if (G.abs[k] >= 3) G.bez[k] = Math.max(Math.min(BEZ_MIN, G.bez[k]), G.bez[k] - 6);
+}
+function beistand(G, N, M) { // kleine Hilfen im Match, gibt den Satz dazu zurück
+  const p = (k, a) => rnd() < bWert(G, k, a);
+  if (N.runde === 'Finale' && p('familie', [0, .5, .8, 1])) { const m = bWert(G, 'familie', [0, 3, 5, 8]); for (const k of ['dru', 'pub', 'com']) M.P[0].k[k] += m; return 'Papa sitzt in Reihe eins. Du wirst ganz ruhig.'; }
+  if (p('kollegen', [0, .06, .12, .2])) { const m = bWert(G, 'kollegen', [0, 6, 8, 11]), k = pick(['ne', 'd']); for (const w of WERTE) if (w.g === (k === 'd' ? 'd' : 'n')) M.P[1].k[w.id] = Math.max(1, M.P[1].k[w.id] - m); return k === 'd' ? 'Tipp vom Kollegen: {g} lässt heute viele Doppel liegen.' : 'Tipp vom Kollegen: {g} wird schnell nervös, wenn es eng wird.'; }
+  return '';
+}
+function nachklang(G, R, win, bitter) { // Teamchef und Beziehung nach dem Match
+  G.serie = win ? Math.max(0, G.serie || 0) + 1 : 0; const j = G.saison * 28 + G.woche;
+  if (win) { waechst(G, 'manager', .9); if (G.serie >= 4 && j - (G.praem || -99) >= 6 && bStufe(G, 'manager') >= 1) { const g = Math.round(einheit(G) * bWert(G, 'manager', [0, .8, 1.4, 2.5])); G.praem = j; G.geld += g; G.stat.verdient += g; R.bez = ['praemie', g, G.serie]; } }
+  else if (bitter && j - (G.trost || -99) >= 6 && rnd() < bWert(G, 'partner', [.15, .3, .5, .8])) { G.trost = j; G.laune = cl(G.laune + 6, 0, 100); G.energie = cl(G.energie + 5, 0, 100); R.bez = ['trost']; }
+}
 // ---------- Nach dem Spiel ----------
 function add(G, e) { // Effekte
   for (const [k, v] of Object.entries(e || {})) {
     if (k === 'geld') G.geld += v; else if (k === 'lohn') G.geld += Math.round(v * einheit(G)); else if (k === 'sp') G.sp += Math.round(v * STUFEN[G.stufe].sp / 9);
     else if (k === 'energie' || k === 'laune' || k === 'ruf') G[k] = cl(G[k] + v, 0, 100);
     else if (k === 'fansp') G.fans = Math.max(0, Math.round(G.fans * (1 + v / 100) + Math.sign(v) * 3));
-    else if (k in G.bez) { if (k !== 'partner' || G.p) G.bez[k] = cl(G.bez[k] + v, 0, 100); }
+    else if (k === 'ab') bezEffekt(G, v, -1); else if (k in G.bez) bezEffekt(G, k, v);
     else if (k === 'zust') G.zust = { ...v, m: Math.max(1, Math.round(v.auf.reduce((a, x) => a + G.k[x], 0) / v.auf.length * .1)) }; // 10 % des eigenen Könnens
      else if (k === 'wert') G.k[v[0]] = Math.min(MAXW, G.k[v[0]] + v[1]); else if (k === 'spaeter') (G.spaet = G.spaet || []).push({ id: v[0], w: G.saison * WOCHEN + G.woche + v[1] });
   }
@@ -573,7 +594,7 @@ function nachSpiel(G, N, M) {
   }
   G.ruf = cl(G.ruf + ruf, 0, 100); G.geld += geld; G.stat.verdient += geld; R.geld = geld;
   const f = Math.round((win ? 1 : .2) * (2 + G.fans * .02 * satt(G) * (note / 6)) * (T ? 1.4 : 1)); G.fans += f; R.fans = f;
-  G.laune = cl(G.laune + (win ? 5 : -5), 0, 100); G.bez.manager = cl(G.bez.manager + (win ? 1.5 : -1), 0, 100);
+  G.laune = cl(G.laune + (win ? 5 : -5), 0, 100); nachklang(G, R, win, !!T || M.gl[1] - M.gl[0] <= 1 || G.serie === 0);
   R.fertig = N.art === 'liga' || R.aus || (R.titel && !R.pl) || R.pause; merke(G, N, M, R); medaillen(G, R); return R;
 }
 function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der Rest der Runde und des Turniers läuft
@@ -581,14 +602,14 @@ function andereNach(G, T, n, platz, id) { // meine Partie ist entschieden, der R
   feldNeu(T, w); if (n === 2) auszahlen(G, T, id, 1); turnierZuEnde(G, T); if (T.wm) G.weltm = finde(G, T, T.sieger)?.n;
 }
 function rauswurf(G, T) { const i = T.feld.indexOf('ich'); T.feld[i] = T.qg; if (T.baum) T.baum[0][i] = T.qg; turnierZuEnde(G, T); }
-const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * (.85 + G.bez.kollegen * .003) * lernBonus(G));
+const trainPunkte = (G, h) => Math.round(STUFEN[G.stufe].sp * [.3, .62, 1.05][h] * (1 + G.tr.board * .08 + G.tr.coach * .1) * .92 * (1 + bWert(G, 'kollegen', BVOR.kollegen) / 100) * lernBonus(G));
 const TRAINE = [14, 26, 40];
 function trainieren(G, h) {
-  if (G.energie < TRAINE[h]) return null; G.energie -= TRAINE[h]; const p = trainPunkte(G, h); G.sp += p; G.trz = (G.trz || 0) + 1; let v = null;
+  if (G.energie < TRAINE[h]) return null; G.energie -= TRAINE[h]; const p = trainPunkte(G, h); G.sp += p; G.trz = (G.trz || 0) + 1; waechst(G, 'kollegen', .6 + h * .3); let v = null;
   return { p, v };
 }
 function steigern(G, id, mal = 1) { let n = 0; while (mal-- > 0 && G.k[id] < MAXW && G.sp >= preis(G, id)) { G.sp -= preis(G, id); G.k[id]++; n++; } return n; }
-const regen = G => 46 + G.lux.wohn * 3 + Math.round(G.bez.familie * .08) + (G.laune > 70 ? 4 : 0);
+const regen = G => 46 + G.lux.wohn * 3 + bWert(G, 'familie', BVOR.familie) + (G.laune > 70 ? 4 : 0);
 function wochenGeld(G) {
   const z = [['Teamgehalt', G.team.lohn]]; for (const s of G.spons) z.push([s.n, s.lohn]);
   const inv = INVEST.reduce((s, i) => s + invErtrag(i, G.inv[i.id] || 0), 0); if (inv) z.push(['Investitionen', inv]);
@@ -604,9 +625,9 @@ function wocheWeiter(G) { // gibt {geld, ereignis, saisonende}
   G.trz = 0; G.wd = 0;
   G.energie = cl(G.energie + regen(G) - G.spons.length * 2 + lebt(G, 'energie'), 0, 100); G.laune += lebt(G, 'laune'); if (lebt(G, 'fans')) G.fans = Math.max(0, Math.round(G.fans * (1 + lebt(G, 'fans') / 100 * satt(G)) + Math.sign(lebt(G, 'fans'))));
   G.lebt = (G.lebt || []).filter(x => --x.w > 0);
-  G.laune += (55 + LUXUS[2].st[G.lux.stil][2] * .5 + (G.p ? (G.bez.partner - 40) * .12 : 0) + (G.bez.familie - 50) * .1 - G.laune) * .08;
+  G.laune += (55 + LUXUS[2].st[G.lux.stil][2] * .5 + bWert(G, 'partner', BVOR.partner) + bStufe(G, 'familie') - G.laune) * .08;
   plWoche(G); if (G.geld < 0) G.laune -= 4; G.laune = cl(G.laune, 0, 100);
-  for (const k of ['kollegen', 'familie', 'manager']) G.bez[k] = cl(G.bez[k] - (k === 'manager' ? .4 : 1.1), 0, 100); if (G.p) G.bez.partner = cl(G.bez.partner - 1.5, 0, 100);
+  waechst(G, 'familie', .35); waechst(G, 'partner', .6); waechst(G, 'kollegen', .15);
   if (G.zust && --G.zust.w <= 0) G.zust = null;
   G.spons.forEach(s => s.w--); G.spons = G.spons.filter(s => s.w > 0);
   G.angebote = G.angebote.filter(a => --a.bis > 0);
@@ -656,7 +677,7 @@ function saisonEnde(G) {
 function teamAngebote(G, platz) {
   const s = staerke(G), r = [], mk = (t, n, f) => ({ n, t, lohn: Math.round(STUFEN[t].lohn * f * (.7 + G.ruf / 130)), saisons: ri(1, 3), hand: Math.round(STUFEN[t].lohn * f * ri(2, 6)) });
   if (G.team.saisons > 1) r.push({ ...G.team, saisons: G.team.saisons - 1, bleibt: true, t: G.stufe, hand: 0 });
-  else if (G.bez.manager > 25) r.push({ ...mk(G.stufe, G.team.n, .85 + G.bez.manager / 200), bleibt: true });
+  else r.push({ ...mk(G.stufe, G.team.n, .95 * (1 + bWert(G, 'manager', BVOR.manager) / 100)), bleibt: true });
   const namen = t => pick(TEAMS[t].filter(n => n !== G.team.n && !r.some(x => x.n === n)));
   r.push(mk(G.stufe, namen(G.stufe), .85 + rnd() * .45));
   if (G.stufe < TOUR - 1 && s > STUFEN[G.stufe + 1].b[0] + 2 && rnd() < .85) r.push({ ...mk(G.stufe + 1, namen(G.stufe + 1), .75 + rnd() * .3), wild: true });
@@ -664,7 +685,7 @@ function teamAngebote(G, platz) {
   return r;
 }
 function teamWahl(G, a) {
-  if (!a.bleibt) { if (G.team.saisons > 0) add(G, { ruf: -1 }); G.bez.manager = 50; G.bez.kollegen = Math.min(G.bez.kollegen, 45); }
+  if (!a.bleibt) { if (G.team.saisons > 0) add(G, { ruf: -1 }); for (const k of ['manager', 'kollegen']) { G.bez[k] = Math.max(Math.min(G.bez[k], 40), Math.round(G.bez[k] * .7)); G.abs[k] = 0; } }
   G.team = { n: a.n, lohn: a.lohn, saisons: a.saisons }; G.geld += a.hand || 0; G.stufe = a.t; ordnen(G); saisonStart(G);
 }
 function ordnen(G) { // jede Liga wieder auf Sollgröße
@@ -673,10 +694,14 @@ function ordnen(G) { // jede Liga wieder auf Sollgröße
   for (let t = TOUR; t >= 1; t--) while (L(t).length < soll(G, t)) { const u = t > 1 && t < TOUR && L(t - 1)[0]; if (u) { u.t = t; for (const k of ['s', 'd', 'ne']) u[k] = Math.max(u[k], STUFEN[t].b[0] + rnd() * 5); } else G.welt.push(neuerGegner(t, t > 1 || rnd() < .5)); }
 }
 function umwandeln(G) { // Spielstände aus Version 1
-  if (G.v >= 2) return auf5(auf4(auf3(G))); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
+  if (G.v >= 2) return auf6(auf5(auf4(auf3(G)))); const M = { 1: 1, 2: 3, 3: 5, 4: 6, 5: TOUR }; G.stufe = M[G.stufe] || 1; for (const h of G.hist) h.t = M[h.t] || h.t;
   const t = {}; for (const [k, v] of Object.entries(G.stat.titel)) { const m = /^liga(\d)$/.exec(k); t[m ? (m[1] === '5' ? 'nr1' : 'liga' + M[m[1]]) : k] = v; } G.stat.titel = t;
   for (const k of ['auf2', 'auf3', 'auf4', 'auf5', 'liga5', 'masters']) delete G.med[k]; if (G.warte) { G.alter += G.warte.typ === 'ereignis' || G.warte.typ === 'woche' ? 0 : 0; G.warte = null; }
-  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf5(auf4(auf3(G)));
+  G.v = 2; G.angebote = []; G.duell = {}; weltNeu(G); saisonStart(G); return auf6(auf5(auf4(auf3(G))));
+}
+function auf6(G) { // Beziehungen in Stufen, eher zu deinen Gunsten umgerechnet
+  if (G.v < 6) { for (const k of ['manager', 'kollegen', 'familie', 'partner']) if (k !== 'partner' || G.p) G.bez[k] = Math.max(40, Math.round((G.bez[k] || 0) * .6 + 30)); G.abs = {}; G.serie = 0; G.v = 6; }
+  return G;
 }
 function auf5(G) { // neue Namen, Länder und Spielertypen, auch für laufende Karrieren
   if (G.v < 5) {
@@ -701,4 +726,4 @@ const MEDAILLEN = [
   ['pokal', 'Pokalheld', 'Gewinne einen Pokal', G => G.stat.titel.pokal], ['dm', 'Deutscher Meister', 'Gewinne die Deutsche Meisterschaft', G => G.stat.titel.dm], ['et', 'Toursieger', 'Gewinne ein Turnier der European Tour', G => G.stat.titel.et], ['major', 'Major-Sieger', 'Gewinne ein Major-Turnier', G => ['wmasters', 'insel', 'gprix', 'sommer', 'champ', 'finale'].some(k => G.stat.titel[k])], ['land', 'Für Deutschland', 'Gewinne den Länderpokal', G => G.stat.titel.land], ['em', 'Europameister', 'Gewinne die Europameisterschaft', G => G.stat.titel.em], ['pl', 'Donnerstagskönig', 'Gewinne die Premier League', G => G.stat.titel.pl], ['stars', 'Alle geknackt', 'Schlage sechs verschiedene Stars', G => Object.values(G.duell || {}).filter(d => d[0]).length >= 6], ['nr1', 'Die Nummer 1', 'Beende eine Saison an der Spitze der Weltrangliste', G => G.stat.titel.nr1], ['wm', 'Weltmeister', 'Gewinne die Weltmeisterschaft', G => G.stat.titel.wm], ['wm3', 'Ära', 'Werde dreimal Weltmeister', G => G.stat.titel.wm >= 3],
   ['mio', 'Erste Million', 'Besitze 1.000.000 €', G => G.geld >= 1e6], ['w99', 'Perfektion', 'Bringe einen Wert auf 99', G => WERTE.some(w => G.k[w.id] >= 99)], ['alle90', 'Komplett', 'Alle Werte auf mindestens 90', G => WERTE.every(w => G.k[w.id] >= 90)], ['ehe', 'Ja, ich will', 'Heirate', G => G.p?.ehe], ['kind', 'Nachwuchs', 'Bekomme ein Kind', G => G.p?.kinder > 0], ['arena', 'Hausherr', 'Kaufe die Eventhalle', G => G.inv.arena]];
 function medaillen(G, R) { for (const m of MEDAILLEN) if (!G.med[m[0]] && m[3](G)) { G.med[m[0]] = G.saison; const b = STUFEN[G.stufe].sp * 2; G.sp += b; (R.med = R.med || []).push([m[1], m[2], b]); } }
-if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner, LAND, TYPEN, typVon, merke, sprungReif, sprung, ligaSchnitt };
+if (typeof module !== 'undefined') module.exports = { FAEHIG, fStufe, WEGE, checkbar, rnd, ri, pick, cl, WERTE, GRUPPEN, kosten, Match, STUFEN, neuerGegner, gStark, gKoennen, AUSR, ausrPreis, TRAIN, LUXUS, INVEST, invPreis, invErtrag, neueKarriere, naechstesSpiel, meinSpieler, alsSpieler, nachSpiel, trainieren, steigern, wocheWeiter, saisonEnde, teamWahl, tabelle, staerke, gruppe, TRAINE, MEDAILLEN, weg, glanz, rangliste, meinRang, umwandeln, turnierDieseWoche, MONAT, WOCHEN, KLEVEL, ERBE, neuesErbe, erbeKauf, vererben, besterAvg, preis, spielstil, STARS, plTab, gegner, LAND, TYPEN, typVon, merke, sprungReif, sprung, ligaSchnitt, bStufe, BVOR, beistand, add };
