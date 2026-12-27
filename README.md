@@ -20,5 +20,7 @@ Alle Apps laufen über GitHub Pages unter **https://p5gv5yshgj-hub.github.io/**.
 
 ## Offline spielen
 
-Jedes Spiel hat einen eigenen `sw.js` und bindet `/offline.js` ein. Der Lader holt alle Dateien aus der `offline.json` des Spiels und meldet „✓ Komplett offline spielbar“. **Nach neuen oder geänderten Dateien `python3 offline.py` ausführen** und das Ergebnis mit veröffentlichen. Ein `sw.js` darf beim Aufräumen nur Speicher mit dem eigenen Namen löschen, weil sich alle Apps den Speicher teilen.
-Die Statusanzeige im Menü ist ein leeres `<div data-offline></div>`; `/offline.js` füllt es mit dem geprüften Stand (grün, gelb, rot).
+- Jedes Spiel hat einen eigenen `sw.js`: oben Fassung `C` und Dateiliste `D`, darunter der gemeinsame Teil (Vorlage `offline-sw-teil.js`).
+- **Bei jedem Update:** `C` hochzählen, neue Dateien in `D` eintragen, dann `python3 offline.py` ausführen und alles zusammen veröffentlichen. Das Skript setzt den gemeinsamen Teil und eine Prüfsumme ein, schreibt `offline.json` und meldet Dateien, die nicht offline abgelegt würden.
+- Gespielt wird immer die letzte **vollständige** Fassung aus dem Speicher. Ein Update lädt im Hintergrund und gilt ab dem nächsten Öffnen.
+- Große Dateien (Bilder, Modelle, Filme) liegen in einem eigenen Speicher (`LAGER`), den `/offline.js` füllt. Es zeigt auch den Stand in jedem leeren `<div data-offline></div>` im Menü.

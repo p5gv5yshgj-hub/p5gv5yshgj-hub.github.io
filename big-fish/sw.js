@@ -1,9 +1,31 @@
-// Bei jedem Update die Nummer hochzählen.
-const C='big-fish-v5.2',D=['/offline.js','offline.json','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','rueck3d.js'];
-// Bei schwachem Netz (z. B. Bord-WLAN) nach 4 Sekunden die gespeicherte Fassung nehmen
-const flott=(n,l)=>Promise.race([n,new Promise(r=>setTimeout(()=>l().then(m=>m&&r(m)).catch(()=>{}),4000))]);
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(D.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('big-fish-')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;
- if(u.pathname.includes('/bilder/')){e.respondWith(caches.open('bigfish-bilder-1').then(c=>c.match(e.request.url).then(m=>m||fetch(e.request).then(r=>{if(r.status===200)c.put(e.request.url,r.clone()).catch(()=>{});return r}))));return}
- const l=()=>caches.match(e.request,{ignoreSearch:true});e.respondWith(flott(fetch(e.request.url,{cache:'no-cache'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}).catch(l),l))});
+// Bei jedem Update die Nummer hochzählen und danach python3 offline.py ausführen.
+const C = 'big-fish-v5.2.1', D = ['/offline.js','offline.json','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','rueck3d.js'];
+const LAGER = 'bigfish-bilder-1', BILDER = /\/bilder\//;
+// ---- gemeinsamer Teil, wird von ../offline.py eingesetzt (Vorlage: /offline-sw-teil.js), hier nichts ändern ----
+// Eine Fassung ist entweder komplett da oder gar nicht: Gespielt wird immer die letzte vollständige Fassung aus dem Speicher.
+// Eine neue wird daneben geladen (abgebrochen? dann geht es dort weiter) und erst übernommen, wenn jede Datei da ist.
+const F = C + '.' + '8834bdd4'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
+const VORN = C.replace(/v[\d.a-z]+$/, ''), PFADE = new Set(D.map(u => new URL(u, self.registration.scope).pathname));
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(F); let L = [...D];
+  for (let v = 0; v < 4 && L.length; v++) {
+    const q = L; L = []; if (v) await new Promise(r => setTimeout(r, 1500 * v));
+    await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { while (q.length) { const u = q.shift(); try { if (await c.match(u)) continue; const r = await fetch(new Request(u, { cache: 'reload' })); if (r.status !== 200) throw 0; await c.put(u, r); } catch (x) { L.push(u); } } }));
+  }
+  if (L.length) throw new Error('unvollständig: ' + L.length); await self.skipWaiting();
+})()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const n of await caches.keys()) if (n.startsWith(VORN) && /^v[\d.a-z]+$/.test(n.slice(VORN.length)) && n !== F) await caches.delete(n);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin || u.search === '?offline') return;
+  if (PFADE.has(u.pathname)) return e.respondWith((async () => {
+    const c = await caches.open(F), m = await c.match(q, { ignoreSearch: true, ignoreVary: true }); if (m) return m;
+    try { return await fetch(q); } catch (x) { return (await caches.match(q, { ignoreSearch: true, ignoreVary: true })) || Response.error(); }
+  })());
+  if (LAGER && BILDER.test(u.pathname)) return e.respondWith((async () => {
+    const c = await caches.open(LAGER), m = await c.match(q.url, { ignoreVary: true }); if (m) return m;
+    try { const r = await fetch(q); if (r.status === 200) c.put(q.url, r.clone()).catch(() => { }); return r; } catch (x) { return (await c.match(q.url, { ignoreSearch: true, ignoreVary: true })) || Response.error(); }
+  })());
+});
