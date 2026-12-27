@@ -1,6 +1,7 @@
 // Rennen in 3D: schräge Verfolgerkamera, echte Automodelle, Fahrwerk, Rutschen, Regen und Staub
 import { pfad, hoehe } from './rennen.js';
 let T3 = null, rend = null; const lager = new Map();
+import { tacho } from './tacho.js';
 const FARBE = ['#ff5a1f', '#5cc8ff', '#ffd166', '#7ee08a', '#c77dff'];
 export const vorladen = (ids, sid) => { drei(); ids.forEach(i => hol(`modelle/${i}.bin`)); if (sid) { hol(`modelle/s_${sid}.bin`); new Image().src = `bilder/b_${sid}.webp`; } };
 const drei = () => T3 ? Promise.resolve(T3) : import('./three.module.min.js').then(m => T3 = m);
@@ -133,11 +134,11 @@ function welt(T, sz, s, P, D, nass, uS) {
 export function rennansicht(app, o, fertig) { // o.F = [{ auto, Q, n }], das erste Auto ist deins
   const { F: L, nass } = o, s = { ...o.s, id: o.s.bild || o.s.id }, P0 = pfad(o.s), N = P0.length, nr = L.length, A = L[0].Q, R = document.createElement('div'); R.className = 'renn' + (nr > 2 ? ' feld' : '');
   const karte = ({ auto: a, n }) => `<div class="ka" style="--sf:${['#9aa7b4', '#3fa7ff', '#c77dff', '#ffb13d'][a.stufe]}"><span class="bild" style="background-image:url(bilder/${a.id}.webp)"></span><h3><span>${a.name}</span><span class="t2">${n}</span></h3></div>`;
-  R.innerHTML = `<div class="buehne"></div><canvas class="tropfen"></canvas><div class="hud"><div class="fa">${L.map((f, i) => `<div><i style="background:${FARBE[i]}"></i><b>${nr > 2 && i ? f.n : f.auto.name}</b><span></span></div>`).join('')}</div><div class="ru"><b id="ru"></b><em>${s.r < 1 ? 'Meter' : 'Runde'}</em></div></div><p class="ruf" aria-live="polite"></p><div class="un"><span class="tacho"><b>0</b>km/h</span><canvas width="312" height="312"></canvas><button id="kam">Kamera</button><button id="sch">3×</button><button id="skip">Ergebnis</button></div><div class="vs ${nr > 2 ? 'viele' : ''}">${o.wetter ? `<p class="wettertafel">${o.wetter}</p>` : ''}${L.map(karte).join('')}</div>`;
+  R.innerHTML = `<div class="buehne"></div><canvas class="tropfen"></canvas><div class="hud"><div class="fa">${L.map((f, i) => `<div><i style="background:${FARBE[i]}"></i><b>${nr > 2 && i ? f.n : f.auto.name}</b><span></span></div>`).join('')}</div><div class="ru"><b id="ru"></b><em>${s.r < 1 ? 'Meter' : 'Runde'}</em></div></div><p class="ruf" aria-live="polite"></p><div class="un"><canvas width="312" height="312"></canvas><canvas class="tacho" aria-hidden="true"></canvas></div><div class="vs ${nr > 2 ? 'viele' : ''}">${o.wetter ? `<p class="wettertafel">${o.wetter}</p>` : ''}${L.map(karte).join('')}</div>`;
   app.append(R); const $ = q => R.querySelector(q), sp = [...R.querySelectorAll('.fa span')];
-  let lauf = true, tempo = 1, los = 0, t = 0, alt = 0, weg = 0, V = null, weit = 0; try { weit = +localStorage.getItem('asphalt-asse-kamera') || 0; } catch { }
-  const ende = () => { if (!lauf) return; lauf = false; removeEventListener('resize', mass); V?.weg(); R.remove(); fertig(); }; $('#skip').onclick = ende;
-  $('#sch').onclick = e => { tempo = tempo === 1 ? 3 : 1; e.target.textContent = tempo === 1 ? '3×' : '1×'; }; $('.vs').onclick = () => { los = Math.max(los, 1.9); }; $('#kam').onclick = () => { weit = (weit + 1) % 3; try { localStorage.setItem('asphalt-asse-kamera', weit); } catch { } };
+  let lauf = true, los = 0, t = 0, alt = 0, weg = 0, V = null, weit = 0;
+  const ende = () => { if (!lauf) return; lauf = false; removeEventListener('resize', mass); V?.weg(); R.remove(); fertig(); };
+  const uhr = tacho($('.tacho'), L[0].auto); $('.vs').onclick = () => { los = Math.max(los, 1.9); };
   // Fahrlinie in Weltkoordinaten
   const P = P0.map(p => ({ X: (p.x - 500) / 10, Z: (p.y - 500) / 10, R: p.R })); P.L = P0.L; P.U = P0.L / 10;
   P.forEach((p, i) => { const a = P[(i + N - 2) % N], b = P[(i + 2) % N]; p.w = Math.atan2(b.Z - a.Z, b.X - a.X); p.nx = -Math.sin(p.w); p.nz = Math.cos(p.w); }); P.forEach((p, i) => { p.kr = p.R > 1e5 ? 0 : Math.sign(wink(P[(i + 3) % N].w - P[(i + N - 3) % N].w)) || 1; });
@@ -149,13 +150,13 @@ export function rennansicht(app, o, fertig) { // o.F = [{ auto, Q, n }], das ers
   const ruf = (x, k = '') => { const e = $('.ruf'); if (e.textContent !== x) { e.textContent = x; e.className = 'ruf ' + k; } };
   let ruft = 0, rang = null;
   function schritt(dt) { // eine Zeitscheibe, auch zum Testen einzeln aufrufbar
-    if (weg && los > 3.1) { const eng = [...ges].sort((a, b) => a - b), rest = kurz - t; t += dt * F * tempo * (eng[1] - eng[0] < F * .5 && rest < F * 1.1 && t < langs ? .45 : 1); }
-    const I = L.map(f => idx(f.Q, t)), i1 = I[0]; V.bild(I, t, dt * tempo, los - 1.9, weit);
+    if (weg && los > 3.1) { const eng = [...ges].sort((a, b) => a - b), rest = kurz - t; t += dt * F * (eng[1] - eng[0] < F * .5 && rest < F * 1.1 && t < langs ? .45 : 1); }
+    const I = L.map(f => idx(f.Q, t)), i1 = I[0]; V.bild(I, t, dt, los - 1.9, weit);
     c2.clearRect(0, 0, W, H); if (s.schnee) { c2.fillStyle = 'rgba(255,255,255,.75)'; for (const q of tropf) { q[1] += dt * q[2] * .35; q[0] += dt * .05 * Math.sin(q[1] * 9 + q[2] * 20); if (q[1] > 1) { q[1] = -.02; q[0] = Math.random(); } c2.beginPath(); c2.arc(q[0] * W, q[1] * H, 1 + q[2] * 1.4, 0, 7); c2.fill(); } } else if (nass) { c2.strokeStyle = 'rgba(215,230,245,.34)'; c2.lineWidth = 1; c2.beginPath(); for (const q of tropf) { q[1] += dt * q[2] * 2.2; if (q[1] > 1) { q[1] = -.05; q[0] = Math.random(); } const x = q[0] * W, y = q[1] * H; c2.moveTo(x, y); c2.lineTo(x + (q[0] - .5) * 9, y + 26 * q[2]); } c2.stroke(); }
     m.clearRect(0, 0, 312, 312); m.drawImage(mini, 0, 0); for (let j = nr - 1; j >= 0; j--) { const p = P0[Math.floor(I[j]) % N]; m.fillStyle = FARBE[j]; m.beginPath(); m.arc(p.x * .312, p.y * .312, j ? 11 : 14, 0, 7); m.fill(); }
     // Rang und Abstand in Sekunden zum Führenden
     const O = L.map((f, j) => j).sort((a, b) => t >= ges[a] && t >= ges[b] ? ges[a] - ges[b] : I[b] - I[a] || a - b), f0 = O[0]; L.forEach((f, j) => { const g = t >= ges[j] ? ges[j] - ges[f0] : t - L[f0].Q.t[Math.min(L[f0].Q.T, Math.floor(I[j]))], z = j === f0 || t <= 0 ? 'vorn' : '+' + Math.max(0, g).toFixed(1).replace('.', ','); sp[j].textContent = nr > 2 ? `${O.indexOf(j) + 1}.  ${z}` : z; });
-    $('#ru').textContent = s.r < 1 ? Math.max(0, Math.round((A.T - i1) * ds / 10) * 10) : Math.min(s.r, Math.floor(Math.max(...I) / N) + 1) + '/' + s.r; $('.tacho b').textContent = t > 0 ? Math.round((t >= A.ges ? A.v[A.T - 1] * Math.exp(-(t - A.ges) / 5) : A.v[Math.min(A.T - 1, Math.floor(i1))]) * 3.6) : 0;
+    $('#ru').textContent = s.r < 1 ? Math.max(0, Math.round((A.T - i1) * ds / 10) * 10) : Math.min(s.r, Math.floor(Math.max(...I) / N) + 1) + '/' + s.r; R.uhr = uhr(t > 0 ? (t >= A.ges ? A.v[A.T - 1] * Math.exp(-(t - A.ges) / 5) : A.v[Math.min(A.T - 1, Math.floor(i1))]) * 3.6 : 0, dt, los);
     const jetzt = O.indexOf(0), sicher = O.every((j, k) => !k || I[O[k - 1]] - I[j] > 2.5 || (j && O[k - 1]));
     ruft -= dt; if (los < 3.1 && weg) ruf(los < 2.5 ? 'Bereit' : 'Achtung', 'rot'); else if (los < 3.9 && weg) { ruf('Los!', 'gruen'); ruft = 0; } else if (nr > 2 ? t >= A.ges : t >= kurz) ruf(platz === 1 ? 'Sieg!' : nr > 2 ? `Platz ${platz}` : 'Geschlagen', platz === 1 ? 'gruen' : 'rot'); else if (i1 > 25 && sicher && rang !== jetzt) { if (rang !== null) { ruf(jetzt < rang ? 'Überholt!' : nr > 2 ? `Zurück auf ${jetzt + 1}` : 'Er zieht vorbei', jetzt < rang ? 'gruen' : 'rot'); ruft = 1.4; } rang = jetzt; } else if (s.r > 1 && Math.floor(Math.max(...I) / N) === s.r - 1 && Math.max(...I) % N < 45) { ruf('Letzte Runde'); ruft = .1; } else if (ruft <= 0) ruf('');
     return nr > 2 ? t > A.ges + F * 2.2 || t > kurz + F * 7 : t > kurz + F * 2.4 && (t > langs + F * .6 || t > kurz + F * 4);
@@ -166,7 +167,7 @@ export function rennansicht(app, o, fertig) { // o.F = [{ auto, Q, n }], das ers
     if (los >= 1.9 && !weg && V?.bereit()) { weg = 1; los = 1.9; V.bild(L.map(() => 0), 0, .016, 0, weit); const v = $('.vs'); v.style.opacity = 0; setTimeout(() => v.remove(), 350); }
     if (V && weg && !R.halt && schritt(dt)) return ende(); requestAnimationFrame(bildlauf);
   }
-  R.probe = (z, n = 40, d = 1 / 30) => { R.halt = 1; weg = 1; los = 9; t = Math.max(0, z - n * d * F); for (let i = 0; i < n; i++) schritt(d); return V.zahl(); }; R.info = { F, kurz, langs, dauer };
+  R.probe = (z, n = 40, d = 1 / 30) => { R.halt = 1; weg = 1; los = 9; t = Math.max(0, z - n * d * F); for (let i = 0; i < n; i++) schritt(d); return V.zahl(); }; R.info = { F, kurz, langs, dauer }; R.ende = ende;
   requestAnimationFrame(bildlauf);
   Promise.all([drei(), hol(`modelle/s_${s.id}.bin`), ...L.map(f => hol(`modelle/${f.auto.id}.bin`))]).then(([T, d, ...M]) => { if (lauf) { V = szene(T, $('.buehne'), s, P, JSON.parse(new TextDecoder().decode(d)), nass, M.map((b, i) => [b, L[i].auto, L[i].Q]), F); V.mass(); } }).catch(e => { console.warn(e.stack || e); const v = $('.vs'); if (v) v.insertAdjacentHTML('beforeend', '<p class="t2" style="text-align:center">Die 3D-Ansicht lädt gerade nicht. Das Ergebnis steht trotzdem fest.</p>'); setTimeout(ende, 1800); });
 }
