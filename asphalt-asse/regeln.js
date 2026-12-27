@@ -46,8 +46,9 @@ export function stand(c, L) { // { fertig, sieg, si, ve, diff, tab }
   if (c.art === 'aus') { const raus = E.some(e => e.raus === 0); return { fertig: raus || voll, sieg: voll && !raus, si, ve, raus }; }
   const z = Math.ceil(n / 2); return { fertig: si === z || ve === z || voll, sieg: si >= z, si, ve };
 }
-const klein = c => (c.k || 1) >= 4 ? 1 : 0; // dritter Stern: ein Rennen mit einem kleinen Auto gewinnen
+// dritter Stern: ein Rennen mit so viel Vorsprung in Sekunden gewinnen (aus werkzeug/simulation.mjs), egal mit welchem Auto
+const VOR = { hof: 40, regen: 10, mia: 30, berg: 30, schotter: 25, quali: 15, boss: 20, e_faehre: 40, e_tee: 10, e_wette: 30, e_moor: 35, e_boss: 25, a_maut: 25, a_zeit: 40, a_front: 20, a_gp: 15, a_boss: 35, f_eis: 35, f_sauna: 20, f_aus: 40, m_duene: 40, m_boss: 30, j_neon: 40, j_heck: 20, u_canyon: 30, u_aus: 20, u_boss: 15, c_kueste: 8, c_klub: 10, c_aus: 5, c_sterling: 10, c_theo: 10 }, vorsprung = c => VOR[c.id] || 5;
 export function sterne(c, L) { // drei Ziele je Cup
-  const t = stand(c, L); if (!t.sieg) return 0; const klar = c.art === 'zeit' ? t.diff < -25 : c.art === 'gp' ? t.tab[0].p - t.tab[1].p >= 10 : c.art === 'aus' ? L.erg.every(e => e.platz <= 2) : t.ve === 0; return 1 | (klar ? 2 : 0) | (L.erg.some(e => e.sieg && (c.regel === 'serie' ? e.b - e.a > 5 : AUTO[e.ich].stufe <= klein(c))) ? 4 : 0);
+  const t = stand(c, L); if (!t.sieg) return 0; const klar = c.art === 'zeit' ? t.diff < -25 : c.art === 'gp' ? t.tab[0].p - t.tab[1].p >= 10 : c.art === 'aus' ? L.erg.every(e => e.platz <= 2) : t.ve === 0; return 1 | (klar ? 2 : 0) | (L.erg.some(e => e.sieg && e.b - e.a > vorsprung(c)) ? 4 : 0);
 }
-export const sternZiele = c => ['Cup gewinnen', c.art === 'zeit' ? 'Mit über 25 Sekunden Vorsprung' : c.art === 'gp' ? 'Mit 10 Punkten Vorsprung' : c.art === 'aus' ? 'Immer unter den ersten 2' : 'Ohne Niederlage', c.regel === 'serie' ? 'Ein Rennen mit über 5 Sekunden Vorsprung gewinnen' : klein(c) ? 'Ein Rennen mit einem Serien- oder Sportauto gewinnen' : 'Ein Rennen mit einem Serienauto gewinnen'];
+export const sternZiele = c => ['Cup gewinnen', c.art === 'zeit' ? 'Mit über 25 Sekunden Vorsprung' : c.art === 'gp' ? 'Mit 10 Punkten Vorsprung' : c.art === 'aus' ? 'Immer unter den ersten 2' : 'Ohne Niederlage', `Ein Rennen mit über ${vorsprung(c)} Sekunden Vorsprung gewinnen`];
