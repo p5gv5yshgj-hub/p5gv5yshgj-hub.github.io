@@ -1,5 +1,5 @@
 // Bei jedem Update die Nummer hochzählen.
-const C='maloche-idle-v2',D=['./','index.html','stil.css','js/logik.js','js/texte.js','js/szene.js','js/spiel.js','schrift/lilita.woff2','schrift/nunito-700.woff2','schrift/nunito-800.woff2','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='maloche-idle-v3',D=['/offline.js','offline.json','./','index.html','stil.css','js/logik.js','js/texte.js','js/szene.js','js/spiel.js','schrift/lilita.woff2','schrift/nunito-700.woff2','schrift/nunito-800.woff2','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 // Bei schwachem Netz (z. B. Bord-WLAN) nach 4 Sekunden die gespeicherte Fassung nehmen
 const flott=(n,l)=>Promise.race([n,new Promise(r=>setTimeout(()=>l().then(m=>m&&r(m)).catch(()=>{}),4000))]);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(D.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
