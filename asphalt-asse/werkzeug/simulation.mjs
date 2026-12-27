@@ -1,6 +1,6 @@
 const B='/home/claude/p5gv5yshgj-hub.github.io/asphalt-asse/';const {AUTOS,AUTO,STRECKE,WETTER}=await import(B+'daten.js');const {zeit,gesamt}=await import(B+'rennen.js');const K=await import(B+'karriere.js');const R=await import(B+'regeln.js');
 const {CUPS,START,PACKS,packStufe,gegner,ziehe,LOHN}=K;const N=+process.argv[2]||6,Z={};
-export function decke(A,G,ziel){const c=G,lv=i=>A.get(i).s,L=[...A.keys()].filter(i=>R.erlaubt(c,AUTO[i])),lim=c.limit||1e9;if(L.length<5)return null;
+export function decke(A,G,ziel){const c=G,lv=i=>A.get(i).s,L=[...A.keys()],lim=c.limit||1e9;if(L.length<5)return null;
  const T=new Map(L.map(i=>[i,c.rennen.map(([s,w])=>R.erwartet(AUTO[i],lv(i),STRECKE[s],w))])),BT=c.rennen.map((_,r)=>Math.min(...L.map(i=>T.get(i)[r])));let best=null,bs=1e9;
  const sc=d=>{const u=[];let s=0;for(let r=0;r<c.rennen.length;r++){let b=null,m=1e9;for(const i of d)if(!u.includes(i)){const x=T.get(i)[r]/BT[r];if(x<m){m=x;b=i}}u.push(b);s+=m}return s};
  for(let v=0;v<500;v++){const d=[];while(d.length<5){const i=L[Math.floor(Math.random()*L.length)];if(!d.includes(i))d.push(i)}if(R.deckPunkte(d)>lim)continue;const s=sc(d);if(s<bs){bs=s;best=d}}

@@ -1,7 +1,6 @@
 // Ablauf eines Cups: Reifen, Abstimmung, Wetter, Gegnerdecks, Wertung. Ohne Oberfläche, damit die Simulation dieselben Regeln nutzt
 import { AUTOS, AUTO, STRECKE, WETTER } from './daten.js';
 import { gesamt, zeit, fahre } from './rennen.js';
-import { REGELN } from './kapitel.js';
 export const punkte = a => Math.round(2 + 28 * Math.pow(Math.max(0, gesamt(a) - 60) / 38, 1.5)), deckPunkte = d => d.reduce((s, i) => s + punkte(AUTO[i]), 0);
 export const SATZ = ['Semi-Slick', 'Regen', 'Gelände'];
 export const ABST = { normal: { n: 'Ausgewogen', t: 'Werte wie auf der Karte', w: {} }, kurz: { n: 'Kurz', t: '+3 Beschleunigung, −3 Tempo', w: { beschl: 3, tempo: -3 } }, lang: { n: 'Lang', t: '+3 Tempo, −3 Beschleunigung', w: { tempo: 3, beschl: -3 } }, kurve: { n: 'Kurven', t: '+2 Handling, −2 Tempo', w: { handling: 2, tempo: -2 } } };
@@ -11,7 +10,6 @@ export function aufbau(id, reifen, ab = 'normal') { // Auto mit anderen Reifen u
   const a = AUTO[id]; if ((!reifen || reifen === a.reifen) && ab === 'normal') return a; const key = id + '|' + (reifen || a.reifen) + '|' + ab; if (gebaut.has(key)) return gebaut.get(key);
   const w = { ...a.w }; for (const k in ABST[ab].w) w[k] += ABST[ab].w[k]; const b = { ...a, key, reifen: reifen || a.reifen, w }; gebaut.set(key, b); return b;
 }
-export const erlaubt = (c, a) => !c.regel || REGELN[c.regel].f(a);
 export const wuerfleWetter = (c, zuf = Math.random) => c.rennen.map(([, w]) => WETTER[w].p === undefined ? w : zuf() < WETTER[w].p ? zuf() < .5 ? 'regen' : 'niesel' : 'trocken');
 export const erwartet = (a, lv, s, w) => { const W = WETTER[w]; return W.p === undefined ? zeit(a, lv, s, W.nass) : (1 - W.p) * zeit(a, lv, s, 0) + W.p * (zeit(a, lv, s, .5) + zeit(a, lv, s, 1)) / 2; };
 // beste Zuteilung von Autos, Reifen und Abstimmung
@@ -26,7 +24,7 @@ export function plane(deck, lv, c, o = {}) {
 }
 // Gegnerdeck mit vorgegebener Gesamtstärke: viele Decks ziehen, je nach Güte q ein gutes nehmen
 export function deckBauen(c, limit, q, zuf) {
-  const l = AUTOS.filter(a => a.id !== 'wolfram71' && erlaubt(c, a)), T = new Map(l.map(a => [a.id, c.rennen.map(([s, w]) => erwartet(a, 1, STRECKE[s], w))])), B = c.rennen.map((_, r) => Math.min(...l.map(a => T.get(a.id)[r]))), f = c.fest || [], frei = 5 - f.length, lim = limit - (f.length ? 26 : 0), z = [];
+  const l = AUTOS.filter(a => a.id !== 'wolfram71'), T = new Map(l.map(a => [a.id, c.rennen.map(([s, w]) => erwartet(a, 1, STRECKE[s], w))])), B = c.rennen.map((_, r) => Math.min(...l.map(a => T.get(a.id)[r]))), f = c.fest || [], frei = 5 - f.length, lim = limit - (f.length ? 26 : 0), z = [];
   for (let v = 0; v < 2600 && z.length < 260; v++) { const d = []; let p = 0; while (d.length < frei) { const a = l[Math.floor(zuf() * l.length)]; if (!d.includes(a.id)) { d.push(a.id); p += punkte(a); } } if (p > lim || p < lim - 12) continue; const u = []; let s = 0; for (let r = 0; r < Math.min(frei, B.length); r++) { let b = null, m = 1e9; for (const i of d) if (!u.includes(i) && T.get(i)[r] / B[r] < m) { m = T.get(i)[r] / B[r]; b = i; } u.push(b); s += m; } z.push([s, d]); }
   if (!z.length) return [...l].sort((a, b) => punkte(a) - punkte(b)).slice(0, 5).map(a => a.id); z.sort((a, b) => a[0] - b[0]); return [...f, ...z[Math.floor((1 - q) * (z.length - 1) * (.6 + .4 * zuf()))][1]];
 }
@@ -47,7 +45,7 @@ export function stand(c, L) { // { fertig, sieg, si, ve, diff, tab }
   const z = Math.ceil(n / 2); return { fertig: si === z || ve === z || voll, sieg: si >= z, si, ve };
 }
 // dritter Stern: ein Rennen mit so viel Vorsprung in Sekunden gewinnen (aus werkzeug/simulation.mjs), egal mit welchem Auto
-const VOR = { hof: 40, regen: 10, mia: 30, berg: 30, schotter: 25, quali: 15, boss: 20, e_faehre: 40, e_tee: 10, e_wette: 30, e_moor: 35, e_boss: 25, a_maut: 25, a_zeit: 40, a_front: 20, a_gp: 15, a_boss: 35, f_eis: 35, f_sauna: 20, f_aus: 40, m_duene: 40, m_boss: 30, j_neon: 40, j_heck: 20, u_canyon: 30, u_aus: 20, u_boss: 15, c_kueste: 8, c_klub: 10, c_aus: 5, c_sterling: 10, c_theo: 10 }, vorsprung = c => VOR[c.id] || 5;
+const VOR = { hof: 40, regen: 10, mia: 30, berg: 30, schotter: 25, quali: 15, boss: 20, e_faehre: 40, e_tee: 40, e_wette: 30, e_moor: 35, e_boss: 25, a_maut: 25, a_zeit: 40, a_front: 40, a_gp: 15, a_boss: 35, f_eis: 35, f_sauna: 40, f_aus: 40, m_duene: 40, m_boss: 30, j_neon: 40, j_heck: 15, u_canyon: 30, u_aus: 20, u_boss: 15, c_kueste: 8, c_klub: 25, c_aus: 5, c_sterling: 10, c_theo: 10 }, vorsprung = c => VOR[c.id] || 5;
 export function sterne(c, L) { // drei Ziele je Cup
   const t = stand(c, L); if (!t.sieg) return 0; const klar = c.art === 'zeit' ? t.diff < -25 : c.art === 'gp' ? t.tab[0].p - t.tab[1].p >= 10 : c.art === 'aus' ? L.erg.every(e => e.platz <= 2) : t.ve === 0; return 1 | (klar ? 2 : 0) | (L.erg.some(e => e.sieg && e.b - e.a > vorsprung(c)) ? 4 : 0);
 }

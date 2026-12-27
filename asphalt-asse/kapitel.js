@@ -1,7 +1,5 @@
 // Kapitel 2 bis 6: Cups, Regeln, Geschichte
 // art: duell (3 von 5 Siegen), zeit (Summe aller Zeiten), gp (4 Autos, Punkte), aus (Letzter fliegt raus). budget = wie stark das Gegnerdeck insgesamt sein darf (gilt nur für den Gegner), q = wie gut er es baut, lv = Level seiner Autos
-export const REGELN = {
-  serie: { n: 'Nur Serienautos', f: a => a.stufe === 0 }, nichtallrad: { n: 'Kein Allrad', f: a => a.antrieb !== 'Allrad' }, heck: { n: 'Nur Heckantrieb', f: a => a.antrieb === 'Heck' }, alt: { n: 'Baujahr bis 2016', f: a => a.bj <= 2016 }, ps: { n: 'Höchstens 250 PS', f: a => a.ps && a.ps <= 250 } };
 export const ARTEN = {
   arena: { n: 'Arena-Duell', t: 'Drei Rennen. Wer 2 gewinnt, holt die Trophäen.' },
   duell: { n: 'Duell', t: 'Fünf Rennen. Wer 3 gewinnt, holt den Cup.' }, zeit: { n: 'Zeitwertung', t: 'Alle fünf Rennen zählen. Am Ende werden die Zeiten addiert, jede Zehntel ist wichtig. Ein knapp verlorenes Rennen tut kaum weh, ein Ausreißer schon.' },
@@ -12,8 +10,8 @@ export const CUPS2 = [
   c(2, 'e_faehre', 'Fährhafen-Cup', 'Dockarbeiter Nigel', 'duell', { budget: 57, q: .65, lv: 2, geld: 1300 }, [['hafen', 'niesel'], ['moor', 'trocken'], ['altstadt', 'regen'], ['dragrace', 'trocken'], ['hafen', 'regen']],
     [['Ilse', 'Willkommen in England. Es regnet, der Tee ist lauwarm und irgendwo hier sitzt ein Mann, der mit S unterschreibt.'], ['Ilse', 'Hier fahren sie auf nassem Kopfstein, auf Moorstraßen und über alte Rollfelder. Bau dein Deck so, dass für jede Strecke einer dabei ist.'], ['Ilse', 'Und hier: ein Satz Regenreifen, ein Satz Semi-Slicks, ein Satz Geländereifen. Jeder hält genau ein Rennen. Pro Cup.']],
     [['Nigel', 'Der grüne Wagen? Klar erinner ich mich. Kam nachts mit der Fähre, und keiner durfte unter die Plane gucken.'], ['Nigel', 'Hab natürlich geguckt. Abgeholt hat ihn ein Butler. Mit weißen Handschuhen.']]),
-  c(2, 'e_tee', 'Fünf-Uhr-Rennen', 'Mrs. Pemberton', 'duell', { budget: 45, q: .65, lv: 4, geld: 1500, regel: 'serie' }, [['moor', 'niesel'], ['altstadt', 'trocken'], ['zubringer', 'trocken'], ['bergsee', 'regen'], ['hafen', 'trocken']],
-    [['Mrs. Pemberton', 'Hier wird mit Anstand gefahren. Keine Sportwagen, keine Spoiler, und danach gibt es Gurkensandwiches.'], ['Ilse', 'Nur Serienautos. Gut, wenn du deine kleinen Kisten ordentlich aufgewertet hast.']],
+  c(2, 'e_tee', 'Fünf-Uhr-Rennen', 'Mrs. Pemberton', 'duell', { budget: 58, q: .7, lv: 3, geld: 1500 }, [['moor', 'niesel'], ['altstadt', 'trocken'], ['zubringer', 'trocken'], ['bergsee', 'regen'], ['hafen', 'trocken']],
+    [['Mrs. Pemberton', 'Hier wird mit Anstand gefahren. Kein Hupen, kein Fluchen, und danach gibt es Gurkensandwiches.'], ['Ilse', 'Lass dich nicht täuschen. Mrs. Pemberton hat seit elf Jahren kein Rennen vor dem Tee verloren.']],
     [['Mrs. Pemberton', 'Weiße Handschuhe, sagen Sie? Das ist Hobbs. Der dient Sir Alistair Sterling, seit ich denken kann.'], ['Ilse', 'Sterling. Mit S.']]),
   c(2, 'e_wette', 'Buchmachers Wetterwette', 'Buchmacher Finch', 'duell', { budget: 67, q: .75, lv: 4, geld: 1700 }, [['moor', 'w50'], ['hafen', 'w70'], ['waldring', 'w30'], ['altstadt', 'w60'], ['flugplatz', 'w50']],
     [['Finch', 'Ich nehme Wetten auf alles an. Pferde, Wahlen, Wolken.'], ['Ilse', 'Das Wetter steht erst fest, wenn der Motor läuft. Schau auf die Prozente und leg dich fest. Oder nimm ein Auto, dem Regen egal ist.']],
@@ -31,8 +29,8 @@ export const CUPS2 = [
   c(3, 'a_zeit', 'Bergzeitfahren', 'Bergwacht Resi', 'zeit', { budget: 79, q: .85, lv: 5, geld: 2200 }, [['bergauf', 'trocken'], ['pass', 'niesel'], ['weinberg', 'regen'], ['bergsee', 'trocken'], ['bergauf', 'regen']],
     [['Resi', 'Fünfmal rauf, einmal runter. Wer oben umkippt, den hol ich. Kostet aber.']],
     [['Resi', 'Der grüne Wagen? Den hab ich gesehen, letzten Winter. Nachts, ohne Licht, den ganzen Pass hoch. So fährt hier niemand.'], ['Ilse', 'So ist genau einer gefahren.']]),
-  c(3, 'a_front', 'Kuhglocken-Cup', 'Sennerin Vreni', 'duell', { budget: 77, q: .8, lv: 5, geld: 2400, regel: 'nichtallrad' }, [['bergsee', 'regen'], ['pass', 'trocken'], ['moor', 'w50'], ['weinberg', 'niesel'], ['zubringer', 'trocken']],
-    [['Vreni', 'Allrad ist geschummelt. Meine Kühe haben auch keinen und kommen überall hin.']],
+  c(3, 'a_front', 'Kuhglocken-Cup', 'Sennerin Vreni', 'duell', { budget: 92, q: .8, lv: 4, geld: 2400 }, [['bergsee', 'regen'], ['pass', 'trocken'], ['moor', 'w50'], ['weinberg', 'niesel'], ['zubringer', 'trocken']],
+    [['Vreni', 'Meine Kühe kennen jede Kurve hier oben. Und ich fahre jeden Tag hinter ihnen her.']],
     [['Vreni', 'Die Contessa wohnt oben am Gletscher. Aber rein kommst du nur über den Grand Prix.']]),
   c(3, 'a_gp', 'Grand Prix vom Gletscher', 'drei Bergfahrer', 'gp', { budget: 89, q: .7, lv: 4, geld: 2800, riv: ['Zöllner Urs', 'Bergwacht Resi', 'Mia Falk'] }, [['pass', 'trocken'], ['bergsee', 'w30'], ['bergauf', 'niesel'], ['talsperre', 'trocken'], ['weinberg', 'trocken']],
     [['Mia', 'Überraschung. Ich such den Wagen auch. Mein Vater sagt, er schuldet Theo eine Entschuldigung.'], ['Mia', 'Heute fahren vier. Auch der zweite Platz bringt Punkte. Nur falls du den brauchst.']],
@@ -44,8 +42,8 @@ export const CUPS2 = [
   c(4, 'f_eis', 'Eisprinzessinnen-Pokal', 'Aino Virtanen', 'duell', { budget: 81, q: .75, lv: 5, geld: 3000 }, [['eis', 'trocken'], ['waldring', 'niesel'], ['eis', 'trocken'], ['bergsee', 'regen'], ['dragrace', 'trocken']],
     [['Aino', 'Auf Eis gibt es keine Bremse. Nur Hoffnung.'], ['Ilse', 'Schnee ist rutschiger als Schotter. Allrad und Geländereifen. Und einmal darfst du die Reifen ja noch wechseln.']],
     [['Du', 'Ilse. Was weißt du längst?'], ['Ilse', 'Dass mir kalt ist. Weiter jetzt.']]),
-  c(4, 'f_sauna', 'Sauna-Sprint', 'Bademeister Pekka', 'duell', { budget: 52, q: .68, lv: 5, geld: 3200, regel: 'serie' }, [['eis', 'trocken'], ['hafen', 'niesel'], ['moor', 'w50'], ['altstadt', 'regen'], ['zubringer', 'trocken']],
-    [['Pekka', 'Erst schwitzen, dann rennen. Mit normalen Autos. Wer mehr als einen Auspuff hat, fliegt in den See.']],
+  c(4, 'f_sauna', 'Sauna-Sprint', 'Bademeister Pekka', 'duell', { budget: 98, q: .75, lv: 5, geld: 3200 }, [['eis', 'trocken'], ['hafen', 'niesel'], ['moor', 'w50'], ['altstadt', 'regen'], ['zubringer', 'trocken']],
+    [['Pekka', 'Erst schwitzen, dann rennen. Wer verliert, springt in den See. Der hat gerade zwei Grad.']],
     [['Pekka', 'Der Mann mit dem grünen Auto? Netter Kerl. Drei Aufgüsse, kein Wort. Nur beim Gehen hat er gesagt: zu weich, hinten links.']]),
   c(4, 'f_aus', 'Polarnacht-Ausscheidung', 'vier Eisfahrer', 'aus', { budget: 90, q: .55, lv: 4, geld: 3800, riv: ['Aino Virtanen', 'Bademeister Pekka', 'Postbote Lauri', 'Mia Falk'] }, [['eis', 'trocken'], ['bergsee', 'niesel'], ['steinbruch', 'trocken'], ['waldring', 'w50']],
     [['Aino', 'Fünf fahren los. Einer kommt jedes Mal nicht wieder. Also, er sitzt dann bei mir und trinkt Kaffee.'], ['Mia', 'Nicht Letzter werden. Das schaffst sogar du.']],
@@ -60,8 +58,8 @@ export const CUPS2 = [
   c(5, 'j_neon', 'Neonlicht-Duell', 'Kenji „Drei Uhr“ Mori', 'duell', { budget: 97, q: .7, lv: 5, geld: 5000 }, [['neon', 'trocken'], ['neon', 'regen'], ['zubringer', 'trocken'], ['dragrace', 'w50'], ['pass', 'niesel']],
     [['Du', 'Theo lebt. Und du wusstest es.'], ['Ilse', 'Er hat mich schwören lassen. Er sagte: Wenn er gut genug ist, findet er mich selbst.'], ['Kenji', 'Entschuldigung. Es ist drei Uhr. Wir fahren jetzt.']],
     [['Kenji', 'Dein Onkel hat hier jede Nacht trainiert. Er sagt, er bereitet sich auf jemanden vor.']]),
-  c(5, 'j_heck', 'Drift-Nacht', 'Yuki Tanabe', 'duell', { budget: 97, q: .6, lv: 5, geld: 5500, regel: 'heck' }, [['neon', 'regen'], ['pass', 'trocken'], ['hafen', 'w50'], ['weinberg', 'trocken'], ['moor', 'niesel']],
-    [['Yuki', 'Hinten angetrieben oder gar nicht. Wer geradeaus durch eine Kurve fährt, hat sie nicht verstanden.']],
+  c(5, 'j_heck', 'Drift-Nacht', 'Yuki Tanabe', 'duell', { budget: 106, q: .75, lv: 5, geld: 5500 }, [['neon', 'regen'], ['pass', 'trocken'], ['hafen', 'w50'], ['weinberg', 'trocken'], ['moor', 'niesel']],
+    [['Yuki', 'Bring mit, was du willst. Aber wer geradeaus durch eine Kurve fährt, hat sie nicht verstanden.']],
     [['Yuki', 'Er ist nach Amerika. Er wollte einmal in seinem Leben eine Straße ohne Kurve fahren.']]),
   c(5, 'u_canyon', 'Canyon-Zeitjagd', 'Sheriff Ruby Colt', 'zeit', { budget: 106, q: .9, lv: 6, geld: 6000 }, [['canyon', 'trocken'], ['meile', 'trocken'], ['duene', 'trocken'], ['flugplatz', 'w30'], ['canyon', 'regen']],
     [['Ruby', 'Hier gilt ein Tempolimit. Ich hab nur vergessen, welches.']],
@@ -76,8 +74,8 @@ export const CUPS2 = [
   c(6, 'c_kueste', 'Küsten-Grand-Prix', 'drei Millionäre', 'gp', { budget: 112, q: .45, lv: 5, geld: 9000, riv: ['Contessa Bellini', 'Baron von Zinn', 'Samira'] }, [['kueste', 'trocken'], ['fuerst', 'niesel'], ['pass', 'trocken'], ['kueste', 'w50'], ['neon', 'trocken']],
     [['Contessa', 'Caro! Du hast es bis hierher geschafft. Er tut so, als wäre er nicht nervös.']],
     [['Contessa', 'Noch vier Rennen. Dann sitzt er dir gegenüber. Iss vorher etwas.']]),
-  c(6, 'c_klub', 'Klub der Bescheidenen', 'Baron von Zinn', 'duell', { budget: 67, q: .68, lv: 7, geld: 9500, regel: 'ps' }, [['fuerst', 'regen'], ['kueste', 'trocken'], ['bergauf', 'w30'], ['altstadt', 'trocken'], ['moor', 'niesel']],
-    [['Baron', 'Zwölf Autos, drei Yachten, ein Hobby: Bescheidenheit. Höchstens 250 PS, bitte. Alles andere wäre protzig.']],
+  c(6, 'c_klub', 'Klub der Bescheidenen', 'Baron von Zinn', 'duell', { budget: 104, q: .7, lv: 7, geld: 9500 }, [['fuerst', 'regen'], ['kueste', 'trocken'], ['bergauf', 'w30'], ['altstadt', 'trocken'], ['moor', 'niesel']],
+    [['Baron', 'Zwölf Autos, drei Yachten, ein Hobby: Bescheidenheit. Meinen besten Wagen hole ich nur für Sie aus der Garage. Alles andere wäre protzig.']],
     [['Baron', 'Sterling hat die Rennleitung bestochen. Ich weiß das, weil er mich zuerst gefragt hat. Ich war ihm zu teuer.']]),
   c(6, 'c_aus', 'Casino-Ausscheidung', 'vier Spieler', 'aus', { budget: 119, q: .6, lv: 6, geld: 10000, riv: ['Buchmacher Finch', 'Croupier Odette', 'Dale Hutchins', 'Yuki Tanabe'] }, [['fuerst', 'trocken'], ['eis', 'trocken'], ['meile', 'w50'], ['kueste', 'trocken']],
     [['Odette', 'Rien ne va plus. Vier Rennen, und die Bank ist diesmal auf Rädern.']],
@@ -93,7 +91,7 @@ export const KAPITEL = [
   { n: 'Finnland und Marokko', t: 'Schnee und Sand', b: 'eis' }, { n: 'Japan und USA', t: 'Nacht und Highway', b: 'canyon' }, { n: 'Monaco', t: 'Das Finale', b: 'fuerst' }];
 // Aufgaben des Tages. p(e) prüft ein Ereignis, z = Ziel, m = Münzen je Kapitel
 export const AUFGABEN = [
-  { id: 'heck', t: 'Gewinne 2 Rennen mit Heckantrieb', z: 2, m: 160, p: e => e.sieg && e.a.antrieb === 'Heck' }, { id: 'nass', t: 'Gewinne 2 Rennen bei Regen', z: 2, m: 160, p: e => e.sieg && e.nass }, { id: 'serie', t: 'Gewinne 3 Rennen mit Serienautos', z: 3, m: 200, p: e => e.sieg && e.a.stufe === 0 },
+  { id: 'heck', t: 'Gewinne 2 Rennen mit über 3 Sekunden Vorsprung', z: 2, m: 160, p: e => e.sieg && e.vor > 3 }, { id: 'nass', t: 'Gewinne 2 Rennen bei Regen', z: 2, m: 160, p: e => e.sieg && e.nass }, { id: 'serie', t: 'Gewinne 5 Rennen', z: 5, m: 200, p: e => e.sieg },
   { id: 'klein', t: 'Schlag ein Auto mit höherem Gesamtwert', z: 1, m: 180, p: e => e.sieg && e.unter }, { id: 'deut', t: 'Gewinne ein Rennen mit über 5 Sekunden Vorsprung', z: 1, m: 120, p: e => e.sieg && e.vor > 5 }, { id: 'knapp', t: 'Gewinne ein Rennen mit unter 1 Sekunde Vorsprung', z: 1, m: 180, p: e => e.sieg && e.vor < 1 },
   { id: 'fahr', t: 'Fahre 8 Rennen', z: 8, m: 160, p: e => e.renn }, { id: 'cup', t: 'Gewinne einen Cup', z: 1, m: 180, p: e => e.cup }, { id: 'strasse', t: 'Gewinne 2 Arena-Duelle', z: 2, m: 160, p: e => e.duell }, { id: 'berg', t: 'Gewinne ein Rennen am Berg', z: 1, m: 140, p: e => e.sieg && (e.typ === 'berg' || e.typ === 'bergauf') },
-  { id: 'lose', t: 'Gewinne ein Rennen auf Schotter, Sand oder Schnee', z: 1, m: 140, p: e => e.sieg && e.lose }, { id: 'auf', t: 'Werte ein Auto auf', z: 1, m: 100, p: e => e.auf }, { id: 'alt', t: 'Gewinne mit einem Auto von vor 2005', z: 1, m: 180, p: e => e.sieg && e.a.bj < 2005 }];
+  { id: 'lose', t: 'Gewinne ein Rennen auf Schotter, Sand oder Schnee', z: 1, m: 140, p: e => e.sieg && e.lose }, { id: 'auf', t: 'Werte ein Auto auf', z: 1, m: 100, p: e => e.auf }, { id: 'alt', t: 'Gewinne ein Rennen mit über 10 Sekunden Vorsprung', z: 1, m: 180, p: e => e.sieg && e.vor > 10 }];

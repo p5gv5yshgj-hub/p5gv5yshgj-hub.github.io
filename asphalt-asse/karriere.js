@@ -2,7 +2,7 @@ import { AUTOS, AUTO, STRECKE, STRECKEN, WETTER } from './daten.js';
 import { gesamt, zeit } from './rennen.js';
 import { CUPS2 } from './kapitel.js';
 import { deckBauen } from './regeln.js';
-export { KAPITEL, REGELN, ARTEN, AUFGABEN } from './kapitel.js';
+export { KAPITEL, ARTEN, AUFGABEN } from './kapitel.js';
 export const START = ['kolibri', 'kombi', 'twingo', 'pritsche', 'kasten'];
 export const INTRO = [
   ['', 'Dein Onkel Theo hat dir seine Werkstatt vererbt. In der Kasse liegen 300 Münzen, auf dem Hof stehen fünf gebrauchte Autos.'],
@@ -77,7 +77,7 @@ const gc = {};
 export function gegner(c, siege = 0) {
   if (c.frei) return { ...c, stufe: 1 }; const n = Math.min(STUFEN_MAX - 1, siege), key = c.id + n; if (gc[key]) return gc[key]; if (!n && c.k === 1) return gc[key] = { ...c, stufe: 1 };
   if (c.k > 1) { // neue Kapitel: Stärke, Güte und Level steigen mit jeder Stufe
-    const z = wuerfel(key), limit = Math.round(Math.min(c.regel === 'serie' || c.regel === 'ps' ? 72 : 148, c.budget * (1 + n * .06))), q = Math.min(.97, c.q + n * .05), g = { ...c, q, lv: Math.min(9, c.lv + Math.round(n * .6)), skill: Math.min(1, .45 + q * .55), geld: Math.round(c.geld * (n ? .5 + .1 * n : 1) / 10) * 10, stufe: n + 1 };
+    const z = wuerfel(key), limit = Math.round(Math.min(148, c.budget * (1 + n * .06))), q = Math.min(.97, c.q + n * .05), g = { ...c, q, lv: Math.min(9, c.lv + Math.round(n * .6)), skill: Math.min(1, .45 + q * .55), geld: Math.round(c.geld * (n ? .5 + .1 * n : 1) / 10) * 10, stufe: n + 1 };
     if (c.riv) g.decks = c.riv.map((_, i) => deckBauen(c, limit, Math.max(.05, q - i * .12), z)); g.deck = c.riv ? g.decks[0] : deckBauen(c, limit, q, z); return gc[key] = g;
   }
   const zuf = wuerfel(key), basis = c.deck.reduce((a, i) => a + gesamt(AUTO[i]), 0) / 5, ziel = [0, 80, 83.5, 86.5, 88.5, 90, 91.5, 92.5, 93.5, 94.5][n] + (basis - 72) * .12, deck = [], lv = [1, 1, 1, 2, 2, 3, 3, 4, 4, 5][n];

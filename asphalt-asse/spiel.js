@@ -1,10 +1,10 @@
 import { AUTOS, AUTO, WERTE, STUFEN, ANTRIEB, REIFEN, STRECKE, WETTER } from './daten.js';
 import { pfad, laenge, hoehe, werte, gesamt, spezial, passt, fahre, zeit, ART } from './rennen.js';
-import { START, KAPITEL, REGELN, ARTEN, AUFGABEN, INTRO, CUPS, PACKS, GARANTIE, LEVEL_MAX, brauch, kosten, kartenWert, LOHN, SAMMLUNGEN, cupSiege, packStufe, ziehe, angebot, gegner, wuerfel } from './karriere.js';
-import { SATZ, ABST, reifenFrei, abstFrei, aufbau, erlaubt, wuerfleWetter, plane, rechne, stand, sterne, sternZiele, dabei, PUNKTE_GP } from './regeln.js';
+import { START, KAPITEL, ARTEN, AUFGABEN, INTRO, CUPS, PACKS, GARANTIE, LEVEL_MAX, brauch, kosten, kartenWert, LOHN, SAMMLUNGEN, cupSiege, packStufe, ziehe, angebot, gegner, wuerfel } from './karriere.js';
+import { SATZ, ABST, reifenFrei, abstFrei, aufbau, wuerfleWetter, plane, rechne, stand, sterne, sternZiele, dabei, PUNKTE_GP } from './regeln.js';
 import { ARENEN, PFAD, arenaVon, arenaPack, kartenZahl, epAuf, epNeu, fahrerlevel, levelLohn, einstufen, gegnerSuchen, rennLohn, trophaeen } from './arena.js';
 import { rennansicht, vorladen } from './ansicht.js';
-const VERSION = '4.1.1', KEY = 'asphalt-asse', $ = s => document.querySelector(s), app = $('#app'), lage = $('#lage');
+const VERSION = '4.1.2', KEY = 'asphalt-asse', $ = s => document.querySelector(s), app = $('#app'), lage = $('#lage');
 const neu = () => ({ v: 1, geld: 300, autos: Object.fromEntries(START.map(i => [i, { s: 1, k: 0 }])), cups: {}, deck: [...START], intro: 0, lauf: null, pech: {}, leer: 0, haendler: null, samml: {} });
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || neu(); } catch { S = neu(); }
@@ -46,7 +46,7 @@ function karriere() {
   const dran = CUPS.find((c, i) => !S.cups[c.id] && cupOffen(i)); if (!kap) kap = dran ? dran.k : 6; const K = KAPITEL[kap - 1], n = sternZahl();
   app.innerHTML = kopf('Story') + `<main class="roll"><div class="titelbild" style="background-image:url(${kap === 1 ? bild('wolfram71') : luft(K.b)})"><div><p class="t2">Kapitel ${kap} · ${K.n}</p><h2>${K.t}</h2></div></div>
   <div class="kaps">${KAPITEL.map((q, i) => { const auf = kapOffen(i + 1), fertig = auf && cupsVon(i + 1).every(c => S.cups[c.id]); return `<button class="${kap === i + 1 ? 'an' : ''} ${fertig ? 'fertig' : ''}" ${auf ? `data-a="kapitel:${i + 1}"` : 'disabled'} aria-label="Kapitel ${i + 1}, ${q.n}${auf ? '' : ', gesperrt'}">${auf ? i + 1 : ic('schloss')}</button>`; }).join('')}</div>
-  ${cupsVon(kap).map(c => { const i = CUPS.indexOf(c), ok = S.cups[c.id], auf = cupOffen(i), art = c.art && c.art !== 'duell' ? ARTEN[c.art].n : ''; return `<button class="cup ${ok ? 'ok' : auf ? 'dran' : 'zu'}" ${auf ? `data-a="cup:${c.id}"` : 'disabled'}><span class="bi" style="background-image:url(${c.boss ? bild(c.boss) : luft(c.rennen[0][0], 1)})"></span><span><h3>${c.n}</h3><span class="t2">${c.boss ? 'Finale: ' : 'gegen '}${c.geg}</span>${art || c.regel ? `<span class="marken">${art ? `<i>${art}</i>` : ''}${c.regel ? `<i>${REGELN[c.regel].n}</i>` : ''}</span>` : ''}</span><span class="st">${ok ? sternBild(S.sterne[c.id] || 1) + 'Nochmal' : auf ? 'Los' : 'Gesperrt'}</span></button>`; }).join('')}
+  ${cupsVon(kap).map(c => { const i = CUPS.indexOf(c), ok = S.cups[c.id], auf = cupOffen(i), art = c.art && c.art !== 'duell' ? ARTEN[c.art].n : ''; return `<button class="cup ${ok ? 'ok' : auf ? 'dran' : 'zu'}" ${auf ? `data-a="cup:${c.id}"` : 'disabled'}><span class="bi" style="background-image:url(${c.boss ? bild(c.boss) : luft(c.rennen[0][0], 1)})"></span><span><h3>${c.n}</h3><span class="t2">${c.boss ? 'Finale: ' : 'gegen '}${c.geg}</span>${art ? `<span class="marken"><i>${art}</i></span>` : ''}</span><span class="st">${ok ? sternBild(S.sterne[c.id] || 1) + 'Nochmal' : auf ? 'Los' : 'Gesperrt'}</span></button>`; }).join('')}
   ${!dran ? `<p style="padding:16px 0">Die Geschichte ist geschafft. Fehlende Sterne kannst du dir noch holen, der Rest passiert in der Arena.</p>` : ''}
   <h2 style="margin:26px 0 6px">Sterne</h2><div class="aufg"><span>${n} gesammelt, nächste Truhe bei ${(S.truhe + 1) * TRUHE}</span><b>${mz(truheGeld(S.truhe))}</b><u><i style="width:${(n - S.truhe * TRUHE) / TRUHE * 100}%"></i></u></div></main>` + nav();
 }
@@ -160,10 +160,10 @@ const boden = s => s.schnee ? 'Schnee' : s.sand ? 'Sand' : s.sch.length ? 'Schot
 const rennliste = (c, ab = 0) => c.rennen.slice(ab).map(([s, w]) => `<div class="rl"><span class="bi" style="background-image:url(${luft(s, 1)})"></span><b>${STRECKE[s].n}</b><span>${TYP[STRECKE[s].typ]}</span><em class="${nassVon(w) ? 'nass' : ''}">${wName(w)}</em></div>`).join('');
 const deckVoll = c => { return S.deck.length < 5 ? `Noch ${5 - S.deck.length} wählen` : ''; };
 function cupSeite() {
-  const c = gegner(cup), wert = a => csort === 'gesamt' ? gesamt(a, stufe(a.id)) : werte(a, stufe(a.id))[csort], alle = AUTOS.filter(a => S.autos[a.id] && erlaubt(c, a)).sort((a, b) => wert(b) - wert(a)); S.deck = S.deck.filter(i => S.autos[i] && erlaubt(c, AUTO[i]));
+  const c = gegner(cup), wert = a => csort === 'gesamt' ? gesamt(a, stufe(a.id)) : werte(a, stufe(a.id))[csort], alle = AUTOS.filter(a => S.autos[a.id]).sort((a, b) => wert(b) - wert(a)); S.deck = S.deck.filter(i => S.autos[i]);
   const alt = app.querySelector('.roll')?.scrollTop || 0, fehlt = deckVoll(c), sb = S.sterne[c.id] || 0, multi = c.riv;
   app.innerHTML = kopf(c.n, 'tab:karriere', 1) + `<main class="roll"><p style="margin-bottom:10px">Gegen <b>${multi ? c.riv.join(', ') : c.geg}</b>. Preisgeld: ${mz(lohn(preisgeld(c)))}${S.cups[c.id] ? ' beim Wiederholen' : ''}${c.boss && !S.cups[c.id] ? ` und dazu: ${AUTO[c.boss].name}` : ''}.${S.pech[c.id] > 1 ? ` Klappt es wieder nicht, gibt es ${mz(Math.round((100 + trost(S.pech[c.id] + 1)) * kf(c)))} Trostgeld.` : ''}</p>
-  <div class="hin"><p><b>${ARTEN[c.art || 'duell'].n}:</b> ${ARTEN[c.art || 'duell'].t}</p>${c.regel ? `<p><b>Regel:</b> ${REGELN[c.regel].n}</p>` : ''}</div>
+  <div class="hin"><p><b>${ARTEN[c.art || 'duell'].n}:</b> ${ARTEN[c.art || 'duell'].t}</p></div>
   <h3>Die Rennen</h3><div class="rls">${rennliste(c)}</div>
   <h3>Sterne</h3><div class="ziele">${sternZiele(c).map((t, i) => `<p class="${sb & [1, 2, 4][i] ? 'an' : ''}"><i>★</i>${t}</p>`).join('')}</div>
   ${S.cups[c.id] || c.k > 1 ? `<h3>${multi ? `Deck von ${c.riv[0]}` : 'Gegnerdeck'}</h3>${gegDeck(c, c.deck)}` : ''}
