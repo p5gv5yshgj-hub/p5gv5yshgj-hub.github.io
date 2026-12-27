@@ -1,6 +1,6 @@
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '5.1.1', KEY = 'bigfish';
+const VERSION = '5.2', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab' }, mal = 1, EIN = { schnell: false, pfeil: false, jubel: true, wach: true, rueck: true, leben: true }, meldung = '';
@@ -233,7 +233,7 @@ function wocheZu() {
   else if (sprungReif(G)) G.warte = { typ: 'sprung' };
   else if (sp >= 0) { const x = G.spaet.splice(sp, 1)[0]; if (EREIGNISSE.some(e => e[0] === x.id)) { G.ev[x.id] = jz; G.warte = { typ: 'ereignis', id: x.id }; } }
   else if (alltagDran()) { }
-  else if (rnd() < .36) { const jetzt = G.saison * 28 + G.woche, a = EREIGNISSE.filter(e => { const l = G.ev[e[0]]; return !l || (['baby', 'antrag', 'streit'].includes(e[0]) ? jetzt - l > (e[0] === 'streit' ? 56 : 14) : !EINMAL.has(e[0]) && jetzt - l > 168); }).filter(e => e[1](G)); const n = a.filter(e => !G.ev[e[0]]), e = pick(n.length ? n : a); if (e) { G.ev[e[0]] = jetzt; G.warte = { typ: 'ereignis', id: e[0], star: pick(G.welt.filter(g => g.star))?.n }; } }
+  else if (rnd() < .36) { const jetzt = G.saison * 28 + G.woche, a = EREIGNISSE.filter(e => { const l = G.ev[e[0]]; return !l || (['baby', 'antrag', 'streit'].includes(e[0]) ? jetzt - l > (e[0] === 'streit' ? 56 : 14) : !EINMAL.has(e[0]) && jetzt - l > 168); }).filter(e => e[1](G)); const n = a.filter(e => !G.ev[e[0]]), jz2 = n.filter(e => JAHRESZEIT.has(e[0])), e = pick(jz2.length && rnd() < .4 ? jz2 : n.length ? n : a); if (e) { G.ev[e[0]] = jetzt; G.warte = { typ: 'ereignis', id: e[0], star: pick(G.welt.filter(g => g.star))?.n }; } }
   if (G.woche >= 27) MAX3D().catch(() => { }); // Rückblick schon mal laden
   { const t = bezNeu(G.bst || bezStand()).replace(/<[^>]+>/g, ''); if (t) meldung = t; }
   tab = 'woche'; zu(); zeichne(); if (G.warte) warteZeigen();

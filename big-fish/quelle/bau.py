@@ -18,6 +18,7 @@ h=f'''<!DOCTYPE html>
 {js('ereignisse.js')}
 {js('alltag.js')}
 {js('beziehung.js')}
+{js('neu52/neu52.js')}
 {r('kommentar.js')}
 </script><script>
 {r('bilder_liste.js')}{r('bild.js')}
