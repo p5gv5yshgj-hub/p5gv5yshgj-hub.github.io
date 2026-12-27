@@ -19,6 +19,6 @@ const KOMM = {
   hinten: ['Noch ist nichts verloren.', 'Jetzt zählt jedes Leg.', 'Aufstehen, Schultern locker, weiter.'],
   muede: ['Der Arm wird langsam schwer.', 'Man sieht dir das letzte Training an.'],
   luft: ['Zweite Luft! Auf einmal ist der Arm wieder leicht.'],
-  kneipe: ['Der Wirt poliert seit drei Legs dasselbe Glas.', 'Am Tresen wird schon über das nächste Leg gewettet. Einsatz: eine Frikadelle.', 'Ein Hund läuft durchs Bild. Niemand wundert sich.', 'Hinten fällt ein Stuhl um. Du zuckst nicht mal.'],
+  kneipe: ['Die Wirtin poliert seit drei Legs dasselbe Glas.', 'Am Tresen wird schon über das nächste Leg gewettet. Einsatz: eine Frikadelle.', 'Ein Hund läuft durchs Bild. Niemand wundert sich.', 'Hinten fällt ein Stuhl um. Du zuckst nicht mal.'],
   halle: ['Reihe vier hat ein Schild gemalt. Man kann es nicht lesen.', 'Irgendwo singt jemand. Sehr laut, sehr falsch.', 'Ein Kind in Reihe zwei zählt lauter mit als der Schreiber.', 'Die Kamera sucht dich. Du suchst die Zwanzig.']
 };

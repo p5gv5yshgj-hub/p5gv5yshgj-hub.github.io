@@ -90,3 +90,24 @@ input[type=text],textarea{width:100%;padding:11px 12px;border-radius:10px;border
 #kopf #zahn{width:40px;min-height:44px;margin:-4px -8px -4px -6px;display:grid;place-items:center;color:var(--matt)}#zahnM{background:none;padding:0;width:44px;min-height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center;color:var(--matt)}
 .schalter{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;color:inherit;border-radius:0;padding:10px 0;border-top:1px solid #0002;font-weight:400}h3+.schalter{border-top:0}.schalter small{display:block}.schalter i{flex:none;width:52px;height:32px;border-radius:16px;background:#0003;position:relative;transition:background .15s}.schalter i::after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .15s}.schalter[aria-checked=true] i{background:var(--gruen)}.schalter[aria-checked=true] i::after{transform:translateX(20px)}
 .stufen{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.stufen i{height:9px;border-radius:5px;background:#0002;overflow:hidden}.stufen u{display:block;height:100%;background:var(--gruen);border-radius:5px}
+/* Gemalte Bilder */
+.bild{display:block;background:#0002;object-fit:cover}
+.ort{position:relative;aspect-ratio:400/214;background:#2a3b30;overflow:hidden}.ort>.bild{width:100%;height:100%}.ort>.alt{position:absolute;left:29.298%;top:7.553%;width:13.158%}
+.titelb{position:relative}.titelb h1{position:absolute;left:16px;bottom:10px;font-size:64px;color:#fff;text-shadow:0 2px 14px #000,0 0 3px #000}.titelb::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(#0000,#0a2a21cc)}.titelb h1{z-index:1}
+.klein{width:84px;height:84px;border-radius:12px;flex:none}.rund{border-radius:14px;flex:none}.titel{width:76px;height:50px;border-radius:9px;flex:none}
+.breit{width:100%;aspect-ratio:16/8;border-radius:14px}.gross{width:100%;aspect-ratio:16/10;border-radius:14px}
+.mitB{display:flex;gap:14px;align-items:center}.mitB>div{flex:1}
+.ware{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center}
+.karte{display:grid;gap:10px;padding:16px 0!important}
+#blatt .kopfb{width:calc(100% + 36px);margin:-24px -18px 2px;aspect-ratio:16/9;border-radius:20px 20px 0 0}
+#buehne .film{flex:1;min-height:0;position:relative;overflow:hidden}.film .bild{position:absolute;inset:0;width:100%;height:100%}.film video{opacity:0;transition:opacity .4s}.film video.an{opacity:1}
+/* Leben im Kopfbild */
+.ort>i{position:absolute;pointer-events:none}.glut{aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(#ffe2a0 0,#ffcf7a66 30%,#ffcf7a00 68%);mix-blend-mode:screen;animation:glut 5.3s ease-in-out infinite}@keyframes glut{0%,100%{opacity:.34}18%{opacity:.5}22%{opacity:.26}25%{opacity:.48}60%{opacity:.4}82%{opacity:.54}}
+.tropf{left:57.2%;top:0;width:3px;height:9px;border-radius:50% 50% 60% 60%;background:#d6e6e8cc;animation:tropf 3.4s cubic-bezier(.5,0,.9,.6) infinite}@keyframes tropf{0%,40%{top:-5%;opacity:0}42%{opacity:1}74%{top:72%;opacity:1}75%,100%{top:72%;opacity:0}}
+.ring{left:54.4%;top:71.5%;width:6%;height:3%;border:1.5px solid #d6e6e8;border-radius:50%;opacity:0;animation:ring 3.4s ease-out infinite}@keyframes ring{0%,74%{transform:scale(.2);opacity:0}77%{opacity:.8}92%,100%{transform:scale(1);opacity:0}}
+.staub{width:3px;height:3px;border-radius:50%;background:#fff3cf;animation:staub 13s ease-in-out infinite}@keyframes staub{0%,100%{transform:none;opacity:0}30%{opacity:.55}70%{opacity:.35}90%{transform:translate(38px,-34px);opacity:0}}
+.schnipsel{top:-4%;width:5px;height:8px;animation:schnipsel 6s linear infinite}@keyframes schnipsel{to{top:104%;transform:translateX(14px) rotate(540deg)}}
+.ort>.weg{position:absolute;inset:0;animation:weg 2.2s ease-in .7s both}@keyframes weg{to{opacity:0;visibility:hidden}}
+#buehne .konf{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#buehne .konf{transition:opacity .8s}.film .weich{position:absolute;inset:0;opacity:0;transition:opacity .9s}.film .weich.an{opacity:1}
+.film[data-v=v3] .bild,.film[data-v=v4] .bild,.film[data-v=v7] .bild,.film .weich[data-v=v3] .bild{object-position:50% 0}.film[data-v=v2] video:nth-of-type(2){object-position:50% 0}

@@ -316,7 +316,7 @@ function alsStar(g, S, neu) { // gibt einem Tourspieler die feste Figur
 }
 // ---------- Kaufbares ----------
 const AUSR = [
-  { id: 'barrel', n: 'Barrels', d: '+1 auf alle Scoring-Werte je Stufe', auf: ['t20', 'grp', 'swi', 'rhy'], st: ['Kneipendarts', 'Messing 18 g', 'Nickel-Silber', '80 % Tungsten', '90 % Tungsten', 'Handgedrehte Griffe', '95 % Tungsten', 'Maßanfertigung', 'Signature-Modell', 'Titan beschichtet', 'Meisterstück'] },
+  { id: 'barrel', n: 'Barrels', d: '+1 auf alle Scoring-Werte je Stufe', auf: ['t20', 'grp', 'swi', 'rhy'], st: ['Kneipendarts', 'Messing 18 g', 'Nickel-Silber', '80 % Tungsten', '90 % Tungsten', 'Handgedrehte Griffe', '95 % Tungsten', 'Maßanfertigung', 'Signature-Modell', 'Titan beschichtet', 'Meisterstück'] },
   { id: 'flight', n: 'Flights und Schäfte', d: '+1 auf alle Doppel-Werte je Stufe', auf: ['top', 'aus', 'weg', 'fin'], st: ['Plastik vom Tresen', 'Standard-Set', 'Verstärkte Flights', 'Alu-Schäfte', 'Geformte Flights', 'Carbon-Schäfte', 'Drehkopf-Schäfte', 'Windkanal-Flights', 'Eigenes Muster', 'Laborfertigung', 'Perfekte Flugbahn'] },
   { id: 'glueck', n: 'Glücksbringer', d: '+1 auf Eiskalt, Publikum und Comeback je Stufe', auf: ['dru', 'pub', 'com'], st: ['Nix dabei', 'Omas Pfennig', 'Bierdeckel vom ersten Sieg', 'Schweißband', 'Hasenpfote', 'Glückssocken', 'Alte Grubenlampe', 'Gravierter Ring', 'Erster Titelpfeil', 'Goldene Triple 20', 'Der heilige Bierdeckel'] },
   { id: 'schuh', n: 'Schuhe', d: '+2 auf Ausdauer je Stufe', auf: ['kon', 'kon'], st: ['Alte Turnschuhe', 'Neue Sohlen', 'Hallenschuhe', 'Gelkissen', 'Einlagen vom Orthopäden', 'Profi-Modell', 'Stabilsohle', 'Maßschuh', 'Bühnenschuh', 'Dämpfung deluxe', 'Wie auf Wolken'] }];

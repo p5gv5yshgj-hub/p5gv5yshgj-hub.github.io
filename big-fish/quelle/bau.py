@@ -20,6 +20,7 @@ h=f'''<!DOCTYPE html>
 {js('beziehung.js')}
 {r('kommentar.js')}
 </script><script>
+{r('bilder_liste.js')}{r('bild.js')}
 {r('ui.js')}
 </script><style>{ff}</style></body></html>'''
 open('dist/index.html','w').write(h); print(len(h)//1024,'KB')
