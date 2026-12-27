@@ -4,7 +4,7 @@ import { START, KAPITEL, REGELN, ARTEN, AUFGABEN, INTRO, CUPS, PACKS, GARANTIE, 
 import { SATZ, ABST, reifenFrei, abstFrei, aufbau, erlaubt, wuerfleWetter, plane, rechne, stand, sterne, sternZiele, dabei, PUNKTE_GP } from './regeln.js';
 import { ARENEN, PFAD, arenaVon, arenaPack, kartenZahl, epAuf, epNeu, fahrerlevel, levelLohn, einstufen, gegnerSuchen, rennLohn, trophaeen } from './arena.js';
 import { rennansicht, vorladen } from './ansicht.js';
-const VERSION = '4.0', KEY = 'asphalt-asse', $ = s => document.querySelector(s), app = $('#app'), lage = $('#lage');
+const VERSION = '4.0.1', KEY = 'asphalt-asse', $ = s => document.querySelector(s), app = $('#app'), lage = $('#lage');
 const neu = () => ({ v: 1, geld: 300, autos: Object.fromEntries(START.map(i => [i, { s: 1, k: 0 }])), cups: {}, deck: [...START], intro: 0, lauf: null, pech: {}, leer: 0, haendler: null, samml: {} });
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || neu(); } catch { S = neu(); }
@@ -88,7 +88,7 @@ function oeffne(ids, danach, fertig) {
   z();
 }
 function story(zeilen, hg, danach) {
-  let i = 0; const d = document.createElement('button'); d.className = 'story' + (hg.includes('/s_') ? '' : ' wagen'); d.style.backgroundImage = `url(${hg})`; app.append(d);
+  let i = 0; const d = document.createElement('button'); d.className = 'story' + (hg.includes('/s_') ? '' : ' solo'); d.style.backgroundImage = `url(${hg})`; app.append(d);
   const z = () => { d.innerHTML = `<div class="tx">${zeilen[i][0] ? `<h2>${zeilen[i][0]}</h2>` : ''}<p>${zeilen[i][1]}</p><span class="w">Tippen zum Weiterlesen</span></div>`; };
   d.onclick = () => { if (++i < zeilen.length) z(); else { d.remove(); danach(); } }; z();
 }

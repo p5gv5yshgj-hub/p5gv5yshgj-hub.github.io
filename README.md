@@ -17,3 +17,7 @@ Alle Apps laufen über GitHub Pages unter **https://p5gv5yshgj-hub.github.io/**.
 - Kick Manager bleibt im Hauptordner, damit das Icon auf dem Home-Bildschirm weiter funktioniert.
 - Automatische Jobs liegen in `.github/workflows/` und beginnen immer mit dem App-Namen (z. B. `<app>-push.yml`).
 - Daten, die ein Job selbst schreibt, liegen auf einem eigenen Branch `<app>-state`, damit der Hauptbranch sauber bleibt.
+
+## Offline spielen
+
+Jedes Spiel hat einen eigenen `sw.js` und bindet `/offline.js` ein. Der Lader holt alle Dateien aus der `offline.json` des Spiels und meldet „✓ Komplett offline spielbar“. **Nach neuen oder geänderten Dateien `python3 offline.py` ausführen** und das Ergebnis mit veröffentlichen. Ein `sw.js` darf beim Aufräumen nur Speicher mit dem eigenen Namen löschen, weil sich alle Apps den Speicher teilen.

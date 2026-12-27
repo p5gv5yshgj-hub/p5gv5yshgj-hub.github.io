@@ -11,10 +11,10 @@
 <title>Glück Auf! – Zechen-Defense</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Lilita One";src:url(schrift/lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:700;src:url(schrift/nunito-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:800 900;src:url(schrift/nunito-800.woff2) format("woff2");font-display:swap}
 /* VOICE: verspielt, warm, Ruhrpott-Stolz · IDEA: Grubenmarke & Fördergerüst im Sonnenuntergang
    PICTURE: Spielfeld · COLOUR: Abendrot-Orange, Pott-Violett, Kohle-Schwarz, Helm-Gelb · TYPE: Lilita One + Nunito
    LAYOUT: Vollbild-App, HUD oben, Fähigkeiten unten */
@@ -437,5 +437,6 @@ canvas#cv{display:block;touch-action:none;border-radius:4px}
 <script src="js/landmarks.js?v=6"></script>
 <script src="js/game.js?v=6"></script>
 <script src="js/ui.js?v=6"></script>
-</body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script src="/offline.js" data-app="zechen-defense" data-lager="zechen-defense-offline" async></script></body>
 </html>

@@ -22,5 +22,5 @@ h=f'''<!DOCTYPE html>
 </script><script>
 {r('bilder_liste.js')}{r('bild.js')}
 {r('ui.js')}
-</script><style>{ff}</style></body></html>'''
+</script><style>{ff}</style><script src="/offline.js" data-app="big-fish" data-lager="bigfish-bilder-1" data-warten async></script></body></html>'''
 open('dist/index.html','w').write(h); print(len(h)//1024,'KB')
