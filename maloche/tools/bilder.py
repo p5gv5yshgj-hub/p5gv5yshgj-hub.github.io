@@ -30,7 +30,7 @@ for n, v in sorted(WAHL.items()):
         s = max(o, u, 1) * 0; x0, x1, y0, y1 = l, w - r, o, h - u; bw, bh = x1 - x0, y1 - y0
         if bw / bh > 1.6: d = bw - int(bh * 1.6); x0 += d // 2; x1 = x0 + int(bh * 1.6)
         else: d = bh - int(bw / 1.6); y0 += d // 2; y1 = y0 + int(bw / 1.6)
-        im = cv2.resize(im[y0:y1, x0:x1], (1000, 625), interpolation=cv2.INTER_LANCZOS4 if x1 - x0 < 1000 else cv2.INTER_AREA); q = 80
+        im = cv2.resize(im[y0:y1, x0:x1], (960, 600), interpolation=cv2.INTER_LANCZOS4 if x1 - x0 < 960 else cv2.INTER_AREA); q = 70
         if x1 - x0 < 820: print('stark beschnitten', n, x1 - x0)
     ok, b = cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, q]); b = b.tobytes(); p = f'{Z}/{n}.webp'
     if not os.path.exists(p) or open(p, 'rb').read() != b: open(p, 'wb').write(b)

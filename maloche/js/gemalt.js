@@ -18,7 +18,7 @@
     if (b.folgebild && A[b.folgebild]) return b.folgebild;
     if (b.id && A['s_' + b.id]) return 's_' + b.id; if (b.id && A[b.id]) return b.id; const j = b.jahr || 1890, o = b.ort;
     if (o === 'viertel') return erstes(strasse(j)); if (o === 'betrieb') return b.firma && erstes(...(b.firma.stufe > 2 ? [`f_${b.firma.art}_4`] : b.firma.stufe < 1 ? [`f_${b.firma.art}_0`] : []), 'f_' + b.firma.art);
-    if (o === 'arbeit' && b.job) { const n = j <= 1945 ? ['a', 'b', 'c'] : ['c', 'b', 'a'], x = erstes(...n.map(e => `j_${b.job}_${e}`)); if (x) return x; }
+    if (o === 'arbeit' && b.job) { const n = j <= 1945 ? ['a', 'b', 'c'] : j <= 1985 ? ['b', 'c', 'a'] : ['c', 'b', 'a'], x = erstes(...n.map(e => `j_${b.job}_${e}`)); if (x) return x; }
     if (o === 'unterwelt' && b.u) { const x = b.u.rang < 1 ? 'unterwelt_0' : b.u.rang > 3 ? 'unterwelt_2' : ''; if (A[x]) return x; }
     if (o === 'kueche' || o === 'siedlung') { const x = b.haus >= 4 ? `${o}_reich_${EP(j)}` : b.arm && o === 'kueche' && j < 1960 ? 'kueche_arm' : ''; if (A[x]) return x; }
     if (o === 'bahnhof' && j > 1945 && !A.bahnhof_b) return null; if (GRENZE[o]) return erstes(`${o}_${j <= GRENZE[o] ? 'a' : 'c'}`); return erstes(`${o}_${EP(j)}`, o);

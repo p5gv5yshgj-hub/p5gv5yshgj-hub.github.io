@@ -105,7 +105,7 @@
     ['🎥', 'Junge Frau, die alles filmt', 'Dein Treppenhaus hat zwei Millionen Fans.', 1.15, 0, .6, 2008, 2090], ['🤖', 'Roboter, dem keiner gehört', 'Zahlt Miete und möchte, dat du ihn „Horst“ nennst.', 1.2, 1.5, .4, 2045, 9999], ['🐕', 'Herr Schmitz und ein sehr großer Hund', 'Der Hund zahlt nich. Alle fragen aber zuerst nach ihm.', 1, -1.5, .6], ['🎭', 'Schauspieler mit Schnurrbart', 'Du hast ihm viermal gekündigt. Et waren vier verschiedene Schnurrbärte.', .8, 0, .2]
   ];
   const mieterWahl = (S, ohne) => { const l = MIETER.map((m, i) => i).filter(i => i !== ohne && S.jahr >= (MIETER[i][6] || 0) && S.jahr <= (MIETER[i][7] || 9999) && !(S.immo || []).some(h => h.w === i)); return aus(l.length ? l : [0]); };
-  const MIETE = { billig: ['Freundschaftspreis', .62, .5], fair: ['Fair', 1, 0], teuer: ['Teuer', 1.4, -.9] };
+  const MIETE = { billig: ['Freundschafts\u00ADpreis', .62, .5], fair: ['Fair', 1, 0], teuer: ['Teuer', 1.4, -.9] };
   const boom = j => j >= 1914 && j < 1919 ? .8 : j >= 1930 && j < 1934 ? .65 : j >= 1943 && j < 1949 ? .5 : j > 1953 && j < 1973 ? 1.15 : j > 1985 && j < 2006 ? .85 : j > 2012 && j < 2060 ? 1.35 : 1;
   const immoWert = (S, h) => Math.round(IMMO[h.t][4] * R.fak(S.jahr) * boom(S.jahr) * (.45 + h.z / 150)), immoMiete = (S, h) => h.z < 12 ? 0 : Math.round(IMMO[h.t][5] * R.fak(S.jahr) * klemm(h.z / 72, .35, 1.18) * MIETE[h.m][1] * MIETER[h.w][3] - IMMO[h.t][4] * .012 * R.fak(S.jahr));
   const renPreis = (S, h) => Math.round(IMMO[h.t][4] * R.fak(S.jahr) * (h.z < 12 ? .42 : .24 * (100 - h.z) / 100));
