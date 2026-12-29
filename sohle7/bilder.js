@@ -1,2 +1,3 @@
-const SPRITES = {};
-const SOHLENBILDER = [], TITELBILD = false;
+// Erzeugt von quelle/frei.py: Höhe in Figureneinheiten, Fußpunkt (0–1 der Bildbreite)
+const SPRITES = {"amboss": [106.6, 0.364], "baron": [135.7, 0.47], "bot1": [117.0, 0.517], "bot2": [121.6, 0.538], "bot3": [121.1, 0.541], "boxer": [119.1, 0.435], "doktor": [133.0, 0.414], "hauer": [121.9, 0.336], "kalle": [122.4, 0.506], "krause": [139.1, 0.458], "lotte": [123.1, 0.322], "oma": [127.2, 0.352], "pferd": [116.7, 0.5], "schmelzer": [120.5, 0.369], "steiger": [146.1, 0.421], "tauben": [118.1, 0.366], "wasch": [114.4, 0.363], "wirt": [121.6, 0.415]};
+const SOHLENBILDER = [1, 2, 3, 4, 5, 6, 7], TITELBILD = true;

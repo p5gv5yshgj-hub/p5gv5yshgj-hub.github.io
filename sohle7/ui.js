@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), DPR=Math.min(2,window.devicePixelRatio||1
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- Fortschritt ---------- */
-const VERSION='2.0';
+const VERSION='2.1';
 const PATH=[{t:0,s:0},{t:40,l:'lotte'},{t:80,s:1},{t:120,tal:200},{t:150,l:'baron'},{t:200,s:2},{t:260,tal:300},{t:320,s:3},{t:390,ka:40},{t:460,s:4},{t:550,tal:600},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
 // Einstieg: Partie 1 drei Trupps, danach die Schenke, dann Duos, dann Sonderregeln
 const NEU=[null,{n:'Die Schenke macht auf!',d:'Drei neue Kumpel bringen Tempo.',u:['wirt','kalle','boxer']},{n:'Duos sind da!',d:'Zwei, die sich mögen, stehen gern nebeneinander.',u:['steiger','schmelzer']},{n:'Jede Schicht ist anders',d:'Ab jetzt hat jede Partie eine eigene Sonderregel.',u:['kalle','lotte']}];
@@ -203,7 +203,7 @@ function draw(dt){
       list.push({y,f:()=>{ ringBase(c,x,y,h,u.team); if(u.haste){ c.beginPath(); c.ellipse(x,y,h*.42,h*.17,0,0,7); c.lineWidth=2; c.strokeStyle='#d79bff'; c.stroke(); }
         if(u.castT>0){ const g=c.createRadialGradient(x,y-h*.4,2,x,y-h*.4,h*.7); g.addColorStop(0,'rgba(255,240,140,.8)'); g.addColorStop(1,'rgba(255,240,140,0)'); c.fillStyle=g; c.fillRect(x-h,y-h*1.2,h*2,h*1.6); }
         drawUnit(c,u.id,x+(u.hit?Math.sin(t*70)*1.5:0),y,h*(u.castT>0?1.1:1),{t:t+u.src.uid,face:u.face,walk:u.move&&!B.over,atk:u.atk,stun:u.stun>0});
-        if(u.sh>0){ c.beginPath(); c.ellipse(x,y-h*.45,h*.44,h*.56,0,0,7); c.fillStyle='rgba(140,215,255,.2)'; c.fill(); c.lineWidth=2; c.strokeStyle='rgba(200,240,255,.8)'; c.stroke(); }
+        if(u.sh>0){ c.beginPath(); c.ellipse(x,y-h*.45,h*.44,h*.56,0,0,7); const sg=c.createRadialGradient(x,y-h*.45,h*.25,x,y-h*.45,h*.56); sg.addColorStop(0,'rgba(140,215,255,0)'); sg.addColorStop(1,'rgba(150,220,255,.42)'); c.fillStyle=sg; c.fill(); c.lineWidth=1.6; c.strokeStyle='rgba(205,242,255,.75)'; c.stroke(); }
         if(u.burn>0) for(let i=0;i<3;i++) flame(c,x+(i-1)*h*.2,y-4,h*.26*(1+.3*Math.sin(t*14+i*2)));
         if(u.stun>0) for(let i=0;i<3;i++) star5(c,x+Math.cos(t*5+i*2.1)*h*.28,y-h*1.0+Math.sin(t*5+i*2.1)*4,4,'#ffe14a'); }});
       const bw=h*.72; over.push(()=>{ const by=y-h*1.13-(u.id==='steiger'||u.id==='doktor'?h*.14:0); c.fillStyle=OUT; c.beginPath(); c.roundRect(x-bw/2-2,by-2,bw+4,12,4); c.fill(); const tot=Math.max(u.max,u.hp+u.sh); c.fillStyle=u.team?'#ff4d3d':'#35c3f2'; c.fillRect(x-bw/2,by,bw*Math.max(0,u.hp)/tot,5); c.fillStyle='#eaf7ff'; c.fillRect(x-bw/2+bw*u.hp/tot,by,bw*u.sh/tot,5); c.fillStyle='#ffc928'; c.fillRect(x-bw/2,by+6,bw*Math.min(1,u.mana/u.d.mana),2.4); if(u.star>1) stars(c,x,y+5,u.star,4.6); }); }

@@ -1,10 +1,10 @@
 // Bei jedem Update die Nummer hochzählen und danach python3 offline.py ausführen.
-const C = 'sohle7-v1', D = ['/offline.js','offline.json','./','index.html','sim.js','bilder.js','art.js','ui.js','schrift/lilita.woff2','schrift/nunito-700.woff2','schrift/nunito-800.woff2','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C = 'sohle7-v2', D = ['/offline.js','offline.json','./','index.html','sim.js','bilder.js','art.js','ui.js','schrift/lilita.woff2','schrift/nunito-700.woff2','schrift/nunito-800.woff2','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','bilder/amboss.webp','bilder/baron.webp','bilder/bot1.webp','bilder/bot2.webp','bilder/bot3.webp','bilder/boxer.webp','bilder/doktor.webp','bilder/hauer.webp','bilder/kalle.webp','bilder/krause.webp','bilder/lotte.webp','bilder/oma.webp','bilder/pferd.webp','bilder/schmelzer.webp','bilder/sohle1.webp','bilder/sohle2.webp','bilder/sohle3.webp','bilder/sohle4.webp','bilder/sohle5.webp','bilder/sohle6.webp','bilder/sohle7.webp','bilder/steiger.webp','bilder/tauben.webp','bilder/titel.webp','bilder/wasch.webp','bilder/wirt.webp'];
 const LAGER = 'sohle7-offline', BILDER = null;
 // ---- gemeinsamer Teil, wird von ../offline.py eingesetzt (Vorlage: /offline-sw-teil.js), hier nichts ändern ----
 // Eine Fassung ist entweder komplett da oder gar nicht: Gespielt wird immer die letzte vollständige Fassung aus dem Speicher.
 // Eine neue wird daneben geladen (abgebrochen? dann geht es dort weiter) und erst übernommen, wenn jede Datei da ist.
-const F = C + '.' + 'c4c6e8dd'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
+const F = C + '.' + 'a61d3816'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
 const VORN = C.replace(/v[\d.a-z]+$/, ''), PFADE = new Set(D.map(u => new URL(u, self.registration.scope).pathname));
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(F); let L = [...D];

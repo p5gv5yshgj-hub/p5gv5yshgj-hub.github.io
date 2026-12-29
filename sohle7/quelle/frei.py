@@ -7,13 +7,14 @@ Q='/mnt/user-data/uploads/ComfyUI-Shared/output/krawall/'; Z='/home/claude/sohle
 TALL={'doktor':.84,'baron':.84,'steiger':.85,'krause':.85,'amboss':.86,'boxer':.94}; M={}
 for f in sorted(glob.glob(Q+'kr_*.png')):
     k=re.match(r'kr_(\w+?)_0',os.path.basename(f)).group(1)
-    if k in('titel',): continue
+    if k=='titel' or k.startswith('sohle') or k in('oma','steiger') or (k=='doktor' and glob.glob(Q+'kr_doktor2*')): continue
+    k={'oma2':'oma','steiger2':'steiger','doktor2':'doktor'}.get(k,k)
     a=np.asarray(Image.open(f).convert('RGB')).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]
     m=np.maximum(r,b); d=g-m
     al=np.clip(1-(d-30)/42,0,1)
     # Nur Grün, das am Rand hängt oder eine große Fläche ist, zählt als Hintergrund (Spiegelungen auf Kleidung bleiben)
     B,n=nd.label(d>38); z=nd.sum(d>38,B,range(1,n+1)); rand=set(np.unique(np.r_[B[0],B[-1],B[:,0],B[:,-1]])); echt=np.isin(B,[i+1 for i in range(n) if i+1 in rand or z[i]>900]); al=np.where(nd.binary_dilation(echt,iterations=3),al,1)
-    L,n=nd.label(al>.5); s=nd.sum(al>.5,L,range(1,n+1)); keep=np.isin(L,[i+1 for i in range(n) if s[i]>max(400,.004*s.max())]); al*=nd.binary_dilation(keep,iterations=2)
+    L,n=nd.label(al>.5); s=nd.sum(al>.5,L,range(1,n+1)); am=set(np.unique(np.r_[L[0],L[-1],L[:,0],L[:,-1]])); keep=np.isin(L,[i+1 for i in range(n) if s[i]==s.max() or (s[i]>max(400,.004*s.max()) and i+1 not in am)]); al*=nd.binary_dilation(keep,iterations=2)
     g2=np.where(g>m,m+(g-m)*.12,g); rgb=np.dstack([r,g2,b])
     al=nd.gaussian_filter(al,.6); al=np.clip((al-.15)/.8,0,1)
     ys,xs=np.where(al>.4); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
