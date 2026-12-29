@@ -89,3 +89,8 @@ details .w{background:var(--gold);box-shadow:0 3px 0 #b07f0c;margin-top:8px}
 .kreuz .reihe{color:var(--tinte)}.reihe.offen{opacity:.8}
 /* iPhone, vom Home-Bildschirm: iOS rechnet die Seite um die Statusleiste zu kurz. --hoehe setzt js/hoehe.js */
 html.voll{min-height:calc(100% + env(safe-area-inset-top))}html.voll body{height:var(--hoehe)}
+
+/* Feste Familie am Start */
+.gesichter{display:grid;gap:10px}.gwahl{display:flex;gap:14px;justify-content:center}.gwahl button{width:112px;height:112px;padding:0;border-radius:50%;border:4px solid transparent;background:none;opacity:.6}.gwahl button.an{border-color:var(--gold);opacity:1}.gwahl canvas{width:100%;height:100%;border-radius:50%;display:block}.galter{display:flex;gap:8px;justify-content:center}.galter canvas{width:52px;height:52px;border-radius:50%}.gesichter p{text-align:center}
+#ichbild{width:54px;height:54px}.mensch{grid-template-columns:72px 1fr}.mensch canvas{width:72px;height:72px}
+img.gemaltes{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:14px;margin:8px 0 4px}
