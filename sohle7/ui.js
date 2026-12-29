@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), DPR=Math.min(2,window.devicePixelRatio||1
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- Fortschritt ---------- */
-const VERSION='2.1';
+const VERSION='2.2';
 const PATH=[{t:0,s:0},{t:40,l:'lotte'},{t:80,s:1},{t:120,tal:200},{t:150,l:'baron'},{t:200,s:2},{t:260,tal:300},{t:320,s:3},{t:390,ka:40},{t:460,s:4},{t:550,tal:600},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
 // Einstieg: Partie 1 drei Trupps, danach die Schenke, dann Duos, dann Sonderregeln
 const NEU=[null,{n:'Die Schenke macht auf!',d:'Drei neue Kumpel bringen Tempo.',u:['wirt','kalle','boxer']},{n:'Duos sind da!',d:'Zwei, die sich mögen, stehen gern nebeneinander.',u:['steiger','schmelzer']},{n:'Jede Schicht ist anders',d:'Ab jetzt hat jede Partie eine eigene Sonderregel.',u:['kalle','lotte']}];
@@ -26,29 +26,43 @@ function paint(root){ root.querySelectorAll('canvas[data-u]').forEach(cv=>{ cons
   us.forEach((u,i)=>{ const tall=IMG[u]?Math.min(1.12,112/SPRITES[u][0]):({doktor:.82,baron:.82,steiger:.84,krause:.84,amboss:.88,boxer:.94,pferd:.92}[u]||1); drawUnit(f.c,u,f.w*(us.length>1?.27+i*.46:.48),f.h*(+cv.dataset.y||.97),f.h*big*tall*(us.length>1?.92:1),{t:1,face:i?-1:1}); }); }); }
 const uc=(u,o='')=>`<canvas data-u="${u}" ${o}></canvas>`;
 
+const ki=(n,g=28)=>`<img class="ki" src="bilder/ki_${n}.webp" width="${g}" height="${g}" alt="">`;
 /* ---------- Fenster ---------- */
 let sheetLock=false;
 function sheet(html,lock){ $('box').innerHTML=html+(lock?'':'<button class="x" data-x>Alles klar</button>'); $('box').scrollTop=0; $('sheet').classList.add('on'); sheetLock=!!lock; paint($('box')); }
 function closeSheet(){ $('sheet').classList.remove('on'); }
 $('sheet').addEventListener('click',e=>{ if((e.target===$('sheet')&&!sheetLock)||e.target.closest('[data-x]')) closeSheet(); });
-function show(s){ for(const x of['home','match']) $(x).classList.toggle('on',x===s); closeSheet(); if(s==='home') renderHome(); else { resize(); renderMatch(); } }
+function show(s){ if(s==='home'){ tab=2; } for(const x of['home','match']) $(x).classList.toggle('on',x===s); closeSheet(); if(s==='home'){ renderHome(); zuTab(2,false); } else { resize(); renderMatch(); } }
 
 /* ---------- Start ---------- */
+/* Menü: fünf Seiten zum Wischen, unten die Tab-Leiste */
+const TABS=[['kumpel','Kumpel'],['duos','Duos'],['kampf','Kampf'],['schacht','Schacht'],['chef','Anführer']]; let tab=2;
 function renderHome(){
-  const n=PATH.find(p=>p.t>M.tro), l=PATH.filter(p=>p.t<=M.tro).pop();
-  $('tro').textContent=M.tro+' Pokale'; $('tal').textContent=M.tal+' Taler';
-  $('trobar').style.width=(n?Math.max(4,100*(M.tro-l.t)/(n.t-l.t)):100)+'%';
-  $('next').textContent=`${SOHLEN[sohle()].n}, ${SOHLEN[sohle()].s}. `+(n?`Bei ${n.t} Pokalen: ${pathName(n)}`:'Tiefer geht es nicht!');
-  $('leads').innerHTML=Object.keys(LEADERS).map(k=>`<button data-l="${k}" class="${M.lead===k?'on':''}" ${leadOpen(k)?'':'disabled'}>${uc(k,'data-z="1.7" data-y="1.72"')}${leadOpen(k)?LEADERS[k].n:'ab '+PATH.find(p=>p.l===k).t+' Pokalen'}</button>`).join('');
-  $('ldesc').textContent=LEADERS[M.lead].d; paint($('leads'));
-  $('play').textContent=load('sohle7.v2.partie')?'Weiterspielen':'Einfahren!';
-  const up=Object.keys(UNITS).some(canUp); $('nKumpel').style.background=up?'#6fcf4a':'';
+  const n=PATH.find(p=>p.t>M.tro), l=PATH.filter(p=>p.t<=M.tro).pop(), S=SOHLEN[sohle()], up=Object.keys(UNITS).filter(canUp).length;
+  $('tro').textContent=M.tro; $('tal').textContent=M.tal; $('avatar').innerHTML=uc(M.lead,'data-z="1.75" data-y="1.78"');
+  $('sohlenname').innerHTML=`<b>${S.n}</b>${S.s}`; $('trobar').style.width=(n?Math.max(5,100*(M.tro-l.t)/(n.t-l.t)):100)+'%'; $('trozahl').textContent=n?`${M.tro} / ${n.t}`:'Ganz unten!';
+  $('next').innerHTML=n?pathBild(n,44):ki('pokal',40); $('play').textContent=load('sohle7.v2.partie')?'Weiterspielen':'Einfahren!';
+  $('tabs').innerHTML=TABS.map(([k,t],i)=>`<button data-tab="${i}" class="${i===tab?'on':''}" aria-label="${t}">${ki(k,i===tab?50:38)}<span>${t}</span>${k==='kumpel'&&up?`<i>${up}</i>`:''}</button>`).join('');
+  // Kumpel, nach Trupps sortiert
+  $('sKumpel').innerHTML=Object.keys(ORIGIN).map(o=>`<div class="gruppe" style="--c:${T(o).c}"><h3>${icon(o)}${T(o).w}</h3><div class="grid">${Object.keys(UNITS).filter(u=>UNITS[u].o===o).map(u=>{ const l=M.lv[u]||1, offen=unitOpen(u), c=M.cards[u]||0, max=l>=MAXL;
+    return `<button class="kk ${offen?'':'zu'} ${canUp(u)?'up':''}" data-k="${u}" ${offen?'':'disabled'}>${uc(u,'data-z=".96"')}<span class="lv">${l}</span>${offen?'':ki('schloss',44)}<b>${short(u)}</b><span class="mini"><i style="width:${max?100:Math.min(100,100*c/UPC[l])}%"></i><em>${offen?max?'Max':`${c}/${UPC[l]}`:'Ab Partie 2'}</em></span></button>`; }).join('')}</div></div>`).join('');
+  $('sDuos').innerHTML=(duoOpen()?'':`<div class="sperre">${ki('schloss',44)}<b>Ab Partie 3</b></div>`)+Object.values(COMBOS).map(c=>`<div class="dk ${duoOpen()?'':'zu'}">${uc(c.u.join(','),'data-z=".98"')}<div><b>${c.n}</b>${c.k}</div></div>`).join('');
+  $('sChef').innerHTML=Object.keys(LEADERS).map(k=>{ const o=leadOpen(k), an=M.lead===k; return `<button class="ck ${an?'on':''} ${o?'':'zu'}" data-l="${k}" ${o?'':'disabled'}>${uc(k,'data-z=".98"')}<div><b>${LEADERS[k].n}</b><p>${LEADERS[k].d}</p><span class="pill">${an?'Ausgewählt':o?'Auswählen':ki('pokal',20)+' '+PATH.find(p=>p.l===k).t}</span></div></button>`; }).join('');
+  $('sSchacht').innerHTML=[...PATH].reverse().map(p=>{ const da=p.t<=M.max, hier=p===l; if(p.s!==undefined) return `<div class="so ${da?'da':''} ${hier?'hier':''}" style="background-image:linear-gradient(90deg,rgba(30,10,8,.72),rgba(30,10,8,.1)),url(bilder/sohle${p.s+1}.webp)"><b>${SOHLEN[p.s].n}</b><span>${SOHLEN[p.s].s}</span><em>${ki('pokal',22)}${p.t}</em></div>`;
+    return `<div class="be ${da?'da':''} ${hier?'hier':''}">${pathBild(p,46)}<b>${pathName(p)}</b><em>${da?'Geschafft':ki('pokal',20)+p.t}</em></div>`; }).join('');
+  paint($('home')); $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.tab===tab));
 }
-$('leads').onclick=e=>{ const b=e.target.closest('[data-l]'); if(b&&!b.disabled){ M.lead=b.dataset.l; saveMeta(); renderHome(); } };
+const pathBild=(p,g)=>p.l?`<span class="rund" style="width:${g}px;height:${g}px">${uc(p.l,'data-z="1.7" data-y="1.72"')}</span>`:p.tal?ki('taler',g):p.ka?ki('karten',g):ki('schacht',g);
+function zuTab(i,sanft=true){ const p=$('seiten'); p.scrollTo({left:i*p.clientWidth,behavior:sanft&&!CALM?'smooth':'instant'}); if(!sanft) tabAn(i); }
+function tabAn(i){ if(tab===i) return; tab=i; $('tabs').querySelectorAll('button').forEach(b=>{ const an=+b.dataset.tab===i, im=b.querySelector('img'); b.classList.toggle('on',an); im.width=im.height=an?50:38; }); if(i===3){ const h=$('sSchacht').querySelector('.hier'), s=$('sSchacht').parentNode; if(h) s.scrollTop=h.offsetTop-s.clientHeight*.6; } }
+$('seiten').addEventListener('scroll',()=>{ const p=$('seiten'); if(p.clientWidth) tabAn(Math.round(p.scrollLeft/p.clientWidth)); },{passive:true});
+$('tabs').onclick=e=>{ const b=e.target.closest('[data-tab]'); if(b) zuTab(+b.dataset.tab); };
+$('sChef').onclick=e=>{ const b=e.target.closest('[data-l]'); if(b&&!b.disabled){ M.lead=b.dataset.l; saveMeta(); renderHome(); } };
+$('sKumpel').onclick=e=>{ const b=e.target.closest('[data-k]'); if(b) unitInfo(b.dataset.k,{meta:1,lvl:M.lv[b.dataset.k]||1}); };
+$('avatar').onclick=()=>zuTab(4); $('nextb').onclick=()=>zuTab(3);
+$('zahnrad').onclick=()=>sheet(`<h2>Einstellungen</h2><div class="stats"><div><b>${M.games}</b>Partien</div><div><b>${M.wins}</b>Siege</div><div><b>${M.max}</b>Rekord</div></div><div data-offline style="text-align:center;min-height:32px"></div><p style="text-align:center">Version ${VERSION}. Dein Spielstand liegt auf diesem Gerät.</p>`);
+new ResizeObserver(()=>{ if($('home').classList.contains('on')) $('seiten').scrollTo({left:tab*$('seiten').clientWidth,behavior:'instant'}); }).observe($('seiten'));
 const canUp=u=>{ const l=M.lv[u]||1; return unitOpen(u)&&l<MAXL&&(M.cards[u]||0)>=UPC[l]&&M.tal>=UPT(l); };
-function kumpelSheet(){
-  sheet(`<h2>Deine Kumpel</h2><p>${M.tal} Taler. Grün heißt: kann aufgewertet werden.</p><div class="grid">`+Object.keys(UNITS).map(u=>{ const l=M.lv[u]||1,o=unitOpen(u); return `<button class="uc ${o?'':'lock'} ${canUp(u)?'up':''}" data-k="${u}">${uc(u)}<span class="lv">${o?'St. '+l:'Bald'}</span>${short(u)}<div class="mini"><i style="width:${l>=MAXL?100:Math.min(100,100*(M.cards[u]||0)/UPC[l])}%"></i></div></button>`; }).join('')+'</div>');
-}
 function unitInfo(id,o={}){ // o.u = Figur auf dem Feld, o.lvl, o.mine, o.meta
   const d=UNITS[id], st=o.u?o.u.star:1, l=o.lvl||1, m=STAR(st)*LVL(l), ck=Object.keys(COMBOS).find(k=>COMBOS[k].u.includes(id)), pa=COMBOS[ck].u.find(x=>x!==id), c=M.cards[id]||0;
   sheet(`<div class="uh">${uc(id)}<div><h2>${d.n}</h2><p class="wirk">${d.w}</p><p>${o.u?'★'.repeat(st)+' ':''}Stufe ${l}</p></div></div>
@@ -56,15 +70,12 @@ function unitInfo(id,o={}){ // o.u = Figur auf dem Feld, o.lvl, o.mine, o.meta
   <div class="tb an" style="--c:${T(d.o).c}">${icon(d.o)}<b>${T(d.o).w}</b><span class="koepfe">${Object.keys(UNITS).filter(u=>UNITS[u].o===d.o).map(u=>uc(u,'data-z="1.75" data-y="1.78"')).join('')}</span></div>`
   +(duoOpen()?`<div class="duo">${uc(id+','+pa)}<p><b class="t" style="font-size:19px">${COMBOS[ck].n}</b><br>${COMBOS[ck].k}</p></div>`:'')
   +(o.mine?`<button id="sellb" style="background:#ff8a70">Verkaufen: ${sellValue(o.u)} Kohle</button>`:'')
-  +(o.meta&&unitOpen(id)?(l>=MAXL?'<p>Höchste Stufe erreicht.</p>':`<button class="go" id="upb" ${canUp(id)?'':'disabled'}>Aufwerten: ${c}/${UPC[l]} Karten, ${UPT(l)} Taler</button>`):''));
+  +(o.meta&&unitOpen(id)?(l>=MAXL?'<p>Höchste Stufe erreicht.</p>':`<button class="go" id="upb" ${canUp(id)?'':'disabled'}>Aufwerten ${c}/${UPC[l]} ${ki('karten',26)} ${UPT(l)} ${ki('taler',24)}</button>`):''));
   if(o.mine) $('sellb').onclick=()=>{ sell(G,G.players[0],o.u); closeSheet(); renderMatch(); saveMatch(); };
   if($('upb')) $('upb').onclick=()=>{ M.cards[id]-=UPC[l]; M.tal-=UPT(l); M.lv[id]=l+1; saveMeta(); unitInfo(id,{meta:1,lvl:l+1}); renderHome(); };
 }
 $('box').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) unitInfo(b.dataset.k,{meta:1,lvl:M.lv[b.dataset.k]||1}); });
-$('nKumpel').onclick=kumpelSheet;
-$('nKombi').onclick=kombiSheet;
 function kombiSheet(){ sheet('<h2>Duos</h2>'+Object.values(COMBOS).map(c=>`<div class="duo">${uc(c.u.join(','))}<p><b class="t" style="font-size:20px">${c.n}</b><br>${c.k}</p></div>`).join('')); }
-$('nSchacht').onclick=()=>{ sheet('<h2>Der Schacht</h2><div class="shaft">'+PATH.map(p=>{ const s=PATH.filter(q=>q.s!==undefined&&q.t<=p.t).pop().s; return `<div class="lvl ${p.t<=M.max?'got':''}" style="background:${sh(SOHLEN[s].w,p.s!==undefined?-.05:-.3)}"><i class="dot"></i><div><b>${pathName(p)}</b><br><span>${pathSub(p)}</span></div><b>${p.t}</b></div>`; }).join('')+'</div>'); };
 $('play').onclick=()=>{ const s=load('sohle7.v2.partie'); if(s){ resume(s); show('match'); } else begin(); };
 
 /* ---------- Partie ---------- */
@@ -153,7 +164,7 @@ function finish(place){
   saveMeta(); const p=me(), top=[...onBoard(p)].sort((a,b)=>power(b)-power(a)).slice(0,3);
   sheet(`<h2>${['Platz 1! Dein Flöz!','Platz 2, stark!','Platz 3','Platz 4'][place-1]}</h2><p>${G.round} Runden, ${p.wins} Kämpfe gewonnen. ${['Der Rest kann Kohle schippen.','Knapp an der Krone vorbei.','Da ist noch Luft nach oben. Beziehungsweise nach unten.','Mund abputzen, neu einfahren.'][place-1]}</p>
   <div class="grid">${top.map(u=>`<div class="uc">${uc(u.id)}<center>${'★'.repeat(u.star)} ${short(u.id)}</center></div>`).join('')}</div>
-  <div class="rew"><div><b>${d>0?'+':''}${d}</b>Pokale</div><div><b>+${tal}</b>Lohntaler</div><div><b>+${Object.values(got).reduce((a,b)=>a+b,0)}</b>Karten</div></div>${neu?`<div class="new duo">${uc(neu.u.slice(0,2).join(','))}<div><h3>${neu.n}</h3><p>${neu.d}</p></div></div>`:''}${news.map(n=>`<div class="new"><h3>Neu: ${pathName(n)}</h3><p>${n.l?LEADERS[n.l].d:pathSub(n)}</p></div>`).join('')}
+  <div class="rew"><div><b>${d>0?'+':''}${d}</b>${ki('pokal',30)}</div><div><b>+${tal}</b>${ki('taler',30)}</div><div><b>+${Object.values(got).reduce((a,b)=>a+b,0)}</b>${ki('karten',30)}</div></div>${neu?`<div class="new duo">${uc(neu.u.slice(0,2).join(','))}<div><h3>${neu.n}</h3><p>${neu.d}</p></div></div>`:''}${news.map(n=>`<div class="new"><h3>Neu: ${pathName(n)}</h3><p>${n.l?LEADERS[n.l].d:pathSub(n)}</p></div>`).join('')}
   <div class="two"><button id="eH">Startbild</button><button class="go" id="eN">Nochmal</button></div>`,true);
   G=null; phase='plan'; B=null; $('eH').onclick=()=>show('home'); $('eN').onclick=()=>{ begin(); };
 }
@@ -242,10 +253,11 @@ function drawFx(c,f,k){
   else if(f.k==='combo'){ const[ax,ay]=geo.p(f.a.x,f.a.y),[bx,by]=geo.p(f.b.x,f.b.y); c.globalAlpha=1-k; c.lineWidth=10; c.lineCap='round'; c.strokeStyle='#ffc928'; c.beginPath(); c.moveTo(ax,ay); c.lineTo(bx,by); c.stroke(); c.globalAlpha=1; txt(c,f.s,Math.max(70,Math.min(W-70,(ax+bx)/2)),(ay+by)/2-geo.uh*.5-14*k,24,f.ti?'#ff9a8a':'#ffc928',k>.7?(1-k)/.3:1); }
 }
 /* ---------- Startbild + Takt ---------- */
-function drawHome(){ const f=fit($('sky')); if(!f) return; const{c,w,h}=f, t=CALM?1:tNow; drawColliery(c,w,h,t); const k=Math.min(w/390,h/330)*78, y=h*.93, L=['amboss','steiger','hauer','oma','pferd'].map((u,i)=>[u,w*(.12+i*.185)]); for(const[u,x]of L){ c.beginPath(); c.ellipse(x,y,k*.4,k*.1,0,0,7); c.fillStyle='rgba(0,0,0,.35)'; c.fill(); drawUnit(c,u,x,y,k*(u==='steiger'?.95:1.08),{t:t+x,face:x>w/2?-1:1}); } }
+function drawHome(){ if(tab!==2) return; const f=fit($('sky')); if(!f) return; const{c,w,h}=f, t=CALM?1:tNow; const k=Math.min(w/390,h/420)*104, y=h-Math.max(196,h*.33); drawColliery(c,w,h,t,y-14);
+  for(const[u,x,g,dy]of[['amboss',.15,.92,-6],['oma',.86,.9,-6],['hauer',.31,1,6],['pferd',.7,1,8],[M.lead,.5,1.42,30]]){ const X=w*x,Y=y+dy; c.beginPath(); c.ellipse(X,Y,k*g*.36,k*g*.1,0,0,7); c.fillStyle='rgba(20,8,6,.4)'; c.fill(); drawUnit(c,u,X,Y,k*g,{t:t+x*9,face:x>.55?-1:1}); } }
 let last=0; function loop(ms){ const dt=Math.min(.05,(ms-last)/1000||0); last=ms; tNow+=dt; if(!document.hidden){ if($('match').classList.contains('on')) draw(dt); else drawHome(); } requestAnimationFrame(loop); }
 function boot(d){ const m=d&&d.M||load('sohle7.v2'); if(m) M={...M,...m}; if(d&&d.on&&load('sohle7.v2.partie')){ resume(load('sohle7.v2.partie')); show('match'); } else show('home'); requestAnimationFrame(loop); document.fonts?.ready.then(()=>{ if(!G) renderHome(); }); }
 const KOHLE='<svg viewBox="0 0 32 30"><path d="M3 20 8 7l9-5 10 6 3 12-8 8H9z" fill="#4a4452" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
-bildNeu=()=>{ bg=null; if($('match').classList.contains('on')&&G){ renderTop(); if(phase==='plan') renderMatch(); } else if($('home').classList.contains('on')) paint($('leads')); if($('sheet').classList.contains('on')) paint($('box')); };
+bildNeu=()=>{ bg=null; if($('match').classList.contains('on')&&G){ renderTop(); if(phase==='plan') renderMatch(); } else if($('home').classList.contains('on')) paint($('home')); if($('sheet').classList.contains('on')) paint($('box')); };
 const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({M,on:$('match').classList.contains('on')}));
 if(hot&&hot.ready) hot.ready(boot); else boot(hot&&hot.data||{});

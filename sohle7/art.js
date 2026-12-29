@@ -168,8 +168,8 @@ function drawArenaBild(c,W,H,geo,S,im){ // gemalte Sohle, darüber ein leichtes 
   for(const d of[-5,5]){ c.lineWidth=5; c.strokeStyle='#3b3f46'; c.beginPath(); c.moveTo(a[0],a[1]+d+1); c.lineTo(b[0],b[1]+d+1); c.stroke(); c.lineWidth=2.4; c.strokeStyle='#c3ccd6'; c.beginPath(); c.moveTo(a[0],a[1]+d-.5); c.lineTo(b[0],b[1]+d-.5); c.stroke(); }
   let g=c.createLinearGradient(0,0,0,70); g.addColorStop(0,'rgba(30,10,8,.65)'); g.addColorStop(1,'rgba(30,10,8,0)'); c.fillStyle=g; c.fillRect(0,0,W,70);
   g=c.createLinearGradient(0,H-geo.bh-50,0,H); g.addColorStop(0,'rgba(30,10,8,0)'); g.addColorStop(.5,'rgba(30,10,8,.7)'); c.fillStyle=g; c.fillRect(0,H-geo.bh-50,W,geo.bh+50); bank(c,geo); }
-function drawColliery(c,W,H,t){ // Startbild: Zeche am Tag
-  if(IMG.titel){ const im=IMG.titel, k=Math.max(W/im.width,H/im.height), w=im.width*k, h=im.height*k; c.drawImage(im,(W-w)/2,(H-h)*.42,w,h); return; }
+function drawColliery(c,W,H,t,hof=H*.8){ // Startbild: Zeche am Tag
+  if(IMG.titel){ const im=IMG.titel, k=Math.max(W/im.width,hof/(.8*im.height)), w=im.width*k, h=im.height*k; c.fillStyle='#2a1512'; c.fillRect(0,0,W,H); c.drawImage(im,(W-w)*.55,hof-.8*h,w,h); return; } // hof = Höhe, auf der der Zechenhof beginnt
   let g=c.createLinearGradient(0,0,0,H*.8); g.addColorStop(0,'#1fa3b8'); g.addColorStop(1,'#bdeadb'); c.fillStyle=g; c.fillRect(0,0,W,H);
   const cl=(x,y,s,f)=>{c.fillStyle=f;for(const[a,b,r]of[[0,0,22],[24,-9,27],[52,0,21],[26,8,25]]){c.beginPath();c.arc(x+a*s,y+b*s,r*s,0,7);c.fill();}};
   cl((W*.1+t*5)%(W+130)-90,H*.2,.9,'#ffffffcc'); cl((W*.75+t*3.4)%(W+130)-90,H*.32,.65,'#ffffffaa');

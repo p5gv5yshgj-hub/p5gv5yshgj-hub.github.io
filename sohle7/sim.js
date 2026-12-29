@@ -4,26 +4,26 @@ const COLS = 5, ROWS = 4, BENCH = 5, MAXSTAR = 4;
 
 // Vier Trupps, je ein Wort. 2 verschiedene Figuren = kleiner Bonus, 3 = großer Bonus, immer fürs ganze Team
 const ORIGIN = {
-  zeche:   {n:'Zeche',   w:'Schild',  c:'#f2b01e', v:[0,.14,.34], z:['','+14 %','+34 %']},
-  huette:  {n:'Hütte',   w:'Kraft',   c:'#ee5a2c', v:[0,.14,.32], z:['','+14 %','+32 %']},
-  kolonie: {n:'Kolonie', w:'Heilung', c:'#43a85c', v:[0,.012,.03],z:['','klein','groß']},
-  schenke: {n:'Schenke', w:'Tempo',   c:'#9c55c8', v:[0,.1,.24], z:['','+10 %','+24 %']}
+  zeche:   {n:'Zeche',   w:'Schild',  c:'#f2b01e', v:[0,.16,.35], z:['','+16 %','+35 %']},
+  huette:  {n:'Hütte',   w:'Kraft',   c:'#ee5a2c', v:[0,.17,.36], z:['','+17 %','+36 %']},
+  kolonie: {n:'Kolonie', w:'Heilung', c:'#43a85c', v:[0,.015,.034],z:['','klein','groß']},
+  schenke: {n:'Schenke', w:'Tempo',   c:'#9c55c8', v:[0,.08,.19], z:['','+8 %','+19 %']}
 };
 const vorne = id => UNITS[id].r==='malocher'||UNITS[id].r==='schlaeger';
 // hp, dmg, as = Angriffe/Sek., rg = Reichweite in Feldern, mana = Schwung bis zur Fähigkeit
 const UNITS = {
-  hauer:    {n:'Hauer Hannes',w:'Haut hart zu',     cost:2,o:'zeche',  r:'schlaeger',hp:560,dmg:58,as:.85,rg:1.3,mana:60, ab:'Spitzhacke',     ad:'Haut mit 220 % Schaden zu.'},
-  tauben:   {n:'Taubenvatter',w:'Trifft drei',     cost:2,o:'kolonie',r:'werfer',   hp:420,dmg:50,as:.8, rg:4.2,mana:70, ab:'Taubenschlag',   ad:'3 Tauben treffen zufällige Gegner mit 110 % Schaden.'},
-  wirt:     {n:'Wirt Willi',w:'Lockt Gegner an',       cost:2,o:'schenke',r:'malocher', hp:640,dmg:33,as:.65,rg:1.3,mana:70, ab:'Lokalrunde',     ad:'Schild in Höhe von 30 % seines Lebens. Gegner in der Nähe gehen auf ihn los.'},
-  pferd:    {n:'Grubenpferd Lotte',w:'Betäubt ringsum',cost:3,o:'zeche',  r:'malocher', hp:900,dmg:46,as:.7, rg:1.3,mana:80, ab:'Huftritt',       ad:'150 % Schaden an allen direkt daneben, 1 Sek. betäubt.'},
-  schmelzer:{n:'Schmelzer Schorsch',w:'Verbrennt viele',cost:3,o:'huette',r:'werfer',   hp:480,dmg:67,as:.7, rg:3.8,mana:80, ab:'Flüssiges Eisen',ad:'150 % Schaden auf einer Fläche, danach brennt es 3 Sek.'},
-  oma:      {n:'Oma Erna',w:'Heilt einen',         cost:3,o:'kolonie',r:'kuemmerer',hp:600,dmg:48,as:.7, rg:3.4,mana:60, ab:'Erbsensuppe',    ad:'Heilt den schwächsten Kumpel kräftig.'},
-  wasch:    {n:'Waschfrau Wilma',w:'Betäubt einen',  cost:3,o:'kolonie',r:'schlaeger',hp:700,dmg:66,as:.85,rg:1.3,mana:62, ab:'Nasser Lappen',  ad:'180 % Schaden und 1,5 Sek. betäubt.'},
-  steiger:  {n:'Steiger Stratmann',w:'Trifft viele',cost:4,o:'zeche',  r:'werfer',   hp:560,dmg:72,as:.75,rg:4.2,mana:75, ab:'Grubengas',      ad:'Gaswolke: 100 % Schaden, Gegner darin schlagen 4 Sek. 35 % langsamer.'},
-  kalle:    {n:'Quetsch-Kalle',w:'Macht schneller',    cost:4,o:'schenke',r:'kuemmerer',hp:670,dmg:60,as:.75,rg:3.4,mana:70, ab:'Schunkelmarsch', ad:'Kumpel in der Nähe schlagen 4 Sek. 45 % schneller.'},
-  amboss:   {n:'Amboss-Otto',w:'Betäubt ringsum',      cost:4,o:'huette', r:'malocher', hp:1160,dmg:66,as:.6,rg:1.3,mana:90, ab:'Ambossschlag',   ad:'140 % Schaden im Umkreis, 1,3 Sek. betäubt.'},
-  doktor:   {n:'Doktor Quacksalb',w:'Heilt alle', cost:5,o:'huette', r:'kuemmerer',hp:760,dmg:72,as:.75,rg:3.4,mana:85, ab:'Riechsalz',      ad:'Heilt das ganze Team.'},
-  boxer:    {n:'Preisboxer Pitter',w:'K.-o.-Schlag',cost:5,o:'schenke',r:'schlaeger',hp:940,dmg:85,as:1.0,rg:1.3,mana:70, ab:'Uppercut',       ad:'350 % Schaden, der Gegner fliegt nach hinten.'}
+  hauer:    {n:'Hauer Hannes',w:'Haut hart zu',     cost:2,o:'zeche',  r:'schlaeger',hp:530,dmg:55,as:.85,rg:1.3,mana:60, ab:'Spitzhacke',     ad:'Haut mit 220 % Schaden zu.'},
+  tauben:   {n:'Taubenvatter',w:'Trifft drei',     cost:2,o:'kolonie',r:'werfer',   hp:460,dmg:54,as:.8, rg:4.2,mana:70, ab:'Taubenschlag',   ad:'3 Tauben treffen zufällige Gegner mit 110 % Schaden.'},
+  wirt:     {n:'Wirt Willi',w:'Lockt Gegner an',       cost:2,o:'schenke',r:'malocher', hp:690,dmg:35,as:.65,rg:1.3,mana:70, ab:'Lokalrunde',     ad:'Schild in Höhe von 30 % seines Lebens. Gegner in der Nähe gehen auf ihn los.'},
+  pferd:    {n:'Grubenpferd Lotte',w:'Betäubt ringsum',cost:3,o:'zeche',  r:'malocher', hp:830,dmg:42,as:.7, rg:1.3,mana:80, ab:'Huftritt',       ad:'150 % Schaden an allen direkt daneben, 1 Sek. betäubt.'},
+  schmelzer:{n:'Schmelzer Schorsch',w:'Verbrennt viele',cost:3,o:'huette',r:'werfer',   hp:470,dmg:65,as:.7, rg:3.8,mana:80, ab:'Flüssiges Eisen',ad:'150 % Schaden auf einer Fläche, danach brennt es 3 Sek.'},
+  oma:      {n:'Oma Erna',w:'Heilt einen',         cost:3,o:'kolonie',r:'kuemmerer',hp:620,dmg:49,as:.7, rg:3.4,mana:60, ab:'Erbsensuppe',    ad:'Heilt den schwächsten Kumpel kräftig.'},
+  wasch:    {n:'Waschfrau Wilma',w:'Betäubt einen',  cost:3,o:'kolonie',r:'schlaeger',hp:630,dmg:59,as:.85,rg:1.3,mana:62, ab:'Nasser Lappen',  ad:'180 % Schaden und 1,5 Sek. betäubt.'},
+  steiger:  {n:'Steiger Stratmann',w:'Trifft viele',cost:4,o:'zeche',  r:'werfer',   hp:550,dmg:70,as:.75,rg:4.2,mana:75, ab:'Grubengas',      ad:'Gaswolke: 100 % Schaden, Gegner darin schlagen 4 Sek. 35 % langsamer.'},
+  kalle:    {n:'Quetsch-Kalle',w:'Macht schneller',    cost:4,o:'schenke',r:'kuemmerer',hp:720,dmg:63,as:.75,rg:3.4,mana:70, ab:'Schunkelmarsch', ad:'Kumpel in der Nähe schlagen 4 Sek. 45 % schneller.'},
+  amboss:   {n:'Amboss-Otto',w:'Betäubt ringsum',      cost:4,o:'huette', r:'malocher', hp:940,dmg:53,as:.6,rg:1.3,mana:90, ab:'Ambossschlag',   ad:'140 % Schaden im Umkreis, 1,3 Sek. betäubt.'},
+  doktor:   {n:'Doktor Quacksalb',w:'Heilt alle', cost:5,o:'huette', r:'kuemmerer',hp:720,dmg:68,as:.75,rg:3.4,mana:85, ab:'Riechsalz',      ad:'Heilt das ganze Team.'},
+  boxer:    {n:'Preisboxer Pitter',w:'K.-o.-Schlag',cost:5,o:'schenke',r:'schlaeger',hp:720,dmg:66,as:1.0,rg:1.3,mana:70, ab:'Uppercut',       ad:'350 % Schaden, der Gegner fliegt nach hinten.'}
 };
 const COMBOS = {
   schlagwetter:{n:'Schlagwetter',k:'Gaswolke explodiert!',   u:['steiger','schmelzer'],d:'Das Grubengas entzündet sich: Explosion mit 220 % Schaden auf der ganzen Wolke.'},
@@ -247,7 +247,7 @@ class Battle{
       case'oma': M.sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,u.two?2:1).forEach(q=>this.shoot(u,q,'suppe',()=>this.heal(q,u.dmg*7))); break;
       case'wasch': this.hurt(e,u.dmg*1.8,u,{big:1}); this.stun(e,1.5); break;
       case'steiger': this.shoot(u,e,'lampe',()=>{ const x=e.x,y=e.y,c={x,y,r:1.7,t:4,team:u.team,boom:u.boom}; this.clouds.push(c); near(c,c.r,this.foes(u.team)).forEach(q=>{this.hurt(q,u.dmg,u);q.slow=4;});
-        if(u.boom) this.later.push({t:this.t+.8,f:()=>{ c.t=0; this.ev.push({k:'boom',x,y,r:1.9}); near(c,1.9,this.foes(u.team)).forEach(q=>this.hurt(q,u.dmg*2.2,u,{big:1})); }}); }); break;
+        if(u.boom) this.later.push({t:this.t+.8,f:()=>{ c.t=0; this.ev.push({k:'boom',x,y,r:1.9}); near(c,1.9,this.foes(u.team)).forEach(q=>this.hurt(q,u.dmg*2.7,u,{big:1})); }}); }); break;
       case'kalle': near(u,2.8,M).forEach(q=>{q.haste=4;q.hasteV=.45;}); this.ev.push({k:'ring',u,r:2.8,c:'#c78bea'}); break;
       case'amboss': near(u,1.9,F).forEach(q=>{this.hurt(q,u.dmg*1.4,u,{big:1});this.stun(q,1.3);}); this.ev.push({k:'ring',u,r:1.9,c:'#ff9a4a',shake:1}); break;
       case'doktor': M.forEach(q=>this.heal(q,u.dmg*3.2)); this.ev.push({k:'ring',u,r:4,c:'#8fe3b0'}); break;
@@ -273,8 +273,8 @@ class Battle{
       if(D<=u.rg){
         if(u.mana>=u.d.mana){ this.cast(u,e); u.atk=1; continue; }
         if(u.cd<=0){ u.cd=1; u.atk=1; this.gain(u,10);
-          const hitIt=q=>{ const v=u.dmg*(.9+Math.random()*.2); if(u.rg>2) this.shoot(u,q,{tauben:'taube',schmelzer:'glut',oma:'kelle',steiger:'brikett',kalle:'note',doktor:'pille'}[u.id],()=>this.hurt(q,v,u)); else this.hurt(q,v,u); };
-          hitIt(e); if(u.twin){ const q=F.filter(x=>x!==e).sort((a,b)=>this.dist(u,a)-this.dist(u,b))[0]; if(q) hitIt(q); } }
+          const hitIt=(q,f=1)=>{ const v=u.dmg*f*(.9+Math.random()*.2); if(u.rg>2) this.shoot(u,q,{tauben:'taube',schmelzer:'glut',oma:'kelle',steiger:'brikett',kalle:'note',doktor:'pille'}[u.id],()=>this.hurt(q,v,u)); else this.hurt(q,v,u); };
+          hitIt(e); if(u.twin){ const q=F.filter(x=>x!==e).sort((a,b)=>this.dist(u,a)-this.dist(u,b))[0]; if(q) hitIt(q,.65); } }
       } else { const v=1.7*dt; u.x+=(e.x-u.x)/D*v; u.y+=(e.y-u.y)/D*v; u.move=true; }
     }
     const L=this.u.filter(u=>u.alive);
