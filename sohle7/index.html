@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Krawall auf Sohle 7</title>
+<meta name="claude:search" content="Ein taktisches Handyspiel im Comic-Look, das um 1900 in einer Zeche im Ruhrpott spielt. Man kauft Kumpel, stellt sie auf, verschmilzt gleiche Figuren und lässt sie automatisch gegen drei Computergegner kämpfen. Auto-Battler, ähnlich wie Teamfight Tactics oder Merge Tactics, mit Duo-Kombis, Trophäenpfad und Aufwertungen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#4a1f1a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sohle 7">
+<style>
+@font-face{font-family:"Lilita One";src:url(schrift/lilita.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:700;src:url(schrift/nunito-700.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:800 900;src:url(schrift/nunito-800.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#2b1512;--brick:#a8432f;--dark:#5e241b;--cream:#fff3dc;--gold:#ffc928;--sky:#1fa3b8;--go:#ff7a1f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#3d1712;color:var(--ink);font:800 16px/1.35 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{position:relative;height:100dvh;max-width:540px;margin:auto;overflow:hidden;background:var(--dark);display:flex;flex-direction:column}
+h1,h2,h3,.t,button,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}h1,h2,h3,p{margin:0}
+.st{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+button{border:3px solid var(--ink);border-radius:14px;background:var(--cream);color:var(--ink);font-size:17px;min-height:44px;padding:6px 14px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.45);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{filter:grayscale(.8) brightness(.8)}
+.go{background:var(--go);color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.scr{position:absolute;inset:0;display:none;flex-direction:column}.scr.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+
+<style>
+#home{background:#4a3a34;padding-bottom:env(safe-area-inset-bottom)}
+.hero{position:relative;flex:1;min-height:200px}.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:clamp(38px,12vw,52px);line-height:.95;-webkit-text-stroke-width:9px}.hero h1 span{color:var(--gold);font-size:1.12em}
+.lobby{background:var(--brick);border-top:5px solid var(--ink);padding:12px 14px 10px;display:grid;gap:10px}
+.prog{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;color:#fff}.bar{height:20px;border:3px solid var(--ink);border-radius:10px;background:#5e241b;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)}
+.prog .t{font-size:20px}.prog small{grid-column:1/-1;font-size:14px;margin-top:-6px}
+.leads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.leads button{padding:4px 2px 6px;font-size:14px;line-height:1.1;background:#d98a5c}.leads button.on{background:var(--gold)}.leads canvas{width:64px;height:58px;display:block;margin:0 auto 2px}
+#ldesc{color:#fff;font-size:15px;text-align:center;min-height:2.7em;display:grid;place-items:center}
+#play{font-size:28px;min-height:62px;width:100%}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav button{font-size:15px;padding:4px}
+</style>
+<section id="home" class="scr">
+ <div class="hero"><canvas id="sky"></canvas><h1 class="st">Krawall auf<br><span>Sohle 7</span></h1></div>
+ <div class="lobby">
+  <div class="prog"><span class="t st" id="tro"></span><div class="bar"><i id="trobar"></i></div><span class="t st" id="tal"></span><small id="next"></small></div>
+  <div class="leads" id="leads"></div><p id="ldesc"></p>
+  <button class="go" id="play">Einfahren!</button>
+  <div class="nav"><button id="nKumpel">Kumpel</button><button id="nKombi">Duos</button><button id="nSchacht">Schacht</button></div><div data-offline style="text-align:center;min-height:32px"></div>
+ </div>
+</section>
+
+<style>
+#match{background:var(--dark);padding-bottom:env(safe-area-inset-bottom)}
+.top{display:grid;grid-template-columns:repeat(4,1fr) 44px;gap:5px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;background:var(--brick);border-bottom:4px solid var(--ink)}
+.pl{position:relative;min-height:50px;padding:0;border-radius:10px;background:#d9825a;font:800 13px/1 Nunito,sans-serif;display:grid;grid-template-columns:34px 1fr;align-items:end;overflow:hidden}.pl canvas{width:38px;height:42px;grid-row:1/3}.pl b{font:400 19px/1 "Lilita One",sans-serif;align-self:end;padding-bottom:3px}.pl .hb{height:8px;margin:0 6px 7px 0;background:#5e241b;border-radius:4px;overflow:hidden}.pl .hb i{display:block;height:100%;background:#6fcf4a}
+.pl.me{background:#59b7d6}.pl.foe{background:var(--gold)}.pl.dead{filter:grayscale(1) brightness(.65)}.top .menu{padding:0;font-size:22px}
+.stage{position:relative;flex:1;min-height:0}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.kraft{position:absolute;left:12px;right:12px;top:9px;display:none;grid-template-columns:auto 1fr 22px;gap:8px;align-items:center;font-size:19px;pointer-events:none}.kraft.on{display:grid}.kb0{position:relative;height:28px;border:3px solid var(--ink);border-radius:14px;background:#7d2a20;overflow:hidden}.kb0 i{position:absolute;inset:0 auto 0 0;width:50%;background:var(--gold);transition:width .45s,background .45s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}.kb0 span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;-webkit-text-stroke-width:4px}#kpfeil{font-size:24px;opacity:0}#kpfeil.hopp{animation:hopp 1.6s}@keyframes hopp{0%{opacity:0;transform:translateY(12px) scale(.5)}20%{opacity:1;transform:scale(1.5)}70%{opacity:1;transform:none}100%{opacity:0}}
+.banner{position:absolute;inset:0;display:none;place-content:center;justify-items:center;text-align:center;pointer-events:none;padding:20px;gap:4px}.banner.on{display:grid;animation:pop .3s}.banner h2{font-size:46px;-webkit-text-stroke-width:9px;line-height:1}.banner p{font-size:20px}
+@keyframes pop{from{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}}
+.panel{height:256px;background:var(--brick);border-top:4px solid var(--ink);padding:6px;display:flex;flex-direction:column;gap:6px;position:relative}
+.traits{display:grid;gap:5px;flex:none}.tb{--c:#888;min-height:46px;border-width:3px;border-radius:12px;padding:3px 6px;display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center;text-align:left;background:#6b2a20;color:#f3d6c4;box-shadow:none;font:400 15px/1 "Lilita One",sans-serif}.tb .ic{grid-row:1/3;width:24px;height:24px;filter:saturate(.75) brightness(.85)}.tb .ic svg{width:15px;height:15px}.tb b{font-weight:400;align-self:end;white-space:nowrap}.pips{display:flex;gap:3px;align-self:start;margin-top:3px}.pips i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#451a13}.pips i.v{background:var(--c)}.tb.an{background:var(--c);color:#fff}.tb.an b{-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.tb.an .ic{filter:none}.tb.an .pips i.v{background:#fff}.tb.will{animation:will 1s infinite alternate}@keyframes will{to{box-shadow:0 0 0 3px var(--c)}}
+span.tb,div.tb{border:3px solid var(--ink)}span.tb{display:inline-flex;gap:6px;min-height:34px;padding:2px 10px 2px 4px}span.tb b{align-self:center}div.tb{grid-template-rows:auto}div.tb .ic{grid-row:1;width:34px;height:34px}div.tb{grid-template-columns:34px auto 1fr}div.tb b{align-self:center}.koepfe{display:flex;justify-content:flex-end}.koepfe canvas{width:46px;height:44px}
+.ic{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;flex:none}.ic svg{width:17px;height:17px;display:block}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:1}.card{--c:#888;position:relative;padding:0;overflow:hidden;border-radius:14px;background:var(--c);box-shadow:none;font:800 13px/1.1 Nunito,sans-serif}.card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.55),transparent 65%)}
+.card canvas{position:absolute;left:50%;top:0;width:104px;height:86px;margin-left:-52px}.card .nm{position:absolute;left:0;right:0;bottom:0;height:42px;background:var(--cream);border-top:3px solid var(--ink);padding:3px 2px;text-align:center;letter-spacing:-.02em}.card .nm b{display:block;font:400 15px/1.1 "Lilita One",sans-serif;letter-spacing:0}
+.card .co{position:absolute;left:3px;top:3px;background:var(--ink);color:#fff;border-radius:9px;font:400 17px/1 "Lilita One",sans-serif;padding:3px 6px 3px 3px;z-index:1;display:flex;align-items:center;gap:2px}.card .co svg{width:17px;height:16px}.card .tr{position:absolute;right:3px;top:3px;z-index:1}.card .tag{position:absolute;bottom:39px;left:50%;transform:translateX(-50%);white-space:nowrap;border:2px solid var(--ink);border-radius:9px;z-index:2;font:400 14px/1 "Lilita One",sans-serif;padding:3px 7px;color:var(--ink)}
+.card.poor{filter:grayscale(.7) brightness(.72)}.card.sold{visibility:hidden}.card.hot{outline:4px solid #fff;outline-offset:-1px}.puls{animation:puls .8s infinite alternate}@keyframes puls{to{transform:scale(1.045)}}
+.acts{display:grid;grid-template-columns:auto 50px 78px 1fr;gap:6px;flex:none}.coal{display:flex;gap:4px;align-items:center;color:#fff;padding:0 4px 0 2px;min-width:68px}.coal svg{width:32px;height:30px}.coal b{font:400 27px/1 "Lilita One",sans-serif}#tipp,#roll{padding:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:20px}#fight small{font-size:17px}
+.acts button{min-height:50px;line-height:1.05}.acts .go{font-size:23px}
+.sellz{position:absolute;inset:0;background:#c22f22;display:none;place-items:center;font-size:30px;z-index:3}.sellz.on{display:grid}.sellz.hot{background:#ff5a3a}
+.vs{display:none;flex:1;grid-template-columns:1fr auto 1fr;gap:4px 10px;align-items:center;color:#fff;text-align:center}.fight .vs{display:grid}.fight .shop,.fight .acts,.fight .traits{display:none}.vs canvas{width:84px;height:84px;display:block;margin:auto}.vs .t{font-size:18px}.vs .bar{height:16px;border-width:2px}.vs .bar i{transition:width .15s}.vs .kb{grid-column:1/-1;font-size:15px;min-height:40px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#vsme i{background:#59b7d6}#vsfoe i{background:#ff5a4a}
+</style>
+<section id="match" class="scr">
+ <div class="top" id="top"></div>
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="kraft" id="kraft"><b class="t st">Du</b><div class="kb0"><i id="kbar"></i><span class="t st" id="ktxt"></span></div><b class="t st" id="kpfeil"></b></div><div class="banner" id="banner"></div></div>
+ <div class="panel" id="panel">
+  <div class="traits" id="traits"></div><div class="shop" id="shop"></div>
+  <div class="acts"><div class="coal"><svg viewBox="0 0 32 30"><path d="M3 20 8 7l9-5 10 6 3 12-8 8H9z" fill="#3a3540" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><b id="kohle"></b></div><button id="tipp" aria-label="Tipp"><svg viewBox="0 0 24 24" width="26" height="26" fill="#ffc928" stroke="#2b1512" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.300A7 7 0 0 0 12 2zM9 20h6v2H9z"/></svg></button><button id="roll" aria-label="Neue Leute für 1 Kohle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#2b1512" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg><span>1</span></button><button class="go" id="fight">Kampf! <small id="voll"></small></button></div>
+  <div class="vs"><div><canvas id="fme"></canvas><div class="t st">Du</div></div><button id="speed">1×</button><div><canvas id="ffoe"></canvas><div class="t st" id="foen"></div></div><div class="bar" id="vsme"><i></i></div><span></span><div class="bar" id="vsfoe"><i></i></div><div class="kb" id="vskb"></div></div>
+  <div class="sellz t st" id="sellz"></div>
+ </div>
+</section>
+
+<style>
+#sheet{position:absolute;inset:0;background:rgba(30,10,8,.72);display:none;align-items:flex-end;z-index:10}#sheet.on{display:flex}
+.box{background:var(--cream);border:4px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-height:88%;overflow-y:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);display:grid;gap:12px;animation:up .2s;overscroll-behavior:contain}@keyframes up{from{transform:translateY(60px);opacity:0}}
+.box h2{font-size:32px;line-height:1.05}.box h3{font-size:20px}.box .x{position:sticky;bottom:0;width:100%;background:var(--sky);color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;font-size:21px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:15px}.row p{line-height:1.3}.row .ic{width:36px;height:36px}.row .ic svg{width:23px;height:23px}
+.uh{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.uh canvas{width:120px;height:128px;border:3px solid var(--ink);border-radius:16px;background:#7cc4e8}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:14px}.stats div{background:#f3dcb4;border-radius:10px;padding:6px 2px}.stats b{display:block;font:400 22px/1.1 "Lilita One",sans-serif}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.uc{position:relative;padding:0 0 6px;overflow:hidden;font:800 14px/1.1 Nunito,sans-serif;box-shadow:none}.uc canvas{width:96px;height:92px;display:block;margin:auto}.uc.lock canvas{filter:brightness(0);opacity:.55}.uc .lv{position:absolute;left:4px;top:4px;font:400 15px/1 "Lilita One",sans-serif;background:var(--ink);color:#fff;border-radius:8px;padding:3px 6px}.uc .mini{height:9px;margin:5px 8px 0;border-radius:5px;background:#5e241b;overflow:hidden}.uc .mini i{display:block;height:100%;background:#6fcf4a}.uc.fehlt canvas{filter:grayscale(1) opacity(.4)}.wirk{font:400 20px/1.1 "Lilita One",sans-serif;color:var(--brick)}.uc.up{box-shadow:0 0 0 3px #6fcf4a}
+.duo{display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:center;font-size:15px;line-height:1.3}.duo canvas{width:128px;height:84px;background:#f0c06a;border:3px solid var(--ink);border-radius:14px}
+.shaft{margin:0 -16px;display:grid}.lvl{position:relative;display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;min-height:62px;padding:8px 14px 8px 0;color:#fff;border-top:4px solid var(--ink)}.lvl::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:26px;background:#1d0f0e;border-inline:3px solid #9a6636}.lvl .dot{position:relative;justify-self:center;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:#7d6a62;margin-left:0}.lvl.got .dot{background:var(--gold)}.lvl b{font:400 19px/1.1 "Lilita One",sans-serif}.lvl span{font-size:14px}
+.rew{display:flex;gap:8px;flex-wrap:wrap}.rew div{flex:1 1 90px;text-align:center;background:#f3dcb4;border-radius:12px;padding:8px 4px;font-size:14px}.rew b{display:block;font:400 26px/1.1 "Lilita One",sans-serif}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.new{background:var(--gold);border:3px solid var(--ink);border-radius:14px;padding:10px 12px}ol{margin:0;padding-left:22px;display:grid;gap:7px;font-size:16px}
+</style>
+<div id="sheet"><div class="box" id="box"></div></div>
+</div>
+<script src="sim.js"></script><script src="bilder.js"></script><script src="art.js"></script><script src="ui.js"></script>
+<script src="/offline.js" data-app="sohle7" data-lager="sohle7-offline" async></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>

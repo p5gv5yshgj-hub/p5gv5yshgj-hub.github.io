@@ -1,0 +1,11 @@
+# Krawall auf Sohle 7
+
+Auto-Battler im Ruhrpott um 1900, ohne Server, läuft komplett im Browser.
+
+- `sim.js`: Figuren, Trupps, Duos, Partie, Kampf, Computergegner (ohne Grafik, läuft auch in Node)
+- `art.js`: Zeichnungen und Hintergründe, `bilder.js` + `bilder/`: gemalte Figuren und Sohlen
+- `ui.js`: Oberfläche, Fortschritt, Kampfdarstellung
+- `quelle/`: Freistellen der Bilder, Icon/Service Worker, Balance-Tests, Zeichenvorlagen
+
+Spielstand: localStorage `sohle7.v2` (Fortschritt) und `sohle7.v2.partie` (laufende Partie). Muss Updates überleben.
+Bei Updates: `VERSION` in `ui.js` und `C` in `sw.js` hochzählen, danach `python3 offline.py` im Hauptordner.
