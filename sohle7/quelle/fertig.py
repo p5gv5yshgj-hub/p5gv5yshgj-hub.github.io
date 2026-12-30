@@ -19,5 +19,5 @@ sh=Image.new('L',(S,S),0); sh.paste(al,(x,y)); o=sh.filter(ImageFilter.MaxFilter
 for n,g in(('icon-512',512),('icon-192',192),('apple-touch-icon',180)): im.resize((g,g),Image.LANCZOS).save(R+n+'.png')
 v=sys.argv[1]; b=sorted('bilder/'+os.path.basename(p) for p in glob.glob(R+'bilder/*.webp'))
 D=['/offline.js','offline.json','./','index.html','sim.js','bilder.js','art.js','ui.js','schrift/lilita.woff2','schrift/nunito-700.woff2','schrift/nunito-800.woff2','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']+b
-open(R+'sw.js','w').write("// Bei jedem Update die Nummer hochzählen und danach python3 offline.py ausführen.\nconst C = 'sohle7-v%s', D = [%s];\nconst LAGER = 'sohle7-offline', BILDER = null;\n// ---- gemeinsamer Teil\n"%(v,','.join("'%s'"%x for x in D)))
+open(R+'sw.js','w').write("// Bei jedem Update die Nummer hochzählen und danach python3 offline.py ausführen.\nconst C = 'sohle7-v%s', D = [%s];\nconst LAGER = 'sohle7-offline', BILDER = /\\/sohle7\\/film\\//;\n// ---- gemeinsamer Teil\n"%(v,','.join("'%s'"%x for x in D)))
 print(len(b),'Bilder',sum(os.path.getsize(R+p) for p in b)//1024,'KB')

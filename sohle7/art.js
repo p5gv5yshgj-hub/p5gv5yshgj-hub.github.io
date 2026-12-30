@@ -54,6 +54,8 @@ const LOOK={
   krause:{w:46,shirt:'#23232e',coat:1,pants:'#23232e',hat:'schacht',beard:'#cfcac0',prop:'stock'},
   lotte:{w:42,shirt:'#b03a56',skirt:'#8d2b44',apron:'#fff4e4',hat:'locken',prop:'tablett',fem:1},
   baron:{w:52,shirt:'#4a3560',coat:1,pants:'#5b5f73',hat:'zylinder',mon:1,mus:'#8a5a34',must:2,prop:'stock',cig:1},
+  gustav:{w:46,shirt:'#c8553f',pants:'#6d4a30',apron:'#7a5638',hat:'krempe',beard:'#a8a29a'}, heinz:{w:44,shirt:'#4a4a55',bare:1,pants:'#5a4030',hat:'scheitel',prop:'hammer',dirt:1},
+  siggi:{w:36,shirt:'#7a4a9a',pants:'#33303a',hat:'schieber',mus:'#1d1512'}, karl:{w:33,shirt:'#7a5638',pants:'#3f3a44',hat:'leder',beard:'#e8e4dc',prop:'lampe'}, wuttke:{w:48,shirt:'#2a3f7a',coat:1,pants:'#22305a',hat:'schacht',mus:'#d8b45a',must:2,prop:'stock'},
   bot1:{w:38,shirt:'#7c8791',pants:'#444',hat:'schieber',beard:'#8a4a26'}, bot2:{w:38,shirt:'#c98a3a',pants:'#444',hat:'melone',mus:'#3a2418',must:2}, bot3:{w:38,shirt:'#5a8f7b',pants:'#444',hat:'leder',beard:'#2f2622'}
 };
 function drawHat(P,h,L){ const c=P.c;
@@ -103,11 +105,12 @@ function drawHorse(P,o){ const c=P.c, w=Math.sin(o.t*11)*(o.walk?7:0), a=o.atk||
 }
 // x,y = Füße; h = Höhe in Pixeln; o: t,face,walk,atk(1→0),stun
 function drawUnit(c,id,x,y,h,o={}){
-  o={t:0,face:1,atk:0,...o}; const L=LOOK[id]||{}, s=h/112*(L.h||1), bob=o.walk?Math.abs(Math.sin(o.t*11))*3:Math.sin(o.t*3+x*.05)*1.1;
+  o={t:0,face:1,atk:0,...o}; const L=LOOK[id]||LOOK[id.split('_')[0]]||LOOK.bot1, s=h/112*(L.h||1), bob=o.walk?Math.abs(Math.sin(o.t*11))*3:Math.sin(o.t*3+x*.05)*1.1;
   c.save(); c.translate(x,y); c.scale(o.face*s,s);
-  if(IMG[id]){ const im=IMG[id], [hh,ax]=SPRITES[id], w=hh*im.width/im.height, a=o.atk, hol=a>.6?(1-a)/.4:0, zu=a>0&&a<=.6?a/.6:0; // erst ausholen, dann vorschnellen
-    c.translate(zu*13-hol*5,-bob*1.2); c.rotate((o.walk?Math.sin(o.t*11)*.075:Math.sin(o.t*2.2+x*.03)*.012)+zu*.2-hol*.13+(o.stun?Math.sin(o.t*16)*.04:0));
-    const q=o.walk?Math.sin(o.t*22)*.035:Math.sin(o.t*3+x*.05)*.014; c.scale(1-q+zu*.05,1+q-zu*.04); c.drawImage(im,-w*ax,-hh,w,hh); c.restore(); return; }
+  const gold=o.star>=3&&IMG[id+'_g'], pose=o.atk>.12?(gold&&IMG[id+'_ga']?id+'_ga':!gold&&IMG[id+'_a']?id+'_a':''):'', bild=pose||(gold?id+'_g':id);
+  if(IMG[bild]){ const im=IMG[bild], [hh,ax]=SPRITES[bild], w=hh*im.width/im.height, a=o.atk, stoss=pose?Math.sin(Math.min(1,(1-a)/.5)*Math.PI)*.8+.2:(a>0?a:0);
+    c.translate(stoss*11,-bob*1.2-(pose?stoss*5:0)); c.rotate((o.walk?Math.sin(o.t*11)*.075:Math.sin(o.t*2.2+x*.03)*.012)+stoss*(pose?.07:.16)+(o.stun?Math.sin(o.t*16)*.04:0));
+    const q=o.walk?Math.sin(o.t*22)*.035:Math.sin(o.t*3+x*.05)*.014; c.scale(1-q+stoss*.05,1+q-stoss*.035); c.drawImage(im,-w*ax,-hh,w,hh); c.restore(); return; }
   const P=pen(c); if(id==='pferd'){ c.translate(0,-bob*.5); drawHorse(P,o); c.restore(); return; }
   const w=L.w, lg=o.walk?Math.sin(o.t*11)*7:0, a=o.atk, lean=a*.14;
   if(!L.skirt) for(const[k,q]of[[-1,lg],[1,-lg]]){ const X=k*w*.22+q; P.rr(L.pants,X-7,-24,14,20,4); P.rr('#4a2c1c',X-7,-8,19,9,4); }

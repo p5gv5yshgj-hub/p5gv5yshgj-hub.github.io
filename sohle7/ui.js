@@ -4,17 +4,18 @@ const $=i=>document.getElementById(i), DPR=Math.min(2,window.devicePixelRatio||1
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- Fortschritt ---------- */
-const VERSION='2.2';
-const PATH=[{t:0,s:0},{t:40,l:'lotte'},{t:80,s:1},{t:120,tal:200},{t:150,l:'baron'},{t:200,s:2},{t:260,tal:300},{t:320,s:3},{t:390,ka:40},{t:460,s:4},{t:550,tal:600},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
+const VERSION='3.0';
+const PATH=[{t:0,s:0},{t:40,l:'lotte'},{t:60,u:'gustav'},{t:80,s:1},{t:100,u:'heinz'},{t:120,tal:200},{t:150,l:'baron'},{t:175,u:'siggi'},{t:200,s:2},{t:230,l:'wuttke'},{t:250,k:'krause_1'},{t:265,tal:300},{t:285,u:'karl'},{t:300,k:'lotte_1'},{t:320,s:3},{t:350,k:'baron_1'},{t:390,ka:40},{t:430,k:'krause_2'},{t:460,s:4},{t:510,k:'lotte_2'},{t:550,tal:600},{t:600,k:'baron_2'},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
+const OUTFIT={krause_1:'Sommerfrische',krause_2:'Karnevalsprinz',lotte_1:'Ballkönigin',lotte_2:'Unter Tage',baron_1:'Schlafmütze',baron_2:'Weltreise'};
 // Einstieg: Partie 1 drei Trupps, danach die Schenke, dann Duos, dann Sonderregeln
 const NEU=[null,{n:'Die Schenke macht auf!',d:'Drei neue Kumpel bringen Tempo.',u:['wirt','kalle','boxer']},{n:'Duos sind da!',d:'Zwei, die sich mögen, stehen gern nebeneinander.',u:['steiger','schmelzer']},{n:'Jede Schicht ist anders',d:'Ab jetzt hat jede Partie eine eigene Sonderregel.',u:['kalle','lotte']}];
 const UPC=[0,2,4,8,14,22,32,45,60,80], UPT=l=>20*l*l, MAXL=10;
 let M={tro:0,max:0,tal:50,cards:{},lv:{},lead:'krause',games:0,wins:0,ein:0};
-const has=f=>PATH.some(p=>p.t<=M.max&&f(p)), unitOpen=u=>UNITS[u].o!=='schenke'||M.ein>=1, duoOpen=()=>M.ein>=2, leadOpen=l=>!PATH.some(p=>p.l===l)||has(p=>p.l===l);
+const has=f=>PATH.some(p=>p.t<=M.max&&f(p)), unitOpen=u=>PATH.some(p=>p.u===u)?M.ein>=1&&has(p=>p.u===u):UNITS[u].o!=='schenke'||M.ein>=1, chefBild=k=>(M.skin||{})[k]||k, duoOpen=()=>M.ein>=2, leadOpen=l=>!PATH.some(p=>p.l===l)||has(p=>p.l===l);
 const sohle=()=>PATH.filter(p=>p.s!==undefined&&p.t<=M.tro).pop()?.s||0;
 const short=id=>({oma:'Oma Erna'}[id]||UNITS[id].n.split(' ')[0]);
-const pathName=p=>p.s!==undefined?SOHLEN[p.s].n:p.l?LEADERS[p.l].n:p.tal?p.tal+' Lohntaler':p.ka+' Karten';
-const pathSub=p=>p.s!==undefined?SOHLEN[p.s].s:p.l?'Neuer Anführer':p.tal?'Zum Aufwerten':'Zufällig verteilt';
+const pathName=p=>p.s!==undefined?SOHLEN[p.s].n:p.u?UNITS[p.u].n:p.k?OUTFIT[p.k]:p.l?LEADERS[p.l].n:p.tal?p.tal+' Lohntaler':p.ka+' Karten';
+const pathSub=p=>p.s!==undefined?SOHLEN[p.s].s:p.u?'Neuer Kumpel':p.k?'Neues Outfit':p.l?'Neuer Anführer':p.tal?'Zum Aufwerten':'Zufällig verteilt';
 function saveMeta(){ store('sohle7.v2',M); }
 function giveCards(n){ const o=Object.keys(UNITS).filter(unitOpen), got={}; while(n>0){ const u=rnd(o), k=Math.min(n,1+(Math.random()*3|0)); M.cards[u]=(M.cards[u]||0)+k; got[u]=(got[u]||0)+k; n-=k; } return got; }
 
@@ -23,7 +24,7 @@ const SVG={zeche:'<path d="M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z" fill="#fff"
 const T=k=>ORIGIN[k], icon=k=>`<span class="ic" style="background:${T(k).c}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${SVG[k]}</svg></span>`;
 function fit(cv){ const w=cv.clientWidth,h=cv.clientHeight; if(!w) return null; if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);} const c=cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,w,h); return {c,w,h}; }
 function paint(root){ root.querySelectorAll('canvas[data-u]').forEach(cv=>{ const f=fit(cv); if(!f) return; const us=cv.dataset.u.split(','), big=+cv.dataset.z||1.02;
-  us.forEach((u,i)=>{ const tall=IMG[u]?Math.min(1.12,112/SPRITES[u][0]):({doktor:.82,baron:.82,steiger:.84,krause:.84,amboss:.88,boxer:.94,pferd:.92}[u]||1); drawUnit(f.c,u,f.w*(us.length>1?.27+i*.46:.48),f.h*(+cv.dataset.y||.97),f.h*big*tall*(us.length>1?.92:1),{t:1,face:i?-1:1}); }); }); }
+  us.forEach((u,i)=>{ const tall=IMG[u]?Math.min(1.12,112/SPRITES[u][0]):({doktor:.82,baron:.82,steiger:.84,krause:.84,amboss:.88,boxer:.94,pferd:.92}[u]||1); drawUnit(f.c,u,f.w*(us.length>1?.27+i*.46:.48),f.h*(+cv.dataset.y||.97),f.h*big*tall*(us.length>1?.92:1),{t:1,face:i?-1:1,star:+cv.dataset.st||1}); }); }); }
 const uc=(u,o='')=>`<canvas data-u="${u}" ${o}></canvas>`;
 
 const ki=(n,g=28)=>`<img class="ki" src="bilder/ki_${n}.webp" width="${g}" height="${g}" alt="">`;
@@ -39,25 +40,26 @@ function show(s){ if(s==='home'){ tab=2; } for(const x of['home','match']) $(x).
 const TABS=[['kumpel','Kumpel'],['duos','Duos'],['kampf','Kampf'],['schacht','Schacht'],['chef','Anführer']]; let tab=2;
 function renderHome(){
   const n=PATH.find(p=>p.t>M.tro), l=PATH.filter(p=>p.t<=M.tro).pop(), S=SOHLEN[sohle()], up=Object.keys(UNITS).filter(canUp).length;
-  $('tro').textContent=M.tro; $('tal').textContent=M.tal; $('avatar').innerHTML=uc(M.lead,'data-z="1.75" data-y="1.78"');
+  $('tro').textContent=M.tro; $('tal').textContent=M.tal; $('avatar').innerHTML=uc(chefBild(M.lead),'data-z="1.75" data-y="1.78"');
   $('sohlenname').innerHTML=`<b>${S.n}</b>${S.s}`; $('trobar').style.width=(n?Math.max(5,100*(M.tro-l.t)/(n.t-l.t)):100)+'%'; $('trozahl').textContent=n?`${M.tro} / ${n.t}`:'Ganz unten!';
   $('next').innerHTML=n?pathBild(n,44):ki('pokal',40); $('play').textContent=load('sohle7.v2.partie')?'Weiterspielen':'Einfahren!';
   $('tabs').innerHTML=TABS.map(([k,t],i)=>`<button data-tab="${i}" class="${i===tab?'on':''}" aria-label="${t}">${ki(k,i===tab?50:38)}<span>${t}</span>${k==='kumpel'&&up?`<i>${up}</i>`:''}</button>`).join('');
   // Kumpel, nach Trupps sortiert
   $('sKumpel').innerHTML=Object.keys(ORIGIN).map(o=>`<div class="gruppe" style="--c:${T(o).c}"><h3>${icon(o)}${T(o).w}</h3><div class="grid">${Object.keys(UNITS).filter(u=>UNITS[u].o===o).map(u=>{ const l=M.lv[u]||1, offen=unitOpen(u), c=M.cards[u]||0, max=l>=MAXL;
-    return `<button class="kk ${offen?'':'zu'} ${canUp(u)?'up':''}" data-k="${u}" ${offen?'':'disabled'}>${uc(u,'data-z=".96"')}<span class="lv">${l}</span>${offen?'':ki('schloss',44)}<b>${short(u)}</b><span class="mini"><i style="width:${max?100:Math.min(100,100*c/UPC[l])}%"></i><em>${offen?max?'Max':`${c}/${UPC[l]}`:'Ab Partie 2'}</em></span></button>`; }).join('')}</div></div>`).join('');
+    return `<button class="kk ${offen?'':'zu'} ${canUp(u)?'up':''}" data-k="${u}" ${offen?'':'disabled'}>${uc(u,'data-z=".96"')}<span class="lv">${l}</span>${offen?'':ki('schloss',44)}<b>${short(u)}</b><span class="mini"><i style="width:${max?100:Math.min(100,100*c/UPC[l])}%"></i><em>${offen?max?'Max':`${c}/${UPC[l]}`:PATH.some(p=>p.u===u)?ki('pokal',15)+PATH.find(p=>p.u===u).t:'Ab Partie 2'}</em></span></button>`; }).join('')}</div></div>`).join('');
   $('sDuos').innerHTML=(duoOpen()?'':`<div class="sperre">${ki('schloss',44)}<b>Ab Partie 3</b></div>`)+Object.values(COMBOS).map(c=>`<div class="dk ${duoOpen()?'':'zu'}">${uc(c.u.join(','),'data-z=".98"')}<div><b>${c.n}</b>${c.k}</div></div>`).join('');
-  $('sChef').innerHTML=Object.keys(LEADERS).map(k=>{ const o=leadOpen(k), an=M.lead===k; return `<button class="ck ${an?'on':''} ${o?'':'zu'}" data-l="${k}" ${o?'':'disabled'}>${uc(k,'data-z=".98"')}<div><b>${LEADERS[k].n}</b><p>${LEADERS[k].d}</p><span class="pill">${an?'Ausgewählt':o?'Auswählen':ki('pokal',20)+' '+PATH.find(p=>p.l===k).t}</span></div></button>`; }).join('');
+  $('sChef').innerHTML=Object.keys(LEADERS).map(k=>{ const o=leadOpen(k), an=M.lead===k; const outf=Object.keys(OUTFIT).filter(s=>s.split('_')[0]===k), z=chefBild(k);
+    return `<div class="ck ${an?'on':''} ${o?'':'zu'}" data-l="${k}">${uc(z,'data-z=".98"')}<div><b>${LEADERS[k].n}</b><p>${LEADERS[k].d}</p><button class="pill" ${o&&!an?'':'disabled'}>${an?'Ausgewählt':o?'Auswählen':ki('pokal',20)+' '+PATH.find(p=>p.l===k).t}</button></div>${o&&outf.length?`<div class="outf">${[k,...outf].map(s=>{ const f=s===k||has(p=>p.k===s); return `<button data-skin="${s}" class="${s===z?'on':''} ${f?'':'zu'}" ${f?'':'disabled'} aria-label="${OUTFIT[s]||'Standard'}">${uc(s,'data-z=".94"')}<em>${f?OUTFIT[s]||'Standard':ki('pokal',15)+PATH.find(p=>p.k===s).t}</em></button>`; }).join('')}</div>`:''}</div>`; }).join('');
   $('sSchacht').innerHTML=[...PATH].reverse().map(p=>{ const da=p.t<=M.max, hier=p===l; if(p.s!==undefined) return `<div class="so ${da?'da':''} ${hier?'hier':''}" style="background-image:linear-gradient(90deg,rgba(30,10,8,.72),rgba(30,10,8,.1)),url(bilder/sohle${p.s+1}.webp)"><b>${SOHLEN[p.s].n}</b><span>${SOHLEN[p.s].s}</span><em>${ki('pokal',22)}${p.t}</em></div>`;
     return `<div class="be ${da?'da':''} ${hier?'hier':''}">${pathBild(p,46)}<b>${pathName(p)}</b><em>${da?'Geschafft':ki('pokal',20)+p.t}</em></div>`; }).join('');
   paint($('home')); $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.tab===tab));
 }
-const pathBild=(p,g)=>p.l?`<span class="rund" style="width:${g}px;height:${g}px">${uc(p.l,'data-z="1.7" data-y="1.72"')}</span>`:p.tal?ki('taler',g):p.ka?ki('karten',g):ki('schacht',g);
+const pathBild=(p,g)=>p.l||p.u||p.k?`<span class="rund" style="width:${g}px;height:${g}px">${uc(p.l||p.u||p.k,'data-z="1.7" data-y="1.72"')}</span>`:p.tal?ki('taler',g):p.ka?ki('karten',g):ki('schacht',g);
 function zuTab(i,sanft=true){ const p=$('seiten'); p.scrollTo({left:i*p.clientWidth,behavior:sanft&&!CALM?'smooth':'instant'}); if(!sanft) tabAn(i); }
 function tabAn(i){ if(tab===i) return; tab=i; $('tabs').querySelectorAll('button').forEach(b=>{ const an=+b.dataset.tab===i, im=b.querySelector('img'); b.classList.toggle('on',an); im.width=im.height=an?50:38; }); if(i===3){ const h=$('sSchacht').querySelector('.hier'), s=$('sSchacht').parentNode; if(h) s.scrollTop=h.offsetTop-s.clientHeight*.6; } }
 $('seiten').addEventListener('scroll',()=>{ const p=$('seiten'); if(p.clientWidth) tabAn(Math.round(p.scrollLeft/p.clientWidth)); },{passive:true});
 $('tabs').onclick=e=>{ const b=e.target.closest('[data-tab]'); if(b) zuTab(+b.dataset.tab); };
-$('sChef').onclick=e=>{ const b=e.target.closest('[data-l]'); if(b&&!b.disabled){ M.lead=b.dataset.l; saveMeta(); renderHome(); } };
+$('sChef').onclick=e=>{ const s=e.target.closest('[data-skin]'), b=e.target.closest('[data-l]'); if(!b) return; const k=b.dataset.l; if(!leadOpen(k)) return; if(s){ if(s.disabled) return; M.skin={...M.skin,[k]:s.dataset.skin}; } else if(e.target.closest('.outf')) return; M.lead=k; const y=$('sChef').parentNode.scrollTop; saveMeta(); renderHome(); $('sChef').parentNode.scrollTop=y; };
 $('sKumpel').onclick=e=>{ const b=e.target.closest('[data-k]'); if(b) unitInfo(b.dataset.k,{meta:1,lvl:M.lv[b.dataset.k]||1}); };
 $('avatar').onclick=()=>zuTab(4); $('nextb').onclick=()=>zuTab(3);
 $('zahnrad').onclick=()=>sheet(`<h2>Einstellungen</h2><div class="stats"><div><b>${M.games}</b>Partien</div><div><b>${M.wins}</b>Siege</div><div><b>${M.max}</b>Rekord</div></div><div data-offline style="text-align:center;min-height:32px"></div><p style="text-align:center">Version ${VERSION}. Dein Spielstand liegt auf diesem Gerät.</p>`);
@@ -65,7 +67,7 @@ new ResizeObserver(()=>{ if($('home').classList.contains('on')) $('seiten').scro
 const canUp=u=>{ const l=M.lv[u]||1; return unitOpen(u)&&l<MAXL&&(M.cards[u]||0)>=UPC[l]&&M.tal>=UPT(l); };
 function unitInfo(id,o={}){ // o.u = Figur auf dem Feld, o.lvl, o.mine, o.meta
   const d=UNITS[id], st=o.u?o.u.star:1, l=o.lvl||1, m=STAR(st)*LVL(l), ck=Object.keys(COMBOS).find(k=>COMBOS[k].u.includes(id)), pa=COMBOS[ck].u.find(x=>x!==id), c=M.cards[id]||0;
-  sheet(`<div class="uh">${uc(id)}<div><h2>${d.n}</h2><p class="wirk">${d.w}</p><p>${o.u?'★'.repeat(st)+' ':''}Stufe ${l}</p></div></div>
+  sheet(`<div class="uh">${uc(id,`data-st="${st}"`)}<div><h2>${d.n}</h2><p class="wirk">${d.w}</p><p>${o.u?'★'.repeat(st)+' ':''}Stufe ${l}</p></div></div>
   <div class="stats"><div><b>${Math.round(d.hp*m)}</b>Leben</div><div><b>${Math.round(d.dmg*m)}</b>Schaden</div><div><b>${vorne(id)?'Vorne':'Hinten'}</b>Platz</div></div>
   <div class="tb an" style="--c:${T(d.o).c}">${icon(d.o)}<b>${T(d.o).w}</b><span class="koepfe">${Object.keys(UNITS).filter(u=>UNITS[u].o===d.o).map(u=>uc(u,'data-z="1.75" data-y="1.78"')).join('')}</span></div>`
   +(duoOpen()?`<div class="duo">${uc(id+','+pa)}<p><b class="t" style="font-size:19px">${COMBOS[ck].n}</b><br>${COMBOS[ck].k}</p></div>`:'')
@@ -90,7 +92,7 @@ function resume(s){ G=s; UID=Math.max(0,...G.players.flatMap(p=>p.units.map(u=>u
 function saveMatch(){ store('sohle7.v2.partie',phase==='plan'?G:load('sohle7.v2.partie')); }
 function next(){ G.tipp=0; hand=null; startRound(G); phase='plan'; B=null; fx=[]; saveMatch(); }
 const me=()=>G.players[0], foe=()=>foeOf(G,0);
-const face=p=>p.i?'bot'+p.i:p.leader;
+const face=p=>p.i?'bot'+p.i:chefBild(p.leader);
 /* Was bringt mir diese Karte? Liefert Kurztext, Farbe und Gewicht */
 function nutzen(id){ const p=me(), d=UNITS[id], own=p.units.filter(u=>u.id===id), tr=countTraits(onBoard(p)), n=tr[d.o]||0;
   const w=own.filter(u=>u.star===1).length; if(w){ let st=2; while(own.some(u=>u.star===st)) st++; return {t:'★'.repeat(Math.min(4,st))+' stärker!',c:'#ffc928',g:5+st}; }
@@ -109,7 +111,7 @@ function renderMatch(){ if(!G) return; const p=me(), board=onBoard(p), n=teamSiz
   truppLeiste(); const nz=p.shop.map(id=>id?nutzen(id):null), gut=nz.map((z,i)=>z&&p.kohle>=UNITS[p.shop[i]].cost?z.g:-1), best=Math.max(...gut)>=2?gut.indexOf(Math.max(...gut)):-1;
   $('shop').innerHTML=p.shop.map((id,i)=>{ if(!id) return '<div class="card sold"></div>'; const d=UNITS[id], z=nz[i];
     return `<button class="card ${p.kohle<d.cost?'poor':''} ${i===best&&z.t?'hot':''} ${i===best&&G.ein<2?'puls':''}" data-s="${i}" style="--c:${T(d.o).c}" aria-label="${d.n}, ${d.w}, ${d.cost} Kohle"><span class="co">${KOHLE}${d.cost}</span><span class="tr">${icon(d.o)}</span>${uc(id,'data-z=".98"')}${z.t?`<span class="tag" style="background:${z.c}">${z.t}</span>`:''}<span class="nm"><b>${short(id)}</b>${d.w}</span></button>`; }).join('');
-  $('kohle').textContent=p.kohle; $('roll').disabled=p.kohle<1; $('voll').textContent=`${board.length}/${n}`;
+  $('kohle').textContent=p.kohle; $('roll').disabled=p.kohle<1&&!(p.frei>0); $('roll').querySelector('span').textContent=p.frei>0?'gratis':'1'; $('roll').querySelector('span').className=p.frei>0?'frei':''; $('voll').textContent=`${board.length}/${n}`;
   $('fight').classList.toggle('puls',best<0&&G.ein<2&&board.length>0); $('fight').disabled=!p.units.length; $('tipp').disabled=!!G.tipp||!p.units.length;
   paint($('shop')); if(phase==='plan') kraft();
 }
@@ -134,7 +136,7 @@ $('top').onclick=e=>{ if(e.target.closest('.menu')){ sheet(`<h2>Pause</h2>${G.mo
     if($('mK')) $('mK').onclick=kombiSheet; $('mH').onclick=()=>{ if(phase!=='plan'){ resume(load('sohle7.v2.partie')); } show('home'); };
     $('mA').onclick=()=>{ sheet('<h2>Wirklich aufgeben?</h2><p>Das zählt als Platz '+G.players.filter(p=>p.hp>0).length+'.</p><button id="ja" style="background:#ff8a70">Ja, Feierabend</button>'); $('ja').onclick=()=>finish(G.players.filter(p=>p.hp>0).length); }; return; }
   const b=e.target.closest('[data-p]'); if(!b) return; const p=G.players[b.dataset.p]; const bo=onBoard(p), tr=countTraits(bo);
-  sheet(`<h2>${p.name}</h2><p>${p.hp>0?p.hp+' Leben':'Ausgeschieden'} · ${p.wins} Siege · Anführer: ${LEADERS[p.leader].n}</p><div class="grid">${bo.map(u=>`<div class="uc">${uc(u.id)}<center>${'★'.repeat(u.star)} ${short(u.id)}</center></div>`).join('')}</div><div class="rew">${Object.keys(tr).filter(k=>tier(tr[k])).map(k=>`<span class="tb an" style="--c:${T(k).c}">${icon(k)}<b>${T(k).w} ${T(k).z[tier(tr[k])]}</b></span>`).join('')}</div>`); };
+  sheet(`<h2>${p.name}</h2><p>${p.hp>0?p.hp+' Leben':'Ausgeschieden'} · ${p.wins} Siege · Anführer: ${LEADERS[p.leader].n}</p><div class="grid">${bo.map(u=>`<div class="uc">${uc(u.id,`data-st="${u.star}"`)}<center>${'★'.repeat(u.star)} ${short(u.id)}</center></div>`).join('')}</div><div class="rew">${Object.keys(tr).filter(k=>tier(tr[k])).map(k=>`<span class="tb an" style="--c:${T(k).c}">${icon(k)}<b>${T(k).w} ${T(k).z[tier(tr[k])]}</b></span>`).join('')}</div>`); };
 $('traits').onclick=e=>{ const t=e.target.closest('[data-t]'); if(!t) return; const k=t.dataset.t, da=new Set(onBoard(me()).map(u=>u.id)), us=G.units.filter(u=>UNITS[u].o===k);
   sheet(`<div class="tb an" style="--c:${T(k).c};font-size:24px">${icon(k)}<b>${T(k).w} fürs ganze Team</b></div><div class="grid">${us.map(u=>`<div class="uc ${da.has(u)?'':'fehlt'}">${uc(u)}<center>${short(u)}</center></div>`).join('')}</div><div class="rew"><div><b>2</b>${T(k).w} ${T(k).z[1]}</div><div><b>3</b>${T(k).w} ${T(k).z[2]}</div></div>`); };
 $('shop').onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b||phase!=='plan') return; const r=buy(G,me(),+b.dataset.s); if(r.err) return toast(r.err); hand=null; r.merges.forEach(mergeFx); if(!r.merges.length&&r.u.b<0){ const q=unitPos(r.u); fx.push({k:'burst',x:q.x,y:q.y-10,t:0,T:.4,c:'#fff',n:8}); merged[r.u.uid]=tNow; } renderMatch(); saveMatch(); };
@@ -157,14 +159,16 @@ function afterBattle(){
   banner(won?rnd(['Gewonnen!','Sauber, Kumpel!','Läuft bei dir!']):rnd(['Verloren!','Au Backe!','Dat war nix!']),(won?held():`${p.lastDmg} Leben weg`)+o,1900,()=>{ if(p.place) finish(p.place); else { next(); renderMatch(); } });
 }
 function held(){ const u=B.u.filter(u=>!u.team).sort((a,b)=>(B.dmgBy[b.src.uid]||0)-(B.dmgBy[a.src.uid]||0))[0]; return u?`Bester Mann: ${short(u.id)}`.replace(/Bester Mann: (Oma Erna|Waschfrau|Grubenpferd)/,'Am stärksten: $1'):''; }
+function film(s){ const d=document.createElement('div'); d.className='film'; d.innerHTML=`<video muted playsinline></video><div><b class="st">${SOHLEN[s].n}</b><span class="st">${SOHLEN[s].s}</span></div>`; const v=d.firstChild; let url; const weg=()=>{ d.remove(); url&&URL.revokeObjectURL(url); };
+  fetch('film/fahrt.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{ url=URL.createObjectURL(b); v.src=url; return v.play(); }).then(()=>d.classList.add('los')).catch(weg); d.onclick=weg; v.onended=weg; $('app').append(d); setTimeout(()=>{ if(!d.classList.contains('los')) weg(); },4000); }
 function finish(place){
   store('sohle7.v2.partie',null); const old=M.max, d=[30,15,-5,-12][place-1]; M.tro=Math.max(0,M.tro+d); M.max=Math.max(M.max,M.tro); M.games++; if(place===1) M.wins++;
   const tal=[60,40,25,15][place-1], got=giveCards([14,10,7,5][place-1]); M.tal+=tal; const news=PATH.filter(p=>p.t>old&&p.t<=M.max); for(const n of news){ if(n.tal) M.tal+=n.tal; if(n.ka){ const g=giveCards(n.ka); for(const k in g) got[k]=(got[k]||0)+g[k]; } }
   const neu=M.ein<3?NEU[M.ein+1]:null; M.ein=Math.min(9,M.ein+1);
-  saveMeta(); const p=me(), top=[...onBoard(p)].sort((a,b)=>power(b)-power(a)).slice(0,3);
+  saveMeta(); const neueSohle=news.filter(n=>n.s!==undefined).pop(); if(neueSohle) film(neueSohle.s); const p=me(), top=[...onBoard(p)].sort((a,b)=>power(b)-power(a)).slice(0,3);
   sheet(`<h2>${['Platz 1! Dein Flöz!','Platz 2, stark!','Platz 3','Platz 4'][place-1]}</h2><p>${G.round} Runden, ${p.wins} Kämpfe gewonnen. ${['Der Rest kann Kohle schippen.','Knapp an der Krone vorbei.','Da ist noch Luft nach oben. Beziehungsweise nach unten.','Mund abputzen, neu einfahren.'][place-1]}</p>
-  <div class="grid">${top.map(u=>`<div class="uc">${uc(u.id)}<center>${'★'.repeat(u.star)} ${short(u.id)}</center></div>`).join('')}</div>
-  <div class="rew"><div><b>${d>0?'+':''}${d}</b>${ki('pokal',30)}</div><div><b>+${tal}</b>${ki('taler',30)}</div><div><b>+${Object.values(got).reduce((a,b)=>a+b,0)}</b>${ki('karten',30)}</div></div>${neu?`<div class="new duo">${uc(neu.u.slice(0,2).join(','))}<div><h3>${neu.n}</h3><p>${neu.d}</p></div></div>`:''}${news.map(n=>`<div class="new"><h3>Neu: ${pathName(n)}</h3><p>${n.l?LEADERS[n.l].d:pathSub(n)}</p></div>`).join('')}
+  <div class="grid">${top.map(u=>`<div class="uc">${uc(u.id,`data-st="${u.star}"`)}<center>${'★'.repeat(u.star)} ${short(u.id)}</center></div>`).join('')}</div>
+  <div class="rew"><div><b>${d>0?'+':''}${d}</b>${ki('pokal',30)}</div><div><b>+${tal}</b>${ki('taler',30)}</div><div><b>+${Object.values(got).reduce((a,b)=>a+b,0)}</b>${ki('karten',30)}</div></div>${neu?`<div class="new duo">${uc(neu.u.slice(0,2).join(','))}<div><h3>${neu.n}</h3><p>${neu.d}</p></div></div>`:''}${news.map(n=>`<div class="new row">${pathBild(n,64)}<div><h3>Neu: ${pathName(n)}</h3><p>${n.u?UNITS[n.u].w:n.l?LEADERS[n.l].d:pathSub(n)}</p></div></div>`).join('')}
   <div class="two"><button id="eH">Startbild</button><button class="go" id="eN">Nochmal</button></div>`,true);
   G=null; phase='plan'; B=null; $('eH').onclick=()=>show('home'); $('eN').onclick=()=>{ begin(); };
 }
@@ -204,7 +208,7 @@ function draw(dt){
     if(!drag) for(const k of G.combos){ const q=COMBOS[k].u, bo=onBoard(p), a=bo.find(u=>u.id===q[0]), b=bo.find(u=>u.id===q[1]); if(a&&b&&!activeCombos(bo,[k]).length){ const A=unitPos(a),Z=unitPos(b), w=Math.sin(t*4)*4; c.setLineDash([5,9]); c.lineDashOffset=-t*20; c.lineWidth=4; c.lineCap='round'; c.strokeStyle='#ff8ac0'; c.beginPath(); c.moveTo(A.x,A.y); c.lineTo(Z.x,Z.y); c.stroke(); c.setLineDash([]); over.push(()=>herz(c,(A.x+Z.x)/2,(A.y+Z.y)/2-6,9+w*.4,'#ff8ac0')); } }
     if(hand){ hand.t+=dt; const u=p.units.find(x=>x.uid===hand.uid); if(!u) hand=null; else { const A=unitPos(u), z=geo.p(hand.zu[0],4+hand.zu[1]), k=Math.min(1,Math.max(0,(hand.t%1.8-.3)/.9)), e=k*k*(3-2*k); over.push(()=>{ c.globalAlpha=.55; drawUnit(c,u.id,A.x+(z[0]-A.x)*e,A.y+(z[1]+geo.uh*.2-A.y)*e,A.h,{t}); c.globalAlpha=1; zeige(c,A.x+(z[0]-A.x)*e+8,A.y+(z[1]+geo.uh*.2-A.y)*e-A.h*.35); }); } }
     for(const[us,isF]of[[p.units,false],[onBoard(f),true]]) for(const u of us){ let q=unitPos(u,isF); const dr=drag&&drag.on&&drag.u===u; if(dr) q={x:drag.x,y:drag.y+q.h*.35,h:q.h*1.18}; const pop=merged[u.uid]?Math.max(0,.4-(t-merged[u.uid])):0;
-      list.push({y:dr?1e4:q.y,f:()=>{ if(u.b<0||dr) ringBase(c,q.x,q.y,q.h,isF,dr,T(UNITS[u.id].o).c); drawUnit(c,u.id,q.x,q.y,q.h*(1+pop),{t:t+u.uid,face:isF?-1:1}); if(u.star>1) stars(c,q.x,q.y+5,u.star,5.5); }}); }
+      list.push({y:dr?1e4:q.y,f:()=>{ if(u.b<0||dr) ringBase(c,q.x,q.y,q.h,isF,dr,T(UNITS[u.id].o).c); drawUnit(c,u.id,q.x,q.y,q.h*(1+pop),{t:t+u.uid,face:isF?-1:1,star:u.star}); if(u.star>1) stars(c,q.x,q.y+5,u.star,5.5); }}); }
   } else if(B){
     const step=1/30; if(!B.over){ acc+=dt*speed; while(acc>=step&&!B.over){ B.step(step); acc-=step; events(); } if(B.over) endT=t+.9; } else if(phase==='fight'&&t>endT) afterBattle();
     const k=B.over?1:acc/step, P=(x,y)=>{ const[a,b]=geo.p(x,y); return [a,b+geo.uh*.2]; };
@@ -213,7 +217,7 @@ function draw(dt){
     for(const u of B.u){ mx[u.team]+=u.max; hs[u.team]+=Math.max(0,u.hp); if(!u.alive) continue; const[x,y]=P(u.px+(u.x-u.px)*k,u.py+(u.y-u.py)*k), h=geo.uh*geo.sc(u.y);
       list.push({y,f:()=>{ ringBase(c,x,y,h,u.team); if(u.haste){ c.beginPath(); c.ellipse(x,y,h*.42,h*.17,0,0,7); c.lineWidth=2; c.strokeStyle='#d79bff'; c.stroke(); }
         if(u.castT>0){ const g=c.createRadialGradient(x,y-h*.4,2,x,y-h*.4,h*.7); g.addColorStop(0,'rgba(255,240,140,.8)'); g.addColorStop(1,'rgba(255,240,140,0)'); c.fillStyle=g; c.fillRect(x-h,y-h*1.2,h*2,h*1.6); }
-        drawUnit(c,u.id,x+(u.hit?Math.sin(t*70)*1.5:0),y,h*(u.castT>0?1.1:1),{t:t+u.src.uid,face:u.face,walk:u.move&&!B.over,atk:u.atk,stun:u.stun>0});
+        drawUnit(c,u.id,x+(u.hit?Math.sin(t*70)*1.5:0),y,h*(u.castT>0?1.1:1),{t:t+u.src.uid,face:u.face,star:u.star,walk:u.move&&!B.over,atk:u.atk,stun:u.stun>0});
         if(u.sh>0){ c.beginPath(); c.ellipse(x,y-h*.45,h*.44,h*.56,0,0,7); const sg=c.createRadialGradient(x,y-h*.45,h*.25,x,y-h*.45,h*.56); sg.addColorStop(0,'rgba(140,215,255,0)'); sg.addColorStop(1,'rgba(150,220,255,.42)'); c.fillStyle=sg; c.fill(); c.lineWidth=1.6; c.strokeStyle='rgba(205,242,255,.75)'; c.stroke(); }
         if(u.burn>0) for(let i=0;i<3;i++) flame(c,x+(i-1)*h*.2,y-4,h*.26*(1+.3*Math.sin(t*14+i*2)));
         if(u.stun>0) for(let i=0;i<3;i++) star5(c,x+Math.cos(t*5+i*2.1)*h*.28,y-h*1.0+Math.sin(t*5+i*2.1)*4,4,'#ffe14a'); }});
@@ -231,8 +235,9 @@ function flame(c,x,y,h){ for(const[k,f]of[[1,'#ff6a1e'],[.6,'#ffd23a']]){ c.begi
 function shot(c,s,x,y,t){ c.save(); c.translate(x,y); const P=pen(c), d=s.e.x>=s.sx?1:-1;
   switch(s.kind){ case'taube': c.scale(.75,.75); drawPigeon(P,0,0,d,Math.sin(t*30)); break; case'eisen': case'glut': { const r=s.kind==='eisen'?9:5.5; P.dot('rgba(255,140,40,.4)',0,0,r*1.9); P.dot('#ff7a1e',0,0,r); P.dot('#fff0a0',-1,-1,r*.5); break; }
     case'suppe': P.lw=2; P.ci('#8a9aa5',0,2,9,6); P.dot('#a8c25a',0,-1,7,3); break; case'kelle': P.lw=2; P.ci('#a8c25a',0,0,4.5); break; case'lampe': c.rotate(t*9); c.scale(.7,.7); PROP.lampe(P); break;
+    case'karte': P.lw=2; c.rotate(t*14); P.rr('#fff',-6,-8,12,16,2.5); herz(c,0,0,3,'#d8332c'); break; case'kanari': c.scale(.6,.6); { const f=Math.sin(t*30); P.lw=2.4; P.ci('#ffd62e',0,0,10,8); P.ci('#ffd62e',9*d,-7,6.5); P.f('#f0b400',z=>{z.moveTo(-4,-2);z.lineTo(-12*d,-6-f*9);z.lineTo(2,4);z.closePath();}); P.li('#ff8a1e',4,14*d,-7,18*d,-6); } break;
     case'brikett': P.lw=2; c.rotate(t*12); P.rr('#4a4450',-6,-4,12,8,2); break; case'note': txt(c,'♪',0,6,20,'#e6b5ff'); break; default: P.lw=2; c.rotate(t*10); P.rr('#fff',-6,-3,12,6,3); P.dot('#e04a3a',3,0,2.4); } c.restore(); }
-const RUF={hauer:'Zack!',tauben:'Gurr!',wirt:'Hierher!',pferd:'Huftritt!',schmelzer:'Heiß!',oma:'Iss wat!',wasch:'Klatsch!',steiger:'Gas!',kalle:'Schunkeln!',amboss:'Rumms!',doktor:'Riech ma!',boxer:'K. o.!'};
+const RUF={hauer:'Zack!',tauben:'Gurr!',wirt:'Hierher!',pferd:'Huftritt!',schmelzer:'Heiß!',oma:'Iss wat!',wasch:'Klatsch!',steiger:'Gas!',kalle:'Schunkeln!',amboss:'Rumms!',doktor:'Riech ma!',boxer:'K. o.!',gustav:'Mahlzeit!',heinz:'Heizt ein!',siggi:'Trumpf!',karl:'Piep, piep!'};
 function events(){ for(const e of B.ev){ const at=u=>{ const[x,y]=geo.p(u.x,u.y); return [x,y+geo.uh*.2]; };
     if(e.k==='dmg'){ if(!e.big) continue; const[x,y]=at(e.u); fx.push({k:'txt',s:Math.round(e.v),x:x+(Math.random()-.5)*20,y:y-geo.uh*.8,t:0,T:e.big?.9:.55,z:e.big?21:e.burn?11:14,c:e.burn?'#ff9a4a':e.big?'#ffd23a':'#fff'}); }
     else if(e.k==='cast'){ const[x,y]=at(e.u); fx.push({k:'txt',s:RUF[e.u.id],x,y:y-geo.uh*1.15,t:0,T:1,z:17,c:e.u.team?'#ffb0a4':'#a6e6ff'}); }
@@ -254,7 +259,7 @@ function drawFx(c,f,k){
 }
 /* ---------- Startbild + Takt ---------- */
 function drawHome(){ if(tab!==2) return; const f=fit($('sky')); if(!f) return; const{c,w,h}=f, t=CALM?1:tNow; const k=Math.min(w/390,h/420)*104, y=h-Math.max(196,h*.33); drawColliery(c,w,h,t,y-14);
-  for(const[u,x,g,dy]of[['amboss',.15,.92,-6],['oma',.86,.9,-6],['hauer',.31,1,6],['pferd',.7,1,8],[M.lead,.5,1.42,30]]){ const X=w*x,Y=y+dy; c.beginPath(); c.ellipse(X,Y,k*g*.36,k*g*.1,0,0,7); c.fillStyle='rgba(20,8,6,.4)'; c.fill(); drawUnit(c,u,X,Y,k*g,{t:t+x*9,face:x>.55?-1:1}); } }
+  for(const[u,x,g,dy]of[['amboss',.15,.92,-6],['oma',.86,.9,-6],['hauer',.31,1,6],['pferd',.7,1,8],[chefBild(M.lead),.5,1.42,30]]){ const X=w*x,Y=y+dy; c.beginPath(); c.ellipse(X,Y,k*g*.36,k*g*.1,0,0,7); c.fillStyle='rgba(20,8,6,.4)'; c.fill(); drawUnit(c,u,X,Y,k*g,{t:t+x*9,face:x>.55?-1:1}); } }
 let last=0; function loop(ms){ const dt=Math.min(.05,(ms-last)/1000||0); last=ms; tNow+=dt; if(!document.hidden){ if($('match').classList.contains('on')) draw(dt); else drawHome(); } requestAnimationFrame(loop); }
 function boot(d){ const m=d&&d.M||load('sohle7.v2'); if(m) M={...M,...m}; if(d&&d.on&&load('sohle7.v2.partie')){ resume(load('sohle7.v2.partie')); show('match'); } else show('home'); requestAnimationFrame(loop); document.fonts?.ready.then(()=>{ if(!G) renderHome(); }); }
 const KOHLE='<svg viewBox="0 0 32 30"><path d="M3 20 8 7l9-5 10 6 3 12-8 8H9z" fill="#4a4452" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
