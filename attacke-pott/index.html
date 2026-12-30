@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Attacke, Pott!</title>
+<meta name="claude:search" content="Attacke, Pott! ist ein Truppen-Schlachtspiel fürs Handy im Ruhrpott-Comicstil. Man schmiert Stullen, schickt damit Truppen los, macht die gegnerische Basis platt, levelt mit den Talern im Menü und steigt von der Steinzeit über Zeche und Stahl bis in die Moderne auf. Ähnlich wie We Are Warriors oder Age of War.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Attacke, Pott!">
+<meta name="theme-color" content="#241a1c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"Lilita One";src:url(schrift/lilita.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:700;src:url(schrift/nunito-700.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:800 900;src:url(schrift/nunito-800.woff2) format("woff2");font-display:swap}
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+:root{--ink:#241a1c;--bg:#1c6670;--bg2:#124a52;--cream:#fff3dc;--sand:#f0d9b0;--sun:#ffc53a;--go:#ff7a2e;--no:#cbb79a;--ok:#58c04a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100dvh;overflow:hidden;background:#124a52;color:var(--ink);font:800 15px/1.3 Nunito,system-ui,sans-serif;color-scheme:light;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h2,h3,.lo{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;margin:0}h2{font-size:21px;line-height:1.1}h3{font-size:16px;line-height:1.15}
+svg{display:block;width:100%;height:100%;overflow:visible}
+#app{height:100dvh;max-width:480px;margin:auto;display:grid;grid-template-rows:auto minmax(200px,37dvh) auto minmax(0,1fr) auto;background:var(--bg);position:relative;overflow:hidden}
+.btn{background:var(--sun);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);min-height:44px;padding:6px 12px;font:400 17px/1.1 'Lilita One',Nunito,sans-serif}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn.off{background:var(--no)}.btn.go{background:var(--go)}.btn.alt{background:#fff}.btn.on{background:var(--ok)}.btn small{display:block;font:800 13px/1.2 Nunito,sans-serif}
+.i{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+#top{display:flex;gap:14px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 12px;background:var(--ink);color:#fff;z-index:3}#top span{display:flex;align-items:center;gap:5px;font:400 18px/1 'Lilita One',Nunito,sans-serif}#top .i{width:24px;height:24px}
+#epo{margin-right:auto}#set{width:44px;height:36px;display:grid;place-items:center}#set .i{width:26px;height:26px}
+</style>
+<header id="top"><span id="epo"></span><span id="gold"></span><span id="gem"></span><button id="set" aria-label="Einstellungen"></button></header>
+<style>
+#scene{position:relative;overflow:hidden;border-bottom:4px solid var(--ink)}#cv{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;inset:8px 8px auto;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start;color:#fff;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}#hud .r{text-align:right}
+.hp{height:15px;border:3px solid var(--ink);border-radius:8px;background:#5c4a45;overflow:hidden;margin-top:2px}.hp i{display:block;height:100%;background:#2f7fd1;transform-origin:0 0}.r .hp i{background:#e8323c;transform-origin:100% 0}
+#msg{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 32px/1 'Lilita One',Nunito,sans-serif;color:#ffd84d;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);pointer-events:none;opacity:0}
+</style>
+<section id="scene"><canvas id="cv" aria-label="Schlachtfeld"></canvas><div id="hud"><div><b>Dein Pott</b><div class="hp"><i id="h0"></i></div></div><div class="lo" id="kno"></div><div class="r"><b id="foe"></b><div class="hp"><i id="h1"></i></div></div></div><div id="msg"></div></section>
+<style>
+#goal{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;background:#a8402f;color:#fff;border-bottom:4px solid var(--ink);text-align:left;min-height:46px}#goal b{flex:1}#goal .m{height:7px;border-radius:4px;background:#5f1f15;margin-top:3px;overflow:hidden}#goal .m i{display:block;height:100%;background:var(--sun)}
+#goal.ok{background:var(--sun);color:var(--ink);animation:pul 1s infinite}@keyframes pul{50%{filter:brightness(1.14)}}#goal em{font-style:normal;white-space:nowrap}
+</style>
+<button id="goal"></button>
+<style>
+#panel{overflow-y:auto;overscroll-behavior:contain;padding:10px;-webkit-overflow-scrolling:touch}
+#food{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;color:#fff;margin-bottom:9px}#food .lo{font-size:24px;display:flex;gap:6px;align-items:center;min-width:72px}#food .i{width:30px;height:30px}#food .m{height:14px;border:3px solid var(--ink);border-radius:8px;background:var(--bg2);overflow:hidden}#food .m i{display:block;height:100%;width:100%;background:var(--sun);transform-origin:0 0}
+.tr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tr button{position:relative;height:112px;border:3px solid var(--ink);border-radius:15px;background:var(--cream);box-shadow:0 4px 0 var(--ink);overflow:hidden;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:4px}.tr button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.tr img{height:62px;max-width:100%;object-fit:contain}.tr button.off{background:var(--no)}.tr button.off img{opacity:.6}.tr .no img{filter:brightness(0);opacity:.35}
+.tr span{font:400 17px/1.1 'Lilita One',Nunito,sans-serif}.tr button>i{position:absolute;inset:0;background:#0008;transform-origin:0 100%;transform:scaleY(0)}.tr .pu{animation:pul .8s infinite;background:var(--sun)}
+.op{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}.op .btn{font-size:14px;padding:4px}
+.pre{background:var(--cream);border:3px solid var(--ink);border-radius:17px;padding:10px;display:grid;grid-template-columns:46px 1fr 46px;gap:8px;align-items:center;text-align:center}.pre p{margin:2px 0 0;font-size:14px;color:#6a4b3c}
+#atk{width:100%;min-height:60px;font-size:25px;margin-top:11px}
+.up{display:grid;grid-template-columns:52px minmax(0,1fr) 98px;gap:10px;align-items:center;background:var(--cream);border:3px solid var(--ink);border-radius:15px;padding:7px 8px;margin-bottom:8px}.up .ic{width:52px;height:52px;background:var(--sand);border-radius:11px;padding:5px;display:grid;place-items:center}.up .ic img{max-width:100%;max-height:100%}
+.up p{margin:0;font-size:13px;color:#6a4b3c}.up p b{color:#24762c}.up .m,.kc .m{height:7px;background:#dcc296;border-radius:4px;margin-top:4px;overflow:hidden}.m i{display:block;height:100%}.up .m i,.kc .m i{background:var(--go)}.up .btn{padding:4px;width:100%;font-size:15px}.up.lock{opacity:.7}
+.head{display:flex;justify-content:space-between;align-items:center;color:#fff;margin:2px 2px 9px;gap:8px}.seg{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden}.seg button{background:#fff;min-height:38px;padding:0 12px;color:var(--ink)}.seg button.s{background:var(--sun)}
+.evo{border:3px solid var(--ink);border-radius:17px;background:#a8402f;color:#fff;padding:10px;margin-bottom:10px}.evo .n{display:flex;justify-content:space-around;align-items:end;height:76px;margin:6px 0}.evo img{height:66px;max-width:30%;object-fit:contain}.evo .q img{filter:brightness(0);opacity:.55}.evo .btn{width:100%;color:var(--ink)}
+.ks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kc{border:3px solid var(--ink);border-radius:14px;padding:6px 6px 7px;text-align:center;background:var(--cream);font-size:13px;line-height:1.2}.kc .p{height:52px;border:3px solid var(--ink);border-radius:10px;padding:4px;margin-bottom:4px}.kc.no{opacity:.5}.kc h3{font-size:15px}.kc b{color:#24762c}
+#pk{width:100%;margin-bottom:11px;min-height:54px;font-size:20px}
+</style>
+<main id="panel"></main>
+<style>
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);padding:5px 6px calc(6px + env(safe-area-inset-bottom));gap:5px}#tabs button{color:#fff;font:400 14px/1 'Lilita One',Nunito,sans-serif;border-radius:12px;padding:5px 0 6px;position:relative;display:grid;justify-items:center;gap:3px;min-height:54px}#tabs .i{width:28px;height:28px}#tabs button.s{background:var(--bg)}#tabs u{position:absolute;right:22%;top:3px;width:13px;height:13px;border-radius:50%;background:var(--ok);border:2px solid var(--ink)}
+#veil{position:absolute;inset:0;background:#0009;z-index:9;display:grid;align-items:end}#veil[hidden]{display:none}#sheet{background:var(--cream);border:4px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .18s ease-out;text-align:center}@keyframes up{from{transform:translateY(60px)}}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.bt .w{grid-column:1/3}.big{font:400 26px/1.2 'Lilita One',Nunito,sans-serif;margin:10px 0}#sheet textarea{width:100%;height:70px;font:16px monospace;border:3px solid var(--ink);border-radius:10px;user-select:text;-webkit-user-select:text}
+</style>
+<nav id="tabs"></nav><div id="veil" hidden><div id="sheet" role="dialog"></div></div></div>
+<script src="engine.js"></script><script src="art.js"></script>
+<script>
+{
+const VERSION = '0.1', KEY = 'attackepott', $ = id => document.getElementById(id), dec = (x, d = 2) => x.toLocaleString('de-DE', { maximumFractionDigits: d });
+const nf = n => { n = Math.floor(n); if (n < 1e4) return n.toLocaleString('de-DE'); const u = ['', ' Tsd', ' Mio', ' Mrd', ' Bio', ' Brd', ' Trio']; let i = 0; while (n >= 1000 && i < 6) { n /= 1000; i++; } return dec(n, n < 100 ? 1 : 0) + u[i]; };
+const ic = k => `<span class="i">${A.UI[k]}</span>`, uri = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);
+let s, b = null, k = 1, tab = 'kampf', bulk = 1, last = performance.now(), after = 0, locked = false, fx = [], shake = 0;
+
+/* ---------- Bilder ---------- */
+const cache = {}; function img(key, make) { if (cache[key]) return cache[key]; const v = make(), i = new Image(); i.src = uri(v.s || v); i.w = v.w; i.h = v.h; return cache[key] = i; }
+const uImg = (e, i, side) => img(`u${e}${i}${side}`, () => A.unit(e, i, side)), bImg = (e, side) => img(`b${e}${side}`, () => A.base(e, side)), uSrc = (e, i) => uImg(e, i, 0).src;
+
+function norm(d) { const f = E.fresh(); return Object.assign(f, d, { opt: Object.assign(f.opt, d.opt) }); }
+function boot(hot) { let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (hot && hot.v && (!d || hot.t >= d.t)) d = hot;
+  s = d && d.v ? norm(d) : E.fresh(); k = s.max + 1; $('set').innerHTML = ic('gear');
+  $('tabs').innerHTML = [['kampf', 'Schlacht'], ['truppe', 'Truppe'], ['haus', 'Ausbau'], ['karten', 'Karten']].map(t => `<button id="t-${t[0]}" data-t="${t[0]}">${ic(t[0])}${t[1]}</button>`).join('');
+  show(tab); if (d && Date.now() - s.t > 9e4) away((Date.now() - s.t) / 1000);
+  requestAnimationFrame(frame); setInterval(slow, 200); setInterval(() => { if (!document.hidden) save(); }, 4000);
+  addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const g = (Date.now() - s.t) / 1000; last = performance.now(); if (g > 90) away(g); } }); addEventListener('pagehide', save); }
+function save() { s.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+window.claude?.hot?.snapshot(() => (save(), s));
+
+/* ---------- Schlachtfeld ---------- */
+const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0;
+const px = x => W * (.11 + x / 100 * .78), gy = () => H * .82;
+function sprite(im, x, y, h, flip, rot = 0, sx = 1) { if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight; g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.rotate(rot); g.scale(1, sx); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+function txt(t, x, y, sz, col) { g.font = `400 ${sz}px "Lilita One",Nunito,sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#241a1c'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
+const top0 = u => gy() - H * (u.i === 2 ? .37 : .27) - 4;
+function draw(now) { const dpr = Math.min(3, devicePixelRatio || 1), r = cv.getBoundingClientRect(); if (Math.round(r.width * dpr) !== cv.width || Math.round(r.height * dpr) !== cv.height) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); } W = r.width; H = r.height; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const e = E.epOf(k), L = img('l' + e, () => A.land(e)), q = shake > 0 ? Math.sin(now / 18) * 5 * shake : 0; g.save(); g.translate(0, q);
+  if (L.naturalWidth) { const z = Math.max(W / 560, H / 262); g.drawImage(L, (W - 560 * z) / 2, H - 278 * z, 560 * z, 300 * z); }
+  const bh = H * .63; sprite(bImg(s.ep, 0), W * .085, gy() + 4, bh, 0); sprite(bImg(e, 1), W * .915, gy() + 4, bh, 1);
+  if (b) { const us = b.us.slice().sort((x, y) => x.row - y.row);
+    for (const u of us) { const y = gy() + (u.row - 1) * H * .035 + H * .05, big = u.i === 2, h = H * (big ? .37 : .27), a = Math.max(0, 1 - (b.t - (u.at ?? -9)) / .28), step = u.mv ? Math.sin(b.t * 13 + u.id) : 0, x = px(u.x) + (u.side ? -1 : 1) * Math.sin(a * Math.PI) * (u.i === 1 ? -3 : 9);
+      g.globalAlpha = .22; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y - 1, h * .3, h * .06, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+      sprite(uImg(u.e, u.i, u.side), x, y - Math.abs(step) * (big ? 1.5 : 4), h, u.side, step * .05 + Math.sin(a * Math.PI) * (u.i === 0 ? .34 : big ? .08 : -.12));
+      if (u.hp < u.max) { const w = big ? 34 : 22; g.fillStyle = '#241a1c'; g.fillRect(x - w / 2 - 1.5, y - h - 6, w + 3, 7); g.fillStyle = u.side ? '#ff5a4a' : '#5ad14c'; g.fillRect(x - w / 2, y - h - 4.5, w * Math.max(0, u.hp / u.max), 4); } }
+    if (b.ball) { const bi = img('r' + s.ep, () => A.ball(s.ep)), h = H * .26, x = px(b.ball.x), y = gy() + H * .05 - h / 2; if (bi.naturalWidth) { g.save(); g.translate(x, y); if ([0, 1, 3].includes(s.ep)) g.rotate(b.t * 9); g.drawImage(bi, -h / 2, -h / 2, h, h); g.restore(); } } }
+  for (const f of fx) { const z = (now - f.t) / f.d; if (z >= 1 || z < 0) continue; const y = f.y;
+    if (f.k === 's') { const x = f.x + (f.x2 - f.x) * z; g.fillStyle = f.c; g.strokeStyle = '#241a1c'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - Math.sin(z * Math.PI) * H * .1, 5, 0, 7); g.fill(); g.stroke(); }
+    if (f.k === 't') { g.globalAlpha = 1 - z * z; txt(f.c, f.x, y - z * 34, f.z, f.f); g.globalAlpha = 1; }
+    if (f.k === 'p') { g.globalAlpha = 1 - z; g.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const w = i * 1.257; g.beginPath(); g.arc(f.x + Math.cos(w) * z * 20, y + Math.sin(w) * z * 14, 7 * (1 - z) + 2, 0, 7); g.fill(); } g.globalAlpha = 1; } }
+  g.restore(); fx = fx.filter(f => now - f.t < f.d); }
+function events(now) { const add = o => fx.length < 45 && fx.push(Object.assign({ t: now }, o)); for (const v of b.ev) {
+    if (v.t === 'atk' && v.u.i === 1) add({ k: 's', x: px(v.u.x), x2: px(v.x), y: gy() - H * .1, d: 190, c: A.SHOT[v.u.e] });
+    if (v.t === 'hit' && (v.crit || Math.random() < .4)) add({ k: 't', c: nf(v.d), x: px(v.v.x) + Math.random() * 14 - 7, y: top0(v.v), d: 550, z: v.crit ? 19 : 13, f: v.crit ? '#ffd84d' : '#fff' });
+    if (v.t === 'die') { add({ k: 'p', x: px(v.v.x), y: gy() - H * .08, d: 380 }); if (v.g) add({ k: 't', c: '+' + nf(v.g), x: px(v.v.x), y: gy() - H * .16, d: 850, z: 17, f: '#ffc53a' }); }
+    if (v.t === 'base') { shake = Math.max(shake, .35); if (Math.random() < .5) add({ k: 't', c: nf(v.d), x: v.side ? W * .9 : W * .1, y: gy() - H * .35, d: 600, z: 15, f: v.side ? '#fff' : '#ff8d80' }); }
+    if (v.t === 'win') { shake = 1; say(v => 'Platt gemacht!'); after = 1.3; } if (v.t === 'lose') { say(() => b.late ? 'Zeit um!' : 'Umgehauen!'); after = 1.3; } } b.ev.length = 0; }
+function say(f) { const m = $('msg'); m.textContent = f(); m.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.1)', offset: .15 }, { opacity: 1, transform: 'none', offset: .8 }, { opacity: 0 }], 1500); }
+function frame(now) { requestAnimationFrame(frame); let dt = Math.min(.25, (now - last) / 1000); last = now; shake = Math.max(0, shake - dt * 2.5);
+  if (b && !b.over) { const n = s.opt.x2 ? 2 : 1; for (let z = dt * n; z > 0; z -= .05) E.tick(s, b, Math.min(.05, z)); }
+  if (b) { events(now); $('h0').style.transform = `scaleX(${b.me.hp / b.me.max})`; $('h1').style.transform = `scaleX(${b.en.hp / b.en.max})`; if (b.over && after > 0 && (after -= dt) <= 0) finish(); live(); }
+  draw(now); }
+function start() { b = E.Battle(s, k); fx = []; after = 0; $('veil').hidden = true; show(); }
+function finish() { const o = b; save(); if (o.over > 0 && o.first && !locked) k = s.max + 1; if (s.opt.rep) { start(); return; } b = null; show();
+  const w = o.over > 0; sheet(`<h2>${w ? `${E.foeName(o.k)} ist platt!` : o.late ? 'Unentschieden, zu lange gedauert' : 'Verloren, aber nicht umsonst'}</h2><div class="big">${ic('gold')} +${nf(o.gold)}${o.gem ? ` &nbsp; ${ic('gem')} +${o.gem}` : ''}</div><p style="margin:0">${w ? 'Weiter so. Der nächste Gegner ist stärker.' : 'Steck die Taler in den Ausbau, dann packst du das.'}</p><div class="bt"><button class="btn alt" id="b1">Ausbauen</button><button class="btn go" id="b2">${w ? 'Nächste Schlacht' : 'Nochmal'}</button></div>`);
+  $('b1').onclick = () => { close(); show('haus'); }; $('b2').onclick = start; }
+
+/* ---------- Menüs ---------- */
+function sheet(h) { $('sheet').innerHTML = h; $('veil').hidden = false; } function close() { $('veil').hidden = true; save(); show(); }
+$('veil').onclick = e => { if (e.target === $('veil')) close(); };
+function away(sec) { const r = E.offline(s, sec); last = performance.now(); save(); if (!r.g) return; const h = Math.floor(r.t / 3600), m = Math.floor(r.t % 3600 / 60); sheet(`<h2>Glück auf, da bist du ja!</h2><p>Deine Leute haben ${h ? h + ' Std ' : ''}${m} Min ohne dich malocht${r.capped ? '. Nach 10 Std war Feierabend' : ''}.</p><div class="big">${ic('gold')} +${nf(r.g)}</div><button class="btn on" style="width:100%" id="ok">Einsacken</button>`); $('ok').onclick = close; }
+const eff = (u, l) => { const t = Object.assign({}, s, { up: Object.assign({}, s.up, { [u]: l }) }); return { stulle: () => dec(E.rate(t)) + '/s', basis: () => nf(E.baseHp(t)), atk: () => '×' + dec(E.mAtk(t)), hp: () => '×' + dec(E.mHp(t)), beute: () => '×' + dec(E.mGold(t)), rolle: () => nf(E.roll(t)) }[u](); };
+const headRow = t => `<div class="head"><h2>${t}</h2><div class="seg">${[[1, '×1'], [10, '×10'], [1e9, 'Max']].map(x => `<button data-b="${x[0]}" class="${bulk === x[0] ? 's' : ''}">${x[1]}</button>`).join('')}</div></div>`;
+const row = u => `<div class="up" id="u-${u}"><div class="ic">${u === 'rolle' ? `<img alt="" src="${img('r' + s.ep, () => A.ball(s.ep)).src}">` : A.UI[u]}</div><div><h3></h3><p>${E.UP[u].d}</p><p class="y"></p>${u === 'stulle' ? '' : '<div class="m"><i></i></div>'}</div><button class="btn" data-u="${u}"></button></div>`;
+const q = (e, h) => { if (e && e._h !== h) e.innerHTML = e._h = h; };
+function upd(u) { const r = $('u-' + u); if (!r) return; const l = E.lv(s, u), un = E.open(s, u), c = E.costN(s, u, bulk), can = un && c.sum <= s.gold, bt = r.querySelector('.btn'); r.classList.toggle('lock', !un); q(r.querySelector('h3'), `${E.UP[u].n} · ${l}`); q(r.querySelector('.y'), un ? `${eff(u, l)} → <b>${eff(u, l + c.n)}</b>` : 'Nach Schlacht 2'); const m = r.querySelector('.m i'); if (m) m.style.width = l % 10 * 10 + '%'; bt.classList.toggle('off', !can); q(bt, un ? `${ic('gold')} ${nf(c.sum)}<small>+${c.n} Stufe${c.n > 1 ? 'n' : ''}</small>` : 'Zu'); }
+const KIND = ['Nahkampf', 'Fernkampf', 'Brocken'];
+function show(t) { const same = !t || t === tab; if (t) tab = t; const P = $('panel'), y = same ? P.scrollTop : 0, ep = E.EP[s.ep]; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('s', x.dataset.t === tab));
+  if (tab === 'kampf') { if (b) P.innerHTML = `<div id="food"><span class="lo">${ic('stulle')}<span id="fn"></span></span><div class="m"><i id="fb"></i></div></div><div class="tr">${[0, 1, 2].map(i => `<button data-i="${i}" class="${i >= s.un ? 'no off' : ''}" aria-label="${ep.u[i]}"><img alt="" src="${uSrc(s.ep, i)}"><span>${i >= s.un ? 'Zu' : ic('stulle') + ' ' + E.T[i].c}</span></button>`).join('')}<button id="ro" aria-label="${ep.r}" class="${E.open(s, 'rolle') ? '' : 'no off'}"><img alt="" src="${img('r' + s.ep, () => A.ball(s.ep)).src}"><span>${E.open(s, 'rolle') ? 'Roller' : 'Zu'}</span><i></i></button></div>${opts()}<button class="btn alt" id="quit" style="width:100%;margin-top:11px;font-size:15px">Rückzug</button>`;
+    else { const e = E.epOf(k); P.innerHTML = `<div class="pre"><button class="btn alt" id="kl" ${k > 1 ? '' : 'disabled style="opacity:.3"'} aria-label="Vorherige Schlacht">‹</button><div><h2>${E.foeName(k)}</h2><p>Schlacht ${k} · ${E.EP[e].n}${k <= s.max ? ' · schon besiegt' : k % 6 ? '' : ' · dicke Basis'}</p></div><button class="btn alt" id="kr" ${k <= s.max ? '' : 'disabled style="opacity:.3"'} aria-label="Nächste Schlacht">›</button></div><button class="btn go" id="atk">Attacke!</button>${opts()}`; } }
+  if (tab === 'haus') P.innerHTML = headRow('Ausbau') + Object.keys(E.UP).map(row).join('');
+  if (tab === 'truppe') { const nx = E.EP[s.ep + 1]; P.innerHTML = [0, 1, 2].map(i => { const z = E.unit(s, i), ow = i < s.un; return `<div class="up"><div class="ic"><img alt="" src="${uSrc(s.ep, i)}"></div><div><h3>${ep.u[i]}</h3><p>${KIND[i]} · ${E.T[i].c} Stullen</p><p>Angriff ${nf(z.atk)} · Leben ${nf(z.hp)}</p></div>${ow ? '<span class="lo" style="text-align:center;color:#24762c">Dabei</span>' : i === s.un ? `<button class="btn" id="un" data-c="${E.unlockCost(s.ep, i)}">${ic('gold')} ${nf(E.unlockCost(s.ep, i))}<small>anheuern</small></button>` : '<button class="btn off" disabled>Zu</button>'}</div>`; }).join('') +
+      (nx ? `<div class="evo"><h2>Aufstieg: ${nx.n}</h2><div class="n q">${[0, 1, 2].map(i => `<img alt="" src="${uSrc(s.ep + 1, i)}">`).join('')}</div><p style="margin:0 0 8px;font-size:14px">Alle Truppen und deine Basis werden 2,7-mal so stark. Dein Ausbau bleibt, die neuen Truppen heuerst du neu an.</p><button class="btn" id="ev" data-c="${E.evoCost(s.ep)}">${ic('gold')} ${nf(E.evoCost(s.ep))}</button></div>` : '<div class="evo"><h2>Moderne erreicht</h2><p style="margin:6px 0 0">Mehr Epochen gibt es noch nicht. Die Schlachten gehen endlos weiter.</p></div>'); }
+  if (tab === 'karten') P.innerHTML = `<button class="btn" id="pk" data-g="1">3 Karten ziehen · ${ic('gem')} ${E.PACK}</button><div class="ks">${E.CARDS.map(c => { const v = E.cardLv(s, c.id), o = v.l > 0; return `<div class="kc ${o ? '' : 'no'}"><div class="p" style="background:${E.RAR[c.r].c}">${A.CI[c.id]}</div><h3>${c.n}${o ? ' · ' + v.l : ''}</h3>${c.d} ${o ? `<b>${cv2(c, v.l)}</b>` : cv2(c, 1)}<div class="m"><i style="width:${v.have / v.need * 100}%"></i></div>${v.have}/${v.need}</div>`; }).join('')}</div>`;
+  P.scrollTop = y; slow(); }
+const cv2 = (c, l) => '+' + (c.abs ? c.v * l : Math.round(c.v * l * 100) + ' %');
+const opts = () => `<div class="op">${[['auto', 'Truppen automatisch'], ['rep', 'Dauereinsatz'], ['x2', 'Doppeltes Tempo']].map(x => `<button class="btn ${s.opt[x[0]] ? 'on' : 'alt'}" data-o="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+function live() { const n = $('fn'); if (!n) return; const f = b.me.food; q(n, String(Math.floor(f))); $('fb').style.transform = `scaleX(${f % 1})`; document.querySelectorAll('.tr [data-i]').forEach(e => { const i = +e.dataset.i; if (i < s.un) { e.classList.toggle('off', f < E.T[i].c); e.classList.toggle('pu', s.spawn < 3 && i === 0 && f >= E.T[0].c); } }); if (E.open(s, 'rolle')) $('ro').lastChild.style.transform = `scaleY(${Math.max(0, Math.min(1, b.cd / E.rollCd(s)))})`; }
+function slow() { q($('epo'), E.EP[s.ep].n); q($('gold'), ic('gold') + nf(s.gold)); q($('gem'), ic('gem') + nf(s.gem)); q($('foe'), E.foeName(b ? b.k : k)); q($('kno'), String(b ? b.k : k)); if (!b) $('h0').style.transform = $('h1').style.transform = 'none';
+  const o = E.goalAt(s), v = E.goalVal(s, o), ok = v >= o.n; $('goal').classList.toggle('ok', ok); q($('goal'), `<b>${ok ? 'Fertig: ' : ''}${o.t}<div class="m"><i style="width:${Math.min(100, v / o.n * 100)}%"></i></div></b><em>${o.r.gold ? ic('gold') + ' ' + nf(o.r.gold) : ic('gem') + ' ' + o.r.gem}${ok ? ' abholen' : ''}</em>`);
+  for (const u in E.UP) upd(u); for (const id of ['un', 'ev']) { const e = $(id); if (e) e.classList.toggle('off', +e.dataset.c > s.gold); } $('pk')?.classList.toggle('off', s.gem < E.PACK);
+  const dt = { haus: Object.keys(E.UP).some(u => E.open(s, u) && E.cost(u, E.lv(s, u)) <= s.gold), truppe: (s.un < 3 && E.unlockCost(s.ep, s.un) <= s.gold) || (s.ep < 4 && E.evoCost(s.ep) <= s.gold), karten: s.gem >= E.PACK }; for (const t in dt) { const e = $('t-' + t), d = e.querySelector('u'); if (dt[t] && !d) e.insertAdjacentHTML('beforeend', '<u></u>'); if (!dt[t] && d) d.remove(); } }
+
+/* ---------- Bedienung ---------- */
+let hold; const stop = () => { clearTimeout(hold); }; const P = $('panel');
+function buy(u) { const l = E.lv(s, u), n = E.buy(s, u, bulk); if (!n) return false; $('u-' + u)?.querySelector('.ic').animate([{ transform: 'scale(1.2)' }, { transform: 'none' }], 150); if (u !== 'stulle' && Math.floor((l + n) / 10) > Math.floor(l / 10)) { say(() => `${E.UP[u].n} ${l + n}: Sprung!`); $('u-' + u)?.animate([{ background: '#ffc53a' }, { background: '#fff3dc' }], 600); } slow(); return true; }
+P.addEventListener('pointerdown', e => { const u = e.target.closest('[data-u]'); if (!u) return; const id = u.dataset.u, rep = () => { if (buy(id)) hold = setTimeout(rep, 110); }; stop(); hold = setTimeout(rep, 420); });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) P.addEventListener(t, stop, { passive: true }); addEventListener('contextmenu', e => e.preventDefault());
+P.onclick = e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset, id = t.id;
+  if (d.u) buy(d.u); else if (d.b) { bulk = +d.b; show(); } else if (d.i) { if (b) E.send(s, b, +d.i); } else if (d.o) { s.opt[d.o] = !s.opt[d.o]; show(); }
+  else if (id === 'atk') start(); else if (id === 'ro') { if (b) E.fire(s, b); } else if (id === 'quit') { b = null; show(); } else if (id === 'kl') { k = Math.max(1, k - 1); locked = true; show(); } else if (id === 'kr') { k = Math.min(s.max + 1, k + 1); locked = k <= s.max; show(); }
+  else if (id === 'un') { if (E.unlock(s)) { say(() => `${E.EP[s.ep].u[s.un - 1]} ist dabei!`); save(); show(); } }
+  else if (id === 'ev') { if (E.evolve(s)) { save(); show(); shake = 1; sheet(`<h2>Willkommen in der ${E.EP[s.ep].n}!</h2><div class="n" style="display:flex;justify-content:space-around;align-items:end;height:110px;margin:12px 0">${[0, 1, 2].map(i => `<img alt="" style="height:96px;max-width:32%;object-fit:contain" src="${uSrc(s.ep, i)}">`).join('')}</div><p>${E.EP[s.ep].u.join(', ')} warten auf dich.</p><button class="btn on" style="width:100%" id="ok">Weiter geht’s</button>`); $('ok').onclick = close; } }
+  else if (id === 'pk') { const r = E.pack(s); if (r) { save(); show(); sheet(`<h2>Deine Karten</h2><div class="ks" style="margin-top:12px">${r.map(x => `<div class="kc"><div class="p" style="background:${E.RAR[x.c.r].c}">${A.CI[x.c.id]}</div><h3>${x.c.n}</h3>${x.c.d}<br><b>${x.neu ? 'Neu!' : x.up ? 'Stufe rauf!' : 'Eine mehr'}</b></div>`).join('')}</div><div class="bt"><button class="btn alt" id="ok">Fertig</button><button class="btn ${s.gem >= E.PACK ? '' : 'off'}" id="mo">Noch mal · ${ic('gem')} ${E.PACK}</button></div>`); $('ok').onclick = close; $('mo').onclick = () => { if (s.gem >= E.PACK) $('pk').click(); }; } } };
+$('tabs').onclick = e => { const t = e.target.closest('button'); if (t) show(t.dataset.t); };
+$('goal').onclick = () => { const r = E.claim(s); if (r) { say(() => '+' + nf(r.gold || r.gem) + (r.gold ? ' Taler' : ' Grubengold')); save(); show(); return; } const o = E.goalAt(s); show(o.k[1] === ':' ? 'haus' : o.k === 'ep' ? 'truppe' : o.k === 'packs' || o.k === 'cards' ? 'karten' : 'kampf'); };
+$('set').onclick = () => { sheet(`<h2>Einstellungen</h2><div data-offline style="margin:10px 0"></div><p>Spielstand sichern oder umziehen:</p><textarea id="code" aria-label="Spielstand"></textarea><div class="bt"><button class="btn alt" id="cp">Kopieren</button><button class="btn alt" id="im">Einspielen</button><button class="btn alt" id="rs">Neu anfangen</button><button class="btn" id="ok">Zurück</button></div><p id="mm" style="font-size:13px;margin:12px 0 0">Version ${VERSION}</p>`); $('code').value = btoa(JSON.stringify(s)); $('ok').onclick = close;
+  $('cp').onclick = () => { $('code').select(); const no = () => $('mm').textContent = 'Text ist markiert, bitte von Hand kopieren.'; navigator.clipboard ? navigator.clipboard.writeText($('code').value).then(() => $('mm').textContent = 'Kopiert.', no) : no(); };
+  $('im').onclick = () => { try { const d = JSON.parse(atob($('code').value.trim())); if (!d.v || !d.up || d.ep == null) throw 0; s = norm(d); b = null; k = s.max + 1; close(); } catch (x) { $('mm').textContent = 'Das ist kein gültiger Spielstand.'; } };
+  let arm = 0; $('rs').onclick = () => { if (!arm) { arm = 1; $('rs').textContent = 'Wirklich alles löschen?'; return; } s = E.fresh(); b = null; k = 1; close(); show('kampf'); }; };
+window.__game = { get b() { return b; }, get s() { return s; }, load(d, kk) { s = norm(Object.assign(E.fresh(), d)); b = null; k = kk || s.max + 1; $('veil').hidden = true; show('kampf'); } };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+<script src="/offline.js" data-app="attacke-pott" data-lager="attacke-pott-offline" async></script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
