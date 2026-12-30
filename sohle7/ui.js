@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), DPR=Math.min(2,window.devicePixelRatio||1
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- Fortschritt ---------- */
-const VERSION='3.0';
+const VERSION='3.1';
 const PATH=[{t:0,s:0},{t:40,l:'lotte'},{t:60,u:'gustav'},{t:80,s:1},{t:100,u:'heinz'},{t:120,tal:200},{t:150,l:'baron'},{t:175,u:'siggi'},{t:200,s:2},{t:230,l:'wuttke'},{t:250,k:'krause_1'},{t:265,tal:300},{t:285,u:'karl'},{t:300,k:'lotte_1'},{t:320,s:3},{t:350,k:'baron_1'},{t:390,ka:40},{t:430,k:'krause_2'},{t:460,s:4},{t:510,k:'lotte_2'},{t:550,tal:600},{t:600,k:'baron_2'},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
 const OUTFIT={krause_1:'Sommerfrische',krause_2:'Karnevalsprinz',lotte_1:'Ballkönigin',lotte_2:'Unter Tage',baron_1:'Schlafmütze',baron_2:'Weltreise'};
 // Einstieg: Partie 1 drei Trupps, danach die Schenke, dann Duos, dann Sonderregeln

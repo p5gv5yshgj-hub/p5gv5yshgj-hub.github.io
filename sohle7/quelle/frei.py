@@ -11,7 +11,7 @@ for f in sorted(glob.glob(Q+'k[ragbs]_*.png')):
     p,k=re.match(r'k([ragbs])_(\w+?)_0000',os.path.basename(f)).groups()
     if k in('titel','film') or k.startswith('sohle') or (p=='r' and k in('oma','steiger')) or (p=='r' and k=='doktor' and glob.glob(Q+'kr_doktor2*')): continue
     if glob.glob(Q+f'k{p}_{k}b_0*'): continue  # neu gemalte Fassung (…b) ersetzt die alte
-    if k.endswith('b'): k=k[:-1]
+    k=k.rstrip('b')
     k={'oma2':'oma','steiger2':'steiger','doktor2':'doktor'}.get(k,k); basis=k.split('_')[0]; name=k+{'r':'','s':'','a':'_a','g':'_g','b':'_ga'}[p]
     if name in WEG: continue
     QU[name]=os.path.basename(f)
