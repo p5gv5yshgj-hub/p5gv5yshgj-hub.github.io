@@ -8,6 +8,8 @@ for i in range(1,8):
     if f: Image.open(f[0]).convert('RGB').save(R+f'bilder/sohle{i}.webp',quality=80,method=6); so.append(i)
 t=sorted(glob.glob(Q+'kr_titel*.png'))
 if t: Image.open(t[-1]).convert('RGB').save(R+'bilder/titel.webp',quality=82,method=6)
+for f in sorted(glob.glob(Q+'sz_z*.png')):
+    k=re.match(r'sz_z([a-z]+)_0',os.path.basename(f)).group(1); k='korb' if k.startswith('kor') else k.rstrip('b'); Image.open(f).convert('RGB').save(R+f'bilder/szene_{k}.webp',quality=78,method=6)
 s=open(R+'bilder.js').read().split('\nconst SOHLENBILDER')[0].rstrip('\n'); open(R+'bilder.js','w').write(s+f'\nconst SOHLENBILDER = {so}, TITELBILD = {"true" if t else "false"};\n')
 S=1024; im=Image.new('RGB',(S,S),'#ff8a2a'); d=ImageDraw.Draw(im)
 import math
