@@ -6,7 +6,7 @@ EXTRA = {
     '.': lambda f: f.startswith(('gesichter/', 'koepfe3/')),
     'asphalt-asse': lambda f: f.startswith(('modelle/', 'bilder/b_')) or (f.startswith('bilder/s_') and not f.endswith('_k.webp')),
     'big-fish': lambda f: f.startswith('bilder/'),
-    'maloche': lambda f: f.startswith('bilder/'), 'maloche/idle': None, 'rueggeberg': None, 'zechen-defense': None, 'sohle7': lambda f: f.startswith('film/'),
+    'maloche': lambda f: f.startswith('bilder/'), 'maloche/idle': None, 'rueggeberg': None, 'zechen-defense': None, 'dombrowski': None, 'sohle7': lambda f: f.startswith('film/'),
 }
 TEIL = open('offline-sw-teil.js').read()
 for ordner, nimm in EXTRA.items():

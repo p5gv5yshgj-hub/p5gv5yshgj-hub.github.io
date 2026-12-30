@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Dombrowski ermittelt</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dombrowski">
+<meta name="theme-color" content="#151130"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--papier:#fff6e0;--tinte:#33261c;--gelb:#ffb81f;--rot:#d9482b;--gruen:#2c8a5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1130;font:600 18px/1.32 'Baloo 2',system-ui,sans-serif;color:var(--tinte);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#spiel{container-type:inline-size;position:relative;height:100dvh;width:min(100vw,62dvh);margin:auto;overflow:hidden;overflow:clip;background:#141b4a}
+.buehne{position:absolute;transform-origin:50% 70%;transition:transform .7s cubic-bezier(.3,1.2,.5,1)}
+.buehne img{position:absolute;display:block}.bg{inset:0;width:100%;height:100%}
+.fig{transform-origin:50% 100%;animation:atmen 3.2s ease-in-out infinite;pointer-events:none}
+#cem{left:27.59%;top:40.90%;height:46.00%;width:44.82%}
+#ren{left:29.16%;top:40.40%;height:46.50%;width:41.69%}
+#bra{left:24.69%;top:41.40%;height:45.50%;width:50.61%}
+#den{left:28.25%;top:41.90%;height:45.00%;width:43.51%}
+#dom{left:6.54%;top:59.30%;height:27.40%;width:28.11%}
+@keyframes atmen{50%{transform:scale(1.008,.986)}}
+.ziel{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;background:none;padding:0}
+.ziel::after{content:"";position:absolute;inset:17px;border-radius:50%;background:#fff;border:5px solid var(--gelb);box-shadow:0 2px 8px #0008;animation:puls 1.8s ease-in-out infinite}
+.ziel.da{pointer-events:none}.ziel.da::after{content:"✓";inset:16px;border:0;background:var(--gruen);color:#fff;font-weight:800;font-size:17px;line-height:25px;text-align:center;animation:none}
+.ziel.nix.da::after{opacity:0}.ziel.tipp::after{inset:8px;background:var(--gelb);border-color:#fff;animation-duration:.7s}
+.ruhig .ziel{visibility:hidden}
+@keyframes puls{50%{transform:scale(1.22)}}
+#spiel::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 75% at 50% 52%,transparent 55%,#070a2288)}
+.nebel{position:absolute;left:-40%;width:180%;height:16%;pointer-events:none;background:radial-gradient(30% 50% at 25% 50%,#cfd8ff2e,transparent),radial-gradient(34% 45% at 70% 55%,#cfd8ff26,transparent);animation:nebel 26s ease-in-out infinite alternate}@keyframes nebel{to{transform:translateX(16%)}}
+.schein{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#ffd27a55,transparent);mix-blend-mode:screen;animation:schein 4.5s ease-in-out infinite}@keyframes schein{40%{opacity:.65}46%{opacity:.95}52%{opacity:.6}}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.werte span{background:#f3e3bd;border-radius:16px;padding:9px 6px 6px;text-align:center;font-size:14px;line-height:1.15}.werte b{display:block;font-size:20px;color:var(--rot);font-weight:800}
+.nr{flex:none;width:32px;height:32px;border-radius:50%;border:3px solid #cdb98a;display:grid;place-items:center;font-style:normal;font-weight:800;padding-top:3px}.nr.an{background:var(--rot);border-color:var(--rot);color:#fff}
+.tafel.da img{animation:fahrt 14s ease-out both}@keyframes fahrt{from{transform:scale(1.10)}to{transform:scale(1)}}
+.fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe98a;box-shadow:0 0 10px 4px #ffd84a99;pointer-events:none;animation:flieg 9s ease-in-out infinite alternate,blink 2.6s ease-in-out infinite}
+@keyframes flieg{33%{transform:translate(38px,-26px)}66%{transform:translate(-22px,-48px)}100%{transform:translate(48px,-12px)}}
+@keyframes blink{50%{opacity:.1}}
+#auftrag{position:absolute;z-index:3;top:10px;left:10px;right:10px;background:var(--papier);border-radius:22px;padding:9px 16px 8px;box-shadow:0 5px 0 #0005;display:flex;align-items:center;gap:12px}
+#auftrag p{margin:0;flex:1;line-height:1.18}#auftrag b{display:block;font-size:14px;color:var(--rot);font-weight:800}
+#punkte{display:flex;gap:4px}#punkte i{width:15px;height:15px;border-radius:50%;background:#dccfae}#punkte i.an{background:var(--gruen)}#punkte.herz i.an{background:var(--rot)}
+#leiste{position:absolute;z-index:2;left:12px;right:12px;bottom:16px;display:flex;gap:10px}
+.knopf{min-height:54px;padding:8px 20px 5px;border-radius:20px;background:var(--papier);box-shadow:0 5px 0 #0006;font-weight:800;font-size:19px}
+.knopf.haupt{background:var(--gelb);flex:1}.knopf:active{transform:translateY(4px);box-shadow:0 1px 0 #0006}
+#leiste .knopf{flex:1}
+#box{position:absolute;z-index:4;left:10px;right:10px;bottom:12px;min-height:150px;background:var(--papier);border-radius:28px;padding:27px 18px 26px 122px;text-align:left;box-shadow:0 6px 0 #0005;transform:translateY(135%);visibility:hidden;transition:transform .3s cubic-bezier(.3,1.35,.5,1),visibility .3s}
+#box.auf{transform:none;visibility:visible}
+#box img{position:absolute;left:-5px;bottom:0;width:126px;border-radius:0 0 0 28px}
+#name{position:absolute;top:-17px;left:110px;background:var(--gelb);border-radius:99px;padding:4px 18px 1px;font-weight:800;transform:rotate(-2deg)}
+#weiter{position:absolute;right:18px;bottom:7px;font-size:15px;font-weight:800;color:var(--rot)}
+#blatt{position:absolute;inset:0;z-index:5;background:#0b1130b8;display:flex;align-items:flex-end}
+#blatt>div{width:100%;max-height:94%;overflow-y:auto;background:var(--papier);border-radius:30px 30px 0 0;padding:20px 16px 20px;animation:hoch .3s cubic-bezier(.3,1.25,.5,1)}
+@keyframes hoch{from{transform:translateY(60%)}}
+#blatt h2{margin:0 4px 4px;font-size:25px;line-height:1.12;font-weight:800}#blatt p{margin:0 4px 13px}
+.liste{display:grid;gap:9px;margin-bottom:14px}
+.liste button,.liste .fund{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f3e3bd;border-radius:18px;padding:9px 14px;min-height:56px;line-height:1.22;border:4px solid transparent}
+.liste button{box-shadow:0 4px 0 #0002}.liste .wahl{border-color:var(--rot);background:#ffe0a0}
+.liste img{width:58px;height:58px;flex:none;object-fit:contain}.liste b{display:block;font-weight:800}.liste small{font-size:15px;line-height:1.2;display:block}
+#blatt .knopf{width:100%}#blatt .knopf+.knopf{margin-top:12px}.knopf:disabled{opacity:.45}
+#karte{position:absolute;inset:0;z-index:6;background:#0b1130c9;display:grid;place-items:center;padding:24px;width:100%}
+#karte>span{display:block;width:100%;max-width:330px;background:var(--papier);border-radius:30px;padding:20px 20px 18px;text-align:center;animation:plopp .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes plopp{from{transform:scale(.4) rotate(-8deg)}}
+#karte em{font-style:normal;font-weight:800;color:#fff;background:var(--rot);border-radius:99px;padding:4px 18px 1px}
+#karte img{width:180px;height:180px;object-fit:contain;display:block;margin:10px auto 2px}#karte b{display:block;font-size:24px;line-height:1.15;font-weight:800;margin-bottom:5px}#karte u{display:block;text-decoration:none;margin-top:14px;color:var(--rot);font-weight:800}
+#blende{position:absolute;inset:0;z-index:7;background:#0b1130;color:#fff6e0;display:grid;place-content:center;text-align:center;padding:26px;opacity:0;pointer-events:none;transition:opacity .45s}#blende.an{opacity:1}
+#blende b{font-size:34px;line-height:1.08;font-weight:800}
+#comic{overflow:hidden;position:absolute;inset:0;z-index:6;width:100%;background:#151130;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:left}
+.tafel{position:relative;flex:0 1 auto;aspect-ratio:1024/752;width:100%;border:5px solid #fff6e0;border-radius:10px;overflow:hidden;clip-path:inset(0 round 10px);background:#000;visibility:hidden}
+#comic.drei .tafel{flex:1 1 0;aspect-ratio:auto}
+.tafel.da{visibility:visible;animation:tafel .45s cubic-bezier(.3,1.4,.5,1)}@keyframes tafel{from{transform:translateX(-30px) rotate(-3deg) scale(.86);opacity:0}}
+.tafel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kap{position:absolute;top:0;left:0;background:var(--gelb);border:solid var(--tinte);border-width:0 3px 3px 0;padding:4px 12px 1px;font-weight:800;font-size:16px;line-height:1.2}
+.blase{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border:3px solid var(--tinte);border-radius:20px;padding:7px 14px 4px;font-size:17px;line-height:1.2;text-align:center;animation:plopp .3s cubic-bezier(.3,1.6,.5,1)}
+#comic .fern{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(16px) brightness(.45) saturate(1.2)}.laut{position:absolute;right:3%;top:27%;font-size:29px;font-weight:800;color:var(--gelb);-webkit-text-stroke:7px var(--tinte);paint-order:stroke fill;transform:rotate(-9deg)}
+#comic u{position:absolute;right:20px;bottom:14px;text-decoration:none;background:var(--rot);color:#fff;border-radius:99px;padding:4px 16px 1px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #0006}
+#titel{position:absolute;inset:0;z-index:8;background:#151130}#titel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
+#titel div{position:absolute;left:14px;right:14px}#titel h1{margin:0;font-size:min(14cqw,74px);line-height:.88;font-weight:800;color:#fff6e0;text-align:center;-webkit-text-stroke:12px var(--tinte);paint-order:stroke fill;transform:rotate(-3deg)}
+#titel h1 span{display:block;color:var(--gelb);font-size:.72em}#titel p{margin:12px 0 0;text-align:center;font-weight:800;color:#fff6e0;font-size:19px;-webkit-text-stroke:5px var(--tinte);paint-order:stroke fill}
+#titel .knopf{width:100%;font-size:22px}#titel .knopf+.knopf{margin-top:11px;font-size:18px;min-height:48px}
+.tafel:has(img[src="c_uhr.webp"]) .blase{bottom:auto;top:30px}
+/* ---- App: eigene Schrift und Abstand zu Kamera-Insel und Home-Balken ---- */
+@font-face{font-family:'Baloo 2';font-weight:400 800;src:url(baloo2.woff2) format('woff2');font-display:block}
+:root{--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;position:fixed;inset:0;width:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none}#blatt>div{touch-action:pan-y}
+#spiel{height:100vh;height:100lvh;width:min(100vw,62vh)}@media(display-mode:browser){#spiel{height:100dvh}}
+#auftrag{top:max(10px,calc(var(--o) + 4px))}#leiste{bottom:max(16px,calc(var(--u) + 2px))}#box{bottom:max(12px,var(--u))}
+#blatt>div{max-height:calc(94% - var(--o));padding-bottom:calc(20px + var(--u))}#karte{padding-top:calc(24px + var(--o));padding-bottom:calc(24px + var(--u))}
+#comic{padding-top:calc(10px + var(--o));padding-bottom:calc(10px + var(--u))}#comic u{bottom:calc(14px + var(--u))}
+#titel .oben{top:calc(20px + var(--o))!important}#titel .unten{bottom:calc(14px + var(--u))!important}#titel .fuss{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;position:static;min-height:29px}#titel .fuss>div{position:static}#titel .fuss small{color:#fff6e0;font-size:13px;font-weight:700;text-shadow:0 1px 4px #000}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="spiel">
+<div class="buehne" id="garten"><img class="bg" src="garten.webp" alt="Kleingarten bei Nacht mit Laube und Teich"><img class="fig" id="dom" src="dombrowski.webp" alt="Detektiv Dombrowski"></div>
+<div class="buehne" id="heim" hidden><img class="bg" src="heim.webp" alt="Vereinsheim mit Theke"><img class="fig" id="cem" src="cem_normal.webp" alt="Vereinswirt Cem Aydin"></div>
+<div class="buehne" id="kasse" hidden><img class="bg" src="kasse.webp" alt="Kassenbüro mit Schreibtisch, Ordnern und Computer"><img class="fig" id="ren" src="ren_normal.webp" alt="Kassenwartin Renate Pohl" hidden></div>
+<div class="buehne" id="kiosk" hidden><img class="bg" src="kiosk.webp" alt="Trinkhalle bei Nacht mit Erika im Fenster"><img class="fig" id="bra" src="bra_normal.webp" alt="Projektentwickler Brandt" hidden></div>
+<div class="buehne" id="huette" hidden><img class="bg" src="huette.webp" alt="Kleine Hütte mit Bett, Koffer und Jacke am Haken"><img class="fig" id="den" src="den_normal.webp" alt="Dennis Wolny" hidden></div>
+<div id="auftrag" hidden><p><b id="akt"></b><span id="ziel"></span></p><span id="punkte"></span></div>
+<div id="leiste" hidden></div>
+<button id="box"><img alt=""><span id="name"></span><span id="text"></span><span id="weiter">weiter</span></button>
+<div id="blatt" hidden><div role="dialog" aria-modal="true"></div></div>
+<button id="comic" hidden></button><button id="karte" hidden></button><div id="blende"><div></div></div>
+<div id="titel"><img src="c_titel.webp" alt="Dombrowski mit Lupe vor einer Gartenlaube bei Nacht"><div class="oben" style="top:26px"><h1>Dombrowski<span>ermittelt</span></h1><p>Fall 1: Ruhezeiten sind einzuhalten</p></div><div class="unten" style="bottom:18px"><button class="knopf haupt" id="los">Fall starten</button><button class="knopf" id="vorn" hidden>Ganz von vorn</button><div class="fuss"><div data-offline></div><small>Fassung 1.0</small></div></div></div></main>
+<script>{
+const $=i=>document.getElementById(i),sp=$('spiel'),box=$('box'),tx=$('text'),blatt=$('blatt'),wart=ms=>new Promise(r=>setTimeout(r,ms));
+const WER={d:['Dombrowski','k_dom'],n:['Nina Kasulke','k_nina'],c:['Cem Aydin','k_cem'],cn:['Cem Aydin','k_cem_nervoes'],cs:['Cem Aydin','k_cem_sauer'],r:['Renate Pohl','k_ren'],rn:['Renate Pohl','k_ren_nervoes'],rs:['Renate Pohl','k_ren_sauer'],b:['Herr Brandt','k_bra'],bn:['Herr Brandt','k_bra_nervoes'],bs:['Herr Brandt','k_bra_sauer'],e:['Erika','k_eri'],w:['Dennis Wolny','k_den'],wn:['Dennis Wolny','k_den_nervoes'],ws:['Dennis Wolny','k_den_sauer']};
+const SPUR={
+flasche:['Flasche Korn','Steht neben dem Teich. Fast voll, nirgends ein Glas.'],
+stein:['Verrutschter Stein','Der Teichrand ist frisch verschoben, das Gras daneben zertrampelt.'],
+brief:['Kündigung','Der Pachtvertrag vom Vereinsheim, gekündigt. An Cem Aydin, gestern Abend persönlich übergeben.'],
+medaille:['Medaille „Elf Jahre“','Von einer Selbsthilfegruppe. Manfred hat seit elf Jahren keinen Alkohol getrunken.'],
+glas:['Wasser im Schnapsglas','Cem hat Manfred immer Wasser serviert, damit niemand fragt.'],
+licht:['Licht im Kassenbüro','Gestern gegen halb elf brannte dort noch Licht. Den Schlüssel hat Renate Pohl.'],
+buch:['Kassenbuch','Fünf Ausgaben in diesem Monat. Eine davon wirkt faul.'],
+auszug:['Überweisung, 22:34 Uhr','Gestern Abend von genau diesem Rechner abgeschickt.'],
+karte:['Visitenkarte Brandt','Projektentwickler. Hinten steht: „Herr Kasulke, mein Angebot gilt bis Samstag!“'],
+foto:['Altes Foto','Manfred und Renate, jung und Arm in Arm. Hinten steht „1987“.'],
+nachbar:['Licht in Parzelle 18','Dort brennt nachts Licht, obwohl Übernachten verboten ist.'],
+uhr:['Manfreds Smartwatch','Der letzte Puls: gestern Abend, 22:31 Uhr.'],
+bon:['Kassenbon, 22:52 Uhr','Eine Flasche Korn, 7,49 €. Der Käufer trug Kapuze und Hausschuhe.'],
+knoellchen:['Knöllchen, 21:34 Uhr','Brandts Auto stand gestern Abend im Halteverbot, direkt vor dem Gartentor.'],
+plakat:['Plakat „Winkelhöfe“','42 Eigentumswohnungen, genau auf dem Vereinsgelände. Baubeginn: Februar.'],
+scheck:['Zerrissener Scheck','40.000 € von Brandt an Manfred Kasulke. Lag im Papierkorb.'],
+laden:['Ladeprotokoll','Essen, 22:10 bis 22:41 Uhr. Zur Tatzeit war Brandt nicht in Bochum.'],
+satz:['Ein Satz über die Hecke','Manfred rief kurz nach halb zehn: „Bis Samstag bist du hier raus!“ Zu wem, weiß Brandt nicht.'],
+luftbild:['Luftbild','Auf Parzelle 18 hängt seit Wochen Wäsche. Laut Vereinsliste wohnt dort niemand.'],
+zaehler:['Stromzähler','Gestern lief hier bis 22:20 Uhr der Heizlüfter. Danach war er 45 Minuten lang aus.'],
+jacke:['Nasse Kapuzenjacke','Ein Ärmel ist bis zum Ellbogen feucht und voller Wasserpflanzen.'],
+schuhe:['Schlammige Hausschuhe','Teichschlamm und Wasserpflanzen, noch nicht ganz trocken.'],
+bild:['Kinderzeichnung','„Papas Haus“, gemalt von Mia, 6 Jahre. Zwei Strichmännchen halten sich fast an den Händen.'],
+wissen:['Ein gut gehütetes Geheimnis','Dass Manfred trocken war, wussten im Verein nur Renate und Cem.']};
+const BILD={nachbar:'licht',wissen:'glas'},bild=i=>BILD[i]||i;
+const ZAUN='Eine Rechnung über 14.200 € für einen neuen Zaun, Firma Pohl. Im Garten stehen nur Hecken.';
+const ORT={
+flasche:{t:[['d','Korn. Fast voll. Und kein Glas weit und breit.'],['d','Wer allein trinkt, spült vorher selten ab.']]},
+stein:{t:[['d','Der Stein lag bis vor Kurzem woanders. Und hier ist alles zertrampelt.'],['d','Einer fällt. Mehrere trampeln.']]},
+brief:{t:[['d','Eine Kündigung, ordentlich abgeheftet. Das Vereinsheim soll seinen Wirt verlieren.'],['d','Cem Aydin. Gestern Abend übergeben. Da war die Stimmung sicher blendend.']]},
+medaille:{t:[['d','Hängt neben der Tür, halb versteckt. „Elf Jahre“.'],['d','So was bekommt man, wenn man elf Jahre nichts trinkt. Oder fast wahnsinnig viel Minigolf spielt.'],['d','Auf der Rückseite steht der Name einer Selbsthilfegruppe. Kein Minigolf.']]},
+schild:{nix:1,t:[['d','„Auch für Sie!“ Ich bin seit 40 Sekunden hier und werde schon persönlich angesprochen.']]},
+zwerg:{nix:1,t:[['d','Der einzige Zeuge, der die ganze Nacht draußen war. Er schweigt. Guter Anwalt, vermutlich.']]},
+grill:{nix:1,t:[['d','Kalt und sauber gebürstet. Keine Spur, nur ein ordentlicher Mensch.']]}};
+const POS=/*POS*/{"zwerg": [64.0, 79.8], "schild": [8.6, 57.9], "grill": [26.8, 55.6], "turm": [22.1, 20.9], "band": [90.6, 71.0], "flasche": [53.2, 65.9], "stein": [60.5, 73.2], "medaille": [62.9, 51.5], "detektiv": [20.6, 71.1], "brief": [42.4, 59.1]}/*ENDE*/;
+const HAUPT=['flasche','stein','brief','medaille'];
+const TIPP={flasche:'Da steht etwas am hinteren Teichrand, das da nicht hingehört.',stein:'Den vorderen Teichrand rechts sollte ich mir ansehen.',brief:'Auf dem Gartenstuhl liegt doch was.',medaille:'Neben der Laubentür hängt etwas.'};
+const FRAGE={
+abend:['Wann haben Sie Manfred zuletzt gesehen?','„Manfred war gegen neun kurz hier, dann ist er rüber in seinen Garten.“',[['c','Gegen neun war er kurz hier. Dann ist er rüber in seinen Garten.'],['d','Wirkte er betrunken?'],['c','Manfred? Nein. Der wirkte wie immer. Also unzufrieden.']]],
+streit:['Gab es Streit zwischen Ihnen?','„Wir hatten nie Streit. Mein Pachtvertrag läuft noch ewig.“',[['c','Streit? Wir zwei? Nie. Mein Pachtvertrag läuft noch ewig.'],['d','Ich habe gar nicht nach dem Vertrag gefragt.'],['cn','Ich sag ja nur.']]],
+nacht:['Wo waren Sie gestern Nacht?','„Ich habe bis elf gezapft, dann abgeschlossen und bin heim.“',[['c','Hier. Bis elf hab ich gezapft, dann abgeschlossen und bin heim.'],['d','Kann das jemand bestätigen?'],['c','Die Skatrunde. Falls die sich an irgendwas erinnert.']]]};
+const ORT2={
+buch:{l:'Kassenbuch',t:[['d','Das Kassenbuch. Saubere Schrift, alles mit Lineal. Wer so ordentlich ist, versteckt etwas oder ist Deutscher.']]},
+auszug:{l:'Computer',t:[['d','Onlinebanking, noch offen. Letzte Überweisung: gestern, 22:34 Uhr.'],['d','Das Passwort klebt am Bildschirm. Es lautet „Passwort“.']]},
+karte:{l:'Pinnwand',t:[['d','Eine Visitenkarte. „Brandt, Projektentwicklung“.'],['d','Leute, die Projekte entwickeln, entwickeln selten Kleingärten.']]},
+foto:{l:'Foto an der Wand',t:[['d','Renate und Manfred, Arm in Arm. 1987. Die Frisuren sind eigentlich auch ein Fall für die Polizei.']]},
+kaktus:{l:'Kaktus',nix:1,t:[['d','Ein Kaktus. Der Einzige hier, der offen zeigt, dass er stachelig ist.']]},
+ordner:{l:'Ordner',nix:1,t:[['d','Sitzungsprotokolle seit 1974. Allein der Streit um die Heckenhöhe hat drei Ordner.']]}};
+const POS2={"buch": [17.3, 56.9], "auszug": [77.5, 51.5], "karte": [56.8, 46.5], "foto": [54.8, 36.5], "kaktus": [79.5, 44.0], "ordner": [20.7, 39.6]};
+const HAUPT2=['buch','auszug','karte'];
+const FRAGE2={
+kasse:['Stimmt die Vereinskasse?','„Die Kasse stimmt. Auf den Cent.“',[['r','Die Kasse stimmt. Auf den Cent.'],['d','Das freut mich. Bei mir stimmt sie nie.']]],
+abend:['Wo waren Sie gestern Abend?','„Ab acht war ich zu Hause auf dem Sofa.“',[['r','Ab acht war ich zu Hause. Auf dem Sofa.'],['d','Was lief im Fernsehen?'],['rn','Etwas mit … Menschen.']]],
+manfred:['Wie gut kannten Sie Manfred?','„Nur aus dem Verein. Man grüßt sich.“',[['r','Nur aus dem Verein. Man grüßt sich.'],['d','Und sonst?'],['r','Sonst grüßt man sich nicht.']]],
+brandt:['Was will dieser Herr Brandt hier?','„Der will unser Gelände kaufen und verteilt ständig Kärtchen.“',[['rs','Der will unser Gelände kaufen und verteilt ständig Kärtchen. Ich habe ihm gesagt, wohin er sie stecken kann.'],['d','An die Pinnwand?'],['r','Unter anderem.']]]};
+const ORT3={
+bon:{l:'Erika im Fenster',t:[['e','Na, Schätzken? Wat darf’s sein?'],['d','Eine Auskunft. Wer hat hier gestern Abend Korn gekauft?'],['e','Nur einer. Kurz vor elf.']],c:[[['c_korn','Gestern Abend, kurz vor elf']],[[0,'„Macht 7,49. Tüte?“']]],u:[['e','Kapuze auf, passend gezahlt, kein Wort gesagt. Und Hausschuhe! Bei der Kälte!'],['d','Hausschuhe. Dann hatte er es nicht weit.']]},
+knoellchen:{l:'Zettel am Auto',t:[['d','Ein Knöllchen an Brandts Auto. Gestern, 21:34 Uhr, direkt vor dem Gartentor.'],['d','Das Ordnungsamt. Der einzige Zeuge, der alles aufschreibt.']]},
+plakat:{l:'Plakat',t:[['d','„Winkelhöfe. 42 Eigentumswohnungen.“ Baubeginn im Februar.'],['d','Mutig. Da stehen im Moment noch 42 Komposthaufen.']]},
+scheck:{l:'Papierkorb',t:[['d','Papier im Papierkorb, eigentlich verdächtig ordentlich.'],['d','Ein Scheck über 40.000 €. In zwei Hälften. So zerreißt man nur, was man wirklich nicht will.']]},
+katze:{l:'Katze',nix:1,t:[['d','Eine Katze. Sie weiß alles und sagt nichts. Ich respektiere das.']]},
+zeitung:{l:'Zeitungen',nix:1,t:[['d','„Kleingärtner tot im Teich.“ Seite 9, direkt unter dem Kreuzworträtsel.']]}};
+const POS3={"bon": [56.5, 47.0], "knoellchen": [8.5, 52.9], "plakat": [12.5, 32.6], "scheck": [66.9, 62.0], "katze": [88.4, 65.0], "zeitung": [92.3, 55.2]};
+const HAUPT3=['bon','knoellchen','plakat'];
+const TIPP3={bon:'Die Frau im Fenster sieht hier jeden, der vorbeikommt.',knoellchen:'Hinter der Windschutzscheibe steckt ein Zettel.',plakat:'Das große Plakat links sollte ich mal lesen.'};
+const FRAGE3={
+kasulke:['Kannten Sie Manfred Kasulke?','„Kasulke? Den Namen habe ich nie gehört.“',[['b','Kasulke? Den Namen habe ich nie gehört.'],['d','Er war der Vorsitzende von dem Gelände, das Sie bebauen wollen.'],['b','Details macht mein Büro.']]],
+tor:['Wo waren Sie gestern gegen halb zehn?','„In Essen. Nach Bochum fahre ich nur tagsüber.“',[['b','In Essen. Nach Bochum fahre ich nur tagsüber.'],['d','Verständlich. Nachts ist es hier zu schön.']]],
+verkauf:['Wie fand der Verein Ihr Projekt?','„Begeistert. Die konnten es kaum erwarten.“',[['b','Begeistert. Die konnten es kaum erwarten.'],['d','Kleingärtner, die sich auf Beton freuen. Das ist neu.']]],
+nacht:['Und um 22:31 Uhr?','„Da habe ich in Essen mein Auto geladen.“',[['b','Da habe ich in Essen mein Auto geladen.'],['d','Eine halbe Stunde neben einer Säule gestanden?'],['bs','Willkommen in der Zukunft.']]]};
+const BEWEIS3={kasulke:['karte','scheck'],tor:['knoellchen'],verkauf:['scheck']};
+const ZEIT={kuend:['Cem bekommt die Kündigung','21:00'],knoell:['Brandts Auto bekommt ein Knöllchen','21:34'],puls:['Manfreds Uhr misst den letzten Puls','22:31'],geld:['Renate überweist das Geld','22:34'],korn:['Jemand kauft den Korn','22:52']};
+const ORT4={
+zaehler:{l:'Stromzähler',t:[['d','Ein moderner Zähler, er zeigt den Verbrauch der letzten Tage. Hier wird seit Wochen jede Nacht geheizt.'],['d','Auch gestern. Bis 22:20 Uhr. Dann 45 Minuten nichts und danach wieder volle Pulle.']]},
+jacke:{l:'Jacke am Haken',t:[['d','Eine Kapuzenjacke. Der rechte Ärmel ist nass, bis zum Ellbogen.'],['d','Und grün. So sieht kein Regen aus. So sieht ein Teich aus.']]},
+schuhe:{l:'Hausschuhe',t:[['d','Hausschuhe mit Schlamm. Entweder war er im Watt oder an einem Teich.'],['d','Bis zum Watt sind es drei Stunden.']]},
+bild:{l:'Zeichnungen an der Wand',t:[['d','Ein gelbes Haus, eine Sonne, zwei Strichmännchen. „Papas Haus“.'],['d','Dazu fällt mir gerade kein Spruch ein.']]},
+bett:{l:'Bett',nix:1,t:[['d','Ein schmales Bett und ein Stoffhase. Der Hase hat die bessere Seite.']]},
+koffer:{l:'Koffer',nix:1,t:[['d','Ein Koffer, nie ganz ausgepackt. Man kennt das von Leuten, die nur kurz bleiben wollten.']]}};
+const POS4={"zaehler": [87.4, 38.2], "jacke": [86.2, 50.4], "schuhe": [83.9, 70.4], "bild": [50.6, 40.4], "bett": [19.9, 59.7], "koffer": [10.7, 68.4]};
+const HAUPT4=['zaehler','jacke','schuhe'];
+const TIPP4={zaehler:'Der graue Kasten an der Wand zählt mit, auch nachts.',jacke:'Am Haken hängt eine Jacke. Die sehe ich mir an.',schuhe:'Neben der Tür stehen Hausschuhe.'};
+const FRAGE4={
+wohnen:['Wohnen Sie hier?','„Nein. Ich gieße hier nur ab und zu.“',[['wn','Nein. Ich gieße hier nur ab und zu.'],['d','Nachts. Im Schlafanzug.'],['wn','Ist ein Hemd.']]],
+abend:['Wo waren Sie gestern Abend?','„Bei meiner Schwester in Herne. Die ganze Nacht.“',[['w','Bei meiner Schwester in Herne. Die ganze Nacht.'],['d','Schön. Was gab es zu essen?'],['wn','Äh. Nudeln?']]],
+manfred:['Wie kamen Sie mit Manfred aus?','„Super. Der Manfred war wie ein Opa für mich.“',[['w','Super. Der Manfred war wie ein Opa für mich.'],['d','Opas können auch laut werden.'],['wn','Manfred nicht.']]],
+trinken:['Hat Manfred getrunken?','„Klar. Das wusste doch jeder. Der hatte immer ein Schnapsglas in der Hand.“',[['w','Klar. Das wusste doch jeder. Der hatte immer ein Schnapsglas in der Hand.'],['d','(Interessant. Das glaubt er wirklich.)']]]};
+const BEWEIS4={wohnen:['zaehler','luftbild','nachbar','bild'],abend:['zaehler','schuhe','jacke'],manfred:['satz']};
+const VERD={cem:['Cem Aydin','k_cem','Der Wirt. Manfred hatte ihm gekündigt.'],renate:['Renate Pohl','k_ren','Die Kassenwartin. Sie hatte Geld aus der Kasse genommen.'],brandt:['Herr Brandt','k_bra','Der Projektentwickler. Manfred stand ihm im Weg.'],dennis:['Dennis Wolny','k_den','Der Nachbar. Er wohnt heimlich in Parzelle 18.']};
+const BEWEIS={kasse:['buch'],abend:['auszug','licht'],manfred:['foto']};
+const NEU=()=>({nix4:[],fragen4:[],geduld4:3,bew4:[],falsch:[],fehler:0,kette:0,schluss:'',nix3:[],fragen3:[],geduld3:3,bew3:[],weg3:'',blicke:4,k2:[],zaun:false,fragen2:[],geduld2:3,bew:[],weg2:'',akt:'start',spuren:[],nix:[],fragen:[],geduld:3,weg:''});let S=NEU();
+const KEY='dombrowski-fall1';try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const merk=()=>{SPUR.buch[1]=S.zaun?ZAUN:'Fünf Ausgaben in diesem Monat. Eine davon wirkt faul.';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let lauf=0,frei=false,fertig=null,uhr=0,voll='',vorher=null;
+function mass(){const W=sp.clientWidth,H=sp.clientHeight,w=Math.max(W,H/2),h=w*2;for(const b of[$('garten'),$('heim'),$('kasse'),$('kiosk'),$('huette')]){b.style.width=w+'px';b.style.height=h+'px';b.style.left=(W-w)/2+'px';b.style.top=(H-h)*.8+'px'}}
+function zoom(id,p){const b=$(id);if(p){b.style.transformOrigin=p[0]+'% '+p[1]+'%';b.style.transform='scale(1.16)'}else b.style.transform=''}
+function stell(w){if($('heim').hidden||w[0]==='d'||w[0]==='n'||w[0]==='e')return;const c=$('cem'),k={c:'cem',r:'ren',b:'bra',w:'den'}[w[0]];c.style.cssText='';if(k!=='cem'){const q=getComputedStyle($(k));c.style.cssText=`left:${q.left};top:${q.top};width:${q.width};height:${q.height}`}c.src=k+'_'+({n:'nervoes',s:'sauer'}[w[1]]||'normal')+'.webp';c.alt=WER[w][0]}
+function sag(w,t){const[n,b]=WER[w];stell(w);$('name').textContent=n;box.querySelector('img').src=b+'.webp';if(w[0]==='r'){$('ren').hidden=false;$('ren').src='ren_'+({r:'normal',rn:'nervoes',rs:'sauer'})[w]+'.webp'}if(w[0]==='b'){$('bra').hidden=false;$('bra').src='bra_'+({b:'normal',bn:'nervoes',bs:'sauer'})[w]+'.webp'}if(w[0]==='w'){$('den').hidden=false;$('den').src='den_'+({w:'normal',wn:'nervoes',ws:'sauer'})[w]+'.webp'}if(w[0]==='c')$('cem').src='cem_'+({c:'normal',cn:'nervoes',cs:'sauer'})[w]+'.webp';
+ box.classList.add('auf');$('leiste').hidden=true;voll=t;tx.textContent='';box.setAttribute('aria-label',n+': '+t);let k=0;clearInterval(uhr);uhr=setInterval(()=>{tx.textContent=voll.slice(0,k+=2);if(k>=voll.length)clearInterval(uhr)},36);return new Promise(r=>fertig=r)}
+box.onclick=()=>{if(tx.textContent!==voll){clearInterval(uhr);tx.textContent=voll}else if(fertig){const f=fertig;fertig=null;f()}};
+async function rede(z){for(const[w,t]of z)await sag(w,t);box.classList.remove('auf')}
+function auftrag(akt,ziel,an,von,herz){$('auftrag').hidden=false;$('akt').textContent=akt;$('ziel').textContent=ziel;const p=$('punkte');p.className=herz?'herz':'';p.innerHTML=Array.from({length:von||0},(_,i)=>`<i class="${i<an?'an':''}"></i>`).join('');p.setAttribute('aria-label',von?an+' von '+von:'')}
+function leiste(...k){const l=$('leiste');l.innerHTML='';l.hidden=!k.length;for(const[t,f,h]of k){const b=document.createElement('button');b.className='knopf'+(h?' haupt':'');b.textContent=t;b.onclick=f;l.append(b)}}
+function karte(id){const k=$('karte'),s=SPUR[id];k.innerHTML=`<span><em>Neue Spur</em><img src="d_${bild(id)}.webp" alt=""><b>${s[0]}</b>${s[1]}<u>In die Fallakte legen</u></span>`;k.hidden=false;k.focus();return new Promise(r=>k.onclick=()=>{k.hidden=true;r()})}
+/* Comicseite: Tafeln [bild, ort, geraeusch], Schritte [tafel, text] */
+async function comic(T,Z){const c=$('comic');$('auftrag').hidden=true;$('leiste').hidden=true;c.className=T.length>2?'drei':'';c.innerHTML=(T.length<3?`<img class="fern" src="${T[0][0]}.webp" alt="">`:'')+T.map(([b,k,l])=>`<span class="tafel"><img src="${b}.webp" alt="">${k?`<span class="kap">${k}</span>`:''}${l?`<span class="laut">${l}</span>`:''}</span>`).join('')+'<u>weiter</u>';c.hidden=false;const P=[...c.querySelectorAll('.tafel')];
+ for(const[i,t]of Z){c.querySelectorAll('.blase').forEach(x=>x.remove());P[i].classList.add('da');if(t){const b=document.createElement('span');b.className='blase';b.textContent=t;P[i].append(b);c.querySelector('u').style.display=i===P.length-1?'none':''}else c.querySelector('u').style.display='';await wart(250);await new Promise(r=>c.onclick=r)}
+ c.hidden=true}
+async function fund(id){if(!S.spuren.includes(id)){S.spuren.push(id);merk()}await karte(id)}
+const fundHtml=id=>`<img src="d_${bild(id)}.webp" alt=""><span><b>${SPUR[id][0]}</b><small>${SPUR[id][1]}</small></span>`;
+/* Auswahlblatt: gibt die gewaehlten Schluessel zurueck */
+function waehle(titel,text,opt,n=1,ok='',zurueck=''){const d=blatt.firstElementChild;d.innerHTML=`<h2>${titel}</h2><p>${text}</p><div class="liste"></div>`;const l=d.querySelector('.liste'),w=new Set();blatt.hidden=false;d.scrollTop=0;
+ return new Promise(r=>{const zu=v=>{blatt.hidden=true;r(v)};let b;
+ for(const[k,h]of opt){const e=document.createElement('button');e.innerHTML=h;e.onclick=()=>{if(n===1)return zu(k);w.has(k)?w.delete(k):w.size<n&&w.add(k);e.classList.toggle('wahl',w.has(k));e.setAttribute('aria-pressed',w.has(k));b.disabled=w.size<n};l.append(e)}
+ if(n>1){b=document.createElement('button');b.className='knopf haupt';b.textContent=ok;b.disabled=true;b.onclick=()=>zu([...w]);d.append(b)}
+ if(zurueck){const z=document.createElement('button');z.className='knopf';z.textContent=zurueck;z.onclick=()=>zu(null);d.append(z)}})}
+function akte(){const d=blatt.firstElementChild;d.innerHTML=`<h2>Fallakte Kasulke</h2><p>${S.spuren.length?'Alles, was du bisher weißt.':'Noch leer. Tipp die leuchtenden Punkte im Garten an.'}</p><div class="liste">${S.spuren.map(i=>`<div class="fund">${fundHtml(i)}</div>`).join('')}${S.fragen.map(i=>`<div class="fund"><span><b>Cem Aydin sagt</b><small>${FRAGE[i][1]}</small></span></div>`).join('')}${S.fragen2.map(i=>`<div class="fund"><span><b>Renate Pohl sagt</b><small>${FRAGE2[i][1]}${S.bew.includes(i)?' Gelogen!':''}</small></span></div>`).join('')}${S.fragen3.map(i=>`<div class="fund"><span><b>Brandt sagt</b><small>${FRAGE3[i][1]}${S.bew3.includes(i)?' Gelogen!':''}</small></span></div>`).join('')}${S.fragen4.map(i=>`<div class="fund"><span><b>Dennis Wolny sagt</b><small>${FRAGE4[i][1]}${S.bew4.includes(i)?' Gelogen!':''}</small></span></div>`).join('')}</div>`;
+ const b=document.createElement('button');b.className='knopf haupt';b.textContent='Akte schließen';b.onclick=()=>blatt.hidden=true;d.append(b);blatt.hidden=false;d.scrollTop=0}
+async function szene(id,titel,unter){const b=$('blende');b.firstElementChild.innerHTML=`<b>${titel}</b><br>${unter}`;b.classList.add('an');$('auftrag').hidden=true;$('leiste').hidden=true;await wart(500);for(const x of['garten','heim','kasse','kiosk','huette']){$(x).hidden=id!==x;zoom(x)}await wart(1300);b.classList.remove('an');await wart(400)}
+/* ---------- Garten ---------- */
+const knoepfe={};
+for(const k in ORT){const b=document.createElement('button');b.className='ziel'+(ORT[k].nix?' nix':'');b.style.left=POS[k][0]+'%';b.style.top=POS[k][1]+'%';b.setAttribute('aria-label',{flasche:'Flasche am Teich',stein:'Stein am Teichrand',brief:'Papiere auf dem Stuhl',medaille:'Etwas neben der Tür',schild:'Schild',zwerg:'Gartenzwerg',grill:'Grill'}[k]);b.onclick=()=>ansehen(k);$('garten').append(b);knoepfe[k]=b}
+for(const[x,y,d]of[[48,62,0],[82,66,-3],[14,49,-5],[60,87,-7]]){const f=document.createElement('i');f.className='fly';f.style.cssText=`left:${x}%;top:${y}%;animation-delay:${d}s,${d/3}s`;$('garten').append(f)}
+for(const[o,t]of[['garten',62],['garten',80],['kiosk',70]]){const f=document.createElement('i');f.className='nebel';f.style.top=t+'%';f.style.animationDelay=-t/4+'s';$(o).append(f)}
+for(const[o,x,y,w]of[['garten',47,54,34],['heim',16,36,26],['heim',84,36,26],['kasse',50,26,34],['kasse',40,50,22],['huette',50,28,36],['kiosk',56,44,46]]){const f=document.createElement('i');f.className='schein';f.style.cssText=`left:${x-w/2}%;top:${y-w/4}%;width:${w}%;height:${w/2}%;animation-delay:${-x/9}s`;$(o).append(f)}
+function malen(){for(const k in knoepfe){knoepfe[k].classList.toggle('da',(ORT[k].nix?S.nix:S.spuren).includes(k));knoepfe[k].classList.remove('tipp')}}
+const gefunden=()=>HAUPT.filter(k=>S.spuren.includes(k)).length;
+function gartenFrei(){frei=true;$('garten').classList.remove('ruhig');malen();auftrag('Auftrag 1','Untersuche den Garten und finde 4 Spuren',gefunden(),4);leiste(['Fallakte',akte],['Tipp',tipp])}
+async function ansehen(k){if(!frei)return;frei=false;$('garten').classList.add('ruhig');zoom('garten',POS[k]);await rede(ORT[k].t);if(ORT[k].nix){S.nix.push(k);merk()}else await fund(k);zoom('garten');gefunden()===4?kombi():gartenFrei()}
+async function tipp(){if(!frei)return;frei=false;$('garten').classList.add('ruhig');const k=HAUPT.find(k=>!S.spuren.includes(k));await rede([['d',TIPP[k]]]);gartenFrei();knoepfe[k].classList.add('tipp')}
+/* ---------- Kombinieren ---------- */
+async function kombi(){S.akt='kombi';merk();const l=lauf;frei=false;malen();$('garten').classList.add('ruhig');auftrag('Auftrag 2','Finde den Widerspruch in der Polizei-Version',0,1);
+ await rede([['d','Vier Spuren. Die Polizei sagt: Manfred war betrunken und ist gestürzt.'],['d','Zwei Dinge in meiner Akte passen nicht zusammen, wenn das stimmt. Welche?']]);
+ for(let v=0;l===lauf;v++){const w=await waehle('Was passt nicht zusammen?','Polizei: „Er war betrunken und ist gestürzt.“ Wähle zwei Spuren, die sich widersprechen.',HAUPT.map(k=>[k,fundHtml(k)]),2,'Diese zwei widersprechen sich');
+ if(w.includes('flasche')&&w.includes('medaille'))break;
+ await rede([['d',['Interessant, aber das kann beides gleichzeitig stimmen.','Nein. Damit lacht mich jede Wache aus, sogar die nette.','Denk an die Flasche. Und an jemanden, der gar nicht mehr trinkt.'][Math.min(v,2)]]])}
+ auftrag('Auftrag 2','Widerspruch gefunden!',1,1);
+ await rede([['d','Genau. Ein Mann, der seit elf Jahren nichts trinkt, mit einer Flasche Korn.'],['d','Die Flasche gehört nicht zu ihm.']]);
+ await comic([['c_teich','Gestern Nacht, am Teich']],[[0,'Die hat jemand hinterher dazugestellt.']]);auftrag('Auftrag 2','Widerspruch gefunden!',1,1);
+ await rede([['d','Also kein Unfall. Mit einer Kündigung in der Hand weiß ich auch, wen ich zuerst frage.']]);
+ S.akt='weg';merk();weg()}
+function weg(){malen();$('garten').classList.add('ruhig');auftrag('Auftrag 3','Geh ins Vereinsheim und befrage den Wirt Cem Aydin');leiste(['Fallakte',akte],['Zum Vereinsheim',()=>{S.akt='heim';merk();heim()},1])}
+/* ---------- Verhoer ---------- */
+async function heim(){if(!S.fragen.length)await comic([['c_weg','Vereinsheim, kurz vor zehn']],[[0,'Da brennt noch Licht. Gegen eine Frikadelle hätte ich auch nichts.']]);await szene('heim','Vereinsheim','„Glück im Winkel e. V.“, kurz vor Feierabend');
+ if(!S.fragen.length)await rede([['c','Küche ist zu. Frikadelle geht noch.'],['d','Dombrowski, Privatdetektiv. Es geht um Manfred Kasulke.'],['cn','Ach so. Schlimme Sache. Fragen Sie.'],['d','(Erst alles fragen, dann die Lüge suchen. Einer lügt immer, meistens der mit der Schürze.)']]);verhoer()}
+async function verhoer(){const l=lauf,alle=Object.keys(FRAGE);
+ while(S.fragen.length<3&&l===lauf){auftrag('Auftrag 3','Stell Cem alle 3 Fragen',S.fragen.length,3);await wart(350);const k=await waehle('Was willst du wissen?','Seine Antworten landen in der Fallakte.',alle.filter(k=>!S.fragen.includes(k)).map(k=>[k,`<b>${FRAGE[k][0]}</b>`]));await rede(FRAGE[k][2]);S.fragen.push(k);merk()}
+ if(l!==lauf)return;
+ await rede([['d','(Drei Antworten. Eine davon ist gelogen, und ich kann es beweisen.)']]);
+ while(l===lauf){auftrag('Auftrag 4','Überführe Cem: Lüge wählen, Beweis zeigen',S.geduld,3,1);
+  const a=await waehle('Welche Aussage ist gelogen?','Die Herzen oben sind Cems Geduld. Jeder Fehlgriff kostet eins.',alle.map(k=>[k,`<span>${FRAGE[k][1]}</span>`]));
+  const b=await waehle('Womit beweist du das?',FRAGE[a][1],HAUPT.map(k=>[k,fundHtml(k)]),1,'','Andere Aussage wählen');if(!b)continue;
+  if(a==='streit'&&b==='brief')break;
+  S.geduld--;S.fehler++;merk();auftrag('Auftrag 4','Überführe Cem: Lüge wählen, Beweis zeigen',S.geduld,3,1);
+  if(S.geduld>0)await rede([['cs',a==='streit'?'Und das beweist jetzt was genau?':'Das stimmt aber. Fragen Sie die Skatrunde.'],['d',S.geduld===2?'(Daneben. Worüber hat er geredet, obwohl ich gar nicht gefragt habe?)':'(Der Pachtvertrag. Da war doch was auf dem Gartenstuhl.)']]);
+  else{await rede([['cs','So, jetzt reicht’s. Raus. Und die Frikadelle hätten Sie eh nicht verdient.'],['d','(Zehn Minuten Luft schnappen, dann noch mal. Es geht um Streit und Pachtvertrag. Dazu habe ich Papier.)'],['c','Sie schon wieder. Gut. Letzter Versuch.']]);S.geduld=3;merk()}}
+ if(l!==lauf)return;
+ auftrag('Auftrag 4','Cem ist überführt!',S.geduld,3,1);
+ await rede([['d','Ihr Vertrag läuft also noch ewig. Hier steht: gekündigt. Gestern Abend. An Sie.'],['cn','Woher haben Sie … Na gut. Ja, er hat mir gekündigt. Und ja, ich war laut.'],]);
+ await comic([['c_kuendigung','Gestern Abend, neun Uhr']],[[0,'„Zum Jahresende ist Schluss, Cem.“'],[0,'„Das hier ist mein Leben, Manfred!“']]);auftrag('Auftrag 4','Cem ist überführt!',S.geduld,3,1);
+ await rede([['cn','So war das. Aber ich hab ihm nichts getan!']]);
+ const w=await waehle('Wie reagierst du?','Du bekommst nur einen Hinweis. Wie du mit ihm redest, entscheidet, welchen.',[['druck','<span><b>Druck machen</b><small>„Sie haben mich angelogen. Reden Sie, bevor es die Polizei fragt.“</small></span>'],['ruhe','<span><b>Verständnis zeigen</b><small>„Das war Ihr Lebenswerk. Ich wäre auch laut geworden.“</small></span>']]);S.weg=w;merk();
+ if(w==='druck'){await rede([['cs','Dann fragen Sie doch mal Renate! Die Kassenwartin!'],['cs','Bei der brannte im Büro noch Licht. Halb elf, mitten in der Nacht. Aber mich löchern Sie.']]);await comic([['c_licht','Gestern Abend, halb elf']],[[0,'']]);await fund('licht')}
+ else{await rede([['cn','Danke. Das sagt sonst keiner.'],['c','Wissen Sie was? Manfred hat hier nie Korn getrunken. Ich hab ihm Wasser ins Schnapsglas gefüllt. Elf Jahre lang.'],]);await comic([['c_wasser','Elf Jahre lang']],[[0,'„Einmal wie immer, Manfred.“'],[0,'„Wie immer. Merkt wieder keiner.“']]);await rede([['c','Er wollte nicht, dass die Leute fragen.']]);await fund('glas')}
+ await rede([['d',w==='druck'?'Halb elf. Im Kassenbüro. So fleißig ist kein Verein.':'Wasser im Schnapsglas. Der halbe Verein hat ihn also für einen Trinker gehalten.'],['d','Zeit, mit der Kassenwartin zu reden.']]);await comic([['c_ende','Kassenbüro, zehn Minuten später']],[[0,'Frau Pohl macht wohl Überstunden. Dann störe ich mal.']]);S.akt='kasse';merk();kasse()}
+/* ---------- Kapitel 2: Kassenbuero durchsuchen ---------- */
+const knopf2={};
+for(const k in ORT2){const b=document.createElement('button');b.className='ziel';b.style.left=POS2[k][0]+'%';b.style.top=POS2[k][1]+'%';b.setAttribute('aria-label',ORT2[k].l);b.onclick=()=>blick(k);$('kasse').append(b);knopf2[k]=b}
+const fehlt=()=>HAUPT2.filter(k=>!S.spuren.includes(k));
+async function kasse(){$('kasse').classList.add('ruhig');$('ren').hidden=true;await szene('kasse','Kassenbüro','Öffnungszeiten: dienstags, vielleicht');
+ if(!S.k2.length){await rede([['r','Sprechstunde ist dienstags.'],['d','Dombrowski, Privatdetektiv. Es geht um Manfred Kasulke.'],['rn','Ach, der Manfred. Setzen Sie sich. Ich mache uns erst mal Kaffee.']]);$('ren').hidden=true;
+ await rede([['d','(Sie ist in der Küche. Das reicht für vier Blicke, dann steht sie wieder hier.)']])}sucheFrei()}
+function sucheFrei(){frei=true;$('ren').hidden=true;$('kasse').classList.remove('ruhig');for(const k in knopf2)knopf2[k].classList.toggle('da',S.k2.includes(k));auftrag('Auftrag 5','Sieh dich um, bevor Renate zurückkommt. Blicke übrig:',S.blicke,Math.max(4,S.blicke));leiste(['Fallakte',akte],...(fehlt().length?[]:[['Ich habe genug gesehen',()=>{frei=false;zurueck()},1]]))}
+async function blick(k){if(!frei)return;frei=false;$('kasse').classList.add('ruhig');zoom('kasse',POS2[k]);await rede(ORT2[k].t);S.k2.push(k);S.blicke--;if(!ORT2[k].nix)await fund(k);merk();zoom('kasse');
+ if(S.blicke>0)return sucheFrei();const f=fehlt();if(!f.length)return zurueck();
+ S.blicke=f.length;merk();await rede([['d',f.length>1?'(Die Kaffeemaschine röchelt noch. Ein bisschen Zeit habe ich noch. Schreibtisch und Pinnwand, los.)':'(Jetzt sucht sie auch noch die Milch. Einen Blick schaffe ich noch.)']]);sucheFrei();f.forEach(k=>knopf2[k].classList.add('tipp'))}
+async function zurueck(){S.akt='buch';merk();buch()}
+/* ---------- Kassenbuch ---------- */
+async function buch(){frei=false;$('garten').hidden=$('heim').hidden=true;$('kasse').hidden=false;$('kasse').classList.add('ruhig');$('ren').hidden=true;const l=lauf;auftrag('Auftrag 6','Finde die faule Ausgabe im Kassenbuch',0,1);
+ await rede([['d','(Ich höre Tassen klappern. Schnell noch das Kassenbuch. Eine dieser Ausgaben stinkt.)']]);
+ for(let v=0;l===lauf;v++){const w=await waehle('Welche Ausgabe ist faul?','Denk daran, was du im Garten gesehen hast und was nicht.',[['a','<span><b>Grillfest</b><small>Würstchen und Kohle, 380 €</small></span>'],['b','<span><b>Versicherung</b><small>Alle Lauben, 1.150 €</small></span>'],['zaun','<span><b>Neuer Zaun</b><small>Zaunbau Pohl, 14.200 €</small></span>'],['c','<span><b>Rasenmäher</b><small>Reparatur, 95 €</small></span>'],['e','<span><b>Garten</b><small>Saatgut und Dünger, 210 €</small></span>']]);
+ if(w==='zaun')break;await rede([['d',['(Klingt nach einem ganz normalen Verein. Weiter.)','(Nein. Was stand rund um Manfreds Garten? Holz oder Grünzeug?)','(Hecken. Überall Hecken. Wofür braucht man da einen Zaun?)'][Math.min(v,2)]]])}
+ if(l!==lauf)return;S.zaun=true;S.akt='verhoer2';merk();auftrag('Auftrag 6','Faule Ausgabe gefunden!',1,1);
+ await rede([['d','(14.200 € für einen neuen Zaun. Im ganzen Garten stehen nur Hecken.)'],['d','(Und die Firma heißt Pohl. Genau wie die Kassenwartin.)'],['r','So, der Kaffee. Schwarz, die Milch ist abgelaufen.'],['d','Passt. Ich habe ein paar Fragen.']]);verhoer2()}
+/* ---------- Verhoer Renate ---------- */
+async function verhoer2(){const l=lauf,alle=Object.keys(FRAGE2);$('garten').hidden=$('heim').hidden=true;$('kasse').hidden=false;$('kasse').classList.add('ruhig');$('ren').hidden=false;leiste();
+ while(S.fragen2.length<4&&l===lauf){auftrag('Auftrag 7','Stell Renate alle 4 Fragen',S.fragen2.length,4);await wart(350);const k=await waehle('Was willst du wissen?','Pass auf: Diesmal wird mehr als einmal gelogen.',alle.filter(k=>!S.fragen2.includes(k)).map(k=>[k,`<b>${FRAGE2[k][0]}</b>`]));await rede(FRAGE2[k][2]);S.fragen2.push(k);merk()}
+ if(l!==lauf)return;const offen=()=>['kasse','abend'].filter(k=>!S.bew.includes(k)).length;
+ if(!S.bew.length)await rede([['d','(Mindestens zwei dieser Antworten sind gelogen. Die knöpfe ich mir einzeln vor.)']]);
+ while(offen()&&l===lauf){const z='Weise Renate die Lügen nach. Es fehlen noch: '+offen();auftrag('Auftrag 8',z,S.geduld2,3,1);
+  const a=await waehle('Welche Aussage ist gelogen?','Die Punkte oben sind Renates Geduld. Jeder Fehlgriff kostet einen.',alle.filter(k=>!S.bew.includes(k)).map(k=>[k,`<span>${FRAGE2[k][1]}</span>`]));
+  const b=await waehle('Womit beweist du das?',FRAGE2[a][1],['buch','auszug','karte','foto','licht','glas'].filter(k=>S.spuren.includes(k)).map(k=>[k,fundHtml(k)]),1,'','Andere Aussage wählen');if(!b)continue;
+  if((BEWEIS[a]||[]).includes(b)){S.bew.push(a);merk();await geknackt(a,b);continue}
+  S.geduld2--;S.fehler++;merk();auftrag('Auftrag 8',z,S.geduld2,3,1);
+  if(S.geduld2>0)await rede([['rs',a==='brandt'?'Das stimmt aber. Fragen Sie den Kerl doch selbst.':'Und was soll mir das jetzt sagen?'],['d',S.geduld2===2?'(Daneben. Eine Lüge steht schwarz auf weiß im Kassenbuch.)':'(Der Zaun gehört zur Kasse. Und die Uhrzeit auf dem Bildschirm zum gemütlichen Sofa.)']]);
+  else{await rede([['rs','Jetzt reicht es! Ich hole den Vorsitzenden!'],['d','(Der Vorsitzende liegt in der Gerichtsmedizin. Ich trinke in Ruhe meinen Kaffee aus.)'],['r','… Also gut. Fragen Sie.']]);S.geduld2=3;merk()}}
+ if(l!==lauf)return;auftrag('Auftrag 8','Renate ist überführt!',S.geduld2,3,1);
+ if(S.spuren.includes('foto')&&!S.bew.includes('manfred')){S.bew.push('manfred');merk();await rede([['d','Eine Sache noch. Sie kannten Manfred nur vom Grüßen?']]);await geknackt('manfred')}
+ renateWahl()}
+async function geknackt(a,b){if(a==='kasse')await rede([['d','Auf den Cent. Und wo steht dieser Zaun für 14.200 €?'],['rn','Das ist … ein sehr niedriger Zaun.'],['d','So niedrig, dass man ihn nicht sieht.'],['rn','Mein Sohn hatte Schulden. Ich wollte alles zurückzahlen, bevor es jemand merkt.']]);
+ if(a==='abend'){await rede([['d',b==='licht'?'Ihr Sofa steht also hier im Büro? Hier brannte um halb elf noch Licht.':'Ihr Sofa hat Onlinebanking? Diese Überweisung ging gestern um 22:34 Uhr raus. Von hier.']]);
+  await comic([['c_ueberweisung','Gestern Abend, 22:34 Uhr']],[[0,'„Die ersten 3.000 €. Den Rest schaffe ich auch noch.“']]);
+  await rede([['rn','Ich habe Geld zurücküberwiesen. Heimlich. Ich saß genau hier.'],['d','(Klingt nach einem Alibi. Es sei denn, Manfred starb zu einer anderen Zeit. Die genaue Uhrzeit fehlt mir noch.)']])}
+ if(a==='manfred')await rede([['d','Auf dem Foto an Ihrer Wand grüßen Sie sich aber sehr eng.'],['rn','Wir waren verlobt. 1987.'],['d','Und dann?'],['r','Dann bekam er den Schrebergarten.']])}
+async function renateWahl(){const w=await waehle('Wie reagierst du?','Du bekommst wieder nur einen Hinweis. Welchen, entscheidet dein Ton.',[['druck','<span><b>Druck machen</b><small>„Das mit der Kasse muss ich melden.“</small></span>'],['ruhe','<span><b>Verständnis zeigen</b><small>„Sie haben angefangen, es zurückzuzahlen. Das zählt.“</small></span>']]);S.weg2=w;merk();
+ if(w==='druck'){await rede([['rs','Dann melden Sie Parzelle 18 gleich mit! Da brennt nachts Licht. Übernachten ist verboten!'],['d','Seit wann?'],['rs','Seit Wochen. Aber mich fragt ja keiner.']]);await fund('nachbar')}
+ else{await rede([['rn','Manfred wusste es. Er hat mir Zeit gegeben, statt mich anzuzeigen.'],['r','Er wusste, wie schwer ein Neuanfang ist. Er war ja selbst seit elf Jahren trocken.'],['r','Das wissen im Verein nur Cem und ich. Alle anderen haben über seinen Durst Witze gemacht.']]);await fund('wissen')}
+ await rede([['r','Wenn Sie einen Bösen suchen, nehmen Sie diesen Brandt. Der stand gestern Abend noch am Tor.']]);
+ await comic([['c_brandt','Gestern Abend, halb zehn']],[[0,'„Herr Kasulke! Mein Angebot gilt nur noch bis Samstag.“']]);
+ await rede([['d','Ein Projektentwickler mit Frist und ein Vorsitzender, der im Teich liegt.'],['d','Dem Mann mache ich jetzt auch mal ein Angebot: Er redet, ich höre zu.']]);S.akt='kap3';merk();kap3()}
+/* ---------- Kapitel 3: Trinkhalle ---------- */
+const knopf3={};
+for(const k in ORT3){const b=document.createElement('button');b.className='ziel'+(ORT3[k].nix?' nix':'');b.style.left=POS3[k][0]+'%';b.style.top=POS3[k][1]+'%';b.setAttribute('aria-label',ORT3[k].l);b.onclick=()=>sehen3(k);$('kiosk').append(b);knopf3[k]=b}
+const da3=()=>HAUPT3.filter(k=>S.spuren.includes(k)).length;
+function ortKiosk(){for(const x of['garten','heim','kasse','huette'])$(x).hidden=true;$('kiosk').hidden=false;$('kiosk').classList.add('ruhig')}
+async function kap3(){$('kiosk').classList.add('ruhig');$('bra').hidden=true;
+ if(!S.spuren.includes('uhr')){await comic([['c_uhr','Unterwegs klingelt das Telefon']],[[0,'Die Polizei hat mir Manfreds Sachen gegeben. Auch seine Smartwatch.'],[0,'Der letzte Puls war gestern Abend. Um 22:31 Uhr.']]);await fund('uhr')}
+ await szene('kiosk','Trinkhalle','Direkt neben dem Gartentor. Geöffnet, bis keiner mehr kommt');
+ if(!da3())await rede([['d','Endlich eine Uhrzeit: 22:31 Uhr. Damit kann ich arbeiten.'],['d','Brandts Auto steht hier, er selbst nicht. Dann sehe ich mich in Ruhe um.']]);kioskFrei()}
+function kioskFrei(){frei=true;$('kiosk').classList.remove('ruhig');for(const k in knopf3){knopf3[k].classList.toggle('da',(ORT3[k].nix?S.nix3:S.spuren).includes(k));knopf3[k].classList.remove('tipp')}const n=da3();auftrag('Auftrag 9',n<3?'Finde 3 wichtige Spuren an der Trinkhalle':'Alles Wichtige gefunden. Bring jetzt die Zeiten in Ordnung',n,3);leiste(['Fallakte',akte],n<3?['Tipp',tipp3]:['Zeiten ordnen',()=>{frei=false;S.akt='zeit';merk();zeit()},1])}
+async function sehen3(k){if(!frei)return;frei=false;const o=ORT3[k];$('kiosk').classList.add('ruhig');zoom('kiosk',POS3[k]);await rede(o.t);if(o.c)await comic(...o.c);if(o.u)await rede(o.u);if(o.nix){S.nix3.push(k);merk()}else await fund(k);zoom('kiosk');kioskFrei()}
+async function tipp3(){if(!frei)return;frei=false;$('kiosk').classList.add('ruhig');const k=HAUPT3.find(k=>!S.spuren.includes(k));await rede([['d',TIPP3[k]]]);kioskFrei();knopf3[k].classList.add('tipp')}
+/* ---------- Zeitstrahl ---------- */
+function ordne(zeigen){const d=blatt.firstElementChild,w=[];d.innerHTML='<h2>Was geschah wann?</h2><p>Tipp die Ereignisse in der richtigen Reihenfolge an, das früheste zuerst.</p><div class="liste"></div>';const l=d.querySelector('.liste');blatt.hidden=false;d.scrollTop=0;
+ return new Promise(r=>{const K=['korn','knoell','geld','puls','kuend'],B={};const mal=()=>{for(const k of K){const i=w.indexOf(k);B[k].innerHTML=`<i class="nr${i<0?'':' an'}">${i<0?'':i+1}</i><span><b>${ZEIT[k][0]}</b>${zeigen?`<small>${ZEIT[k][1]} Uhr</small>`:''}</span>`;B[k].classList.toggle('wahl',i>=0)}f.disabled=w.length<5};
+ for(const k of K){const e=document.createElement('button');e.onclick=()=>{const i=w.indexOf(k);i<0?w.push(k):w.splice(i);mal()};l.append(e);B[k]=e}
+ const f=document.createElement('button');f.className='knopf haupt';f.textContent='So war es';f.onclick=()=>{blatt.hidden=true;r(w)};d.append(f);
+ if(!zeigen){const h=document.createElement('button');h.className='knopf';h.textContent='Uhrzeiten nachschlagen';h.onclick=()=>{zeigen=true;h.remove();mal()};d.append(h)}mal()})}
+async function zeit(){const l=lauf;ortKiosk();$('bra').hidden=true;auftrag('Auftrag 10','Bring den Abend in die richtige Reihenfolge',0,1);
+ await rede([['d','Fünf Dinge sind gestern Abend passiert. Wenn ich sie sortiere, sehe ich vielleicht, was nicht passt.']]);
+ for(let v=0;l===lauf;v++){const w=await ordne(v>0);if(w.join()==='kuend,knoell,puls,geld,korn')break;await rede([['d','Da ist noch etwas durcheinander. Ich lege die Uhrzeiten daneben.']])}
+ for(let v=0;l===lauf;v++){const w=await waehle('Was fällt dir auf?','21:00 Kündigung · 21:34 Knöllchen · 22:31 letzter Puls · 22:34 Überweisung · 22:52 Korn',[['selbst','<span>Manfred hat sich den Korn selbst geholt.</span>'],['renate','<span>Renate hat nach der Überweisung den Korn gekauft.</span>'],['nach','<span>Der Korn wurde erst nach Manfreds Tod gekauft.</span>']]);
+ if(w==='nach')break;await rede([['d',w==='selbst'?'Um 22:52 Uhr? Da hatte er seit 21 Minuten keinen Puls mehr. Das macht Einkaufen schwierig.':'In Hausschuhen und mit Kapuze? Und Renate weiß doch, dass Manfred nichts trank. Sie hätte Apfelsaft genommen.']])}
+ if(l!==lauf)return;auftrag('Auftrag 10','Der Abend ist sortiert!',1,1);
+ await rede([['d','21 Minuten zu spät. Erst starb Manfred, dann kaufte jemand den Korn.'],['d','Der Täter wollte es nach einem Rausch aussehen lassen. Bei einem Mann, der nichts trinkt.'],['d','Und Renate saß drei Minuten nach dem letzten Puls am Rechner. So schnell ist die nur bei Mahnungen.'],['bs','He! Finger weg von dem Wagen!'],['d','Herr Brandt. Ich bewundere nur Ihr Knöllchen.']]);S.akt='verhoer3';merk();verhoer3()}
+/* ---------- Verhoer Brandt ---------- */
+async function verhoer3(){const l=lauf,alle=Object.keys(FRAGE3);ortKiosk();$('bra').hidden=false;leiste();
+ while(S.fragen3.length<4&&l===lauf){auftrag('Auftrag 11','Stell Brandt alle 4 Fragen',S.fragen3.length,4);await wart(350);const k=await waehle('Was willst du wissen?','Er lächelt viel. Das muss nichts heißen.',alle.filter(k=>!S.fragen3.includes(k)).map(k=>[k,`<b>${FRAGE3[k][0]}</b>`]));await rede(FRAGE3[k][2]);S.fragen3.push(k);merk()}
+ if(l!==lauf)return;const M=['kasulke','tor'],offen=()=>M.filter(k=>!S.bew3.includes(k)).length;
+ if(!S.bew3.length)await rede([['d','(Der Mann lügt wie gedruckt. Auf Hochglanz. Mindestens zwei Antworten kann ich widerlegen.)']]);
+ while(offen()&&l===lauf){const z='Weise Brandt die Lügen nach. Es fehlen noch: '+offen();auftrag('Auftrag 12',z,S.geduld3,3,1);
+  const a=await waehle('Welche Aussage ist gelogen?','Die Punkte oben sind Brandts Geduld. Jeder Fehlgriff kostet einen.',alle.filter(k=>!S.bew3.includes(k)).map(k=>[k,`<span>${FRAGE3[k][1]}</span>`]));
+  const b=await waehle('Womit beweist du das?',FRAGE3[a][1],['uhr','bon','knoellchen','plakat','karte','scheck'].filter(k=>S.spuren.includes(k)).map(k=>[k,fundHtml(k)]),1,'','Andere Aussage wählen');if(!b)continue;
+  if((BEWEIS3[a]||[]).includes(b)){S.bew3.push(a);merk();await knack3(a,b);continue}
+  S.geduld3--;S.fehler++;merk();auftrag('Auftrag 12',z,S.geduld3,3,1);
+  if(S.geduld3>0)await rede([['bs',a==='nacht'?'Das kann ich belegen. Sogar mit App.':'Und das soll was beweisen? Dass Sie lesen können?'],['d',S.geduld3===2?'(Daneben. Wer nie nachts in Bochum ist, bekommt hier auch kein Knöllchen.)':'(In Renates Büro hing seine Karte. Auf der Rückseite stand ein Name.)']]);
+  else{await rede([['bs','Es reicht! Sie hören von meinem Anwalt!'],['d','(Der Anwalt schläft um diese Zeit. Und das Auto kommt nicht weg, ich stehe davor.)'],['b','Fünf Minuten. Mehr bekommen Sie nicht.']]);S.geduld3=3;merk()}}
+ if(l!==lauf)return;
+ if(S.spuren.includes('scheck')&&!S.bew3.includes('verkauf')){S.bew3.push('verkauf');merk();await knack3('verkauf')}
+ if(!S.spuren.includes('laden')){auftrag('Auftrag 12','Brandt ist überführt! Aber war er es?',S.geduld3,3,1);
+ await rede([['b','Schön. Ich habe geflunkert. Aber um 22:31 Uhr war ich in Essen. Hier, sehen Sie selbst.']]);await comic([['c_laden','Gestern Abend, Ladesäule in Essen']],[[0,'„Halb elf, und erst 18 Prozent. Unverschämtheit.“']]);await fund('laden');
+ await rede([['d','Ein unangenehmer Mensch mit einem sauberen Alibi. Das ist die schlimmste Sorte.']])}
+ brandtWahl()}
+async function knack3(a,b){if(a==='kasulke')await rede([['d',b==='scheck'?'Nie gehört? Sie haben ihm einen Scheck über 40.000 € geschrieben.':'Nie gehört? Auf Ihrer Karte steht: „Herr Kasulke, mein Angebot gilt bis Samstag!“'],['bn','Ach, der Kasulke! Man trifft ja so viele Vorsitzende.'],['d','Diesen treffen Sie nicht mehr.']]);
+ if(a==='tor')await rede([['d','Ihr Auto war gestern um 21:34 Uhr hier. Das Ordnungsamt hat ihm sogar geschrieben.'],['bn','Na gut. Ich war kurz am Tor. Er wollte nicht verkaufen, und ich bin wieder gefahren.'],['d','Ohne den Zettel zu bemerken?'],['bn','Ich dachte, das ist Werbung.']]);
+ if(a==='verkauf'){await rede([['d','Der Verein war also begeistert. Und dieser Scheck hier ist vor Freude geplatzt?']]);await comic([['c_scheck','Gestern Abend, am Gartentor']],[[0,'„Vierzigtausend, Herr Kasulke. Ganz unter uns.“'],[0,'„Dafür kriegen Sie bei mir höchstens einen Kürbis.“']]);await rede([['bn','Das war ein Missverständnis.'],['d','Ein zerrissenes.']])}}
+async function brandtWahl(){const w=await waehle('Wie reagierst du?','Brandt weiß noch etwas. Dein Ton entscheidet, was er verrät.',[['druck','<span><b>Druck machen</b><small>„Für den Scheck interessiert sich die Staatsanwaltschaft bestimmt.“</small></span>'],['ruhe','<span><b>Ihm schmeicheln</b><small>„Niemand kennt dieses Gelände so gut wie Sie.“</small></span>']]);S.weg3=w;merk();
+ if(w==='druck'){await rede([['bn','Moment! Ich habe noch etwas gehört, als ich zum Auto ging.'],['bn','Kasulke hat jemanden angebrüllt. Über die Hecke: „Bis Samstag bist du hier raus!“'],['d','Wen?'],['b','Keine Ahnung. Da war nur Hecke.']]);await fund('satz')}
+ else{await rede([['b','Endlich sagt es mal einer. Ich habe sogar Luftbilder.'],['b','Hier, Parzelle 18. Da hängt seit Wochen Wäsche. In einem Kleingarten! Das drückt den Quadratmeterpreis.'],['d','Schlimm. Vor allem für die Socken.']]);await fund('luftbild')}
+ await rede([['d','Der Käufer kam in Hausschuhen. Er wohnt also gleich um die Ecke.'],['d','Nur gibt es hier keine Häuser. Hier gibt es nur Gärten.']]);
+ await comic([['c_parzelle','Parzelle 18, direkt neben Manfreds Garten']],[[0,'Laut Vereinsliste wohnt hier niemand.'],[0,'Der Niemand hat noch Licht an.']]);S.akt='kap4';merk();kap4()}
+/* ---------- Kapitel 4: Parzelle 18 ---------- */
+const knopf4={};
+for(const k in ORT4){const b=document.createElement('button');b.className='ziel'+(ORT4[k].nix?' nix':'');b.style.left=POS4[k][0]+'%';b.style.top=POS4[k][1]+'%';b.setAttribute('aria-label',ORT4[k].l);b.onclick=()=>sehen4(k);$('huette').append(b);knopf4[k]=b}
+const da4=()=>HAUPT4.filter(k=>S.spuren.includes(k)).length;
+function ort(id){for(const x of['garten','heim','kasse','kiosk','huette'])$(x).hidden=x!==id;$(id).classList.add('ruhig')}
+async function kap4(){
+ if(!da4()&&!S.nix4.length)await comic([['c_tuer','Parzelle 18, halb zwölf']],[[0,'„Ich … gieße hier nur.“'],[0,'Um halb zwölf. Bei Nieselregen. Fleißig.']]);
+ $('huette').classList.add('ruhig');$('den').hidden=true;await szene('huette','Parzelle 18','Laut Vereinsliste: Geräteschuppen');
+ if(!da4()&&!S.nix4.length){await rede([['d','Dombrowski. Mein Kaffee ist seit vier Stunden kalt. Haben Sie vielleicht einen Herd?'],['w','Eine Kochplatte. Ich mach Ihnen einen neuen. Dennis, übrigens.']]);$('den').hidden=true;await rede([['d','(Er steht mit dem Rücken zu mir. Dann schaue ich mich mal um.)']])}huetteFrei()}
+function huetteFrei(){frei=true;$('den').hidden=true;$('huette').classList.remove('ruhig');for(const k in knopf4){knopf4[k].classList.toggle('da',(ORT4[k].nix?S.nix4:S.spuren).includes(k));knopf4[k].classList.remove('tipp')}const n=da4();auftrag('Auftrag 13',n<3?'Finde 3 wichtige Spuren in der Hütte':'Alles Wichtige gefunden. Zeit für ein Gespräch',n,3);leiste(['Fallakte',akte],n<3?['Tipp',tipp4]:['Mit Dennis reden',()=>{frei=false;S.akt='verhoer4';merk();verhoer4()},1])}
+async function sehen4(k){if(!frei)return;frei=false;const o=ORT4[k];$('huette').classList.add('ruhig');zoom('huette',POS4[k]);await rede(o.t);if(o.nix){S.nix4.push(k);merk()}else await fund(k);zoom('huette');huetteFrei()}
+async function tipp4(){if(!frei)return;frei=false;$('huette').classList.add('ruhig');const k=HAUPT4.find(k=>!S.spuren.includes(k));await rede([['d',TIPP4[k]]]);huetteFrei();knopf4[k].classList.add('tipp')}
+async function verhoer4(){const l=lauf,alle=Object.keys(FRAGE4);ort('huette');$('den').hidden=false;leiste();
+ if(!S.fragen4.length)await rede([['w','So. Heiß und schwarz. Mehr kann die Platte nicht.'],['d','Mehr braucht es auch nicht. Setzen Sie sich, Dennis.']]);
+ while(S.fragen4.length<4&&l===lauf){auftrag('Auftrag 14','Stell Dennis alle 4 Fragen',S.fragen4.length,4);await wart(350);const k=await waehle('Was willst du wissen?','Hör genau hin. Auch auf das, was nicht gelogen ist.',alle.filter(k=>!S.fragen4.includes(k)).map(k=>[k,`<b>${FRAGE4[k][0]}</b>`]));await rede(FRAGE4[k][2]);S.fragen4.push(k);merk()}
+ if(l!==lauf)return;const offen=()=>['wohnen','abend'].filter(k=>!S.bew4.includes(k)).length;
+ while(offen()&&l===lauf){const z='Weise Dennis die Lügen nach. Es fehlen noch: '+offen();auftrag('Auftrag 14',z,S.geduld4,3,1);
+  const a=await waehle('Welche Aussage ist gelogen?','Die Punkte oben sind Dennis’ Nerven. Jeder Fehlgriff kostet einen.',alle.filter(k=>!S.bew4.includes(k)).map(k=>[k,`<span>${FRAGE4[k][1]}</span>`]));
+  const b=await waehle('Womit beweist du das?',FRAGE4[a][1],['zaehler','jacke','schuhe','bild','bon','nachbar','satz','luftbild'].filter(k=>S.spuren.includes(k)).map(k=>[k,fundHtml(k)]),1,'','Andere Aussage wählen');if(!b)continue;
+  if((BEWEIS4[a]||[]).includes(b)){S.bew4.push(a);merk();await knack4(a,b);continue}
+  S.geduld4--;S.fehler++;merk();auftrag('Auftrag 14',z,S.geduld4,3,1);
+  if(S.geduld4>0)await rede([['wn',a==='trinken'?'Das war aber so. Fragen Sie jeden hier.':'Ich weiß nicht, was das damit zu tun hat.'],['d',S.geduld4===2?'(Daneben. Der Zähler an der Wand verrät ziemlich viel über diese Hütte.)':'(Wer hier wohnt, verbraucht Strom. Und wer in Herne war, hat keinen Teichschlamm an den Schuhen.)']]);
+  else{await rede([['ws','Können Sie bitte gehen? Ich kann nicht mehr.'],['d','(Ich trinke erst aus. Er schaut auf die Zeichnung an der Wand. Dann setzt er sich wieder.)'],['w','Tut mir leid. Fragen Sie.']]);S.geduld4=3;merk()}}
+ if(l!==lauf)return;if(S.spuren.includes('satz')&&!S.bew4.includes('manfred')){S.bew4.push('manfred');merk();await knack4('manfred')}
+ auftrag('Auftrag 14','Dennis hat gelogen. Aber reicht das?',S.geduld4,3,1);
+ await rede([['wn','Ja, ich hab gelogen. Aber ich hab ihm nichts getan!'],['d','Das hat heute schon jeder gesagt. Fast wortgleich.'],['d','Ziehen Sie sich was über. Die trockene Jacke. Wir gehen ins Vereinsheim, alle zusammen.']]);S.akt='anklage';merk();anklage()}
+async function knack4(a,b){if(a==='wohnen')await rede([['d',b==='zaehler'?'Ihre Gießkanne braucht jede Nacht zwei Kilowatt. Respekt.':b==='bild'?'An Ihrer Wand hängt ein Bild. Darauf steht „Papas Haus“.':'Hier brennt nachts Licht, und draußen hängt Ihre Wäsche. Seit Wochen.'],['wn','Seit der Trennung. Eine Wohnung kriege ich nicht, nicht mit meinem Lohn.'],['wn','Am Wochenende kommt meine Tochter. Die denkt, das ist ein Abenteuer.']]);
+ if(a==='abend')await rede([['d',b==='zaehler'?'In Herne? Hier lief bis 22:20 Uhr der Heizlüfter. Und ab fünf nach elf wieder.':'In Herne? Da gibt es viel, aber keinen Teichschlamm.'],['wn','…'],['wn','Gut. Ich war hier. Aber ich hab geschlafen!'],['d','(45 Minuten ohne Heizung. Genau die 45 Minuten, die mich interessieren.)']]);
+ if(a==='manfred')await rede([['d','Wie ein Opa. Und der Opa brüllt über die Hecke: „Bis Samstag bist du hier raus!“?'],['wn','Das haben Sie gehört?'],['d','Nein. Aber der Falsche.']])}
+/* ---------- Anklage ---------- */
+async function anklage(){const l=lauf;ort('heim');auftrag('Auftrag 15','Klage die richtige Person an',0,1);
+ if(!S.falsch.length)await comic([['c_runde','Vereinsheim, kurz nach Mitternacht']],[[0,'Vier Leute. Vier Lügen. Und eine davon hat einen Toten im Teich.'],[0,'Cem hat Frikadellen gemacht. Niemand isst.']]);
+ while(l===lauf){const w=await waehle('Wen klagst du an?','Überleg gut. Eine falsche Anklage hat Folgen.',Object.keys(VERD).filter(k=>!S.falsch.includes(k)).map(k=>[k,`<img src="${VERD[k][1]}.webp" alt=""><span><b>${VERD[k][0]}</b><small>${VERD[k][2]}</small></span>`]),1,'','Erst in die Fallakte schauen');
+  if(!w){akte();await new Promise(r=>{const t=setInterval(()=>{if(blatt.hidden){clearInterval(t);r()}},150)});continue}
+  if(w==='dennis')break;S.falsch.push(w);S.fehler+=2;merk();await falsch(w)}
+ if(l!==lauf)return;S.akt='kette';merk();kette()}
+async function blende(t,u){const b=$('blende');b.firstElementChild.innerHTML=`<b>${t}</b><br>${u}`;b.classList.add('an');await wart(3400);b.classList.remove('an');await wart(450)}
+async function falsch(w){
+ if(w==='cem'){await rede([['cs','Ich? Ich hab ihm elf Jahre lang Wasser eingeschenkt!']]);await blende('Drei Wochen später','Cem sitzt in Untersuchungshaft. Das Vereinsheim ist zu. Dann findet sein Anwalt die Skatrunde: sechs Zeugen, bis elf Uhr.')}
+ if(w==='renate'){await blende('Drei Wochen später','Renate hat das mit der Kasse gestanden, mehr nicht. Die Bank bestätigt: Um 22:34 Uhr saß sie am Rechner. Der Fall platzt.')}
+ if(w==='brandt'){await blende('Drei Wochen später','Brandts Anwälte legen das Ladeprotokoll vor. Er bekommt eine Entschuldigung und stellt sie sich gerahmt ins Büro.')}
+ await rede([['d','So wäre es ausgegangen. Gut, dass ich erst denke und dann rede. Meistens.'],['d',w==='brandt'?'Brandt war um 22:31 Uhr in Essen. Er fällt raus.':'Wer Manfred gut kannte, wusste, dass er nicht trank. Der Täter wusste es nicht.']])}
+const KETTE=[
+['Dombrowski: „Der Täter kannte Manfreds Geheimnis nicht.“ Welcher Beweis zeigt das Geheimnis?',['medaille','glas','wissen'],'Es geht um den Alkohol. Was beweist, dass Manfred keinen trank?',[['d','Manfred war seit elf Jahren trocken. Cem wusste es, und Renate auch.'],['d','Nur einer hier hat mir heute gesagt, das mit dem Trinken wisse doch jeder.']]],
+['Dombrowski: „Und der Täter war es, der den Korn kaufte.“ Was verbindet Dennis mit dem Kauf?',['bon','schuhe'],'Erika hat etwas Auffälliges an dem Käufer gesehen.',[['d','Der Käufer kam in Hausschuhen. Um 22:52 Uhr. 21 Minuten nach Manfreds Tod.'],['wn','Hausschuhe hat doch jeder.']]],
+['Dombrowski: „Aber nicht jeder war am Teich.“ Was beweist, dass Dennis am Wasser war?',['jacke','schuhe'],'Was in der Hütte war nass und grün?',[['d','Der Ärmel ist bis zum Ellbogen nass. So greift man nur in einen Teich, wenn man etwas herausholen will.'],['d','Oder jemanden.']]]];
+async function kette(){const l=lauf;ort('heim');
+ while(S.kette<3&&l===lauf){const K=KETTE[S.kette];auftrag('Auftrag 16','Beweise es mit den richtigen Spuren',S.kette,3);await wart(300);const L=['medaille','flasche','bon','schuhe','jacke','zaehler','uhr','glas','wissen','brief'].filter(k=>S.spuren.includes(k));
+  const w=await waehle('Beweis '+(S.kette+1)+' von 3',K[0],L.map(k=>[k,fundHtml(k)]));
+  if(K[1].includes(w)){S.kette++;merk();await rede(K[3])}else{S.fehler++;merk();await rede([['d','('+K[2]+')']])}}
+ if(l!==lauf)return;auftrag('Auftrag 16','Die Beweise reichen!',3,3);
+ await rede([['wn','Ich wollte das nicht.']]);
+ await comic([['c_streit','Gestern Abend, kurz vor halb elf']],[[0,'„Samstag bist du hier raus! Wenn die Stadt das merkt, sind wir alle dran!“'],[0,'„Wo soll ich denn hin, Manfred?“']]);
+ await rede([['wn','Er hat mich am Arm gepackt, und ich hab mich losgerissen. Er ist gestolpert, auf die Steine.'],['wn','Ich hab ihn noch rausziehen wollen. Er hat sich nicht mehr bewegt.'],['d','Und dann der Korn.'],['wn','Ich hatte Panik. Ich dachte, der trinkt doch sowieso. Dann glaubt jeder, er ist einfach gefallen.'],['d','Es war Wasser, Dennis. Elf Jahre lang.'],
+ ['rn','Dennis … Samstag war nicht der Rauswurf.'],['rn','Manfred hat die ganze Woche telefoniert. Er hatte eine Wohnung für dich. Zwei Zimmer, eins für die Kleine. Ab Samstag.'],['wn','Warum hat er das nicht gesagt?'],['cn','Weil er Manfred war. Der konnte nichts Nettes sagen, ohne dabei zu brüllen.']]);
+ S.akt='wahl';merk();wahl()}
+/* ---------- Entscheidung und Schluss ---------- */
+async function wahl(){const l=lauf;ort('heim');stell('wn');auftrag('Letzte Entscheidung','Wie geht es mit Dennis weiter?');await wart(400);
+ const w=await waehle('Was tust du?','Es gibt hier kein Richtig, mit dem man gut schläft.',[['polizei','<span><b>Die Polizei rufen</b><small>Der Fall ist gelöst. Den Rest entscheiden andere.</small></span>'],['stellen','<span><b>Mit ihm zusammen hingehen</b><small>Er soll es selbst sagen. Du sitzt daneben.</small></span>']]);if(l!==lauf)return;S.schluss=w;merk();
+ if(w==='polizei'){await comic([['c_polizei','Zwanzig Minuten später']],[[0,'„Passen Sie auf den Hasen auf? Der ist von Mia.“'],[0,'Ich habe in 30 Jahren vieles aufbewahrt. Einen Hasen noch nie.']])}
+ else{await rede([['d','Wir gehen jetzt zusammen los. Sie erzählen es selbst, von Anfang an. Das macht einen Unterschied.'],['wn','Und meine Tochter?'],['d','Die braucht einen Vater, der die Wahrheit sagt. Alles andere dauert länger.']]);await comic([['c_morgen','Polizeiwache, Sonnenaufgang']],[[0,'„Kommen Sie mit rein?“'],[0,'Ich habe noch halb vollen Kaffee. Natürlich komme ich mit.']])}
+ await comic([['c_schluss','Drei Tage später, Parzelle 17']],[[0,'„Im März wären es zwölf Jahre gewesen.“'],[0,'„Der Verein bleibt. Brandt hat sein Angebot zurückgezogen. Wegen eines Schecks.“'],[0,'„Was bin ich Ihnen schuldig?“'],[0,'Es ist zehn nach eins, Frau Kasulke. Ruhezeit.']]);S.akt='fertig';merk();ende()}
+const EXTRA=['glas','licht','foto','nachbar','wissen','scheck','satz','luftbild','bild'];
+async function ende(){ort('garten');auftrag('Fall 1 gelöst','Ruhezeiten sind einzuhalten');leiste();const d=blatt.firstElementChild,ex=EXTRA.filter(k=>S.spuren.includes(k)),f=S.fehler,rang=S.falsch.length?['Umwege erhöhen die Ortskenntnis','Du hast jemanden zu Unrecht beschuldigt, aber am Ende die Wahrheit gefunden.']:f<=2?['Meisterdetektiv','Kaum ein Fehlgriff. Dombrowski würde dir einen Kaffee ausgeben. Einen warmen.']:f<=6?['Solide Spürnase','Ein paar Mal daneben, aber nie falsch abgebogen.']:['Hartnäckiger Schnüffler','Viele Fehlgriffe und trotzdem gelöst. Auch das ist ein Talent.'];
+ d.innerHTML=`<h2>Fall 1 gelöst</h2><p><b>${rang[0]}.</b> ${rang[1]}</p><div class="werte"><span><b>${f}</b>Fehlgriffe</span><span><b>${ex.length}/${EXTRA.length}</b>Zusatzhinweise</span><span><b>${S.schluss==='stellen'?'Begleitet':'Übergeben'}</b>Dein Ende</span></div><p>In einem Durchgang gehen höchstens sechs Zusatzhinweise.</p><div class="liste">${ex.map(k=>`<div class="fund">${fundHtml(k)}</div>`).join('')}</div>`;
+ const k=(t,g,h)=>{const b=document.createElement('button');b.className='knopf'+(h?' haupt':'');b.textContent=t;b.onclick=g;d.append(b)};
+ k('Das andere Ende ansehen',()=>{blatt.hidden=true;S.akt='wahl';merk();lauf++;wahl()},1);k('Fall von vorn spielen',neu);blatt.hidden=false;d.scrollTop=0}
+function neu(){lauf++;S=NEU();merk();blatt.hidden=true;start()}
+$('los').textContent=S.akt==='start'?'Fall starten':S.akt==='fertig'?'Ergebnis ansehen':'Weiterspielen';$('vorn').hidden=S.akt==='start';$('los').onclick=()=>{$('titel').hidden=true;start()};$('vorn').onclick=()=>{$('titel').hidden=true;neu()};
+async function start(){mass();malen();
+ if(S.akt==='start'){$('garten').classList.add('ruhig');$('garten').hidden=false;$('heim').hidden=true;await comic([['c_buero','Detektei Dombrowski, kurz nach acht','RRRING!'],['c_nina','Am anderen Ende: Nina Kasulke'],['c_hoerer','']],[[0,''],[1,'Mein Onkel Manfred ist tot. Er lag gestern Nacht in seinem Gartenteich.'],[2,'Was sagt die Polizei?'],[1,'Betrunken gestürzt. Für die ist der Fall erledigt.'],[2,'Und Sie glauben das nicht.'],[1,'Er hatte ein Geheimnis, das nicht dazu passt. Ich musste versprechen, nie darüber zu reden.'],[2,'Dann soll mir sein Garten davon erzählen.']]);
+  await szene('garten','Parzelle 17','Eine halbe Stunde später');
+  await rede([['d','Manfreds Garten. Das Schild hat mich auch schon ermahnt.'],['d','Also gut. Ich suche vier Spuren. Tipp auf die leuchtenden Punkte, dann schaue ich sie mir an.']]);
+  S.akt='garten';merk();gartenFrei()}
+ else if(S.akt==='garten')gefunden()===4?kombi():gartenFrei();else if(S.akt==='kombi')kombi();else if(S.akt==='weg')weg();else if(S.akt==='heim')heim();else if(S.akt==='kasse'||S.akt==='ende')kasse();else if(S.akt==='buch')buch();else if(S.akt==='verhoer2')verhoer2();else if(S.akt==='kap3'||S.akt==='ende2')kap3();else if(S.akt==='zeit')zeit();else if(S.akt==='verhoer3')verhoer3();else if(S.akt==='kap4'||S.akt==='ende3')kap4();else if(S.akt==='verhoer4')verhoer4();else if(S.akt==='anklage')anklage();else if(S.akt==='kette')kette();else if(S.akt==='wahl')wahl();else ende()}
+addEventListener('resize',mass);mass();malen();merk();$('garten').classList.add('ruhig');
+}</script><script>if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script src="/offline.js" data-app="dombrowski" data-lager="dombrowski-offline" async></script>
+</body></html>
