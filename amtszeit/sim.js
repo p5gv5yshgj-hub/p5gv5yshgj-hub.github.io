@@ -9,20 +9,20 @@ export const BAU = {
   rathaus: { n: 'Rathaus', g: 2, k: 0, u: 20, fest: 1 },
   wasser: { n: 'Wasserwerk', g: 2, k: 1400, u: 16, ab: 0, kat: 'versorgung', wasser: 2600, ufer: 1, t: 'Versorgt 2.600 Einwohner. Muss am Fluss stehen.' },
   wind: { n: 'Windrad', g: 1, k: 900, u: 5, ab: 0, kat: 'versorgung', strom: 3, t: 'Im Schnitt 3 MW, keine Abgase. Macht etwas Lärm.', poll: .16, pr: 3 },
-  gas: { n: 'Gaskraftwerk', g: 3, k: 4800, u: 62, ab: 0, kat: 'versorgung', strom: 32, t: '32 MW, zuverlässig. Belastet die Luft im Umkreis.', poll: .75, pr: 8 },
+  gas: { n: 'Gaskraftwerk', g: 3, k: 3800, u: 48, ab: 0, kat: 'versorgung', strom: 32, t: '32 MW, zuverlässig. Belastet die Luft im Umkreis.', poll: .75, pr: 8 },
   solar: { n: 'Solarpark', g: 3, k: 3000, u: 9, ab: 300, kat: 'versorgung', strom: 11, t: 'Im Schnitt 11 MW. Sauber, braucht aber viel Platz.' },
-  arzt: { n: 'Ärztehaus', g: 1, k: 700, u: 16, ab: 300, kat: 'dienste', cov: 'arzt', r: 10, cap: 3500, t: 'Hausärzte für rund 3.500 Einwohner.' },
-  grund: { n: 'Grundschule', g: 2, k: 1300, u: 24, ab: 0, kat: 'dienste', cov: 'schule', r: 11, cap: 3000, t: 'Reicht für einen Ort mit 3.000 Einwohnern.' },
-  feuer: { n: 'Feuerwache', g: 2, k: 1500, u: 26, ab: 300, kat: 'dienste', cov: 'feuer', r: 13, cap: 9000, t: 'Ohne Wache in der Nähe brennen Häuser ganz ab.' },
-  polizei: { n: 'Polizeiwache', g: 2, k: 1800, u: 32, ab: 1000, kat: 'dienste', cov: 'polizei', r: 13, cap: 9000, t: 'Senkt Einbrüche und beruhigt vor allem Ältere.' },
-  gesamt: { n: 'Gesamtschule', g: 3, k: 5200, u: 78, ab: 1000, kat: 'dienste', cov: 'schule2', r: 17, cap: 9000, t: 'Ab 1.000 Einwohnern erwarten Familien eine.' },
-  klinik: { n: 'Krankenhaus', g: 3, k: 14000, u: 190, ab: 3000, kat: 'dienste', cov: 'arzt', r: 22, cap: 16000, t: 'Deckt einen großen Teil der Stadt ab.' },
-  bus: { n: 'Busbetriebshof', g: 2, k: 2200, u: 44, ab: 1000, kat: 'dienste', cov: 'bus', r: 15, cap: 9000, t: 'Bis zu 35 % weniger Autoverkehr im Einzugsgebiet.' },
+  arzt: { n: 'Ärztehaus', g: 1, k: 600, u: 13, ab: 300, kat: 'dienste', cov: 'arzt', r: 10, cap: 3500, t: 'Hausärzte für rund 3.500 Einwohner.' },
+  grund: { n: 'Grundschule', g: 2, k: 1100, u: 20, ab: 0, kat: 'dienste', cov: 'schule', r: 11, cap: 3000, t: 'Reicht für einen Ort mit 3.000 Einwohnern.' },
+  feuer: { n: 'Feuerwache', g: 2, k: 1200, u: 20, ab: 300, kat: 'dienste', cov: 'feuer', r: 13, cap: 9000, t: 'Ohne Wache in der Nähe brennen Häuser ganz ab.' },
+  polizei: { n: 'Polizeiwache', g: 2, k: 1400, u: 24, ab: 1000, kat: 'dienste', cov: 'polizei', r: 13, cap: 9000, t: 'Senkt Einbrüche und beruhigt vor allem Ältere.' },
+  gesamt: { n: 'Gesamtschule', g: 3, k: 3400, u: 48, ab: 1000, kat: 'dienste', cov: 'schule2', r: 17, cap: 9000, t: 'Ab etwa 1.500 Einwohnern erwarten Familien eine.' },
+  klinik: { n: 'Krankenhaus', g: 3, k: 9500, u: 130, ab: 3000, kat: 'dienste', cov: 'arzt', r: 22, cap: 16000, t: 'Deckt einen großen Teil der Stadt ab.' },
+  bus: { n: 'Busbetriebshof', g: 2, k: 1600, u: 30, ab: 1000, kat: 'dienste', cov: 'bus', r: 15, cap: 9000, t: 'Bis zu 35 % weniger Autoverkehr im Einzugsgebiet.' },
   park: { n: 'Grünanlage', g: 1, k: 90, u: 1.5, ab: 0, kat: 'freizeit', cov: 'gruen', r: 5, st: .55, t: 'Kleiner Park. Hebt den Bodenwert ringsum.' },
   sport: { n: 'Sportplatz', g: 2, k: 650, u: 7, ab: 300, kat: 'freizeit', cov: 'gruen', r: 9, st: .6, t: 'Vereinssport, beliebt bei Familien und Jüngeren.' },
   stadtpark: { n: 'Stadtpark', g: 3, k: 1500, u: 14, ab: 1000, kat: 'freizeit', cov: 'gruen', r: 11, st: 1, t: 'Mit Teich. Macht teure Lagen möglich.' },
-  theater: { n: 'Theater', g: 2, k: 6500, u: 62, ab: 3000, kat: 'freizeit', cov: 'kultur', r: 24, cap: 25000, t: 'Ab 3.000 Einwohnern wird Kultur erwartet.' },
-  stadion: { n: 'Stadion', g: 4, k: 24000, u: 120, ab: 8000, kat: 'freizeit', cov: 'kultur', r: 30, cap: 60000, t: 'Prestigebau. Bringt Gäste und Umsatz in die Stadt.' },
+  theater: { n: 'Theater', g: 2, k: 4200, u: 42, ab: 3000, kat: 'freizeit', cov: 'kultur', r: 24, cap: 25000, t: 'Ab etwa 3.500 Einwohnern wird Kultur erwartet.' },
+  stadion: { n: 'Stadion', g: 4, k: 18000, u: 90, ab: 8000, kat: 'freizeit', cov: 'kultur', r: 30, cap: 60000, t: 'Prestigebau. Bringt Gäste und Umsatz in die Stadt.' },
 };
 export const STUFEN = [[0, 'Dorf'], [300, 'Gemeinde'], [1000, 'Kleinstadt'], [3000, 'Mittelstadt'], [8000, 'Kreisstadt'], [20000, 'Großstadt']];
 export const ZONEN = { 1: 'Wohngebiet', 2: 'Gewerbegebiet', 3: 'Industriegebiet' };
@@ -61,6 +61,9 @@ export const mehrheit = S => S.sitze > 20;
 export const aufschlag = S => S.sitze > 20 ? 1 : S.sitze >= 15 ? 1.12 : 1.25;
 
 // ---------- Bauen ----------
+// Die erste Einrichtung jeder Art fördert das Land mit der Hälfte. Einmal je Art, auch wenn sie später abgerissen wird.
+export const gefoerdert = (S, t) => (BAU[t].kat === 'dienste' || t === 'theater') && !S.foerder?.[t] && !S.bauten.some(b => b.t === t);
+export const kosten = (S, t) => Math.round(BAU[t].k * (gefoerdert(S, t) ? .5 : 1) * aufschlag(S));
 export function pruefeBau(S, typ, x, z) {
   const b = BAU[typ]; let wald = 0, ufer = !b.ufer, str = 0;
   for (let j = -1; j <= b.g; j++) for (let i = -1; i <= b.g; i++) {
@@ -68,17 +71,17 @@ export function pruefeBau(S, typ, x, z) {
     if (innen) { if (S.terr[k] === 1) return { ok: 0, w: 'Hier ist Wasser' }; if (S.road[k]) return { ok: 0, w: 'Hier liegt eine Straße' }; if (S.bld[k]) return { ok: 0, w: 'Hier steht schon etwas' }; if (S.lvl[k]) return { ok: 0, w: 'Hier wohnt oder arbeitet jemand' }; if (S.terr[k] === 2) wald++; }
     else { if (S.terr[k] === 1) ufer = true; if (S.road[k] && (i >= 0 && i < b.g || j >= 0 && j < b.g)) str = 1; }
   }
-  const k = Math.round((b.k + wald * 8) * aufschlag(S));
+  const k = kosten(S, typ) + Math.round(wald * 8 * aufschlag(S));
   if (!ufer) return { ok: 0, w: 'Muss direkt am Fluss stehen', k };
   if (S.notlage) return { ok: 0, w: 'Haushaltssperre: erst wieder ins Plus kommen', k };
   if (k > S.geld) return { ok: 0, w: 'Zu wenig Geld in der Kasse', k };
   return { ok: 1, w: str ? '' : 'Achtung: noch kein Straßenanschluss', k };
 }
 function setzeBau(S, t, x, z) { const g = BAU[t].g; let id = 1; while (S.bauten.some(b => b.id === id)) id++; S.bauten.push({ id, t, x, z }); for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) { const k = I(x + i, z + j); S.bld[k] = id; S.zone[k] = 0; S.lvl[k] = 0; S.pop[k] = 0; if (S.terr[k] === 2) S.terr[k] = 0; } }
-function merke(S, ks, kosten) { S.undo.push({ m: S.monat, kosten, bauten: S.bauten.map(b => ({ ...b })), f: ks.map(k => [k, ...FELDER.map(f => S[f][k]), S.pop[k]]) }); if (S.undo.length > 12) S.undo.shift(); }
+function merke(S, ks, kosten) { S.undo.push({ m: S.monat, kosten, foerder: { ...S.foerder }, bauten: S.bauten.map(b => ({ ...b })), f: ks.map(k => [k, ...FELDER.map(f => S[f][k]), S.pop[k]]) }); if (S.undo.length > 12) S.undo.shift(); }
 export function undoGeht(S) { const u = S.undo.at(-1); return u && S.monat - u.m <= 2; }
-export function zurueck(S) { if (!undoGeht(S)) return; const u = S.undo.pop(); S.geld += u.kosten; S.bauten = u.bauten; for (const [k, ...w] of u.f) { FELDER.forEach((f, i) => S[f][k] = w[i]); S.pop[k] = w.at(-1); } rechne(S); }
-export function baue(S, t, x, z) { const p = pruefeBau(S, t, x, z); if (!p.ok) return p; const g = BAU[t].g, ks = []; for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) ks.push(I(x + i, z + j)); merke(S, ks, p.k); S.geld -= p.k; setzeBau(S, t, x, z); rechne(S); return p; }
+export function zurueck(S) { if (!undoGeht(S)) return; const u = S.undo.pop(); S.geld += u.kosten; S.bauten = u.bauten; S.foerder = u.foerder; for (const [k, ...w] of u.f) { FELDER.forEach((f, i) => S[f][k] = w[i]); S.pop[k] = w.at(-1); } rechne(S); }
+export function baue(S, t, x, z) { const p = pruefeBau(S, t, x, z); if (!p.ok) return p; const g = BAU[t].g, ks = []; for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) ks.push(I(x + i, z + j)); merke(S, ks, p.k); S.geld -= p.k; if (BAU[t].kat) (S.foerder ||= {})[t] = 1; setzeBau(S, t, x, z); rechne(S); return p; }
 export function weg(ax, az, bx, bz) { const w = [], sx = Math.sign(bx - ax), sz = Math.sign(bz - az); let x = ax, z = az; w.push([x, z]); if (Math.abs(bx - ax) >= Math.abs(bz - az)) { while (x !== bx) w.push([x += sx, z]); while (z !== bz) w.push([x, z += sz]); } else { while (z !== bz) w.push([x, z += sz]); while (x !== bx) w.push([x += sx, z]); } return w; }
 export function flaeche(ax, az, bx, bz) { const w = []; for (let z = Math.min(az, bz); z <= Math.max(az, bz); z++) for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) w.push([x, z]); return w; }
 // art: s1/s2 Straße, z1/z2/z3 Gebiet, z0 Gebiet aufheben, x Abriss
@@ -110,11 +113,11 @@ export function rechne(S) {
   for (let h = 0; h < q.length; h++) { const k = q[h], x = k % N, z = k / N | 0; for (const [a, b] of D4) if (drin(x + a, z + b)) { const n = I(x + a, z + b); if (S.road[n] && !A.netz[n]) { A.netz[n] = 1; q.push(n); } } }
   A.an.fill(-1); for (let d = 2; d > 0; d--) for (const k of q) { const x = k % N, z = k / N | 0; for (const [a, b] of D4) if (drin(x + a * d, z + b * d)) { const n = I(x + a * d, z + b * d); if (!S.road[n]) A.an[n] = k; } }
   let strom = 0, wasser = 0; const capS = {}, w = {}; for (const c of COV) { A.cov[c].fill(0); capS[c] = 0; }
-  A.poll.fill(0); const streu = (cx, cz, r, st, F) => { for (let z = Math.max(0, Math.floor(cz - r)); z <= Math.min(N - 1, cz + r); z++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(N - 1, cx + r); x++) { const d = Math.hypot(x - cx, z - cz); if (d < r) F[I(x, z)] += st * Math.min(1, 1.45 * (1 - d / r)); } };
+  A.poll.fill(0); const streu = (cx, cz, r, st, F, steil = 1.45) => { for (let z = Math.max(0, Math.floor(cz - r)); z <= Math.min(N - 1, cz + r); z++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(N - 1, cx + r); x++) { const d = Math.hypot(x - cx, z - cz); if (d < r) F[I(x, z)] += st * Math.min(1, steil * (1 - d / r)); } };
   for (const b of S.bauten) {
     const B = BAU[b.t], g = B.g; b.an = 0; for (let i = 0; i < g; i++) for (const [x, z] of [[b.x + i, b.z - 1], [b.x + i, b.z + g], [b.x - 1, b.z + i], [b.x + g, b.z + i]]) if (drin(x, z) && A.netz[I(x, z)]) b.an = I(x, z) + 1;
     const cx = b.x + (g - 1) / 2, cz = b.z + (g - 1) / 2; if (B.poll) streu(cx, cz, B.pr, B.poll, A.poll); if (!b.an) continue;
-    strom += B.strom || 0; wasser += B.wasser || 0; if (B.cov) { streu(cx, cz, B.r, B.st || 1, A.cov[B.cov]); capS[B.cov] += B.cap || 0; }
+    strom += B.strom || 0; wasser += B.wasser || 0; if (B.cov) { streu(cx, cz, B.r, B.st || 1, A.cov[B.cov], 2); capS[B.cov] += B.cap || 0; }
   }
   let einw = 0, gJ = 0, iJ = 0, leer = [0, 0, 0, 0], haeuser = 0;
   for (let k = 0; k < NN; k++) { const z = S.zone[k]; if (!z) continue; if (!S.lvl[k]) leer[z]++; else haeuser++; if (z === 1) einw += S.pop[k]; else if (z === 2) gJ += S.pop[k]; else { iJ += S.pop[k]; if (S.lvl[k]) streu(k % N, k / N | 0, 3.5 + S.lvl[k], .1 + .045 * S.lvl[k], A.poll); } }
@@ -135,21 +138,23 @@ export function rechne(S) {
     if (S.zone[k] === 1 && S.pop[k] > 0) { const n = S.pop[k]; ges += n; for (const c of COV) mw[c] += C[c][k] * n; mp += p * n; ml += laerm * n; mz += A.zuf[k] * n; }
   }
   for (const c of COV) mw[c] = ges ? mw[c] / ges : 0; A.mit = mw; A.luft = ges ? mp / ges : 0; A.laerm = ges ? ml / ges : 0; A.zufM = ges ? mz / ges : 60;
-  const nah = c => klemm((einw - BEDARF[c] * .7) / (BEDARF[c] * .9)), f = (c, g) => nah(c) * (mw[c] - .55) * g, vers = ((1 - A.sF) * 45 + (1 - A.wF) * 45) * klemm(einw / 250), L = S.laune, st = (S.grund - 500) * .05;
-  A.gr = {
-    fam: 58 + f('schule', 26) + f('schule2', 20) + f('gruen', 16) + f('arzt', 8) + f('polizei', 8) - A.luft * 28 - st - A.alq * 40 - A.stau * 8,
-    jun: 58 + f('kultur', 24) + f('bus', 20) + f('gruen', 12) + f('schule2', 8) - A.alq * 75 - A.stau * 12 - st * 1.1 - A.luft * 14,
-    sen: 58 + f('arzt', 28) + f('polizei', 18) + f('feuer', 10) + f('gruen', 10) + f('bus', 8) - A.luft * 26 - A.laerm * 22 - st * .8,
-    unt: 60 - A.stau * 42 - (S.gewerbe - 450) * .09 + f('feuer', 8) + f('polizei', 8) + (A.jobs > A.arb * 1.25 && einw > 300 ? -8 : 4) + f('bus', 6),
+  // Was jede Gruppe freut oder stört, in Punkten. Der Rathaus-Reiter „Stimmung“ zeigt genau diese Liste.
+  const nah = c => klemm((einw - BEDARF[c] * .7) / (BEDARF[c] * .9)), st = (S.grund - 500) * .05, D = (o, ...x) => [...Object.entries(o).map(([c, g]) => [COVN[c], nah(c) * (mw[c] - .42) * g, c]), ...x];
+  A.warum = {
+    fam: D({ schule: 26, schule2: 20, gruen: 16, arzt: 8, polizei: 8 }, ['Abgase', -A.luft * 28], ['Grundsteuer', -st], ['Arbeitslosigkeit', -A.alq * 40], ['Stau', -A.stau * 8]),
+    jun: D({ kultur: 24, bus: 20, gruen: 12, schule2: 8 }, ['Arbeitslosigkeit', -A.alq * 75], ['Stau', -A.stau * 12], ['Grundsteuer', -st * 1.1], ['Abgase', -A.luft * 14]),
+    sen: D({ arzt: 28, polizei: 18, feuer: 10, gruen: 10, bus: 8 }, ['Abgase', -A.luft * 26], ['Lärm', -A.laerm * 22], ['Grundsteuer', -st * .8]),
+    unt: D({ feuer: 8, polizei: 8, bus: 6 }, ['Stau', -A.stau * 42], ['Gewerbesteuer', -(S.gewerbe - 450) * .09], ['Zu wenig Arbeitskräfte', A.jobs > A.arb * 1.25 && einw > 300 ? -8 : 0]),
   };
-  A.zust = 0; for (const g in A.gr) { A.gr[g] = klemm(A.gr[g] - vers + L[g] + modS(S, 'laune') - (S.notlage ? 6 : 0), 2, 98); A.zust += A.gr[g] * ANTEIL[g]; }
+  const kl = klemm(einw / 250); A.gr = {}; A.zust = 0;
+  for (const g in A.warum) { A.warum[g].push(['Stromausfälle', -(1 - A.sF) * 45 * kl], ['Wassermangel', -(1 - A.wF) * 45 * kl], ['Deine Entscheidungen', S.laune[g] + modS(S, 'laune')], ['Haushaltssperre', S.notlage ? -6 : 0]); A.gr[g] = klemm((g === 'unt' ? 64 : 58) + A.warum[g].reduce((a, w) => a + w[1], 0), 2, 98); A.zust += A.gr[g] * ANTEIL[g]; }
   // Nachfrage -1..1
   const wG = einw * .17 + 18, wI = einw * .31 + 34 + einw * .04;
   A.nR = klemm(.38 + 1.1 * (A.jobs + 30 - A.arb) / (A.arb + 90) * .5 + (A.zufM - 55) / 70 - (S.grund - 500) / 900 - A.alq * 1.6 + modS(S, 'nR'), -1, 1);
   A.nG = klemm((wG * (1 + modS(S, 'nG')) - gJ) / wG * 1.6 - (S.gewerbe - 450) / 700 - A.stau * .4, -1, 1); A.nI = klemm((wI * (1 + modS(S, 'nI')) - iJ) / wI * 1.6 - (S.gewerbe - 450) / 550 - A.stau * .3, -1, 1);
   // Haushalt im Monat
   let ub = 0, us = 0; for (const b of S.bauten) ub += BAU[b.t].u; for (let k = 0; k < NN; k++) if (S.road[k]) us += STRASSE[S.road[k]].u;
-  const H = A.haus = { grund: einw * .115 * S.grund / 500, gewerbe: (gJ * .13 + iJ * .15) * S.gewerbe / 450, land: 42 + Math.min(einw * .015, 90), bauten: -ub * modF(S, 'unterhalt'), strassen: -us, verwaltung: -(18 + einw * .034 + Math.pow(einw, 1.25) * .0016), zinsen: -S.schulden * .0036, tilgung: -S.schulden * .008, sonst: modS(S, 'geld') };
+  const H = A.haus = { grund: einw * .15 * S.grund / 500, gewerbe: (gJ * .155 + iJ * .18) * S.gewerbe / 450, land: 48 + Math.min(einw * .025, 160), bauten: -ub * modF(S, 'unterhalt'), strassen: -us, verwaltung: -(18 + einw * .034 + Math.pow(einw, 1.25) * .0016), zinsen: -S.schulden * .0036, tilgung: -S.schulden * .008, sonst: modS(S, 'geld') };
   A.saldo = Object.values(H).reduce((a, b) => a + b, 0); S._r = (S._r | 0) + 1;
 }
 const modS = (S, a) => S.mods.reduce((s, m) => m.a === a ? s + m.w : s, 0), modF = (S, a) => 1 + modS(S, a);
