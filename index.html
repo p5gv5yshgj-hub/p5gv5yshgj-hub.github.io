@@ -1004,6 +1004,7 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .utpo.bgrv .utpo-bg{background:url(bilder/rv-p.webp) 50% 50%/cover no-repeat #0a0605}
 @media(prefers-reduced-motion:reduce){.dlx.cur .dlk{animation:none}}
 .rv9 .row2{flex-wrap:nowrap}.rv9 .row2>div{min-width:0}.rv9 .row2 .chip{flex:none}.rv9 .lbl{color:#e6dad0}
+.dlv{display:flex;justify-content:space-between;gap:10px;padding:8px 16px 0;font-size:13px;color:#a9b2ab}.dlv b{color:#fff}.dlv span+span{text-align:right}
 </style>
 </head>
 <body>
@@ -1873,7 +1874,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 229</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 230</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -4170,7 +4171,7 @@ function utTotwView(){const T=utTotw(utWeek()),u=S.ut,L=T.ids.map(utP);return `<
 function utTotwCard(){const T=utTotw(utWeek()),best=T.ids.map(utP).sort((a,b)=>b.r-a.r).slice(0,3);return `<div class="card uttw"><div class="row2" style="justify-content:space-between;align-items:center"><div><span class="badge" style="background:#111;color:#e8c766;border:1px solid #e8c766">TEAM DER WOCHE</span><p class="lbl" style="margin:6px 0 0">Neu jeden Montag · noch ${utWeekLeft()} Tag${utWeekLeft()>1?'e':''}</p></div><button class="chip on" data-a="tab" data-v="uttotw">Ansehen</button></div><div class="utgrid3" style="margin-top:10px">${best.map(p=>utCard(p,'s',{a:'utdet'})).join('')}</div></div>`}
 /* Tägliches Gratis-Pack mit 7-Tage-Serie */
 function utDailyState(){const u=S.ut,d=u.daily||{last:'',streak:0},today=utDayKey(),y=new Date();y.setDate(y.getDate()-1);const can=d.last!==today,next=can?(d.last===utDayKey(y)?d.streak%7+1:1):d.streak;return{can,next,d}}
-const utDailyPk=(day)=>day===7?'pg':((S.ut.lv||{l:1}).l>=20?'gd':'sv');
+let utDailyPk=(day)=>day===7?'pg':((S.ut.lv||{l:1}).l>=20?'gd':'sv');
 function utDailyCard(){const s=utDailyState();return `<div class="card utdaily ${s.can?'on':''}"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">🎁 Tägliches Gratis-Pack</h2><small class="lbl">${s.can?`Tag ${s.next} von 7 · heute: ${esc(UTPK.find(p=>p.id===utDailyPk(s.next)).n)}`:`Abgeholt · Serie ${s.d.streak}/7 · morgen wieder`}</small></div>${s.can?'<button class="chip on" data-a="utdaily">Abholen</button>':''}</div><div class="utstreak">${[1,2,3,4,5,6,7].map(i=>`<i class="${(s.can?i<s.next:i<=s.d.streak)?'on':''} ${i===7?'u7':''}">${i===7?'★':i}</i>`).join('')}</div></div>`}
 function utDailyClaim(){const u=S.ut,s=utDailyState();if(!s.can)return;u.daily={last:utDayKey(),streak:s.next};const pk=utDailyPk(s.next);utInvAdd(pk);utXP(40,'daily');save();render();celebrate({kick:'GRATIS-PACK',t:UTPK.find(p=>p.id===pk).n,s:s.next===7?'7-Tage-Serie geschafft!':`Tag ${s.next} von 7 – komm morgen wieder`})}
 
@@ -11570,6 +11571,11 @@ utRvView=function(){const de=!!UTRD,back=`<button class="quick" data-a="${de?'ut
   return `${back}${hero}${wait}${dif}${club}${king}<h2 class="nwh">Belohnungen</h2><div class="rvrl" id="rvrl">${rail}</div><h2 class="nwh">Derby-Helden · ${hd}/30</h2><div class="rvtb">${UTRC.map((C,i)=>`<button data-a="utrvt" data-v="${i}" class="${T===i?'on':''}" aria-label="${C.s}">${crest(utClub(X.cl[i][0]),30)}<small>${X.by[i].filter(id=>own[id]).length}/6</small></button>`).join('')}<button data-a="utrvt" data-v="5" class="${T===5?'on':''}" aria-label="Könige"><span>👑</span><small>${X.kg.filter(id=>own[id]).length}/5</small></button></div><div class="utgrid3">${ids.map(utP).map(p=>`<div class="utpk-w ${own[p.id]||de?'':'utmiss'}">${utCard(p,'s',{a:'utdet'})}</div>`).join('')}</div><p class="lbl rvft">Derby-Helden stecken in allen Packs. Im Derby-Pack im Store sind es immer drei, dazu gibt es je Klub eine Kaderaufgabe.</p>`};
 utAct=(f=>function(a,v){if(a==='utrvt'){const m=document.getElementById('main'),y=m?m.scrollTop:0,w=scrollY;RVTB=+v;render();const n=document.getElementById('main');if(n)n.scrollTop=y;scrollTo(0,w);return}return f.apply(this,arguments)})(utAct);
 render=(f=>function(){const r=f.apply(this,arguments);try{const q=document.getElementById('rvrl'),c=q&&q.querySelector('.cur');if(c)q.scrollLeft=c.offsetLeft-q.offsetLeft-90}catch(e){}return r})(render);
+/* ===== v230: Täglicher Login wächst mit dem Club-Level (sieben Tage je Stufe) ===== */
+const DLT=[[1,'sv sv sv sv sv sv gd'],[20,'sv gd gd sv gd gd pg'],[50,'gd gd pg gd gd pg mg'],[100,'pg pg rp pg pg rp el83'],[200,'rp mg mg rp mg mg 85p'],[350,'mg mg el83 mg mg el83 el85'],[600,'el83 el83 85p el83 el83 85p wk'],[1000,'el83 85p el85 el83 85p el85 jp']].map(([l,s])=>[l,s.split(' ')]);
+const dlTi=()=>{const l=(S.ut.lv||{l:1}).l;let i=0;while(DLT[i+1]&&l>=DLT[i+1][0])i++;return i},dlN=k=>(UTPK.find(p=>p.id===k)||{n:'Pack'}).n;
+utDailyPk=day=>DLT[dlTi()][1][day-1];
+dlCard=(f=>function(){const h=f.apply(this,arguments);if(!/class="card dln/.test(h))return h;const i=dlTi(),n=DLT[i+1];return h.replace('<div class="dlw">',`<div class="dlv"><span>Tag 7: <b>${esc(dlN(DLT[i][1][6]))}</b></span><span>${n?`Ab Level ${n[0].toLocaleString('de-DE')}: <b>${esc(dlN(n[1][6]))}</b>`:'<b>Höchste Stufe</b>'}</span></div><div class="dlw">`)})(dlCard);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
