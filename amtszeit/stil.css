@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .karte.breit{flex:1 0 104px;min-height:84px;padding:9px 10px}.farbe{width:100%;height:9px;border-radius:5px;background:#0001;margin:7px 0 2px;overflow:hidden}.farbe span{display:block;height:100%;border-radius:5px}
 .muster{height:26px;border-radius:6px;margin-bottom:7px;position:relative;overflow:hidden}
 .leiste{display:flex;gap:8px;align-items:center;padding:2px 12px 6px}.leiste p{margin:0;flex:1;font-size:15px;line-height:1.25}.leiste p b{font-weight:600}
+.leiste.fest{height:58px;overflow:hidden}#preis{position:absolute;left:0;top:0;pointer-events:none;background:#1b1e21;color:#fff;border-radius:8px;padding:6px 11px;font:600 15px/1.3 Barlow,sans-serif;white-space:pre-line;text-align:center;max-width:260px;box-shadow:0 2px 8px #1b1e2144}#preis.schlecht{background:var(--rot)}
 .knopf{min-height:46px;padding:8px 16px;border-radius:9px;background:var(--blau);color:#fff;font:600 17px/1.15 Barlow,sans-serif;text-align:center}.knopf.hell{background:#e9e6dd;color:var(--tinte)}.knopf.rot{background:var(--rot)}.knopf:disabled{background:#d9d6cd;color:#6b6f73}.knopf.voll{width:100%}.klein{min-height:44px;padding:6px 13px;font-size:15px}
 .chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:#efede6;font-weight:600;font-size:15px;white-space:nowrap}.chip.an{background:var(--tinte);color:#fff}
 .skala{height:10px;border-radius:5px;margin:4px 12px 2px}.skala+div{display:flex;justify-content:space-between;padding:0 12px 4px;font-size:13px;color:var(--grau)}

@@ -83,21 +83,22 @@ export function weg(ax, az, bx, bz) { const w = [], sx = Math.sign(bx - ax), sz 
 export function flaeche(ax, az, bx, bz) { const w = []; for (let z = Math.min(az, bz); z <= Math.max(az, bz); z++) for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) w.push([x, z]); return w; }
 // art: s1/s2 Straße, z1/z2/z3 Gebiet, z0 Gebiet aufheben, x Abriss
 export function planLinie(S, art, felder) {
-  let k = 0, w = ''; const gut = [], schlecht = [], typ = +art[1];
+  let k = 0, w = '', neu = 0, haus = 0, leute = 0, fern = 0; const gut = [], schlecht = [], typ = +art[1], ids = new Set(), haeuser = i => { if (S.lvl[i]) { haus++; leute += S.pop[i]; k += 25 * S.lvl[i]; } };
   for (const [x, z] of felder) {
     if (!drin(x, z)) continue; const i = I(x, z);
-    if (art[0] === 's') { if (S.bld[i] || S.lvl[i]) { schlecht.push(i); w = 'Hier steht etwas im Weg'; continue; } if (S.road[i] === typ) { gut.push(i); continue; } if (S.road[i] === 2 && typ === 1) { gut.push(i); continue; } gut.push(i); k += STRASSE[typ].k * (S.terr[i] === 1 ? 7 : 1) - (S.road[i] ? 8 : 0) + (S.terr[i] === 2 ? 6 : 0); }
-    else if (art[0] === 'z') { if (S.terr[i] === 1 || S.road[i] || S.bld[i] || S.lvl[i] || S.zone[i] === typ) { continue; } gut.push(i); k += (S.terr[i] === 2 ? 8 : 2); }
-    else { if (S.bld[i]) { const b = S.bauten.find(b => b.id === S.bld[i]); if (BAU[b.t].fest) continue; gut.push(i); } else if (S.road[i] && !(z === 24 && (x === 0 || x === N - 1)) || S.zone[i]) { gut.push(i); k += S.lvl[i] ? 25 * S.lvl[i] : 2; } }
+    if (art[0] === 's') { if (S.bld[i] || S.lvl[i]) { schlecht.push(i); w = 'Hier steht etwas im Weg'; continue; } if (S.road[i] === typ) { gut.push(i); continue; } if (S.road[i] === 2 && typ === 1) { gut.push(i); continue; } gut.push(i); neu++; k += STRASSE[typ].k * (S.terr[i] === 1 ? 7 : 1) - (S.road[i] ? 8 : 0) + (S.terr[i] === 2 ? 6 : 0); }
+    else if (art[0] === 'z') { if (S.terr[i] === 1 || S.road[i] || S.bld[i] || S.zone[i] === typ) continue; if (typ && S._.an[i] < 0) { fern++; continue; } gut.push(i); neu++; k += (S.terr[i] === 2 ? 8 : 2); haeuser(i); }
+    else { if (S.bld[i]) { const b = S.bauten.find(b => b.id === S.bld[i]); if (BAU[b.t].fest) { w = 'Das Rathaus bleibt stehen'; continue; } if (!ids.has(b.id)) { ids.add(b.id); neu++; const g = BAU[b.t].g; for (let c = 0; c < g; c++) for (let a = 0; a < g; a++) gut.push(I(b.x + a, b.z + c)); } } else if (S.road[i] && !(z === 24 && (x === 0 || x === N - 1)) || S.zone[i]) { gut.push(i); neu++; k += S.lvl[i] ? 0 : 2; haeuser(i); } }
   }
   k = Math.round(k * (art[0] === 's' ? aufschlag(S) : 1)); let ok = gut.length > 0 && !schlecht.length;
   if (S.notlage && art[0] === 's') { ok = false; w = 'Haushaltssperre: erst wieder ins Plus kommen'; } else if (k > S.geld && k > 0) { ok = false; w = 'Zu wenig Geld in der Kasse'; }
-  return { ok, k, gut, schlecht, w };
+  if (!neu && !w) w = art === 'x' ? 'Hier gibt es nichts abzureißen' : art[0] === 's' ? 'Hier liegt schon eine Straße' : fern ? 'Zu weit von der Straße' : 'Hier geht kein ' + ZONEN[typ];
+  return { ok: ok && neu > 0, k, gut, schlecht, w, neu, haus, leute, bauten: [...ids].map(id => BAU[S.bauten.find(b => b.id === id).t].n) };
 }
 export function macheLinie(S, art, felder) {
   const p = planLinie(S, art, felder); if (!p.ok) return p; const typ = +art[1]; let ks = p.gut;
   if (art === 'x') { const ids = new Set(ks.map(k => S.bld[k]).filter(Boolean)); if (ids.size) { ks = [...new Set([...ks, ...Array.from({ length: NN }, (_, k) => k).filter(k => ids.has(S.bld[k]))])]; } merke(S, ks, p.k); S.bauten = S.bauten.filter(b => !ids.has(b.id)); for (const k of ks) { S.road[k] = S.zone[k] = S.lvl[k] = S.bld[k] = 0; S.pop[k] = 0; } }
-  else { merke(S, ks, p.k); for (const k of ks) { if (S.terr[k] === 2) S.terr[k] = 0; if (typ && art[0] === 's') { S.road[k] = Math.max(S.road[k], typ); S.zone[k] = 0; } else S.zone[k] = typ; } }
+  else { merke(S, ks, p.k); for (const k of ks) { if (S.terr[k] === 2) S.terr[k] = 0; if (typ && art[0] === 's') { S.road[k] = Math.max(S.road[k], typ); S.zone[k] = 0; } else { S.zone[k] = typ; S.lvl[k] = S.pop[k] = 0; } } }
   S.geld -= p.k; rechne(S); return p;
 }
 
