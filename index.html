@@ -979,6 +979,7 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 .sheet.dzk{padding:14px 15px calc(12px + env(safe-area-inset-bottom));max-height:95dvh}.dzk h2{font-size:26px;margin-bottom:3px}.dzk p{margin:4px 0;line-height:1.3}.dzk .kv{gap:3px 10px}.dzk .mbt{margin-top:9px;gap:6px}.dzk .mbt button{min-height:44px;font-size:16px}.dzk .mbt.dz2{grid-template-columns:1fr 1fr}.dzk .mbt.dz2 button:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-height:700px){.dz h2{font-size:23px}.dzs .g3sit{aspect-ratio:300/150}.dz .dzc .utc-s{zoom:.7}.dzb.mbt button{min-height:66px}.dzb[data-n="3"] button{min-height:94px}}
 @media(max-height:600px){.dz .pscene{width:84%;margin:6px auto 0}.dz p{font-size:14px;margin:4px 0}.dz .big{margin-top:7px;min-height:46px}.dz .rdh{font-size:14px;margin:5px 0}.dz p.lbl{font-size:12px}}
+.dlc{padding:12px 14px}.dlc.on{box-shadow:inset 0 0 0 1.5px var(--ac)}.dlt{display:flex;align-items:center;justify-content:space-between;gap:10px}.dlt h2{margin:0;font-size:22px}.dlt .big{width:auto;margin:0;min-height:44px;padding:6px 20px;font-size:18px;flex:none}.dld{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:9px}.dld i{font:700 14px/28px Barlow,sans-serif;text-align:center;border-radius:8px;background:rgba(255,255,255,.07);color:#aeb6c1}.dld i.ok{background:rgba(212,255,58,.2);color:var(--ac)}.dld i.nx{box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1848,7 +1849,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 226</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 227</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -11216,7 +11217,7 @@ utNews=(f=>function(){const h=f.apply(this,arguments);try{const T=document.creat
 /* ===== v212: Alles abholen, Club-Seite sortiert, Powerplay überall, Gegner in einer Zeile ===== */
 /* Alles, was ohne Entscheidung bereitliegt: [Anzahl, Name, Aktion] */
 function abL(){const u=S.ut,L=[],add=(n,t,f)=>{if(n>0)L.push([n,t,f])},sf=f=>{try{return f()||0}catch(e){return 0}};
-  add(utDailyState().can?1:0,'Gratis-Pack',utDailyClaim);
+  add(utDailyState().can?1:0,'Täglicher Login',utDailyClaim);
   add(utAdvReady(),'Adventskalender',()=>{const a=utAdv();for(let i=1;i<=a.av;i++)if(!a.o[i]){const g=utAdvGive(i);if(g&&g.lid)ABLEG.push(g.lid)}});
   add(sf(()=>utAlbClaimable().length),'Album',()=>utAlbClaim('*'));
   add(sf(utGalN),'Galerie',()=>utGalTake(utGalOpen()));
@@ -11231,7 +11232,7 @@ function abAll(){const L=abL(),u=S.ut;if(!L.length||UTQ)return;const t0=tab,s0=U
   tab=t0;UTSPL=s0;save();render();const n=L.reduce((a,x)=>a+x[0],0),c=u.coins-c0,p=(u.inv||[]).length-p0,lg=ABLEG.slice(),
   fin=()=>celebrate({kick:'ALLES ABGEHOLT',t:`${n} Belohnung${n>1?'en':''}`,s:[c>0?`+${c.toLocaleString('de-DE')} Münzen`:'',p>0?`${p} Pack${p>1?'s':''} unter „Packs“`:''].filter(Boolean).join(' · ')||'Alles gutgeschrieben',cb:()=>Q.forEach(q=>q.cb&&q.cb())});
   const nx=()=>lg.length?utLegShow(lg.shift(),nx):fin();nx()}
-const abCard=()=>{const L=abL(),n=L.reduce((a,x)=>a+x[0],0);return n?`<div class="card abc"><div><h2>🎁 ${n} Belohnung${n>1?'en':''} bereit</h2><small class="lbl">${L.map(x=>x[1]+(x[0]>1?' ×'+x[0]:'')).join(' · ')}</small></div><button class="big" data-a="utaball">Alles abholen</button></div>`:''};
+const abCard=()=>{const L=abL(),n=L.reduce((a,x)=>a+x[0],0);return n&&!(L.length===1&&utDailyState().can)?`<div class="card abc"><div><h2>🎁 ${n} Belohnung${n>1?'en':''} bereit</h2><small class="lbl">${L.map(x=>x[1]+(x[0]>1?' ×'+x[0]:'')).join(' · ')}</small></div><button class="big" data-a="utaball">Alles abholen</button></div>`:''};
 utAct=(f=>function(a,v){if(a==='utaball')return abAll();if(a==='utpow')return pwGo();return f.apply(this,arguments)})(utAct);
 utNews=(f=>function(){const c=abCard(),T=document.createElement('template');T.innerHTML=f.apply(this,arguments);if(!c)return T.innerHTML;const K=T.content;K.querySelectorAll('.utdaily').forEach(x=>x.remove());const ad=K.querySelector('.utadvc');if(ad)ad.remove();
   const h=K.querySelector('.nwh'),only=h&&h.textContent==='Jetzt abholen';if(only&&(!h.nextElementSibling||h.nextElementSibling.classList.contains('nwh')))h.remove();return c+T.innerHTML})(utNews);
@@ -11515,6 +11516,12 @@ modal=(f=>function(html,btns){const on=!!(M&&S&&S.mode==='utm'&&M.pause&&!M.done
 const leOk=(x,d)=>Number.isFinite(x)?x:d;
 leMove=(f=>function(p,dt,gs,slow,now){if(!Number.isFinite(p.u+p.v+p.tu+p.tv+(p.vx||0)+(p.vy||0))){p.u=leOk(p.u,leOk(p.lu,.5));p.v=leOk(p.v,leOk(p.lv,.5));p.tu=leOk(p.tu,p.u);p.tv=leOk(p.tv,p.v);p.vx=leOk(p.vx,0);p.vy=leOk(p.vy,0);p.mvx=leOk(p.mvx,0);p.mvy=leOk(p.mvy,0);p.ph=leOk(p.ph,0)}const r=f(p,dt,gs,slow,now);p.lu=p.u;p.lv=p.v;return r})(leMove);
 leTargets=(f=>function(L,now){const b=L.ball,g=b.fl;if(g&&!Number.isFinite(g.fu+g.fv+g.tu+g.tv)){g.fu=leOk(g.fu,.5);g.fv=leOk(g.fv,.5);g.tu=leOk(g.tu,g.fu);g.tv=leOk(g.tv,g.fv)}b.u=leOk(b.u,.5);b.v=leOk(b.v,.5);if(L.drib&&!Number.isFinite(L.drib.u+L.drib.v))L.drib=null;return f(L,now)})(leTargets);
+/* ===== v227: Täglicher Login immer sichtbar (Club und Aktuell), auch wenn er schon abgeholt ist ===== */
+function dlCard(){const s=utDailyState(),done=s.can?s.next-1:s.d.streak,nx=s.can?s.next:s.d.streak%7+1,pn=i=>esc((UTPK.find(p=>p.id===utDailyPk(i))||{n:'Pack'}).n),ex=utColDailyExtra().length,b=ex?` + ${ex} Bonus-Pack${ex>1?'s':''}`:'';
+  return `<div class="card dlc${s.can?' on':''}"><div class="dlt"><div><h2>🎁 Täglicher Login</h2><small class="lbl">${s.can?`Heute: ${pn(nx)}${b}`:`Heute abgeholt ✓ · morgen: ${pn(nx)}${b}`}</small></div>${s.can?'<button class="big" data-a="utdlc">Abholen</button>':''}</div><div class="dld">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=done?'ok':i===nx&&s.can?'nx':''}">${i<=done?'✓':i===7?'🏆':i}</i>`).join('')}</div></div>`}
+utAct=(f=>function(a,v){if(a==='utdlc')return utDailyClaim();return f.apply(this,arguments)})(utAct);
+utNews=(f=>function(){const T=document.createElement('template');T.innerHTML=f.apply(this,arguments);T.content.querySelectorAll('.utdaily').forEach(x=>x.remove());const h=T.content.querySelector('.nwh');if(h&&h.textContent==='Jetzt abholen'&&(!h.nextElementSibling||h.nextElementSibling.classList.contains('nwh')))h.remove();return dlCard()+T.innerHTML})(utNews);
+utHome=(f=>function(){return dlCard()+f.apply(this,arguments)})(utHome);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
