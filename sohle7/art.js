@@ -7,6 +7,9 @@ const holBild = (src, f) => { const i=new Image(); i.onload=()=>{ f(i); clearTim
 for(const k in SPRITES) holBild('bilder/'+k+'.webp', i=>IMG[k]=i);
 if(typeof SOHLENBILDER!=='undefined') for(const n of SOHLENBILDER) holBild('bilder/sohle'+n+'.webp', i=>BG[n-1]=i);
 if(typeof TITELBILD!=='undefined'&&TITELBILD) holBild('bilder/titel.webp', i=>IMG.titel=i);
+if(typeof FXBILDER!=='undefined') for(const n of FXBILDER) holBild('bilder/fx_'+n+'.webp', i=>IMG['fx_'+n]=i);
+// Gemalter Effekt: Mitte (oder Fuß) bei x,y, g = größte Kante. Liefert false, wenn das Bild fehlt.
+function fxBild(c,n,x,y,g,o={}){ const im=IMG['fx_'+n]; if(!im) return false; const k=g/Math.max(im.width,im.height), w=im.width*k*(o.sx||1), h=im.height*k*(o.sy||1); c.save(); c.translate(x,y); if(o.rot) c.rotate(o.rot); if(o.flip) c.scale(-1,1); if(o.a!==undefined) c.globalAlpha=Math.max(0,o.a); c.drawImage(im,-w/2,o.fuss?-h:-h/2,w,h); c.restore(); return true; }
 const OUT='#2b1512', SKIN='#f3b98c';
 function sh(c,f){ const n=parseInt(c.slice(1),16), g=v=>Math.max(0,Math.min(255,f>0?v+(255-v)*f:v*(1+f)))|0; return `rgb(${g(n>>16)},${g(n>>8&255)},${g(n&255)})`; }
 function pen(c){

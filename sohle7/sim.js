@@ -53,6 +53,8 @@ const MODS = {
   kaffee:  {n:'Starker Kaffee',  d:'Fähigkeiten laden 40 % schneller auf.'},
   frueh:   {n:'Frühschicht',     d:'Alle starten mit 4 Kohle mehr.'}
 };
+// Solange Trupps noch nicht freigeschaltet sind, gleicht das den fehlenden Bonus aus (nur Schaden)
+const AUSGLEICH={tauben:.86,gustav:.88,oma:.93,wasch:.95,wirt:.93,siggi:.96,amboss:1.28,heinz:1.24,schmelzer:1.18,karl:1.14,pferd:1.1,steiger:1.06};
 // Rivalen: jeder setzt immer auf seinen Trupp (o)
 const RIVALEN = {
   berta:  {n:'Brikett-Berta',   o:'zeche'},   kuno: {n:'Kohlen-Kuno',  o:'zeche'},  geroell:{n:'Graf Geröll', o:'zeche'},
@@ -75,7 +77,7 @@ function spalte(us){ const n=[0,0,0,0,0]; us.forEach(u=>n[u.c]++); const m=Math.
 const BOSSRUNDEN=[5,10], bossRunde=g=>g.boss!==undefined&&BOSSRUNDEN.includes(g.round), bossIn=g=>g.boss===undefined?0:(BOSSRUNDEN.find(r=>r>g.round)||0)-g.round;
 const BOSS_HP=[4900,11900], BOSS_DMG=[340,640];
 function machBoss(g){ const b=BOSSE[g.boss], z=g.round>=10?1:0; g.bossP={boss:true,name:b.n,hp:1,units:[{uid:-1,id:b.id,star:1,b:-1,c:2,r:1.35}],
-  mhp:BOSS_HP[z]*(1+.045*(g.botLevel-1))*(1-.09*g.easy), mdmg:(b.m||1)*BOSS_DMG[z]*(1+.045*(g.botLevel-1))*(1-.09*g.easy), wut:!!z}; }
+  mhp:BOSS_HP[z]*(1+.045*(g.botLevel-1))*(1-.09*g.easy)*(g.trupps===false?.86:1), mdmg:(b.m||1)*BOSS_DMG[z]*(1+.045*(g.botLevel-1))*(1-.09*g.easy), wut:!!z}; }
 const POOL = {2:16,3:14,4:12,5:10};
 const LVL = l => 1 + .04*(l-1);
 const STAR = s => 1.65**(s-1);
@@ -85,10 +87,10 @@ const teamSize = r => r<2?2 : r<4?3 : r<6?4 : r<8?5 : 6;
 const odds = r => r<=2?[70,30,0,0] : r<=5?[45,35,20,0] : r<=8?[28,34,27,11] : [18,28,32,22];
 
 /* ---------- Partie ---------- */
-let UID = 1;
+let UID = 1, TR = true; // TR: zählen Trupps in dieser Partie?
 function newMatch(o){ // o: units[], combos[], leader, levels{}, botLevel, skill(0..1), mod
   const da=new Set(o.units.map(u=>UNITS[u].o)), riv=Object.keys(RIVALEN).filter(k=>da.has(RIVALEN[k].o)).sort(()=>Math.random()-.5), wer=[]; for(const k of riv) if(wer.length<3&&!wer.some(x=>RIVALEN[x].o===RIVALEN[k].o)) wer.push(k); for(const k of riv) if(wer.length<3&&!wer.includes(k)) wer.push(k);
-  const g = {round:0, units:o.units, combos:o.combos, mod:o.mod||'normal', pool:{}, players:[], out:[], botLevel:o.botLevel||1, skill:o.skill??.5, easy:o.easy||0, lastFoe:-1, boss:o.boss};
+  const g = {round:0, units:o.units, combos:o.combos, mod:o.mod||'normal', pool:{}, players:[], out:[], botLevel:o.botLevel||1, skill:o.skill??.5, easy:o.easy||0, lastFoe:-1, boss:o.boss, bossL:o.bossL, faeh:o.faeh!==false, trupps:o.trupps!==false}; TR=g.trupps;
   for(const u of o.units) g.pool[u] = POOL[UNITS[u].cost];
   const lk = ['krause','lotte','baron'];
   for(let i=0;i<4;i++) g.players.push({i, name:i?RIVALEN[wer[i-1]].n:'Du', bild:i?'r'+wer[i-1]:null, bot:i>0||!!o.allBots, leader:i?lk[(i-1)%3]:o.leader, hp:100, kohle:(g.mod==='frueh'?4:0)+((i?lk[(i-1)%3]:o.leader)==='krause'?5:0),
@@ -109,7 +111,8 @@ function drawShop(g,p){
   p.shop = out;
 }
 function startRound(g){
-  g.round++;
+  TR=g.trupps!==false;
+  g.round++; if(g.bossL) g.boss=g.round<=5?g.bossL[0]:g.bossL[1]??undefined;
   for(const p of g.players){ if(p.hp<=0) continue;
     let inc = 7 - (p.i?g.easy||0:0);
     if(g.mod==='zahltag' && g.round%3===0) inc+=5; if(p.leader==='baron') inc+=1;
@@ -159,7 +162,7 @@ function buy(g,p,slot){
 const sellValue = u => UNITS[u.id].cost*copies(u.star) - 1;
 function sell(g,p,u){ p.units.splice(p.units.indexOf(u),1); p.kohle+=sellValue(u); g.pool[u.id]+=copies(u.star); }
 function reroll(g,p){ if(p.frei>0) p.frei--; else if(p.kohle<1) return false; else p.kohle-=1; drawShop(g,p); return true; }
-function countTraits(units){
+function countTraits(units){ if(!TR) return {};
   const t={}, seen=new Set();
   for(const u of units){ if(seen.has(u.id)) continue; seen.add(u.id); const d=UNITS[u.id]; if(d) t[d.o]=(t[d.o]||0)+1; }
   return t;
@@ -230,8 +233,8 @@ class Battle{
     this.g=g; this.t=0; this.over=false; this.ev=[]; this.u=[]; this.shots=[]; this.clouds=[]; this.later=[]; this.win=null; this.dmgBy={};
     this.teams=[A,B].map((p,ti)=>{ const us=onBoard(p), tr=countTraits(us), T={p,tr,x:k=>tier(tr[k]||0),combos:activeCombos(us,g.combos)};
       if(p.boss){ const b=BOSSE.find(x=>x.id===us[0].id), d={mana:100,hp:p.mhp}; this.u.push(this.boss={src:us[0],id:b.id,star:1,team:ti,d,b,boss:true,wut:p.wut,x:2,y:1.65,hp:p.mhp,max:p.mhp,dmg:p.mdmg,as:.75,rg:1.75,mana:72,cd:1,stun:0,sh:0,haste:0,hasteV:0,slow:0,burn:0,burnV:0,burnBy:null,tg:null,alive:true,atk:0,move:false,face:-1,hit:0}); return T; }
-      for(const s of us){ const d=UNITS[s.id], m=STAR(s.star)*LVL(lvlOf(g,p,s.id));
-        this.u.push({src:s,id:s.id,star:s.star,team:ti,d,x:ti?COLS-1-s.c:s.c,y:ti?3-s.r:4+s.r,hp:d.hp*m,max:d.hp*m,dmg:d.dmg*m,as:d.as,rg:d.rg,mana:0,cd:.3+Math.random()*.4,
+      for(const s of us){ const d=UNITS[s.id], m=STAR(s.star)*LVL(lvlOf(g,p,s.id)), aus=(g.trupps===false?AUSGLEICH[s.id]||1:1)*(g.faeh===false?1.25:1);
+        this.u.push({src:s,id:s.id,star:s.star,team:ti,d,x:ti?COLS-1-s.c:s.c,y:ti?3-s.r:4+s.r,hp:d.hp*m,max:d.hp*m,dmg:d.dmg*m*aus,as:d.as,rg:d.rg,mana:0,cd:.3+Math.random()*.4,
           stun:0,sh:0,haste:0,hasteV:0,slow:0,burn:0,burnV:0,burnBy:null,tg:null,alive:true,atk:0,move:false,face:ti?-1:1,hit:0}); }
       return T; });
     for(const u of this.u){ const T=this.teams[u.team], d=u.d; u.px=u.x; u.py=u.y;
@@ -270,7 +273,7 @@ class Battle{
       e.alive=false; e.hp=0; this.ev.push({k:'dead',u:e});
     }
   }
-  gain(u,v){ u.mana=Math.min(u.d.mana,u.mana+v*(this.g.mod==='kaffee'?1.4:1)); }
+  gain(u,v){ if(this.g.faeh===false) return; u.mana=Math.min(u.d.mana,u.mana+v*(this.g.mod==='kaffee'?1.4:1)); }
   dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
   shoot(u,e,kind,f){ this.shots.push({x:u.x,y:u.y,sx:u.x,sy:u.y,e,kind,f,t:0,T:Math.max(.15,this.dist(u,e)/9),team:u.team}); }
   cast(u,e){
