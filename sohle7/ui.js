@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), DPR=Math.min(2,window.devicePixelRatio||1
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- Fortschritt ---------- */
-const VERSION='5.0';
+const VERSION='5.1';
 const PATH=[{t:0,s:0},{t:40,tal:150},{t:60,u:'gustav'},{t:80,s:1},{t:100,u:'heinz'},{t:130,r:4},{t:175,u:'siggi'},{t:200,s:2},{t:230,l:'lotte'},{t:250,k:'krause_1'},{t:265,tal:300},{t:285,u:'karl'},{t:300,l:'baron'},{t:320,s:3},{t:350,k:'lotte_1'},{t:370,k:'baron_1'},{t:390,r:5},{t:410,l:'wuttke'},{t:430,k:'krause_2'},{t:460,s:4},{t:510,k:'lotte_2'},{t:550,tal:600},{t:600,k:'baron_2'},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
 // Das Spiel startet nur mit Sammeln, Verschmelzen und Aufstellen. Jede Sohle bringt genau eine Neuerung, und die gilt dann für alle Kumpel.
 const NEUES=[{n:'Sammeln und aufstellen',d:'Zwei gleiche Kumpel werden ein stärkerer.',u:'hauer'},{k:'faeh',n:'Fähigkeiten',d:'Jeder Kumpel kann jetzt etwas Besonderes. Es steht auf seiner Karte.',u:'oma'},{k:'boss',n:'Bosse',d:'In Runde 5 wartet ein Boss. Schlag ihn und such dir was aus.',u:'zgaul'},{k:'trupps',n:'Trupps',d:'Zwei verschiedene Kumpel mit gleicher Farbe machen das ganze Team stärker.',u:'pferd'},{k:'duo',n:'Duos',d:'Zwei, die sich mögen, stehen gern nebeneinander.',u:'steiger,schmelzer'},{k:'boss2',n:'Der zweite Boss',d:'In Runde 10 kommt noch einer, und der ist sauer.',u:'zkoloss_w'},{n:'Ganz unten',d:'Hier wartet der Glutfürst.',u:'zglut'}];
@@ -35,9 +35,9 @@ const ki=(n,g=28)=>`<img class="ki" src="bilder/ki_${n}.webp" width="${g}" heigh
 /* ---------- Fenster ---------- */
 let sheetLock=false;
 function sheet(html,lock){ $('box').innerHTML=html+(lock?'':'<button class="x" data-x>Alles klar</button>'); $('box').scrollTop=0; $('sheet').classList.add('on'); sheetLock=!!lock; paint($('box')); }
-function closeSheet(){ $('sheet').classList.remove('on'); }
+function closeSheet(){ $('sheet').classList.remove('on'); if(typeof G!=='undefined'&&G) requestAnimationFrame(lehre); }
 $('sheet').addEventListener('click',e=>{ if((e.target===$('sheet')&&!sheetLock)||e.target.closest('[data-x]')) closeSheet(); });
-function show(s){ if(s==='home'){ tab=2; } for(const x of['home','match']) $(x).classList.toggle('on',x===s); closeSheet(); if(s==='home'){ renderHome(); zuTab(2,false); } else { resize(); renderMatch(); } }
+function show(s){ hinweisWeg(); if(s==='home'){ tab=2; } for(const x of['home','match']) $(x).classList.toggle('on',x===s); closeSheet(); if(s==='home'){ renderHome(); zuTab(2,false); } else { resize(); renderMatch(); } }
 
 /* ---------- Start ---------- */
 /* Menü: fünf Seiten zum Wischen, unten die Tab-Leiste */
@@ -69,7 +69,7 @@ $('sChef').onclick=e=>{ const s=e.target.closest('[data-skin]'), b=e.target.clos
 $('sKumpel').onclick=e=>{ const b=e.target.closest('[data-k]'); if(b) unitInfo(b.dataset.k,{meta:1,lvl:M.lv[b.dataset.k]||1}); };
 $('sSchacht').onclick=e=>{ const b=e.target.closest('[data-boss]'); if(b) bossInfo(+b.dataset.boss); };
 $('avatar').onclick=()=>zuTab(sicht().includes(4)?4:3); $('nextb').onclick=()=>zuTab(3);
-$('zahnrad').onclick=()=>sheet(`<h2>Einstellungen</h2><div class="stats"><div><b>${M.games}</b>Partien</div><div><b>${M.wins}</b>Siege</div><div><b>${M.max}</b>Rekord</div></div><div data-offline style="text-align:center;min-height:32px"></div><p style="text-align:center">Version ${VERSION}. Dein Spielstand liegt auf diesem Gerät.</p>`);
+$('zahnrad').onclick=()=>{ sheet(`<h2>Einstellungen</h2><div class="stats"><div><b>${M.games}</b>Partien</div><div><b>${M.wins}</b>Siege</div><div><b>${M.max}</b>Rekord</div></div><div data-offline style="text-align:center;min-height:32px"></div><button id="tutn">Einführung nochmal zeigen</button><p style="text-align:center">Version ${VERSION}. Dein Spielstand liegt auf diesem Gerät.</p>`); $('tutn').onclick=()=>{ M.tut=2; M.tipps={}; saveMeta(); $('tutn').textContent='Kommt in deiner nächsten neuen Partie'; $('tutn').disabled=true; }; };
 new ResizeObserver(()=>{ if($('home').classList.contains('on')) $('seiten').scrollTo({left:Math.max(0,sicht().indexOf(tab))*$('seiten').clientWidth,behavior:'instant'}); }).observe($('seiten'));
 const canUp=u=>{ const l=M.lv[u]||1; return unitOpen(u)&&l<MAXL&&(M.cards[u]||0)>=UPC[l]&&M.tal>=UPT(l); };
 function unitInfo(id,o={}){ // o.u = Figur auf dem Feld, o.lvl, o.mine, o.meta
@@ -92,11 +92,11 @@ let G=null, phase='plan', B=null, speed=1, drag=null, fx=[], shake=0, acc=0, tNo
 function begin(){
   const s=sohle(), e=M.ein, b=regel('boss')?[Math.random()*(s+1)|0,...(regel('boss2')?[s]:[])]:null; if(b&&b[1]===b[0]&&s) b[0]=(b[0]+s)%(s+1);
   G=newMatch({units:Object.keys(UNITS).filter(unitOpen),combos:duoOpen()?Object.keys(COMBOS):[],leader:M.lead,levels:{...M.lv},botLevel:e<3?1:1+s,skill:e<3?e*.1:.25+s*.12,easy:e<2?2-e*.5:e<4||!s?1:s<3?.5:0,bossL:b,faeh:regel('faeh'),trupps:regel('trupps')});
-  G.sohle=s; G.ein=e; bg=null; next(); show('match');
+  G.sohle=s; G.ein=e; if(M.tut===2||(M.tut!==1&&!M.games)) G.tut=1; bg=null; next(); show('match');
 }
 function resume(s){ G=s; TR=G.trupps!==false; UID=Math.max(0,...G.players.flatMap(p=>p.units.map(u=>u.uid)))+1; phase='plan'; B=null; bg=null; fx=[]; }
 function saveMatch(){ store('sohle7.v2.partie',phase==='plan'?G:load('sohle7.v2.partie')); }
-function next(){ G.tipp=0; hand=null; startRound(G); phase='plan'; B=null; fx=[]; saveMatch(); if(G.bossP) auftritt(); }
+function next(){ G.tipp=0; hand=null; startRound(G); lehrRunde(); phase='plan'; B=null; fx=[]; saveMatch(); if(G.bossP) auftritt(); }
 const me=()=>G.players[0], foe=()=>foeOf(G,0);
 const face=p=>p.boss?p.units[0].id+(p.wut?'_w':''):p.i?(p.bild||'bot'+p.i):chefBild(p.leader);
 /* Was bringt mir diese Karte? Liefert Kurztext, Farbe und Gewicht */
@@ -119,7 +119,7 @@ function renderMatch(){ if(!G) return; const p=me(), board=onBoard(p), n=teamSiz
     return `<button class="card ${p.kohle<d.cost?'poor':''} ${i===best&&z.t?'hot':''} ${i===best&&G.ein<2?'puls':''}" data-s="${i}" style="--c:${farbe(id)}" aria-label="${d.n}, ${was(id)}, ${d.cost} Kohle"><span class="co">${KOHLE}${d.cost}</span>${mitT()?`<span class="tr">${icon(d.o)}</span>`:''}${uc(id,'data-z=".98"')}${z.t?`<span class="tag" style="background:${z.c}">${z.t}</span>`:''}<span class="nm"><b>${short(id)}</b>${was(id)}</span></button>`; }).join('');
   $('kohle').textContent=p.kohle; $('roll').disabled=p.kohle<1&&!(p.frei>0); $('roll').querySelector('span').textContent=p.frei>0?'gratis':'1'; $('roll').querySelector('span').className=p.frei>0?'frei':''; $('voll').textContent=`${board.length}/${n}`;
   $('fight').classList.toggle('puls',best<0&&G.ein<2&&board.length>0); $('fight').disabled=!p.units.length; $('tipp').disabled=!!G.tipp||!p.units.length;
-  paint($('shop')); if(phase==='plan') kraft();
+  paint($('shop')); if(phase==='plan') kraft(); const zu=(id,v)=>$(id).style.visibility=v?'hidden':''; zu('kraft',G.tut&&G.round<3); zu('tipp',G.tut&&G.round<5); zu('roll',G.tut&&G.round<4); requestAnimationFrame(lehre);
 }
 /* Kräftevergleich: Probekämpfe im Hintergrund, Balken zeigt sofort, ob der letzte Zug geholfen hat */
 let kT=0, kAlt=null, kRunde=0;
@@ -153,7 +153,7 @@ function banner(h,p,ms,then,bild){ const b=$('banner'); clearTimeout(toastT); b.
 $('fight').onclick=()=>{ if(phase!=='plan') return; const p=me(), n=teamSize(G.round);
   while(onBoard(p).length<n&&onBench(p).length){ const u=onBench(p).sort((a,b)=>power(b)-power(a))[0], f=freeCell(p,u.id,G.combos); u.b=-1; u.c=f[0]; u.r=f[1]; }
   if(!onBoard(p).length) return toast('Kauf erst einen Kumpel');
-  saveMatch(); phase='fight'; drag=null; hand=null; B=new Battle(G,p,foe()); B.foe=foe(); acc=0; endT=0; fx=[]; renderMatch();
+  saveMatch(); phase='fight'; drag=null; hand=null; if(G.tut&&G.round===1) setTimeout(()=>phase==='fight'&&hinweis('kampf','Blau sind deine Leute. Lehn dich zurück und schau zu!',null,{ms:3500,y:.58}),900); hinweisWeg(); B=new Battle(G,p,foe()); B.foe=foe(); acc=0; endT=0; fx=[]; renderMatch();
   for(const[c,u]of[['fme',face(p)],['ffoe',face(B.foe)]]){ $(c).dataset.u=u; $(c).dataset.z='1.5'; $(c).dataset.y='1.5'; } $('foen').textContent=B.foe.name.replace(/^(Der|Die) /,''); paint($('panel')); $('vskb').innerHTML=truppText(p); const neuD=(typeof DUOBILDER==='undefined'||CALM?[]:B.teams[0].combos.map(x=>x.k).filter(k=>DUOBILDER.includes(k)&&!(G.duoDa||[]).includes(k))).slice(0,2); if(neuD.length){ G.duoDa=[...(G.duoDa||[]),...neuD]; saveDuo(neuD); duoSzene([...neuD]); } else banner('Glück auf!','',700); };
 function saveDuo(n){ const s=load('sohle7.v2.partie'); if(s){ s.duoDa=[...(s.duoDa||[]),...n]; store('sohle7.v2.partie',s); } }
 /* Zündet ein Duo zum ersten Mal in der Partie, gibt es ein großes Bild. Der Kampf wartet so lange, Antippen überspringt. */
@@ -168,11 +168,53 @@ function afterBattle(){
   banner(won?rnd(['Gewonnen!','Sauber, Kumpel!','Läuft bei dir!']):rnd(['Verloren!','Au Backe!','Dat war nix!']),(won?held():`${p.lastDmg} Leben weg`)+o,1900,()=>{ if(p.place) finish(p.place); else { next(); renderMatch(); } },riv.bild?riv.bild+(won&&IMG[riv.bild+'_v']?'_v':''):'');
 }
 function held(){ const u=B.u.filter(u=>!u.team).sort((a,b)=>(B.dmgBy[b.src.uid]||0)-(B.dmgBy[a.src.uid]||0))[0]; return u?`Bester Mann: ${short(u.id)}`.replace(/Bester Mann: (Oma Erna|Waschfrau|Grubenpferd)/,'Am stärksten: $1'):''; }
+/* ---------- Einführung ----------
+   Lernen beim Spielen: In der ersten Partie zeigt Krause immer nur den nächsten Handgriff. Nichts wird gesperrt,
+   wer einfach weiterspielt, ist sofort beim nächsten Schritt. Spätere Neuerungen bekommen einmalig einen Hinweis. */
+let hinT=0, hinK='', hinWarte=0;
+function lehrRunde(){ if(!G.tut) return; const p=me(), f=foe(), R=G.round, eins=p.units.find(u=>u.star===1);
+  if(R===1) p.shop=['hauer','tauben','wirt']; if(R===2) p.shop=[eins?eins.id:'hauer','pferd','wasch'];
+  if(R<=3&&f&&!f.boss){ const b=onBoard(f); b.forEach(u=>u.star=1); f.units=b.slice(0,R); }
+  if(R===3){ const u=onBoard(p).filter(u=>vorne(u.id)&&u.r<2).sort((a,b)=>power(b)-power(a))[0], frei=[1,2,3,0,4].find(c=>!p.units.some(x=>x.b<0&&x.c===c&&x.r===3)); if(u&&frei!==undefined){ u.r=3; u.c=frei; G.tutZieh=u.uid; } }
+  if(R===5){ G.tut=0; M.tut=1; saveMeta(); } }
+function hinweis(k,text,ziel,o={}){ const e=$('hinweis'), neu=hinK!==k; hinK=k; clearTimeout(hinT);
+  if(neu) e.innerHTML=`<div class="blase">${uc(chefBild('krause'),'data-z="1.75" data-y="1.78"')}<p>${text}</p>${o.knopf||''}</div>${ziel?`<span class="zeig ${o.zu?'zieh':''}">${HAND}</span>`:''}`;
+  e.className='on'+(neu?' neu':''); paint(e); const A=$('app').getBoundingClientRect(), bl=e.querySelector('.blase'), z=e.querySelector('.zeig'); let y=A.height*.36;
+  if(ziel){ z.style.left=ziel.x-A.left+'px'; z.style.top=ziel.y-A.top+'px'; if(o.zu){ z.style.setProperty('--dx',o.zu.x-ziel.x+'px'); z.style.setProperty('--dy',o.zu.y-ziel.y+'px'); }
+    const oben=ziel.oben-A.top, unten=(ziel.unten??ziel.y+60)-A.top; const knapp=ziel.y-A.top+56>A.height; z.classList.toggle('runter',knapp); if(knapp) z.style.top=oben-58+'px'; y=oben-bl.offsetHeight-(knapp?72:14); if(y<70) y=unten+18; if(o.zu) y=112; }
+  if(o.y) y=A.height*o.y;
+  bl.style.top=Math.max(64,Math.min(A.height-bl.offsetHeight-10,y))+'px'; if(o.ms) hinT=setTimeout(()=>{ hinK=''; $('hinweis').className=''; },o.ms); }
+const HAND='<svg viewBox="0 0 48 56"><path d="M17 4c3 0 5 2 5 5v14l14 3c5 1 7 4 6 9l-2 11c-1 5-4 8-9 8H21c-4 0-6-1-8-4L4 36c-2-3 1-7 5-5l3 3V9c0-3 2-5 5-5z" fill="#fff" stroke="#2b1512" stroke-width="4" stroke-linejoin="round"/></svg>';
+function hinweisWeg(){ hinK=''; clearTimeout(hinT); $('hinweis').className=''; }
+const ortEl=e=>{ const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height*.62,oben:r.top,unten:r.bottom}; };
+const ortFeld=(x,y,h=0)=>{ const r=cv.getBoundingClientRect(); return {x:r.left+x,y:r.top+y,oben:r.top+y-h,unten:r.top+y+50}; };
+const ortU=u=>{ const q=unitPos(u); return ortFeld(q.x,q.y-q.h*.35,q.h); };
+function lehre(){ if(!G||phase!=='plan'||!$('match').classList.contains('on')||$('sheet').classList.contains('on')||document.querySelector('.auftritt')) return hinweisWeg(); if(drag&&drag.on) return;
+  const p=me(), b=onBoard(p), n=teamSize(G.round), R=G.round, karte=i=>{ const o=ortEl($('shop').children[i]); o.y=o.oben+(o.unten-o.oben)*.34; return o; }, kann=i=>p.shop[i]&&UNITS[p.shop[i]].cost<=p.kohle, T1=M.tipps||{};
+  const einmal=(k,...a)=>{ if(T1[k]) return false; M.tipps={...M.tipps,[k]:1}; saveMeta(); hinweis('e'+k,a[0],a[1],{ms:7000,...a[2]}); return true; };
+  if(G.tut){
+    if(!G.tutS) return hinweis('start','Glück auf, ich bin Krause! Vier Trupps wollen das Flöz. Wer am Ende übrig bleibt, gewinnt.',null,{knopf:'<div class="two"><button data-tut="weg">Kenn ich schon</button><button class="go" data-tut="los">Zeig mal!</button></div>'});
+    if(R===1){ if(b.length<n){ const i=[0,1,2].find(i=>kann(i)&&!p.units.some(u=>u.id===p.shop[i])); if(i!==undefined) return hinweis('r1'+b.length,b.length?'Und noch einen dazu! Jeder kostet Kohle.':`Tipp auf den ${short(p.shop[i])}. Dann kämpft er für dich.`,karte(i)); }
+      if(b.length) return hinweis('r1k','Euer Trupp steht! Kämpfen tun sie ganz von allein.',ortEl($('fight'))); }
+    if(R===2){ const i=[0,1,2].find(i=>kann(i)&&p.units.some(u=>u.id===p.shop[i]&&u.star===1)); if(i!==undefined) return hinweis('r2p',`Den ${short(p.shop[i])} hast du schon. Hol ihn nochmal: Aus zwei gleichen wird ein stärkerer!`,karte(i));
+      if(b.length<n){ const j=[0,1,2].find(kann); if(j!==undefined) return hinweis('r2n','Jetzt ist Platz für einen mehr. Such dir einen aus!',karte(j)); } }
+    if(R===3&&G.tutZieh){ const u=p.units.find(u=>u.uid===G.tutZieh); if(u&&u.b<0&&u.r>=2){ const c=[2,1,3,0,4].find(c=>!p.units.some(x=>x.b<0&&x.c===c&&x.r===0)), q=geo.p(c,4); return hinweis('r3z','Wer viel aushält, gehört nach vorn. Zieh deinen Kumpel dorthin!',ortU(u),{zu:ortFeld(q[0],q[1])}); }
+      G.tutZieh=0; const k=$('kraft').getBoundingClientRect(); return hinweis('r3b','Gut so! Der Balken zeigt dir, wer gerade stärker ist.',{x:k.left+k.width/2,y:k.top+24,oben:k.top,unten:k.bottom+30},{ms:6000}); }
+    if(R===4&&!G.tutW&&p.kohle>=1&&!$('roll').disabled){ G.tutW=1; return hinweis('r4','Nichts Gutes dabei? Für 1 Kohle kommen neue Leute.',ortEl($('roll')),{ms:7000}); } }
+  if(p.lastDmg>0&&p.won===false&&einmal('leben','Verloren kostet Leben. Bei 0 ist Schluss, also nächste Runde besser machen!',ortEl($('top').children[0]))) return;
+  if(!G.tut&&R<=3||G.bossP){
+    if(mitF()&&R===1&&einmal('faeh','Neu: Hier steht, was er kann. Im Kampf macht er das von allein.',ortEl($('shop').children[[0,1,2].find(i=>p.shop[i])||0].querySelector('.nm')))) return;
+    if(G.bossP){ const u=BOSSE[G.boss].g(b)[0]; if(u&&einmal('boss','Wer ein rotes ! hat, den trifft der Boss. Stell ihn woanders hin!',ortU(u))) return; }
+    if(mitT()&&b.length>1&&einmal('trupp','Neu: Hast du zwei verschiedene mit gleicher Farbe, wird das ganze Team stärker.',ortEl($('traits')))) return;
+    if(G.combos.length){ const i=p.shop.findIndex(id=>id&&nutzen(id).t==='Duo!'); if(i>=0&&einmal('duo','Neu: Die zwei sind ein Duo. Stell sie direkt nebeneinander!',karte(i))) return; } }
+  if(b.length>=n&&p.units.some(u=>u.b>=0)&&R>1&&!(G.tut&&R<4)&&einmal('bank','Das ist deine Reserve. Zieh sie aufs Feld, um zu tauschen.',ortU(p.units.find(u=>u.b>=0)))) return;
+  if(!hinK.startsWith('e')&&hinK!=='r3b'&&hinK!=='r4') hinweisWeg(); }
+$('hinweis').onclick=e=>{ const b=e.target.closest('[data-tut]'); if(!b) return; if(b.dataset.tut==='weg'){ G.tut=0; M.tut=1; saveMeta(); } else G.tutS=1; hinweisWeg(); renderMatch(); saveMatch(); };
 /* ---------- Boss ---------- */
 function bossChip(){ const n=bossIn(G), e=$('bossc'), an=phase==='plan'&&(G.bossP||n>0); e.classList.toggle('on',!!an); if(!an) return; const b=BOSSE[G.boss]; e.classList.toggle('jetzt',!!G.bossP); e.innerHTML=uc(b.id,'data-z="1.35" data-y="1.4"')+`<span>${G.bossP?b.t:n===1?'Nächste Runde':'In '+n+' Runden'}</span>`; e.setAttribute('aria-label',b.n+', '+e.innerText); paint(e); }
 $('bossc').onclick=()=>bossInfo(G.boss);
 function bossInfo(i){ const b=BOSSE[i]; sheet(`<div class="uh gross">${uc(b.id,'data-z=".98"')}<div><h2>${b.n}</h2><p>${SOHLEN[i].n}, ${SOHLEN[i].s}</p></div></div><p class="wirk">${b.w}.</p><p>${b.t}</p>`); }
-function auftritt(){ const b=BOSSE[G.boss], d=document.createElement('div'); d.className='auftritt'; d.style.backgroundImage=`linear-gradient(rgba(20,6,4,0) 45%,rgba(20,6,4,.92) 78%),url(bilder/szene_${b.id.slice(1)}.webp)`; d.innerHTML=`<div><b class="st">${b.n}</b><span class="st">${G.bossP.wut?'Diesmal richtig wütend!':b.w}</span><button class="go">Auf geht’s!</button></div>`; d.onclick=()=>d.remove(); $('app').append(d); }
+function auftritt(){ const b=BOSSE[G.boss], d=document.createElement('div'); d.className='auftritt'; d.style.backgroundImage=`linear-gradient(rgba(20,6,4,0) 45%,rgba(20,6,4,.92) 78%),url(bilder/szene_${b.id.slice(1)}.webp)`; d.innerHTML=`<div><b class="st">${b.n}</b><span class="st">${G.bossP.wut?'Diesmal richtig wütend!':b.w}</span><button class="go">Auf geht’s!</button></div>`; d.onclick=()=>{ d.remove(); lehre(); }; $('app').append(d); }
 function nachBoss(){ const p=me(), won=bossErgebnis(G,p,B), b=BOSSE[G.boss]; for(const q of G.players) if(q.bot&&q.hp>0) bossErgebnis(G,q,new Battle(G,q,G.bossP).run());
   const erst=won&&!(M.boss||{})[G.boss]; if(erst){ M.boss={...M.boss,[G.boss]:1}; M.tal+=150; saveMeta(); }
   const out=closeRound(G).filter(q=>q.i); renderTop(); const o=out.length?`<br>${out.map(x=>x.name).join(' und ')} ${out.length>1?'sind':'ist'} raus`:'';
@@ -186,7 +228,7 @@ function film(s){ const d=document.createElement('div'); d.className='film'; d.i
 function finish(place){
   store('sohle7.v2.partie',null); const old=M.max, d=[30,15,-5,-12][place-1]; M.tro=Math.max(0,M.tro+d); M.max=Math.max(M.max,M.tro); M.games++; if(place===1) M.wins++;
   const tal=[60,40,25,15][place-1], got=giveCards([14,10,7,5][place-1]); M.tal+=tal; const news=PATH.filter(p=>p.t>old&&p.t<=M.max); for(const n of news){ if(n.tal) M.tal+=n.tal; if(n.ka){ const g=giveCards(n.ka); for(const k in g) got[k]=(got[k]||0)+g[k]; } }
-  M.ein=Math.min(9,M.ein+1);
+  M.ein=Math.min(9,M.ein+1); M.tut=1; hinweisWeg();
   saveMeta(); const neueSohle=news.filter(n=>n.s!==undefined).pop(); if(neueSohle) film(neueSohle.s); const p=me(), top=[...onBoard(p)].sort((a,b)=>power(b)-power(a)).slice(0,3);
   sheet(`<h2>${['Platz 1! Dein Flöz!','Platz 2, stark!','Platz 3','Platz 4'][place-1]}</h2><p>${G.round} ${G.round===1?'Runde':'Runden'}, ${p.wins} ${p.wins===1?'Kampf':'Kämpfe'} gewonnen. ${['Der Rest kann Kohle schippen.','Knapp an der Krone vorbei.','Da ist noch Luft nach oben. Beziehungsweise nach unten.','Mund abputzen, neu einfahren.'][place-1]}</p>
   <div class="grid">${top.map(u=>`<div class="uc">${uc(u.id,`data-st="${u.star}"`)}<center>${'★'.repeat(u.star)} ${short(u.id)}</center></div>`).join('')}</div>
