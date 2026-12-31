@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i), DPR=Math.min(2,window.devicePixelRatio||1
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- Fortschritt ---------- */
-const VERSION='5.2';
+const VERSION='5.3';
 const PATH=[{t:0,s:0},{t:40,tal:150},{t:60,u:'gustav'},{t:80,s:1},{t:100,u:'heinz'},{t:130,r:4},{t:175,u:'siggi'},{t:200,s:2},{t:230,l:'lotte'},{t:250,k:'krause_1'},{t:265,tal:300},{t:285,u:'karl'},{t:300,l:'baron'},{t:320,s:3},{t:350,k:'lotte_1'},{t:370,k:'baron_1'},{t:390,r:5},{t:410,l:'wuttke'},{t:430,k:'krause_2'},{t:460,s:4},{t:510,k:'lotte_2'},{t:550,tal:600},{t:600,k:'baron_2'},{t:640,s:5},{t:760,ka:80},{t:900,s:6}];
 // Das Spiel startet nur mit Sammeln, Verschmelzen und Aufstellen. Jede Sohle bringt genau eine Neuerung, und die gilt dann für alle Kumpel.
 const NEUES=[{n:'Sammeln und aufstellen',d:'Zwei gleiche Kumpel werden ein stärkerer.',u:'hauer'},{k:'faeh',n:'Fähigkeiten',d:'Jeder Kumpel kann jetzt etwas Besonderes. Es steht auf seiner Karte.',u:'oma'},{k:'boss',n:'Bosse',d:'In Runde 5 wartet ein Boss. Schlag ihn und such dir was aus.',u:'zgaul'},{k:'trupps',n:'Trupps',d:'Zwei verschiedene Kumpel mit gleicher Farbe machen das ganze Team stärker.',u:'pferd'},{k:'duo',n:'Duos',d:'Zwei, die sich mögen, stehen gern nebeneinander.',u:'steiger,schmelzer'},{k:'boss2',n:'Der zweite Boss',d:'In Runde 10 kommt noch einer, und der ist sauer.',u:'zkoloss_w'},{n:'Ganz unten',d:'Hier wartet der Glutfürst.',u:'zglut'}];
