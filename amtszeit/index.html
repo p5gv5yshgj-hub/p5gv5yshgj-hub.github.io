@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Amtszeit</title>
+<meta name="description" content="Amtszeit ist ein Städtebauspiel fürs Handy: Straßen ziehen, Gebiete ausweisen, Schulen und Kraftwerke bauen und als Bürgermeister Entscheidungen treffen, die Folgen haben.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Amtszeit">
+<meta name="theme-color" content="#c9dbe2">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="stil.css">
+<script>
+// iPhone-App vom Home-Bildschirm: iOS meldet die Höhe ohne Statusleiste, unten blieb sonst ein leerer Streifen
+(() => { if (navigator.standalone !== true) return; const h = document.documentElement;
+  const m = () => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-top)'; h.appendChild(p); const t = p.offsetHeight; p.remove(); const tall = innerHeight > innerWidth || document.activeElement?.tagName === 'INPUT', full = Math.max(screen.height, screen.width);
+    if (t > 0 && tall) { h.classList.add('voll'); h.style.setProperty('--hoehe', full + 'px'); } else { h.classList.remove('voll'); h.style.removeProperty('--hoehe'); } };
+  m(); for (const e of ['resize', 'pageshow', 'load']) addEventListener(e, m); addEventListener('focusout', () => setTimeout(() => { scrollTo(0, 0); m(); }, 120)); })();
+</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head><body>
+<div id="app">
+  <canvas id="c" aria-label="Stadtkarte"></canvas>
+  <header id="kopf">
+    <button id="schild" aria-label="Menü öffnen"><b id="ort">Lindenfurt</b><span id="art">Dorf</span></button>
+    <button id="werte" aria-label="Haushalt öffnen"><span class="w"><b id="geld">0</b><i id="saldo"></i></span><span class="w"><b id="einw">0</b><i>Einwohner</i></span><span class="w"><b id="zust">0 %</b><i>Zustimmung</i></span></button>
+  </header>
+  <div id="oben"><button id="rat" hidden></button><div id="meldung" role="status" hidden></div></div>
+  <div id="unten">
+    <div id="reihe">
+      <div id="tempo" role="group" aria-label="Tempo"><button data-t="0" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button><button data-t="1" aria-label="Normal"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button data-t="3" aria-label="Schnell"><svg viewBox="0 0 24 24"><path d="M4 5l8.5 7L4 19zM12.5 5L21 12l-8.5 7z"/></svg></button></div>
+      <button id="datum" aria-label="Zeitung öffnen"></button>
+      <button id="ansicht" class="rund" aria-label="Kartenansicht wählen"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 5L12 13 2.5 8zM4.7 11.6L12 15.4l7.3-3.8 2.2 1.2L12 17.8l-9.5-5zM4.7 16L12 19.8l7.3-3.8 2.2 1.2L12 22.2l-9.5-5z"/></svg></button>
+      <button id="amt" class="rund gross" aria-label="Rathaus öffnen"><svg viewBox="0 0 24 24"><path d="M12 2l9 5.5V9H3V7.5zM5 10.5h2.4V17H5zm5.8 0h2.4V17h-2.4zm5.8 0H19V17h-2.4zM3 18.5h18V21H3z"/></svg><em id="marke" hidden></em></button>
+    </div>
+    <div id="fach" hidden></div>
+    <nav id="dock"></nav>
+  </div>
+  <div id="blatt" hidden><div class="hinten"></div><section role="dialog" aria-modal="true"></section></div>
+</div>
+<script src="/offline.js" data-app="amtszeit"></script>
+<script type="module" src="spiel.js"></script>
+</body></html>

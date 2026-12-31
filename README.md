@@ -12,6 +12,7 @@ Alle Apps laufen über GitHub Pages unter **https://p5gv5yshgj-hub.github.io/**.
 | Krawall auf Sohle 7 (Auto-Battler) | `sohle7/` | https://p5gv5yshgj-hub.github.io/sohle7/ | – |
 | Dombrowski ermittelt (Detektivspiel) | `dombrowski/` | https://p5gv5yshgj-hub.github.io/dombrowski/ | – |
 | Attacke, Pott! (Truppen-Schlachten) | `attacke-pott/` | https://p5gv5yshgj-hub.github.io/attacke-pott/ | – |
+| Amtszeit (Städtebau) | `amtszeit/` | https://p5gv5yshgj-hub.github.io/amtszeit/ | – |
 | PV-Haustür | `pv-haustuer/` | https://p5gv5yshgj-hub.github.io/pv-haustuer/ | `pv-haustuer-daten.yml` → Branch `pv-haustuer-state` |
 
 ## Ordnung im Repository
