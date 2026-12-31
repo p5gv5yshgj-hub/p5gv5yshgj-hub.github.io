@@ -1,10 +1,10 @@
 // Bei jedem Update die Nummer hochzählen und danach python3 offline.py ausführen.
-const C = 'kick-manager-v220', D = ['/offline.js','offline.json','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','three.min.js','fonts/bc6.woff2','fonts/bc8.woff2','fonts/bc8i.woff2','fonts/b4.woff2','fonts/b6.woff2','fonts/pf7.woff2','bilder/div.webp','bilder/home.webp','bilder/kd.webp','bilder/mg.webp','bilder/pk.webp','bilder/rs.webp','bilder/tu.webp','bilder/wr.webp'];
+const C = 'kick-manager-v221', D = ['/offline.js','offline.json','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','three.min.js','fonts/bc6.woff2','fonts/bc8.woff2','fonts/bc8i.woff2','fonts/b4.woff2','fonts/b6.woff2','fonts/pf7.woff2','bilder/div.webp','bilder/home.webp','bilder/kd.webp','bilder/mg.webp','bilder/pk.webp','bilder/rs.webp','bilder/tu.webp','bilder/wr.webp'];
 const LAGER = 'kick-manager-bilder-1', BILDER = /\/(gesichter|koepfe3)\//;
 // ---- gemeinsamer Teil, wird von ../offline.py eingesetzt (Vorlage: /offline-sw-teil.js), hier nichts ändern ----
 // Eine Fassung ist entweder komplett da oder gar nicht: Gespielt wird immer die letzte vollständige Fassung aus dem Speicher.
 // Eine neue wird daneben geladen (abgebrochen? dann geht es dort weiter) und erst übernommen, wenn jede Datei da ist.
-const F = C + '.' + 'c2b15700'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
+const F = C + '.' + 'bd7c40de'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
 const VORN = C.replace(/v[\d.a-z]+$/, ''), PFADE = new Set(D.map(u => new URL(u, self.registration.scope).pathname));
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(F); let L = [...D];
