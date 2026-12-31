@@ -890,6 +890,8 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 #main .abc{background:linear-gradient(120deg,#3a2c06,#6b4f0c 60%,#2a1f04)!important}.abc h2{margin:0 0 4px}.abc .big{margin-top:12px}
 .gp1{display:flex;align-items:center;gap:12px}.gp1>span{font-size:26px}.gp1 div{flex:1;min-width:0}.gp1 b{display:block;font-size:16px}.gp1 small{display:block;font-size:13px;opacity:.75}.gp1 em{font-style:normal;font-size:13px;color:#7dff9a;white-space:nowrap}.gp1 .chip{white-space:nowrap}
 .pwb{display:block;width:100%;min-height:44px;margin:10px 0;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#ffb03a;font:800 16px 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase}.pwb.pwon{background:linear-gradient(90deg,#ff7a1a,#ffb03a);color:#1a0d00!important;opacity:1!important}.pwb:disabled:not(.pwon){opacity:.45}
+.pwr{display:flex;gap:8px}.pwr .pwb{flex:1}.hlb{color:#d4ff3a}.hlb.hlon{background:#d4ff3a;color:#10160a}
+.hlo{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,8,13,.62);padding-bottom:16%;pointer-events:none}.hlo b{font:italic 900 64px/1 'Barlow Condensed',system-ui,sans-serif;color:#d4ff3a}.hlo small{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 </style>
 </head>
 <body>
@@ -1759,7 +1761,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 215</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 216</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -9803,7 +9805,7 @@ function act(a,v){
   if(a==='tr'){S.tr=+v;save();return render()}
   if(a==='tf'){S.tf=+v;save();return render()}
   if(a==='mtac'){if(!M||M.done)return;S.tac=+v;if(S.mode==='utm'&&UTS&&UTS.ut)UTS.ut.tac=+v;log(['Defensiv! Alle hinten rein.','Zurück zur Grundordnung.','Alles nach vorne!'][+v]);return updMatch()}
-  if(a==='spd'){if(!M)return;if(S&&S.mode==='utm'&&+v===0)return;M.spd=+v;if(M.spd)try{localStorage.setItem('km-spd',String(M.spd))}catch(e){};updMatch();if(!M.pause&&!M.done){clearTimeout(M.to);M.to=setTimeout(tick,M.spd)}return}
+  if(a==='hlt')return hlSet(!HLM);if(a==='spd'){if(!M)return;if(HLM&&+v)hlSet(0);if(S&&S.mode==='utm'&&+v===0)return;M.spd=+v;if(M.spd)try{localStorage.setItem('km-spd',String(M.spd))}catch(e){};updMatch();if(!M.pause&&!M.done){clearTimeout(M.to);M.to=setTimeout(tick,M.spd)}return}
   if(a==='form'){S.form=v;autoXI();save();return render()}
   if(a==='auto'){const n=autoXI();save();toast(n?`Beste Elf aufgestellt – ${n} müde${n>1?' Spieler':'r Spieler'} geschont`:'Beste Elf aufgestellt');return render()}
   if(a==='autom'){S.auto=!S.auto;if(S.auto)autoXI();save();toast(S.auto?'Automatik an: Aufstellung vor jedem Spiel':'Automatik aus');return render()}
@@ -9960,7 +9962,7 @@ tick=(f=>function(){const L=M&&M.le;if(!M||M.pause||M.done||M.quick||M.ref||!L||
   if(leUmW())return wait(100);return f()})(tick);
 
 /* ===== v184: Karten nur nach einem echten Foul – Zweikampf, Sturz, Schiri läuft hin, Karte, Freistoß ===== */
-const leLive=()=>!!(M&&!M.quick&&M.spd&&!M.ref&&S.mode!=='ref'&&M.le&&M.le.loop&&M.le.root&&M.le.root.isConnected);
+const leLive=()=>!!(!hlOn()&&M&&!M.quick&&M.spd&&!M.ref&&S.mode!=='ref'&&M.le&&M.le.loop&&M.le.root&&M.le.root.isConnected);
 cardEv=(f=>function(){if(!leLive())return f();if(!M.done&&!M.foul&&M.min<88)M.foul={s:Math.random()<.5?0:1,red:Math.random()<.06,n:0}})(cardEv);
 /* Solange ein Foul ansteht, hat die andere Mannschaft den Ball und wird eng gestellt; Torchancen gehen immer vor */
 const leFoulOn=()=>!!(M&&M.foul&&!M.mfoc&&!(M.pq&&M.pq.length)&&!leUmQ());
@@ -11160,6 +11162,26 @@ utPfBox=function(t){try{const F=UTPF[utProf(t)],tac=S.ut.tac??1;return `<div cla
 log=(f=>function(t){if(txM()&&/^Gegner-Profil/.test(t)){const k=$('#tk');if(k){const l=document.createElement('li');l.className='tx-info';l.innerHTML=`<em>0'</em><span>${esc(String(t).replace('Gegner-Profil: ','Gegner: ').replace('. ',' – '))}</span>`;k.prepend(l)}return}return f.apply(this,arguments)})(log);
 /* ---------- Powerplay auch in 2D und 3D ---------- */
 matchView=(f=>function(){const h=f.apply(this,arguments);if(S.mode!=='utm'||txM()||M.quick)return h;const b='<button class="pwb" data-a="utpow">🔥 Powerplay</button>',i=h.indexOf('<div class="trb" id="trb"');return i<0?h.replace('<ul id="tk">',b+'<ul id="tk">'):h.slice(0,i)+b+h.slice(i)})(matchView);
+/* ===== v216: Highlights-Modus für 3D und 2D, realistischere Ergebnisse ===== */
+/* Wer klar führt, schaltet einen Gang zurück: gilt für beide Mannschaften gleich */
+const TFD=[.88,.8,.5,.3,.16,.08,.04];
+mf=(f=>function(side){const v=f(side);if(!M||!M.g)return v;return v*TFD[cl(M.g[side]-M.g[1-side],0,6)]})(mf);
+utStep=(f=>function(){try{const u=M&&S.mode==='utm'&&!M.quick&&!M.done&&M.um&&M.um[0];if(u&&u.m===M.min&&u.k!=='z'){const s=leUmS(u.k),d=M.g[s]-M.g[1-s];if(d>=4||d===3&&Math.random()<.6)M.um.shift()}}catch(e){}return f.apply(this,arguments)})(utStep);
+/* Highlights: Die Minuten laufen durch, gezeigt werden nur Tore, dicke Chancen, Platzverweise und deine Entscheidungen */
+var HLM=0;try{HLM=localStorage.getItem('km-hl')==='1'?1:0}catch(e){}
+function hlOn(){return !!(HLM&&M&&!M.quick&&!M.ref&&M.spd&&S&&S.mode!=='ref'&&!txM())}
+function hlSet(v){HLM=v?1:0;try{localStorage.setItem('km-hl',HLM?'1':'0')}catch(e){}if(!M)return;if(!HLM&&M.spd)M.spd=spdGet();updMatch();if(!M.pause&&!M.done&&!M.quick&&M.spd){clearTimeout(M.to);M.to=setTimeout(tick,80)}}
+function hlClean(){const L=M.le;M.kofHold=false;M.foul=null;M.kickAt=0;if(L){L.kof=L.cel=L.foul=L.out=L.sp=null;L.stop=0;L.hold=0}}
+tick=(f=>function(){if(!hlOn())return f();if(M.pause||M.done)return;clearTimeout(M.to);M.spd=140;const w=(M.hold||0)-Date.now();if(w>0){M.to=setTimeout(tick,w+20);return}
+  hlClean();const m=M,q=M.pq&&M.pq.shift();if(q){q.run();if(M===m)updMatch()}else step();if(M===m&&!M.pause&&!M.done){clearTimeout(M.to);M.to=setTimeout(tick,75)}})(tick);
+qAdd=(f=>function(){return hlOn()?false:f.apply(this,arguments)})(qAdd);
+varOk=(f=>function(){return hlOn()?false:f.apply(this,arguments)})(varOk);
+cardAnim=(f=>function(red){if(!red&&hlOn())return 0;return f.apply(this,arguments)})(cardAnim);
+updMatch=(f=>function(){const r=f.apply(this,arguments);if(!M||M.ref)return r;const on=hlOn(),b=document.querySelector('[data-a="hlt"]'),st=document.querySelector('.stad');
+  if(b){b.classList.toggle('hlon',on);if(on)document.querySelectorAll('#spds button').forEach(x=>x.classList.remove('on'))}
+  if(st){let o=st.querySelector('.hlo');const show=on&&!M.done&&!M.pause&&M.min>0;if(show){if(!o){o=document.createElement('div');o.className='hlo';o.innerHTML='<b></b><small>Highlights</small>';st.appendChild(o)}o.firstChild.textContent=M.min+"'"}else if(o)o.remove()}return r})(updMatch);
+matchView=(f=>function(){const h=f.apply(this,arguments);if(!M||M.quick||M.ref||txM()||!h.includes('id="spds"'))return h;const b='<button class="pwb hlb" data-a="hlt">⏩ Highlights</button>',p='<button class="pwb" data-a="utpow">🔥 Powerplay</button>';
+  return h.includes(p)?h.replace(p,`<div class="pwr">${p}${b}</div>`):h.replace('<ul id="tk">',b+'<ul id="tk">')})(matchView);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
