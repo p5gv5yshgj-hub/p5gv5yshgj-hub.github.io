@@ -20,7 +20,7 @@ async function bilderLaden() {
   try {
     if (!window.caches || navigator.connection?.saveData) return; for (let i = 0, g; i < 20 && navigator.serviceWorker && (g = await navigator.serviceWorker.getRegistration()) && (i < 3 || g.installing || g.waiting); i++) await new Promise(r => setTimeout(r, 500)); const C = await caches.open(BC), soll = new Map(Object.keys(BL).map(n => [new URL(bUrl(n), location.href).href, n])), da = new Set((await C.keys()).map(r => r.url));
     for (const u of da) if (!soll.has(u)) C.delete(u);
-    const rang = n => /^(ort|kopf)/.test(n) ? 0 : n[0] === 'm' ? 1 : n[0] === 'v' ? 3 : 2, L = [...soll].filter(([u]) => !da.has(u)).sort((a, b) => rang(a[1]) - rang(b[1])).map(x => x[0]);
+    const rang = n => /^(ort|kopf)/.test(n) ? 0 : n[0] === 'm' ? 1 : n[0] === 'v' || n.startsWith('ton/') ? 3 : 2, L = [...soll].filter(([u]) => !da.has(u)).sort((a, b) => rang(a[1]) - rang(b[1])).map(x => x[0]);
     const hol = async () => { while (L.length) { const u = L.shift(); if (M) await new Promise(r => setTimeout(r, 4000)); try { const r = await fetch(u); if (r.ok) { const b = await r.blob(); await C.put(u, new Response(b, { headers: { 'content-type': b.type } })); } } catch (e) { return; } } }; await Promise.all([hol(), hol(), hol()]);
   } catch (e) { }
 }

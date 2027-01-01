@@ -187,7 +187,7 @@ class Match {
       if (z.art === 'fin' && start >= 100 && fs.fin) { f *= FF[fs.fin]; best = 'Big Fish'; } if (dz && matchl && fs.dru) f *= FF[fs.dru];
       const w = wurf(P, z, { treffer, druck: kipp, hinten, halle: this.o.halle || 0, f });
       if (best === 'Korrektur' && w.tr) an(best); if (best === 'Letzter Pfeil' && w.d && w.p === r) an(best); if (best === 'Big Fish') this.bf = i;
-      w.zl = z.z; w.dopp = z.art === 'dopp' || end; if (w.dopp) S.dv++;
+      w.zl = z.z; w.dopp = z.art === 'dopp' || end; if (w.dopp) S.dv++; if (z.art === 'dopp') { const D = S.dop = S.dop || {}, k = z.z; D[k] = D[k] || [0, 0]; D[k][0]++; if (w.d && w.p === r) D[k][1]++; }
       darts.push(w); this.ld[i]++; const q = r - w.p;
       if (q < 0 || (q === 1 && m !== 's') || (q === 0 && !gueltig(w, m))) { bust = true; break; }
       r = q; treffer = w.tr && !w.dopp;
@@ -202,7 +202,7 @@ class Match {
     if (punkte === 180 && fs.pub) { this.P[j].st = 2 - FF[fs.pub]; an('Rampensau'); }
     const e = { i, darts, start, rest: r, punkte, bust, sieg, faehig, zu, start0: zu && !this.offen[i] };
     if (sieg) {
-      if (start >= 100 && this.bf === i && fs.fin) an('Big Fish'); S.hi = Math.max(S.hi, start); if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
+      if (start >= 100 && this.bf === i && fs.fin) an('Big Fish'); S.hi = Math.max(S.hi, start); if (start >= 100) S.hf = (S.hf || 0) + 1; if (!S.best || this.ld[i] < S.best) S.best = this.ld[i];
       this.legs[i]++; this.gl[i]++; e.leg = true; const v = i ? -1 : 1; this.serie = Math.sign(this.serie || 0) === v ? this.serie + v : v;
       for (const k of [0, 1]) { const Q = this.P[k]; if (Q.mensch) Q.energie = Math.max(0, Q.energie - 2 * (1 - cl(Q.k.kon, 0, 105) * .0062)); if (Q.mensch && Q.fs?.kon && !Q.luft && Q.energie < 40) { Q.luft = true; Q.energie += [0, 6, 10, 15, 22][Q.fs.kon]; e.luft = true; } }
       if (this.fertig(this.legs[i], this.legs[j])) { if (this.o.sets) { this.sets[i]++; e.set = true; e.satz = [...this.legs]; this.legs = [0, 0]; if (this.sets[i] >= this.o.sets) this.aus = true; } else this.aus = true; }
@@ -569,6 +569,8 @@ function nachSpiel(G, N, M) {
   if (win) { G.stat.si++; G.sst.si++; } G.stat.m180 += S.m180; G.sst.m180 += S.m180; G.stat.hi = Math.max(G.stat.hi, S.hi); if (S.best && (!G.stat.best || S.best < G.stat.best)) G.stat.best = S.best; if (S.best === 9) G.stat.neun++;
   let sp = st.sp * (.55 + note / 12) * (win ? 1.2 : 1) * (T ? T.art ? 1.15 : .75 : 1); sp = Math.round(sp * lernBonus(G)); G.sp += sp; R.sp = sp;
   let ruf = win ? (T ? 1.3 : .9) : -.25; ruf = rufGewinn(G, ruf * (note / 7)); let geld = 0;
+  const Z = G.zst = G.zst || { dv: 0, dt: 0, m140: 0, m100: 0, hf: 0, dop: {} }; Z.dv += S.dv; Z.dt += S.dt; Z.m140 += S.m140 + S.m180; Z.m100 += S.m100 + S.m140 + S.m180; Z.hf += S.hf || 0; for (const [k, v] of Object.entries(S.dop || {})) { const d = Z.dop[k] = Z.dop[k] || [0, 0]; d[0] += v[0]; d[1] += v[1]; }
+  const BI = G.bil = G.bil || {}, bk = N.g.star || N.g.id, be = BI[bk] = BI[bk]?.n === N.g.n ? BI[bk] : { n: N.g.n, l: N.g.l, s: 0, v: 0 }; if (!be.s && !be.v) { const a = N.g.star ? G.duell[N.g.star] : N.g.du; if (a) { be.s = a[0]; be.v = a[1]; } } be[win ? 's' : 'v']++; be.w = G.saison * 100 + G.woche; const bl = Object.entries(BI); if (bl.length > 160) for (const [k] of bl.sort((a, b) => (a[1].s + a[1].v) * 50 + a[1].w - (b[1].s + b[1].v) * 50 - b[1].w).slice(0, 30)) if (k !== bk) delete BI[k];
   if (!N.g.star) { N.g.du = N.g.du || [0, 0]; N.g.du[win ? 0 : 1]++; }
   if (N.g.star) { const d = G.duell[N.g.star] = G.duell[N.g.star] || [0, 0]; d[win ? 0 : 1]++; d[2] = win ? 1 : 0; }
   if (N.art === 'pl') {

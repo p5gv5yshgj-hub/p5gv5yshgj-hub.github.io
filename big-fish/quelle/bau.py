@@ -4,6 +4,8 @@ ff=''.join("@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url
 r=lambda f:open(f).read()
 def js(f): return '\n'.join(l for l in r(f).split('\n') if not l.startswith("if (typeof module"))
 import os; os.makedirs('dist',exist_ok=True)
+import hashlib,json
+TON='Object.assign(BL,'+json.dumps({'ton/'+f:hashlib.md5(open('ton/'+f,'rb').read()).hexdigest()[:5] for f in sorted(os.listdir('ton'))},separators=(',',':'))+');\n'
 h=f'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Big Fish</title>
 <meta name="claude:search" content="Big Fish ist ein deutschsprachiges Karrierespiel über einen Darts-Profi fürs Handy. Man startet mit 16 in der Kneipenliga, trainiert, steigert zwölf Werte in Scoring, Doppel und Nerven, kauft Ausrüstung und spielt Matches auf einer gezeichneten Dartscheibe. Der Weg führt durch sechs Ligen auf die European Tour, in die Premier League und zu EM und WM. Karriere-Simulator, Sportmanager, Darts-Spiel.">
@@ -22,6 +24,7 @@ h=f'''<!DOCTYPE html>
 {r('kommentar.js')}
 </script><script>
 {r('bilder_liste.js')}{r('bild.js')}
+{TON}{r('halle.js')}
 {r('ui.js')}
 </script><style>{ff}</style><script src="/offline.js" data-app="big-fish" data-lager="bigfish-bilder-1" data-warten async></script></body></html>'''
 open('dist/index.html','w').write(h); print(len(h)//1024,'KB')
