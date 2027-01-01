@@ -1,10 +1,10 @@
 // Bei jedem Update die Nummer hochzählen und danach python3 offline.py ausführen.
-const C = 'big-fish-v5.5', D = ['/offline.js','offline.json','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','rueck3d.js'];
+const C = 'big-fish-v5.5.1', D = ['/offline.js','offline.json','./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','rueck3d.js'];
 const LAGER = 'bigfish-bilder-1', BILDER = /\/bilder\//;
 // ---- gemeinsamer Teil, wird von ../offline.py eingesetzt (Vorlage: /offline-sw-teil.js), hier nichts ändern ----
 // Eine Fassung ist entweder komplett da oder gar nicht: Gespielt wird immer die letzte vollständige Fassung aus dem Speicher.
 // Eine neue wird daneben geladen (abgebrochen? dann geht es dort weiter) und erst übernommen, wenn jede Datei da ist.
-const F = C + '.' + 'd336b0cd'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
+const F = C + '.' + 'da7bbf4c'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
 const VORN = C.replace(/v[\d.a-z]+$/, ''), PFADE = new Set(D.map(u => new URL(u, self.registration.scope).pathname));
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(F); let L = [...D];

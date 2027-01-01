@@ -14,7 +14,7 @@ const hallenArt = N => { const T = N.T, st = T ? T.st : G.stufe; return N.art ==
 const HV = [.3, .34, .42, .5]; // Grundlautstärke
 async function halleAn(N) {
   halleAus(.1); HK.art = hallenArt(N); HK.grund = HV[HK.art] * (N.runde === 'Finale' ? 1.2 : 1); HK.nr = (HK.nr || 0) + 1; const nr = HK.nr; if (!EIN.jubel) return;
-  const J = ['jubelk', 'jubels', 'jubela', 'jubela'][HK.art]; [J, 'applaus', HK.art > 1 ? 'oha' : 'ohk', ...(EIN.ruf && HK.art ? ['c180', 'cleg'] : [])].forEach(tonLade);
+  const J = ['jubelk', 'jubels', 'jubela', 'jubela'][HK.art]; [J, 'applaus', HK.art > 1 ? 'oha' : 'ohk', ...(EIN.ruf ? HK.art ? ['c180', 'cleg'] : ['c180k'] : [])].forEach(tonLade);
   const x = await ton(['kneipe', 'saal', 'arena', 'arena'][HK.art], HK.grund, { loop: true, rein: 1.5 }); if (nr !== HK.nr || !M) { tonAus(x, .1); return; } HK.lauf = x; if (HK.art === 3) { const y = await ton('sing', .0001, { loop: true }); if (nr !== HK.nr || !M) { tonAus(y, .1); return; } HK.sing = y; rampe(y, HK.grund * .55, 3); }
 }
 function halleAus(t = 1.2) { HK.nr = (HK.nr || 0) + 1; tonAus(HK.lauf, t); tonAus(HK.sing, t); HK.lauf = HK.sing = null; $('#spiel')?.classList.remove('still', 'tobt'); }
@@ -27,7 +27,7 @@ function halleTobt(w) { // w von 0 bis 1
 }
 const raunen = (v = 1) => { if (!EIN.jubel || Date.now() - HK.rt < 1300) return; HK.rt = Date.now(); ton(HK.art > 1 ? 'oha' : 'ohk', .45 * v); };
 const klatschen = v => { if (EIN.jubel) ton(HK.art ? 'applaus' : 'jubelk', .5 * v); };
-const caller = (k, w = 0) => { if (EIN.ruf && (HK.art || k === 180)) ton('c' + k, HK.art ? .85 : .5, { warte: w }); };
+const caller = (k, w = 0) => { if (EIN.ruf && (HK.art || k === 180)) ton('c' + (k === 180 && !HK.art ? '180k' : k), !HK.art ? .6 : k === 180 ? 1 : .85, { warte: w }); };
 // ---- Einlauf ----
 const MUSIK = [['rock', 'Stampfer', 'Rockgitarre und Klatschen'], ['blas', 'Blaskapelle', 'Tuba, Trompeten, Festzelt'], ['techno', 'Großraum', 'Techno mit Bassgewitter'], ['hiphop', 'Dicke Hose', 'Hip-Hop mit Bläsern'], ['synth', 'Neonlicht', 'Achtziger-Synthesizer'], ['folk', 'Letzte Runde', 'Folk-Punk mit Geige']];
 const SFARB = ['#c8322b', '#1d5fb8', '#15181a', '#f1ede2', '#e3a822', '#1b7d4f', '#7a3aa8', '#e5671f', '#e0588f', '#3aa9b8'], SMUST = [['uni', 'Schlicht'], ['str', 'Streifen'], ['halb', 'Halb und halb'], ['brust', 'Brustring'], ['blitz', 'Blitze'], ['karo', 'Karos']];
