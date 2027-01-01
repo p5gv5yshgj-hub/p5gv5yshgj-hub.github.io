@@ -1045,6 +1045,7 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 @media(max-height:700px){.pa-h{min-height:60px;margin-bottom:8px}.pa-h b{font-size:30px}.pa-p .utpa{zoom:.8}.pa-d{margin-top:12px}.pa-s{min-height:64px;margin-top:8px;font-size:14px}.pa-x{margin-top:10px}.pa-g.c10,.pa-g.c7{width:min(270px,72vw)}}
 @media(prefers-reduced-motion:reduce){.pa-p,.pa-g i,.pas.fl::after,.kst{animation:none!important}}
 .pa-g i{font-weight:800;font-size:17px}.sheet.dzk:has(.ksb) .utc-l{zoom:.74}.sheet.dzk:has(.ksb) .kv{font-size:14px}
+.snr{margin:12px 0 0}.snr b{display:block;margin-bottom:5px;font-size:15px}.snr .seg button{padding-left:2px;padding-right:2px;font-size:14px}.sno{margin-top:10px}.hm-snd{top:146px}
 </style>
 </head>
 <body>
@@ -1914,7 +1915,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 232</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 233</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -2944,7 +2945,7 @@ function goalAnim(ours,title,name,o={}){if(!M||M.quick||M.spd===0||M.noGA)return
    <div class="gtx"><b style="white-space:nowrap;color:${o.tcol||(ours?'#ffd23f':'#ff5a5a')};${(()=>{const L=(o.title||(ours?title:'GEGENTOR')).length;return L<=6?'':`font-size:clamp(30px,${L<=10?11:8.5}vw,${L<=10?56:44}px)`})()}">${esc(o.title||(ours?title:'GEGENTOR'))}</b>${name?`<span>${esc(name)}</span>`:''}</div>`;
   if(host){host.appendChild(d)}else{d.classList.add('gfix');document.body.appendChild(d)}
   const bd=document.querySelector('.board');if(o.conf??(ours&&GOAL))setTimeout(()=>{const c=document.createElement('div');c.className='conf';c.innerHTML=confetti(30,['#ffd23f','#ffffff',fc,'#4af2b8']);d.appendChild(c);if(bd){bd.classList.remove('jump');void bd.offsetWidth;bd.classList.add('jump')}},dur*IM)
-  if(GOAL&&name)setTimeout(()=>tvBand(name,ours?(M.nat?nown()[1]:TN(M.u===0?M.h:M.a)):(M.nat?M.oname:TN(M.oi)),fc),dur+(ours&&!o.nojub?g3JubMs(name):0)+150);
+  if(GOAL&&name)setTimeout(()=>M&&tvBand(name,ours?(M.nat?nown()[1]:TN(M.u===0?M.h:M.a)):(M.nat?M.oname:TN(M.oi)),fc),dur+(ours&&!o.nojub?g3JubMs(name):0)+150);
   let tot=dur;if(ours&&GOAL&&!o.nojub){const J=g3JubMs(name);M.hold+=J;tot+=J;setTimeout(()=>{d.remove();jubAnim(fc,name,J)},dur)}else setTimeout(()=>d.remove(),dur+120);return tot}
 function sceneBg(col){let f='';for(let r=0;r<3;r++)for(let k=0;k<34;k++){const x=k*12+(r%2?6:0)+R(-2,2),y=30+r*16,c=Math.random()<.6?col:pick(['#f4f4f4','#3a3f4a','#565c68']);f+=`<g class="fan j" style="--dl:${R(0,300)}ms"><g class="fb"><rect x="${x-4.5}" y="${y+4}" width="9" height="12" rx="3" fill="${c}"/><circle cx="${x}" cy="${y}" r="3.6" fill="#e0b08a"/><path class="au" d="M${x-4} ${y+6} l-4 -9 M${x+4} ${y+6} l4 -9" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></g></g>`}
   return `<rect width="400" height="220" fill="#07090e"/><rect y="20" width="400" height="66" fill="#11141b"/>${f}<rect y="84" width="400" height="16" fill="#0b0d12"/><text class="gads" x="0" y="96" font-family="Barlow Condensed" font-weight="800" font-size="10" letter-spacing="4" fill="#d4ff3a">KICK MANAGER · VOLT ENERGY · CARBON SPORTS · KICK MANAGER · VOLT ENERGY · CARBON SPORTS · KICK MANAGER</text><rect y="100" width="400" height="120" fill="#24813f"/>${[0,1,2,3,4,5].map(i=>`<polygon points="${i*80-40},100 ${i*80},100 ${i*80-60},220 ${i*80-100},220" fill="#000" opacity=".07"/>`).join('')}`}
@@ -7669,7 +7670,7 @@ utPackScreen=function(){const u=S.ut,pd=u.pend;if(!pd)return;if(pd.pk==='start')
   const L=utWkL(p),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;o.className='utpo '+utPkBg();
   o.innerHTML=`<div class="utpo-bg"></div><div class="utpo-th"></div><div class="utpo-rays"></div><div class="utpo-pk wkpk">${utPackArt(pk||UTPK.find(x=>x.id===(pd.packs.find(q=>p.trn?(UTPK.find(z=>z.id===q.pk)||{}).trn:q.ids.includes(p.id))||pd.packs[0]).pk),'xl')}<svg class="wkcr" viewBox="0 0 100 140" preserveAspectRatio="none"><path d="M50 4 L42 30 L56 48 L38 74 L58 96 L44 118 L52 138"/><path d="M42 30 L20 40 M56 48 L82 38 M38 74 L14 86 M58 96 L86 104"/></svg></div>${bulk?`<p class="utpo-hint" style="animation:none;opacity:1;font-size:17px;margin:0 0 6px">${pd.packs.length} Packs</p>`:''}${pd.luck?`<div class="utluck">✨ GLÜCKSMOMENT! ✨<small>${esc(pd.luck.t)}: ${esc(utP(pd.luck.id).n)} · ${utP(pd.luck.id).r}</small></div>`:''}<p class="utpo-hint">Tippen zum Öffnen</p>`;
   if(rm){o.onclick=()=>wkReveal(o,p,L);return}
-  o.onclick=()=>{o.onclick=null;const C=[0,1,2,3,4],fake=L>1&&Math.random()<.35?L-1:0,set=l=>{C.forEach(c=>o.classList.remove('tn'+c));o.classList.add('tn','tn'+l)};set(fake||L);let done=false;const go=()=>{if(done)return;done=true;o.classList.add('tnx');setTimeout(()=>{o.classList.remove('tn','tnx',...C.map(c=>'tn'+c));p.leg?utLegWalk(p,o,()=>wkReveal(o,p,3)):wkRun(p,o,L)},260)};
+  o.onclick=()=>{o.onclick=null;snd('pk_schlag','pk',{v:.5});const C=[0,1,2,3,4],fake=L>1&&Math.random()<.35?L-1:0,set=l=>{C.forEach(c=>o.classList.remove('tn'+c));o.classList.add('tn','tn'+l)};set(fake||L);let done=false;const go=()=>{if(done)return;done=true;SNRT=performance.now();snd('pk_riss','pk',{v:1});o.classList.add('tnx');setTimeout(()=>{o.classList.remove('tn','tnx',...C.map(c=>'tn'+c));p.leg?utLegWalk(p,o,()=>wkReveal(o,p,3)):wkRun(p,o,L)},260)};
     if(fake)setTimeout(()=>{if(!done){set(L);o.classList.add('tnj')}},850);setTimeout(go,[0,650,1050,1350,1600][L]+(fake?550:0));o.onclick=go}};
 /* ---- Walkout-Figur als Schattenriss ---- */
 function wkSil(a,ch,col){const l=x=>Math.max(0,x),A=l(Math.sin(a)),B=l(-Math.sin(a)),sw=Math.sin(a)*(1-ch),bob=-Math.abs(Math.cos(a))*3*(1-ch),F='url(#wkf)',mx=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],
@@ -11422,7 +11423,7 @@ let CZX=new Set();/* schon gezeigte Karten nicht noch einmal austeilen */
 const czCard=(c,key,o={})=>{const nw=key&&!CZX.has(key);if(key)CZX.add(key);const fl=!o.hid&&o.flip&&!CZX.has(o.flip);if(o.flip&&!o.hid)CZX.add(o.flip);return `<span class="czk ${o.hid?'hid':''} ${nw?'nw':''} ${fl?'fl':''}" style="--d:${o.d||0}ms"><span class="czk-i"><span class="czk-f">${o.hid?'':czFace(c)}</span><span class="czk-b"></span></span></span>`};
 /* ---------- Blackjack: sechs Decks aus dem Schlitten, neu gemischt bei einem Viertel Rest ---------- */
 function czShoe(){const c=czS();if(!c.sh||c.sh.length<78){const a=Array.from({length:312},(_,i)=>i%52);for(let i=a.length;--i;){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}c.sh=a}return c.sh}
-const czDeal=()=>{const c=czS();if(!c.sh||!c.sh.length)czShoe();return c.sh.pop()};
+let czDeal=()=>{const c=czS();if(!c.sh||!c.sh.length)czShoe();return c.sh.pop()};
 function czT(H){let t=0,a=0;H.forEach(c=>{const v=czBV(c);t+=v;if(v===11)a++});while(t>21&&a){t-=10;a--}return t}const czSoft=H=>{let t=0,a=0;H.forEach(c=>{const v=czBV(c);t+=v;if(v===11)a++});while(t>21&&a){t-=10;a--}return a>0&&t<21},czTx=H=>czSoft(H)?`${czT(H)-10} / ${czT(H)}`:czT(H),czNat=(G,h)=>G.h.length===1&&h.c.length===2&&czT(h.c)===21;
 function czBj(){const G=czS().bj,on=G&&!G.e,h=on&&G.t==='p'?G.h[G.i]:null,hid=on&&G.t==='p',co=S.ut.coins,r=G?G.r:0;
   const slot='<span class="czk czsl"></span>';
@@ -11711,7 +11712,7 @@ function paStage(pd,done){let o=$('#utpo');if(!o){o=document.createElement('div'
   const q=pd.up.s,tot=q.length,hits=q.filter(Boolean).length,pc=Math.round((paCh()[0]+paCh()[1])*100);let id=pd.up.f,i=0,got=0;
   o.innerHTML=`<div class="utpo-bg"></div><div class="pa-l"></div><div class="pa-h"><small id="pak">Pack-Aufstieg</small><b id="pan">${esc(paOf(id).n)}</b></div><div class="pa-p" id="pap">${utPackArt(paOf(id),'xl')}</div><div class="pa-d" id="pad"></div><p class="pa-t" id="pat">Tippen! Jeder Schlag hat ${pc} % Chance</p><button class="pa-x">Direkt öffnen</button>`;
   const P=o.querySelector('#pap'),dots=()=>{o.querySelector('#pad').innerHTML=Array.from({length:3+got},(_,k)=>`<i class="${k<i?(q[k]?'hit':'no'):''}"></i>`).join('')};dots();let last=0;
-  const hit=()=>{const now=performance.now();if(over||now-last<170||i>=tot)return;last=now;const n=q[i++];P.classList.remove('no','hit');void P.offsetWidth;
+  const hit=()=>{const now=performance.now();if(over||now-last<170||i>=tot)return;last=now;const n=q[i++];if(n)snd('pk_schlag','pk',{v:.6});snd(n?paTop(paStep(id,n))?'pk_top':'pk_auf':'pk_schlag','pk',{v:n?1:.8,r:n?1+got*.045:1});P.classList.remove('no','hit');void P.offsetWidth;
     if(n){got++;id=paStep(id,n);P.innerHTML=utPackArt(paOf(id),'xl');const c=UTPKC[paOf(id).k];o.style.setProperty('--pc',c[1]);o.style.setProperty('--pc2',c[2]);P.classList.add('hit');o.classList.remove('fl');void o.offsetWidth;o.classList.add('fl');o.querySelector('#pan').textContent=paOf(id).n;o.querySelector('#pak').textContent=paTop(id)?'Ganz oben!':n>1?'Doppelter Aufstieg!':'Aufstieg!';o.querySelector('#pak').className='up';o.querySelector('#pat').textContent=i<tot?'Ein Schlag dazu. Weiter!':'Höher geht es nicht'}
     else{P.classList.add('no');o.querySelector('#pat').textContent=i<tot?(3+got-i>1?`Noch ${3+got-i} Schläge`:'Noch 1 Schlag'):got?'Und jetzt auf damit':'Diesmal kein Aufstieg'}
     dots();if(i>=tot)setTimeout(end,n?1000:420)};
@@ -11719,7 +11720,7 @@ function paStage(pd,done){let o=$('#utpo');if(!o){o=document.createElement('div'
 function paBulk(pd,o,end){const L=pd.packs.map(q=>q.up?{id:q.up[0],s:q.up[1]}:{id:q.pk,s:[]}),n=L.length,W=Math.max(0,...L.map(x=>x.s.length)),col=n<=12?4:n<=30?6:n<=56?7:10;let w=0,ups=new Set();
   const mini=(id,i)=>{const p=paOf(id),c=UTPKC[p.k]||UTPKC.g;return `<i data-i="${i}" style="--p0:${c[0]};--p1:${c[1]};--p2:${c[2]}">${paTop(id)?'★':id==='pg'?'+':''}</i>`},sum=()=>{const m={};L.forEach(x=>m[x.id]=(m[x.id]||0)+1);return Object.entries(m).sort((a,b)=>paOf(b[0]).p-paOf(a[0]).p).slice(0,4).map(([k,c])=>`${c}× ${esc(paOf(k).n)}`).join('<br>')};
   o.innerHTML=`<div class="utpo-bg"></div><div class="pa-l"></div><div class="pa-h"><small id="pak">Pack-Aufstieg</small><b id="pan">${n} Packs</b></div><div class="pa-g c${col}">${L.map((x,i)=>mini(x.id,i)).join('')}</div><p class="pa-s" id="pas">${sum()}</p><p class="pa-t" id="pat">Tippen für Schlag 1</p><button class="pa-x">Direkt öffnen</button>`;
-  const G=o.querySelector('.pa-g');let busy=false;const go=()=>{if(busy)return;if(w>=W)return end();busy=true;let h=0;L.forEach((x,i)=>{const s=x.s[w];if(!s)return;h++;ups.add(i);x.id=paStep(x.id,s);setTimeout(()=>{const e=G.querySelector(`[data-i="${i}"]`);if(e){e.outerHTML=mini(x.id,i);const z=G.querySelector(`[data-i="${i}"]`);z.classList.add('hit')}},120+i*Math.min(14,700/n))});w++;G.classList.remove('wv');void G.offsetWidth;G.classList.add('wv');
+  const G=o.querySelector('.pa-g');let busy=false;const go=()=>{if(busy)return;if(w>=W)return end();busy=true;let h=0;L.forEach((x,i)=>{const s=x.s[w];if(!s)return;h++;ups.add(i);x.id=paStep(x.id,s);setTimeout(()=>{const e=G.querySelector(`[data-i="${i}"]`);if(e){e.outerHTML=mini(x.id,i);const z=G.querySelector(`[data-i="${i}"]`);z.classList.add('hit')}},120+i*Math.min(14,700/n))});w++;snd('pk_schlag','pk',{v:.8});if(h)snd(L.some(x=>paTop(x.id)&&x.s[w-1])?'pk_top':'pk_auf','pk',{d:.16,v:.95});G.classList.remove('wv');void G.offsetWidth;G.classList.add('wv');
     setTimeout(()=>{busy=false;if(over())return;o.querySelector('#pak').textContent=ups.size?`${ups.size} von ${n} aufgestiegen`:'Pack-Aufstieg';o.querySelector('#pak').className=ups.size?'up':'';o.querySelector('#pas').innerHTML=sum();const more=w<W&&L.some(x=>x.s.length>w);if(!more)w=W;o.querySelector('#pat').textContent=more?(w<3?`Tippen für Schlag ${w+1}`:'Die Aufsteiger dürfen noch mal'):'Tippen zum Öffnen'},Math.min(900,260+n*14))},over=()=>!o.isConnected||!o.classList.contains('pas');
   o.onclick=go;o.querySelector('.pa-x').onclick=e=>{e.stopPropagation();end()}}
 utPackScreen=(f=>function(){const pd=S.ut.pend;if(pd&&pd.up&&pd.pk!=='start'){if(UTLUCK&&!pd.packs){pd.luck=UTLUCK;UTLUCK=null}
@@ -11753,6 +11754,98 @@ let KSM='near';function ksView(){const A=ksAll(),L=(KSM==='near'?A.near:A.top).s
   <div class="seg" style="margin-bottom:12px"><button data-a="utksm" data-v="near" class="${KSM==='near'?'on':''}">Kurz davor${A.near.length?` (${srF(A.near.length)})`:''}</button><button data-a="utksm" data-v="top" class="${KSM==='top'?'on':''}">Höchste Stufen</button></div>${L.length?`<div class="utgrid3">${L.map(x=>`<div class="utpk-w">${utCard(x[2],'s',{a:'utdet'})}${KSM==='near'?`<span class="utin" style="background:#2b2f36">1 bis ${KSN[x[0]]}</span>`:''}</div>`).join('')}</div>`:'<p class="lbl" style="text-align:center">Öffne Packs, dann füllt sich die Liste.</p>'}`}
 utAct=(f=>function(a,v){if(a==='utksm'){KSM=v;return render()}return f.apply(this,arguments)})(utAct);UTSUB.utks='utalb';
 utAlbum=(f=>function(){const h=f.apply(this,arguments);try{return ksHead(1)+h}catch(e){console.warn('Stufen',e);return h}})(utAlbum);
+/* ===== v233: Ton ===== */
+/* Alle Klänge liegen in klang/. Web Audio, damit die eigene Musik weiterläuft und der Lautlos-Schalter gilt */
+const SNV={"ges_ole":2,"ges_la":2,"ges_trommel":2,"tor":3,"raun":3,"pfiff":3,"schuss":3,"pass":4,"netz":2,"pfosten":2,"parade":2,"pk_schlag":3,"pk_auf":3,"pk_riss":3,"karte":2,"karte_neu":3,"enthuellung":2,"tipp":2,"chips":3,"slot_stop":2,"duell":2},SNG={sp:['Spiel',.9],pk:['Packs und Belohnungen',.9],ca:['Casino',.9],me:['Menü',.65]};
+let SNC=null,SNB={},SNL={},SNM={},SNT=0,SNLAST={},SNQ=0;
+const snS=(()=>{let s=null;return()=>{if(!s){try{s=JSON.parse(localStorage.getItem('km-snd')||'null')}catch(e){}s=s||{on:1};for(const k in SNG)if(s[k]==null)s[k]=SNG[k][1]}return s}})(),snSave=()=>{try{localStorage.setItem('km-snd',JSON.stringify(snS()))}catch(e){}};
+function snInit(){if(SNC||!snS().on)return SNC;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+  try{SNC=new A();const c=SNC.createDynamicsCompressor();c.threshold.value=-9;c.ratio.value=6;c.attack.value=.004;c.release.value=.22;c.connect(SNC.destination);for(const k in SNG){const g=SNC.createGain();g.gain.value=snS()[k];g.connect(c);SNM[k]=g}}catch(e){SNC=null}return SNC}
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(!snS().on)return;const c=snInit();if(c&&c.state!=='running'&&!document.hidden)c.resume().catch(()=>{})},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!SNC)return;if(document.hidden)SNC.suspend().catch(()=>{});else if(snS().on)SNC.resume().catch(()=>{})});
+function snBuf(f){if(SNB[f])return SNB[f];return SNB[f]=fetch('klang/'+f+'.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>{const p=SNC.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})).catch(()=>{delete SNB[f];return null})}
+const snPick=n=>{const k=SNV[n]||1;if(k<2)return n+'1';let i;do i=1+Math.floor(Math.random()*k);while(i===SNLAST[n]);SNLAST[n]=i;return n+i};
+/* Einzelner Klang: v Lautstärke, r Tempo, d Verzögerung in Sekunden, p Seite (-1 bis 1) */
+function snd(n,g='pk',o={}){if(window.__sn)window.__sn.push({t:performance.now()+(o.d||0)*1000,n:snPick(n),g,v:o.v||1,r:o.r||1});if(g!=='me')SNQ=performance.now();if(!snS().on||!snInit()||SNC.state==='suspended'&&document.hidden)return;const t=SNC.currentTime+(o.d||0),f=window.__sn?window.__sn[window.__sn.length-1].n:snPick(n);
+  snBuf(f).then(b=>{if(!b||SNC.currentTime-t>.35)return;const s=SNC.createBufferSource(),G=SNC.createGain();s.buffer=b;s.playbackRate.value=o.r||1;G.gain.value=o.v||1;let q=G;if(o.p&&SNC.createStereoPanner){const P=SNC.createStereoPanner();P.pan.value=o.p;G.connect(P);q=P}s.connect(G);q.connect(SNM[g]);s.start(Math.max(t,SNC.currentTime));if(f.startsWith('ges_'))s.onended=()=>{delete SNB[f]}})}
+const snV=(a=.06)=>1+(Math.random()-.5)*2*a,snPre=L=>{if(snS().on&&SNC)L.forEach(n=>{for(let i=1;i<=(SNV[n]||1);i++)snBuf(n+i)})};
+/* Schleife mit weichem Ein- und Ausblenden. Die Datei enthält mehr als eine Runde, deshalb ist der Übergang unhörbar */
+function snLoop(n,g,v,fd=1.2){if(!snS().on)return;const k=SNL[n];if(window.__sn&&(k?Math.abs(k.v-v)>.015:v))window.__sn.push({t:performance.now(),n:n+'1',g,loop:1,v,fd});if(k){if(Math.abs(k.v-v)<.015)return;k.v=v;if(k.G){const t=SNC.currentTime;k.G.gain.cancelScheduledValues(t);k.G.gain.setTargetAtTime(v,t,fd/3);if(!v)setTimeout(()=>{if(SNL[n]===k&&!k.v){try{k.s.stop()}catch(e){}delete SNL[n];delete SNB[n+'1']}},fd*1800+300)}else if(!v)delete SNL[n];return}
+  if(!v)return;const e=SNL[n]={v};if(!snS().on||!snInit()){return}snBuf(n+'1').then(b=>{if(!b||SNL[n]!==e||!e.v)return;const s=SNC.createBufferSource(),G=SNC.createGain(),L=SNLEN[n]||b.duration-.3;s.buffer=b;s.loop=true;s.loopStart=.12;s.loopEnd=.12+L;G.gain.value=0;s.connect(G);G.connect(SNM[g]);s.start(0,.12+Math.random()*L*.9);e.s=s;e.G=G;G.gain.setTargetAtTime(e.v,SNC.currentTime,fd/3)})}
+const snOff=(L=Object.keys(SNL),fd=.8)=>L.forEach(n=>snLoop(n,'sp',0,fd)),SNLEN={"amb_ruhig":24,"amb_mittel":24,"amb_druck":16,"amb_regen":20,"feuer":9,"cas_raum":24};
+function snSet(on){const s=snS();if(!on)snOff(undefined,.1);s.on=on?1:0;snSave();if(!on){SNL={};if(SNC)SNC.suspend().catch(()=>{})}else{const c=snInit();if(c)c.resume().catch(()=>{})}}
+
+/* ---------- Stadion: Kulisse steigt mit der Spannung, dazu Gesänge ---------- */
+const SNA=['amb_ruhig','amb_mittel','amb_druck','amb_regen'];let SNX=null;
+const snLive=()=>!!(M&&!M.quick&&!M.done&&M.spd!==0&&(document.querySelector('.stad')||M.tx&&document.getElementById('tk')));
+function snTen(){const x=M.le&&M.le.ball&&M.le.loop?M.le.ball.u*100:M.bx!=null?M.bx:50,a=x/100,e=Math.abs(a-.5)*2;let t=.3+Math.pow(e,2)*.5;if(M.min>=80&&Math.abs(M.g[0]-M.g[1])<2)t+=.16;if(M.pause&&document.getElementById('mod')&&!document.getElementById('mod').hidden)t=Math.max(t,.45);return Math.min(1,t)}
+function snStad(now){const X=SNX;if(!X||X.m!==M){SNX={m:M,t:.2,ch:now+9000+Math.random()*9000,g:0,min:0};snPre(['pass','schuss','pfiff','netz','tor','raun','pfosten','parade']);snLoop('amb_ruhig','sp',.5,2.5);return}
+  const hz=M.min===45&&M.pause;X.t+=(snTen()-X.t)*.16;const t=hz?.12:X.t,hot=now<X.g?.7:1;
+  snLoop('amb_ruhig','sp',+(.62-.25*t).toFixed(2),1.5);snLoop('amb_mittel','sp',+(Math.min(1,Math.max(0,t-.12)*1.25)*.62*hot).toFixed(2),1.3);if(M.wx&&/Regen|regen|gewitter/.test(M.wx.n))snLoop('amb_regen','sp',.34,3);snLoop('amb_druck','sp',t>.5?+((t-.5)*1.3*hot).toFixed(2):0,1);
+  if(now>X.ch&&!M.pause&&now>X.g){const own=M.g[M.u]-M.g[1-M.u],L=own<0&&Math.random()<.5?['ges_gast']:own>1?['ges_ole','ges_la','ges_schal','ges_trommel']:['ges_trommel','ges_la','ges_klatsch','ges_ole','ges_schal'];let n;do n=L[Math.floor(Math.random()*L.length)];while(L.length>1&&n===X.lc);X.lc=n;snd(n,'sp',{v:n==='ges_gast'?.5:.62+Math.random()*.16});X.ch=now+30000+Math.random()*24000}}
+setInterval(()=>{try{const now=performance.now();if(document.hidden)return;
+  if(snLive())snStad(now);else if(SNX){const m=SNX.m;SNX=null;if(m&&m.done&&m.g&&!m.quick){snd('pfiff3','sp',{v:.9});const w=m.g[m.u]-m.g[1-m.u];if(w>0)snd('jubel_ende','sp',{d:.9});else if(w<0)snd('pfiffe','sp',{d:1,v:.8});else snd('applaus','sp',{d:1,v:.8})}SNA.forEach(n=>snLoop(n,'sp',0,3))}
+  const cz=!!document.querySelector('.czz')&&typeof tab!=='undefined'&&CZV!=='vi';snLoop('cas_raum','ca',cz?.5:0,1.6);
+  const fe=!!document.querySelector('.fpv');snLoop('feuer','pk',fe?.5:0,1)}catch(e){}},200);
+lePass=(f=>function(L,r,now){const q=f.apply(this,arguments);if(M&&!M.hold||M&&Date.now()>=M.hold)snd('pass','sp',{v:.34,r:snV(.1),p:(L.ball.u-.5)*.7});return q})(lePass);
+leMiss=(f=>function(L,t,m,now){const a=L.lkT,q=f.apply(this,arguments);if(L.lk==='shot'&&L.lkT!==a){snd('schuss','sp',{v:.75,r:snV(),p:(L.ball.u-.5)*.6});const d=(L.ball.fl?L.ball.fl.dur:700)/1000;if(m==='save')snd('parade','sp',{v:.6,d});snd('raun','sp',{v:t===M.u?.85:.45,d:d*.85})}return q})(leMiss);
+leKofGo=(f=>function(L,t,now){const q=f.apply(this,arguments);if(M)M.snK=1;return q})(leKofGo);
+leKof=(f=>function(L,now){const a=L.kof&&L.kof.st,q=f.apply(this,arguments);if(a==='walk'&&L.kof&&L.kof.st==='ko')snd('pfiff','sp',{v:.55});return q})(leKof);
+leFoulGo=(f=>function(L,c,d,now){const q=f.apply(this,arguments);snd('graetsche','sp',{v:.7,d:.1});snd('pfiff','sp',{v:.7,d:.75});snd('pfiffe','sp',{v:d.t===M.u?.35:.75,d:1});return q})(leFoulGo);
+leCardUi=(f=>function(F,L){const q=f.apply(this,arguments);if(F.red)snd('raun','sp',{v:.9});return q})(leCardUi);
+/* Großszene: Schuss, dann im Augenblick des Einschlags das Ergebnis */
+goalAnim=(f=>function(ours,title,name,o={}){const m=M,r=f.apply(this,arguments);if(!r||!m||m!==M)return r;const no=o.save||o.wide||o.post||o.bar||o.over,d=m.flw&&m.flw.end>Date.now()?(m.flw.end-Date.now())/1000:(window.G3DUR||(M.spd>=280?4300:M.spd>=140?3300:2100))/2000,own=(o.fside!=null?o.fside===m.u:!!ours);
+  snd('schuss','sp',{v:.9,d:Math.max(0,d-.45)});if(!no){snd('netz','sp',{d,v:.8});snd(own?'tor':'torgast','sp',{d:d+.03,v:own?1:.85});if(SNX)SNX.g=performance.now()+(d+9)*1000}
+  else if(o.save){snd('parade','sp',{d,v:.9});snd(own?'raun':'applaus','sp',{d:d+.05,v:.9})}else{if(o.post||o.bar)snd('pfosten','sp',{d,v:.95});snd('raun','sp',{d:d+.05,v:own?1:.6})}return r})(goalAnim);
+txShow=(f=>function(e,still){const r=f.apply(this,arguments);if(!still&&M){const own=e.side===M.u;if(e.k==='tor'){snd(own?'tor':'torgast','sp',{v:own?1:.8});if(SNX)SNX.g=performance.now()+6000}else if(/pfo|lat/i.test(e.k)||/Pfosten|Latte/.test(e.t||''))snd('pfosten','sp',{v:.8});else if(/Gelb|Rot|Foul/.test(e.t||''))snd('pfiff','sp',{v:.5});else if(/halte|Parade|pariert/.test(e.t||''))snd('parade','sp',{v:.6});else if(/Chance|vorbei|drüber|Schuss/.test(e.t||''))snd('raun','sp',{v:.6})}return r})(txShow);
+/* ---------- Packs ---------- */
+utPackScreen=(f=>function(){snPre(['pk_schlag','pk_auf','pk_top','pk_riss','karte','karte_gut','spannung','enthuellung']);return f.apply(this,arguments)})(utPackScreen);
+wkRun=(f=>function(p,o,L){snd('spannung','pk',{v:.85,d:L>=3?1.3:.1});return f.apply(this,arguments)})(wkRun);
+wkReveal=(f=>function(o,p,L){snd('enthuellung','pk',{v:L>=3?1:.75});if(L>=3)snd('tor','pk',{v:.45,d:.15});return f.apply(this,arguments)})(wkReveal);
+utReveal=(f=>function(){snd('karte_gut','pk',{v:.9});return f.apply(this,arguments)})(utReveal);
+let SNRT=-1e5;utPackList=(f=>function(){const r=f.apply(this,arguments);if(document.querySelector('.utpl')){const rt=performance.now()-SNRT>6000;if(rt)snd('pk_riss','pk',{v:.9});snd('karte','pk',{v:.7,d:rt?.55:0});if(document.querySelector('.kst.up'))snd('stufe','pk',{v:.7,d:.35});else if(document.querySelector('.utpl .utin'))snd('neu','pk',{v:.6,d:.3})}return r})(utPackList);
+showCel=(f=>function(){const r=f.apply(this,arguments);const o=CQ[0]||{},k=(o.k||'')+(o.trophy?' big':'');snd(/big|natc/.test(k)?'pokal':/STUFE|LEVEL|MACHT/i.test((o.kick||'')+(o.t||''))?'stufe':'fanfare','pk',{v:.8});return r})(showCel);
+/* ---------- Serie, Tresor, Feuerprobe ---------- */
+srAfter=(f=>function(res){const o=srS().n,r=f.apply(this,arguments),n=srS().n;if(n>o)snd('serie_plus','pk',{v:.85});else if(o&&!n&&res==='N')snd('serie_weg','pk',{v:.9});return r})(srAfter);
+srTake=(f=>function(){if(srS().n)snd('muenzen','pk',{v:.9});return f.apply(this,arguments)})(srTake);
+trOpen=(f=>function(){const r=f.apply(this,arguments);if(document.querySelector('.tro'))snd('tresor_klick','pk',{v:.9});return r})(trOpen);
+document.addEventListener('click',e=>{if(!e.target.closest)return;const b=e.target.closest('.tro-f button');if(b&&!document.querySelector('.tro-f .op')){snd('tresor_auf','pk',{v:.9});snd('muenzen','pk',{v:.8,d:.7})}},true);
+fpGo=(f=>function(){const F=fpS(),a=F.w,b=F.l,r=f.apply(this,arguments);if(F.w>a||F.l>b){snd('feuer_rein','pk',{v:.95});snd(F.w>a?'schmiede':'verbrannt','pk',{d:1.5})}return r})(fpGo);
+/* ---------- Casino ---------- */
+czSpin=(f=>function(){const a=CZR,r=f.apply(this,arguments);if(!a&&CZR){snd('roulette','ca',{v:.9});snd('kugel_faellt','ca',{v:.9,d:4.75})}return r})(czSpin);
+czPull=(f=>function(){const a=CZR,r=f.apply(this,arguments);if(!a&&CZR){snd('slot_hebel','ca',{v:.8});snd('slot_dreh','ca',{v:.5,d:.2});[1.5,2.1,2.7].forEach(d=>snd('slot_stop','ca',{v:.85,d}))}return r})(czPull);
+czEnd=(f=>function(b,p){const r=f.apply(this,arguments);if(p>=b*10&&b)snd('jackpot','ca',{v:.9});else if(p>b)snd('gewinn','ca',{v:.85});else if(p>0)snd('chips','ca',{v:.7});return r})(czEnd);
+czDeal=(f=>function(){const r=f.apply(this,arguments);const n=performance.now();czDeal.k=Math.max(n,(czDeal.k||0)+190);snd('karte_neu','ca',{v:.75,r:snV(.05),d:(czDeal.k-n)/1000});return r})(czDeal);
+thNew=(f=>function(){const c=czS(),a=c.th,r=f.apply(this,arguments);if(c.th!==a)for(let i=0;i<4;i++)snd('karte_neu','ca',{v:.75,r:snV(.05),d:.12+i*.19});return r})(thNew);
+thDo=(f=>function(v){const a=czS().th,e=a&&!a.e,r=f.apply(this,arguments);if(e){snd('chips','ca',{v:.6});for(let i=0;i<2;i++)snd('karte_neu','ca',{v:.7,r:snV(.05),d:.5+i*.25})}return r})(thDo);
+czH=(f=>function(v){const a=czS().hl,n=a&&a.c.length,r=f.apply(this,arguments),h=czS().hl||CZK.hl;if(v!=='x'&&h&&h.c&&h.c.length!==n)snd('karte_neu','ca',{v:.8,r:snV(.05)});return r})(czH);
+/* ---------- Kartenduell ---------- */
+kdResolve=(f=>function(K){const r=f.apply(this,arguments);snd('duell','pk',{v:.85,d:.15});return r})(kdResolve);
+/* ---------- Kleine Momente: Mischen, Bingo, Duellsieg, Anspannung, Fehler ---------- */
+czShoe=(f=>function(){const c=czS(),a=c.sh,r=f.apply(this,arguments);if(c.sh!==a&&document.querySelector('.czz'))snd('mischen','ca',{v:.7});return r})(czShoe);
+utBgFeed=(f=>function(){const c=()=>{const b=S.ut&&S.ut.bg;return b&&b.d?Object.values(b.d).filter(Boolean).length:0},a=c(),r=f.apply(this,arguments);if(c()>a)snd('bingo','pk',{v:.6,d:.25});return r})(utBgFeed);
+kdFin=(f=>function(){const E=KD&&kdEnd(KD);if(E&&E.w)snd('duell_sieg','pk',{v:.9});return f.apply(this,arguments)})(kdFin);
+toast=(f=>function(t){if(/^(Nicht genug|Dafür fehlt|Dir fehlen|Zu wenig)/.test(t||''))snd('fehler','me',{v:.9});return f.apply(this,arguments)})(toast);
+let SNMO=-1e5;const snAn=v=>{const n=performance.now();if(M&&snLive()&&n-SNMO>15000){SNMO=n;snd('spann','sp',{v})}};
+penShow=(f=>function(){snAn(.9);return f.apply(this,arguments)})(penShow);
+utMomO=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomO);
+utMomD=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomD);
+utMomFK=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomFK);
+utMomFKD=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomFKD);
+utMomIco=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomIco);
+utMomK=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomK);
+utMomA=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomA);
+utMomR=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomR);
+utMomZ=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomZ);
+utMomW=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomW);
+utMomT=(f=>function(){snAn(.6);return f.apply(this,arguments)})(utMomT);
+/* ---------- Menü: nur wenn beim selben Tippen nichts anderes klingt ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[data-a]');if(!b||b.disabled)return;const t0=performance.now(),a=b.dataset.a||'',x=b.textContent||'',n=b.closest('nav,.tabs,.tb2')?'reiter':/^\s*←/.test(x)?'zurueck':/^(utbuy|buy)/.test(a)?'kauf':/^utcz[cbt]/.test(a)||b.closest('.cztr')?'chip':'tipp';setTimeout(()=>{if(SNQ<t0-5)snd(n==='chip'?'chips':n,n==='chip'?'ca':'me',{v:n==='chip'?.55:.8,r:snV(.03)})},25)},true);
+/* ---------- Einstellungen ---------- */
+function snView(){const s=snS(),st=[0,.35,.65,.9,1.2],nm=['Aus','Leise','Mittel','Normal','Laut'],row=k=>{const i=st.reduce((b,v,j)=>Math.abs(v-s[k])<Math.abs(st[b]-s[k])?j:b,0);return `<div class="snr"><b>${SNG[k][0]}</b><div class="seg">${nm.map((n,j)=>`<button data-a="utsnv" data-v="${k}:${j}" class="${i===j?'on':''}">${n}</button>`).join('')}</div></div>`};
+  modal(`<h2>Ton</h2><div class="seg sno"><button data-a="utsno" data-v="1" class="${s.on?'on':''}">An</button><button data-a="utsno" data-v="0" class="${s.on?'':'on'}">Aus</button></div>${s.on?Object.keys(SNG).map(row).join(''):''}<p class="lbl">Deine Musik läuft weiter. Steht das iPhone auf lautlos, bleibt auch das Spiel stumm.</p>`,[['Fertig',null,'pri']])}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="utsnv"],[data-a="utsno"],[data-a="utsnd"]');if(!b)return;e.stopPropagation();e.preventDefault();const a=b.dataset.a,v=b.dataset.v;if(a==='utsno'){snSet(v==='1');if(HOME)render()}if(a==='utsnv'){const [k,j]=v.split(':'),x=[0,.35,.65,.9,1.2][+j];snS()[k]=x;snSave();if(SNM[k])SNM[k].gain.value=x;const T={sp:['applaus','sp'],pk:['pk_auf','pk'],ca:['chips','ca'],me:['tipp','me']}[k];snd(...T)}snView()},true);
+homeView2=(f=>function(){return f.apply(this,arguments).replace('<small>Ansicht</small></button>',`<small>Ansicht</small></button><button class="hm-cfg hm-snd" data-a="utsnd" aria-label="Ton einstellen">${snS().on?'An':'Aus'}<small>Ton</small></button>`)})(homeView2);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
