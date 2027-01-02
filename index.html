@@ -1916,7 +1916,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 236</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 237</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3951,7 +3951,7 @@ function utMatchEv(o){const u=S.ut,dv=u.dv,xi=u.xi,ico=xi.includes(UTICO),cnt=id
 function utZone(pl){const d=S.ut.dv.d;if(d===1&&pl===1)return '🏆 Meisterplatz';if(pl<=2&&d>1)return '⬆ Aufstiegsplatz';if(pl===3&&d>1)return '↗ Relegation (Aufstieg)';if(pl===16&&d<30)return '↘ Relegation (Abstieg)';if(pl>=17&&d<30)return '⬇ Abstiegsplatz';return 'Mittelfeld'}
 /* --- Saisonende, Relegation, Belohnungen --- */
 const UTUPPK=d=>d>=21?'sv':d>=11?'gd':'pg';
-function utSeasonEnd(){const u=S.ut,dv=u.dv,d=dv.d,pl=utOrd().indexOf(0)+1,pc=(19-pl)*(150+(30-d)*40);u.coins+=pc;dv.end={pl,pc};
+function utSeasonEnd(){const u=S.ut,dv=u.dv,d=dv.d,pl=utOrd().indexOf(0)+1,pc=(19-pl)*(150+(30-d)*40);if(dv.pcs!==dv.s){dv.pcs=dv.s;u.coins+=pc}dv.end={pl,pc};
   const html=`<span class="badge">SAISON ${dv.s} BEENDET</span><h2 style="margin-top:8px">Platz ${pl} in Division ${d}</h2><div class="kv"><span>Platzierungsprämie</span><span class="up">+${pc.toLocaleString('de-DE')} 🪙</span><span>Bilanz</span><span>${dv.tb[0].w} S · ${dv.tb[0].d} U · ${dv.tb[0].l} N · ${dv.tb[0].gf}:${dv.tb[0].ga}</span></div>`;
   if(d===1&&pl===1)return modal(html+'<p><b>MEISTER!</b> Du hast die höchste Division gewonnen.</p>',[['Feiern',()=>utTrophy('meister',d,()=>utNext(0)),'pri']]);
   if(d>1&&pl<=2)return modal(html+`<p><b>Direkter Aufstieg</b> in Division ${d-1}!</p>`,[['Feiern',()=>utTrophy(pl===1?'dm':'auf',d,()=>utNext(-1)),'pri']]);
@@ -10373,8 +10373,8 @@ function kdIds(){if(KDIDS)return KDIDS;const D=utDB(),rng=utRng(20261223);return
 function kdUp(b,r,id,x){const dl=r-b.r,rng=utRng(id+r*7),top=UTW[b.ps].map((v,i)=>[v,i]).sort((a,c)=>c[0]-a[0]).slice(0,3).map(x=>x[1]);return{...b,id,r,at:b.at.map((v,i)=>Math.max(25,Math.min(99,v+Math.round(dl*(top.includes(i)?1:.75))+(top.includes(i)&&rng()<.5?1:0)))),...x}}
 utSpecial=(f=>function(id){if(UTSPC[id])return UTSPC[id];if(Math.floor((id-UTSPB)/100000)!==UTKDS)return f(id);const bid=(id-UTSPB)%100000,b=utDB().P[bid],i=kdIds().indexOf(id);if(!b)return null;const r=i<0?88:KDC[i][0];return UTSPC[id]=kdUp(b,r,id,{sp:'duel',bid,rare:1,dl:r-b.r,ser:UTKDS})})(utSpecial);
 /* ---------- Gegner ---------- */
-const kdDkC={};
-function kdOpp(n){if(kdDkC[n])return kdDkC[n];const k=Math.floor(n/8),j=n%8,C=KDK[k],G=C.g[j],T=C.r[0]+(C.r[1]-C.r[0])*j/7-(j===7&&k>2?(k===3?2:1):0),D=utDB(),rng=utRng(77000+n*131),used=new Set();
+const kdDkC={};var KDLS=[0,1.2,0,.5,1,0];
+function kdOpp(n){if(kdDkC[n])return kdDkC[n];const k=Math.floor(n/8),j=n%8,C=KDK[k],G=C.g[j],T=C.r[0]+(C.r[1]-C.r[0])*j/7-(j===7&&k>2?(k===3?2:1):0)-KDLS[k],D=utDB(),rng=utRng(77000+n*131),used=new Set();
   const cnt={};D.P.forEach(p=>{cnt[p.nat]=(cnt[p.nat]||0)+1});const nats=Object.keys(cnt).map(Number).filter(x=>cnt[x]>400).sort((a,b)=>cnt[b]-cnt[a]),nt=nats[Math.floor(rng()*nats.length)],nt2=nats[Math.floor(rng()*nats.length)],th=[.35,.4,.45,.5,.55,.6][k]+(j===7?.15:0);
   const mk=(gr,i)=>{const r=Math.max(60,Math.min(99,Math.round(T+(gr==='TW'?0:[4,1,-2,-6][i%4])))),x=rng(),na=x<th?nt:x<th+.2?nt2:-1,base=Math.min(86,r);let c=D.P.filter(p=>(gr==='TW'?p.ps==='TW':p.ps!=='TW'&&UTPG[p.ps]===gr)&&Math.abs(p.r-base)<=3&&!used.has(p.id));const c2=na<0?[]:c.filter(p=>p.nat===na);if(c2.length)c=c2;const b=c[Math.floor(rng()*c.length)];used.add(b.id);return b.r===r?b:kdUp(b,r,b.id,r>93?{sp:'duel',bid:b.id,rare:1}:{rare:r>=87})};
   const dk=[...[0,1,2,3].map(i=>mk('ABW',i)),...[0,1,2].map(i=>mk('MIT',i)),...[0,1,2].map(i=>mk('STU',i))],tw=mk('TW',1),fc=D.P[Math.floor(rng()*9000)];
@@ -11894,6 +11894,9 @@ utPlay=(f=>function(){const my=S&&S.mode==='ut'&&S.ut?utMyR():0,r=f.apply(this,a
 mf=(f=>function(side){const v=f(side);return M&&M.lgf?v*(side===M.u?1-LGU*M.lgf:1+LGO*M.lgf):v})(mf);
 /* Division 1: vier Spitzenteams pro Saison */
 utNewSeason=(f=>function(){const r=f.apply(this,arguments),dv=S.ut.dv;if(dv.d===1){const used=new Set([S.ut.name,...dv.T.slice(1).map(t=>t.n)]);shuffle(Array.from({length:17},(_,i)=>i+1)).slice(0,4).forEach((i,k)=>{const t=dv.T[i]=utGhost(1,used,4),a=Math.max(0,[94,93,92,91][k]-t.r);t.r+=a;t.att+=a;t.def+=a})}return r})(utNewSeason);
+/* ===== v237 ===== */
+/* Pokal und Pack gibt es je Saison nur einmal, auch wenn die App zwischen Siegerehrung und neuer Saison geschlossen wird */
+utTrophy=(f=>function(k,d,cb){const dv=S.ut.dv;if(dv.tgs===dv.s)return cb&&cb();dv.tgs=dv.s;return f.apply(this,arguments)})(utTrophy);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
