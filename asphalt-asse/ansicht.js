@@ -1,7 +1,8 @@
 // Rennen in 3D: schräge Verfolgerkamera, echte Automodelle, Fahrwerk, Rutschen, Regen und Staub
 import { pfad, hoehe } from './rennen.js';
 let T3 = null, rend = null; const lager = new Map();
-import { tacho } from './tacho.js';
+import { tacho, getriebe } from './tacho.js';
+import { rennton, geraeusch } from './klang.js';
 const FARBE = ['#ff5a1f', '#5cc8ff', '#ffd166', '#7ee08a', '#c77dff'];
 export const vorladen = (ids, sid) => { drei(); ids.forEach(i => hol(`modelle/${i}.bin`)); if (sid) { hol(`modelle/s_${sid}.bin`); new Image().src = `bilder/b_${sid}.webp`; } };
 const drei = () => T3 ? Promise.resolve(T3) : import('./three.module.min.js').then(m => T3 = m);
@@ -136,8 +137,9 @@ export function rennansicht(app, o, fertig) { // o.F = [{ auto, Q, n }], das ers
   const karte = ({ auto: a, n }) => `<div class="ka" style="--sf:${['#9aa7b4', '#3fa7ff', '#c77dff', '#ffb13d'][a.stufe]}"><span class="bild" style="background-image:url(bilder/${a.id}.webp)"></span><h3><span>${a.name}</span><span class="t2">${n}</span></h3></div>`;
   R.innerHTML = `<div class="buehne"></div><canvas class="tropfen"></canvas><div class="hud"><div class="fa">${L.map((f, i) => `<div><i style="background:${FARBE[i]}"></i><b>${nr > 2 && i ? f.n : f.auto.name}</b><span></span></div>`).join('')}</div><div class="ru"><b id="ru"></b><em>${s.r < 1 ? 'Meter' : 'Runde'}</em></div></div><p class="ruf" aria-live="polite"></p><div class="un"><canvas width="312" height="312"></canvas><canvas class="tacho" aria-hidden="true"></canvas></div><div class="vs ${nr > 2 ? 'viele' : ''}">${o.wetter ? `<p class="wettertafel">${o.wetter}</p>` : ''}${L.map(karte).join('')}</div>`;
   app.append(R); const $ = q => R.querySelector(q), sp = [...R.querySelectorAll('.fa span')];
+  let ton = null, tonA = 0, last = 0, vAlt = 0, gong = 0; const box = L.map(f => getriebe(f.auto));
   let lauf = true, los = 0, t = 0, alt = 0, weg = 0, V = null, weit = 0;
-  const ende = () => { if (!lauf) return; lauf = false; removeEventListener('resize', mass); V?.weg(); R.remove(); fertig(); };
+  const ende = () => { if (!lauf) return; lauf = false; removeEventListener('resize', mass); ton?.aus(); V?.weg(); R.remove(); fertig(); };
   const uhr = tacho($('.tacho'), L[0].auto); $('.vs').onclick = () => { los = Math.max(los, 1.9); };
   // Fahrlinie in Weltkoordinaten
   const P = P0.map(p => ({ X: (p.x - 500) / 10, Z: (p.y - 500) / 10, R: p.R })); P.L = P0.L; P.U = P0.L / 10;
@@ -151,18 +153,25 @@ export function rennansicht(app, o, fertig) { // o.F = [{ auto, Q, n }], das ers
   let ruft = 0, rang = null;
   function schritt(dt) { // eine Zeitscheibe, auch zum Testen einzeln aufrufbar
     if (weg && los > 3.1) { const eng = [...ges].sort((a, b) => a - b), rest = kurz - t; t += dt * F * (eng[1] - eng[0] < F * .5 && rest < F * 1.1 && t < langs ? .45 : 1); }
-    const I = L.map(f => idx(f.Q, t)), i1 = I[0]; V.bild(I, t, dt, los - 1.9, weit);
+    const I = L.map(f => idx(f.Q, t)), i1 = I[0], lage = V.bild(I, t, dt, los - 1.9, weit);
     c2.clearRect(0, 0, W, H); if (s.schnee) { c2.fillStyle = 'rgba(255,255,255,.75)'; for (const q of tropf) { q[1] += dt * q[2] * .35; q[0] += dt * .05 * Math.sin(q[1] * 9 + q[2] * 20); if (q[1] > 1) { q[1] = -.02; q[0] = Math.random(); } c2.beginPath(); c2.arc(q[0] * W, q[1] * H, 1 + q[2] * 1.4, 0, 7); c2.fill(); } } else if (nass) { c2.strokeStyle = 'rgba(215,230,245,.34)'; c2.lineWidth = 1; c2.beginPath(); for (const q of tropf) { q[1] += dt * q[2] * 2.2; if (q[1] > 1) { q[1] = -.05; q[0] = Math.random(); } const x = q[0] * W, y = q[1] * H; c2.moveTo(x, y); c2.lineTo(x + (q[0] - .5) * 9, y + 26 * q[2]); } c2.stroke(); }
     m.clearRect(0, 0, 312, 312); m.drawImage(mini, 0, 0); for (let j = nr - 1; j >= 0; j--) { const p = P0[Math.floor(I[j]) % N]; m.fillStyle = FARBE[j]; m.beginPath(); m.arc(p.x * .312, p.y * .312, j ? 11 : 14, 0, 7); m.fill(); }
     // Rang und Abstand in Sekunden zum Führenden
     const O = L.map((f, j) => j).sort((a, b) => t >= ges[a] && t >= ges[b] ? ges[a] - ges[b] : I[b] - I[a] || a - b), f0 = O[0]; L.forEach((f, j) => { const g = t >= ges[j] ? ges[j] - ges[f0] : t - L[f0].Q.t[Math.min(L[f0].Q.T, Math.floor(I[j]))], z = j === f0 || t <= 0 ? 'vorn' : '+' + Math.max(0, g).toFixed(1).replace('.', ','); sp[j].textContent = nr > 2 ? `${O.indexOf(j) + 1}.  ${z}` : z; });
-    $('#ru').textContent = s.r < 1 ? Math.max(0, Math.round((A.T - i1) * ds / 10) * 10) : Math.min(s.r, Math.floor(Math.max(...I) / N) + 1) + '/' + s.r; R.uhr = uhr(t > 0 ? (t >= A.ges ? A.v[A.T - 1] * Math.exp(-(t - A.ges) / 5) : A.v[Math.min(A.T - 1, Math.floor(i1))]) * 3.6 : 0, dt, los);
+    $('#ru').textContent = s.r < 1 ? Math.max(0, Math.round((A.T - i1) * ds / 10) * 10) : Math.min(s.r, Math.floor(Math.max(...I) / N) + 1) + '/' + s.r; const kmh = L.map((f, j) => t > 0 ? (t >= ges[j] ? f.Q.v[f.Q.T - 1] * Math.exp(-(t - ges[j]) / 5) : f.Q.v[Math.min(f.Q.T - 1, Math.floor(I[j]))]) * 3.6 : 0); R.uhr = uhr(kmh[0], dt, los); hoeren(I, kmh, lage, dt);
     const jetzt = O.indexOf(0), sicher = O.every((j, k) => !k || I[O[k - 1]] - I[j] > 2.5 || (j && O[k - 1]));
     ruft -= dt; if (los < 3.1 && weg) ruf(los < 2.5 ? 'Bereit' : 'Achtung', 'rot'); else if (los < 3.9 && weg) { ruf('Los!', 'gruen'); ruft = 0; } else if (nr > 2 ? t >= A.ges : t >= kurz) ruf(platz === 1 ? 'Sieg!' : nr > 2 ? `Platz ${platz}` : 'Geschlagen', platz === 1 ? 'gruen' : 'rot'); else if (i1 > 25 && sicher && rang !== jetzt) { if (rang !== null) { ruf(jetzt < rang ? 'Überholt!' : nr > 2 ? `Zurück auf ${jetzt + 1}` : 'Er zieht vorbei', jetzt < rang ? 'gruen' : 'rot'); ruft = 1.4; } rang = jetzt; } else if (s.r > 1 && Math.floor(Math.max(...I) / N) === s.r - 1 && Math.max(...I) % N < 45) { ruf('Letzte Runde'); ruft = .1; } else if (ruft <= 0) ruf('');
     return nr > 2 ? t > A.ges + F * 2.2 || t > kurz + F * 7 : t > kurz + F * 2.4 && (t > langs + F * .6 || t > kurz + F * 4);
   }
+  function hoeren(I, kmh, lage, dt) { // Ton zum Bild
+    if (!ton) { if (!tonA++) ton = rennton(L.map(f => f.auto), s, nass); if (!ton) return; }
+    const h = (kmh[0] - vAlt) / Math.max(dt, .001); vAlt = kmh[0]; const gas = los < 3.1 ? (los > 2.5 ? .8 : .15) : t > A.ges ? 0 : lage.b ? 0 : h > -4 ? 1 : .25; last += (gas - last) * (1 - Math.exp(-dt * 11));
+    ton.motor(0, { u: R.uhr.u / R.uhr.rot, last: R.uhr.warte > .08 && R.uhr.gang > 1 ? last * .25 : last, schalt: R.uhr.schalt > 0 }); ton.umfeld(kmh[0], t > 0 && t < A.ges ? lage.s : 0);
+    for (let j = 1; j < nr; j++) { const z = box[j].lauf(kmh[j], dt, los), d = (I[j] - I[0]) * P.U / N * 2.2; ton.motor(j, { u: z.u / z.rot, last: t > ges[j] ? 0 : .8, d: Math.abs(d), seite: j % 2 ? .45 : -.45, doppler: klemm(1 - Math.sign(d) * (kmh[j] - kmh[0]) / 1100, .92, 1.08) }); }
+    const g = los >= 3.1 ? 3 : los >= 2.5 ? 2 : los >= 1.9 ? 1 : 0; if (g > gong && gong < 3) { geraeusch('ampel', g === 3 ? .9 : .6, g === 3 ? 1.6 : 1); } gong = Math.max(gong, g); if (gong === 3 && t >= A.ges) { gong = 4; if (platz === 1) geraeusch('jubel', .8); }
+  }
   function bildlauf(jetzt) {
-    if (!lauf) return; if (!R.isConnected) { lauf = false; V?.weg(); return; }
+    if (!lauf) return; if (!R.isConnected) { lauf = false; ton?.aus(); V?.weg(); return; }
     const dt = Math.min(.05, (jetzt - (alt || jetzt)) / 1000); alt = jetzt; if (los < 1.9 || weg) los += dt;
     if (los >= 1.9 && !weg && V?.bereit()) { weg = 1; los = 1.9; V.bild(L.map(() => 0), 0, .016, 0, weit); const v = $('.vs'); v.style.opacity = 0; setTimeout(() => v.remove(), 350); }
     if (V && weg && !R.halt && schritt(dt)) return ende(); requestAnimationFrame(bildlauf);
@@ -214,6 +223,7 @@ function szene(T, ziel, s, P, D, nass, autos, F) {
     v3.set(a.x, a.y + .2, a.z); const tief = v3.distanceTo(cam.position); v3.project(cam); uS.value.set(v3.x, v3.y, tief, cam.aspect); rend.render(sz, cam);
     // zu langsam? Auflösung senken
     if (dt > 0) { dauer += dt; if (++zaehl === 45) { if (dauer / 45 > .026 && dpr > 1.2 && dt < .1) { dpr = Math.max(1.2, dpr * .8); mass(); } dauer = 0; zaehl = 0; } }
+    return pos[0].q;
   };
   const mass = () => { const w = ziel.clientWidth, h = ziel.clientHeight; if (!w) return; rend.setPixelRatio(dpr); rend.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); tm.uniforms.h.value = h * dpr * 1.1; }; mass();
   return { bild, mass, bereit: () => sz.userData.fertig, zahl: () => ({ tri: rend.info.render.triangles, ruf: rend.info.render.calls }), weg() { sz.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); sz.userData.env.dispose(); rend.domElement.remove(); } };

@@ -4,14 +4,14 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 # Ordner -> welche Dateien der gemeinsame Lader zusätzlich zu den Grunddateien des Service Workers holt
 EXTRA = {
     '.': lambda f: f.startswith(('gesichter/', 'koepfe3/')),
-    'asphalt-asse': lambda f: f.startswith(('modelle/', 'bilder/b_')) or (f.startswith('bilder/s_') and not f.endswith('_k.webp')),
+    'asphalt-asse': lambda f: f.startswith(('modelle/', 'bilder/b_', 'ton/m_')) or (f.startswith('bilder/s_') and not f.endswith('_k.webp')),
     'big-fish': lambda f: f.startswith('bilder/'),
     'maloche': lambda f: f.startswith('bilder/'), 'maloche/idle': None, 'rueggeberg': None, 'zechen-defense': None, 'dombrowski': None, 'sohle7': lambda f: f.startswith('film/'), 'attacke-pott': None, 'amtszeit': None,
 }
 TEIL = open('offline-sw-teil.js').read()
 for ordner, nimm in EXTRA.items():
     sw = open(f'{ordner}/sw.js').read(); sw = sw[:sw.index('// ---- gemeinsamer Teil')]
-    grund = sorted(set(x for x in re.findall(r"""['"]((?:[\w-]+/)*[\w.-]+\.(?:html|js|css|webp|png|woff2|webmanifest)|\./)['"]""", sw)))
+    grund = sorted(set(x for x in re.findall(r"""['"]((?:[\w-]+/)*[\w.-]+\.(?:html|js|css|webp|png|woff2|m4a|webmanifest)|\./)['"]""", sw)))
     for g in grund:
         assert g == './' or os.path.exists(f'{ordner}/{g}'), (ordner, g)
     extra = {}

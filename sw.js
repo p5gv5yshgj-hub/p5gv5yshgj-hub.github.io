@@ -4,7 +4,7 @@ const LAGER = 'kick-manager-bilder-1', BILDER = /\/(gesichter|koepfe3)\//;
 // ---- gemeinsamer Teil, wird von ../offline.py eingesetzt (Vorlage: /offline-sw-teil.js), hier nichts ändern ----
 // Eine Fassung ist entweder komplett da oder gar nicht: Gespielt wird immer die letzte vollständige Fassung aus dem Speicher.
 // Eine neue wird daneben geladen (abgebrochen? dann geht es dort weiter) und erst übernommen, wenn jede Datei da ist.
-const F = C + '.' + '8188c4c5'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
+const F = C + '.' + '2abe7d04'; // Prüfsumme aller Dateien, damit auch ohne neue Nummer jede Änderung ankommt
 const VORN = C.replace(/v[\d.a-z]+$/, ''), PFADE = new Set(D.map(u => new URL(u, self.registration.scope).pathname));
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(F); let L = [...D];

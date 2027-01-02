@@ -45,7 +45,7 @@ export function stand(c, L) { // { fertig, sieg, si, ve, diff, tab }
   const z = Math.ceil(n / 2); return { fertig: si === z || ve === z || voll, sieg: si >= z, si, ve };
 }
 // dritter Stern: ein Rennen mit so viel Vorsprung in Sekunden gewinnen (aus werkzeug/simulation.mjs), egal mit welchem Auto
-const VOR = { hof: 40, regen: 10, mia: 30, berg: 30, schotter: 25, quali: 15, boss: 20, e_faehre: 40, e_tee: 40, e_wette: 30, e_moor: 35, e_boss: 25, a_maut: 25, a_zeit: 40, a_front: 40, a_gp: 15, a_boss: 35, f_eis: 35, f_sauna: 40, f_aus: 40, m_duene: 40, m_boss: 30, j_neon: 40, j_heck: 15, u_canyon: 30, u_aus: 20, u_boss: 15, c_kueste: 8, c_klub: 25, c_aus: 5, c_sterling: 10, c_theo: 10 }, vorsprung = c => VOR[c.id] || 5;
+const VOR = { hof: 40, regen: 10, mia: 30, berg: 30, schotter: 25, quali: 15, boss: 20, e_faehre: 40, e_tee: 40, e_wette: 30, e_moor: 35, e_boss: 25, a_maut: 25, a_zeit: 40, a_front: 40, a_gp: 15, a_boss: 35, f_eis: 35, f_sauna: 40, f_aus: 40, m_duene: 40, m_boss: 30, j_neon: 40, j_heck: 15, u_canyon: 30, u_aus: 20, u_boss: 15, c_kueste: 8, c_klub: 25, c_aus: 5, c_sterling: 10, c_theo: 10, h_hobbs: 35, h_nacht: 7, h_gp: 8, h_aus: 10, h_mia: 8, h_ilse: 4 }, vorsprung = c => VOR[c.id] || 5;
 export function sterne(c, L) { // drei Ziele je Cup
   const t = stand(c, L); if (!t.sieg) return 0; const klar = c.art === 'zeit' ? t.diff < -25 : c.art === 'gp' ? t.tab[0].p - t.tab[1].p >= 10 : c.art === 'aus' ? L.erg.every(e => e.platz <= 2) : t.ve === 0; return 1 | (klar ? 2 : 0) | (L.erg.some(e => e.sieg && e.b - e.a > vorsprung(c)) ? 4 : 0);
 }

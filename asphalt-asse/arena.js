@@ -38,3 +38,22 @@ export function trophaeen(tr, gt, sieg, serie) { // Veränderung nach einem Duel
   if (sieg) return 30 + Math.max(-4, Math.min(4, Math.round((gt - tr) / 10))) + (serie >= 2 ? Math.min(20, (serie - 1) * 5) : 0);
   return Math.max(ARENEN[arenaVon(tr)].ab - tr, -Math.min(28, 8 + Math.floor(tr / 170)));
 }
+// ---- Wochen-Event: jede Woche andere Bedingungen, für alle Autos offen. Siege zählen, Niederlagen kosten nichts
+export const EVENTS = [
+  { id: 'regen', n: 'Regenwoche', t: 'In jedem Rennen ist es nass.', s: ['hafen', 'moor', 'altstadt', 'waldring', 'talsperre', 'fuerst', 'kueste', 'neon'], w: ['regen', 'niesel', 'regen'], b: 'hafen' },
+  { id: 'kurven', n: 'Kurvenkönig', t: 'Nur enge und kurvige Strecken. Handling zählt.', s: ['altstadt', 'weinberg', 'fuerst', 'pass', 'moor', 'neon'], w: ['trocken', 'trocken', 'niesel'], b: 'fuerst' },
+  { id: 'vollgas', n: 'Vollgaswoche', t: 'Lange Geraden und Sprints. Wer schnell ist, ist vorn.', s: ['zubringer', 'flugplatz', 'dragrace', 'meile', 'canyon', 'kueste'], w: ['trocken', 'trocken', 'niesel'], b: 'canyon' },
+  { id: 'gipfel', n: 'Gipfelsturm', t: 'Es geht nur bergauf. Hier hilft Beschleunigung.', s: ['bergauf', 'pass', 'weinberg', 'bergsee', 'talsperre'], w: ['trocken', 'niesel', 'trocken'], b: 'bergsee' },
+  { id: 'lose', n: 'Staub und Schnee', t: 'Schotter, Sand und Eis. Grip ist Glückssache.', s: ['steinbruch', 'duene', 'eis', 'steinbruch', 'duene', 'eis'], w: ['trocken', 'trocken', 'niesel'], b: 'duene' },
+  { id: 'lotterie', n: 'Wetterlotterie', t: 'Das Wetter steht erst fest, wenn der Motor läuft.', s: ['hafen', 'zubringer', 'waldring', 'moor', 'talsperre', 'flugplatz', 'weinberg', 'kueste'], w: ['w50', 'w30', 'w70'], b: 'moor' },
+  { id: 'nacht', n: 'Nachtschicht', t: 'Eine Nacht in der Neonbucht ist immer dabei.', s: ['zubringer', 'fuerst', 'altstadt', 'hafen', 'kueste'], fest: 'neon', w: ['trocken', 'regen', 'niesel'], b: 'neon' },
+  { id: 'welt', n: 'Weltreise', t: 'Jedes Rennen in einem anderen Land.', s: ['canyon', 'neon', 'duene', 'eis', 'fuerst', 'bergsee', 'moor', 'weinberg'], w: ['trocken', 'niesel', 'trocken'], b: 'kueste' }];
+export const montag = (d = new Date()) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return m; };
+export const woche = (d = new Date()) => { const m = montag(d); return `${m.getFullYear()}-${m.getMonth() + 1}-${m.getDate()}`; };
+export const eventVon = (d = new Date()) => { const m = montag(d), n = Math.round((Date.UTC(m.getFullYear(), m.getMonth(), m.getDate()) - Date.UTC(2026, 11, 28)) / 6048e5); return EVENTS[((n + 5) % EVENTS.length + EVENTS.length) % EVENTS.length]; };
+// Belohnungen nach Siegen in dieser Woche
+export const EVPFAD = a => [[1, { g: 200 }], [2, { f: 1 }], [3, { p: 0 }], [5, { f: 1.6 }], [7, { g: 700 }], [9, { p: 0 }], [12, { f: 2.4 }], [15, { p: 1 }]].map(([s, x]) => ({ s, ...(x.g ? { typ: 'geld', g: Math.round(x.g * (1 + .22 * a) / 10) * 10 } : x.f ? { typ: 'karten', f: x.f * (1 + a * .35) } : { typ: 'pack', p: Math.min(4, arenaPack(ARENEN[a].ab) + x.p) }) }));
+export function eventGegner(E, tr, siege, zuf = Math.random) { // jeder Sieg macht den nächsten Gegner etwas stärker
+  const c = gegnerSuchen(Math.max(0, tr - 120 + siege * 22), 0, zuf), l = [...new Set(E.s)], o = E.fest ? [E.fest] : []; while (o.length < 3) { const s = l.splice(Math.floor(zuf() * l.length), 1)[0]; if (!o.includes(s)) o.push(s); }
+  return { ...c, n: E.n, event: E.id, arena: arenaVon(tr), rennen: o.sort(() => zuf() - .5).map(s => [s, STRECKE[s].schnee || STRECKE[s].sand ? 'trocken' : E.w[Math.floor(zuf() * E.w.length)]]) };
+}
