@@ -1916,7 +1916,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 238</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 239</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3856,6 +3856,8 @@ function utInput(el){const k=el.dataset.ut;if(!k)return false;if(k==='icn'){UTIC
 /* ===== Ultimate Team: Divisionen, Geisterteams, Spiele, Trophäen ===== */
 const DG=[1,4,7,11,14,17,20,24,27,30],DN=d=>cl(Math.ceil((d||30)/3),1,10),DGO=(d,k)=>DG[cl(DN(d)+k,1,10)-1];
 const UTDR=d=>Math.round(53+(30-d)*35/29);
+var DVR=[95,94,93,92,91,90,88,85,79,57];const UTDL=d=>DVR[DN(d)-1];
+function dvGhost(d,used){const t=utGhost(d,used,UTDL(d)-UTDR(d)),z=UTDL(d)+R(-3,2),a=UTDL(d)>=88?Math.max(0,z-t.r):0;const ch=[28,28,28,28,28,28,28,28,23,0][DN(d)-1]+R(-3,3);if(t.ch<ch){const f=(1+(ch-20)/200)/(1+(t.ch-20)/200);t.ch=ch;t.att=Math.round(t.att*f);t.def=Math.round(t.def*f)}t.r+=a;t.att+=a;t.def+=a;return t}
 const UTGP=['FC','SV','Real','Sporting','Inter','Dynamo','Athletic','Union','Borussia','Fortuna','Olympia','Eintracht','Viktoria','Alemannia','Concordia','Phönix','Atlético','Racing','Royal','Lokomotive'];
 const UTGW=['Nordstern','Galaxy','Titans','Kickers','Rheinland','Ruhrpott','Elbe','Wolfsrudel','Sturmvögel','Sterne','Meteor','Blitz','Dragons','Panther','Falcons','Vulkan','Atlas','Orion','Nova','Zenit','Kobra','Phantom','Inferno','Lions','Tornado','Hurricane','Bulls','Sharks','Eagles','Spartans','Legion','Raketen','Piraten','Ultras'];
 const UTGM='kevin max tobi lukas jonas leon finn ben marco dennis chris dome flo nico timo mats sven jan erik sami emre deniz yusuf luca niklas felix'.split(' ');
@@ -3866,7 +3868,7 @@ function utGhost(d,used,boost=0){const D=utDB(),tr=UTDR(d)+boost+R(-3,3),f=R(0,U
   const ch=Math.round(cl(14+(30-d)*.55+R(-5,6),6,33)),cm=1+(ch-20)/200,c=pick(UTCOLS2);
   return{n,man:pick(UTGM)+pick(['_','',''])+R(1,99),k:mkCode(n,new Set()),c,c2:pick(UTCOLS2.filter(x=>x!==c)),sh:R(0,3),pt:R(0,4),f,xi,ch,r:utRating(xi),att:Math.round(a/aw*cm),def:Math.round(de/dw*cm)}}
 function utRR(n){const t=[...Array(n).keys()],R_=[];for(let r=0;r<n-1;r++){const pr=[];for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];pr.push(r%2?[b,a]:[a,b])}R_.push(pr);t.splice(1,0,t.pop())}return R_}
-function utNewSeason(){const u=S.ut,dv=u.dv,used=new Set([u.name]);dv.T=[{me:1}];for(let i=0;i<17;i++)dv.T.push(utGhost(dv.d,used));dv.sch=utRR(18);dv.tb=dv.T.map(()=>({sp:0,w:0,d:0,l:0,gf:0,ga:0,p:0,f:[]}));dv.md=0;dv.last=[];dv.rel=null;dv.end=null}
+function utNewSeason(){const u=S.ut,dv=u.dv,used=new Set([u.name]);dv.T=[{me:1}];for(let i=0;i<17;i++)dv.T.push(dvGhost(dv.d,used));dv.sch=utRR(18);dv.tb=dv.T.map(()=>({sp:0,w:0,d:0,l:0,gf:0,ga:0,p:0,f:[]}));dv.md=0;dv.last=[];dv.rel=null;dv.end=null}
 function utDvInit(){const u=S.ut;if(u.dv){if(!u.dv.z10)dvZehn(u);return}u.dv={d:30,s:1,best:30,z10:1};u.tro=u.tro||[];u.inv=u.inv||[];u.ps=u.ps||{};u.st.w=0;u.st.dr=0;u.st.l=0;u.st.gf=0;utNewSeason()}
 const utOrd=()=>{const dv=S.ut.dv;return dv.tb.map((t,i)=>i).sort((a,b)=>{const A=dv.tb[a],B=dv.tb[b];return B.p-A.p||(B.gf-B.ga)-(A.gf-A.ga)||B.gf-A.gf||a-b})};
 const tcr=(t,s)=>t&&t.ut?utCrest({...t,name:t.n},s):crest(t,s);
@@ -3956,8 +3958,8 @@ function utSeasonEnd(){const u=S.ut,dv=u.dv,d=dv.d,pl=utOrd().indexOf(0)+1,pc=(1
   const html=`<span class="badge">SAISON ${dv.s} BEENDET</span><h2 style="margin-top:8px">Platz ${pl} in Division ${DN(d)}</h2><div class="kv"><span>Platzierungsprämie</span><span class="up">+${pc.toLocaleString('de-DE')} 🪙</span><span>Bilanz</span><span>${dv.tb[0].w} S · ${dv.tb[0].d} U · ${dv.tb[0].l} N · ${dv.tb[0].gf}:${dv.tb[0].ga}</span></div>`;
   if(d===1&&pl===1)return modal(html+'<p><b>MEISTER!</b> Du hast die höchste Division gewonnen.</p>',[['Feiern',()=>utTrophy('meister',d,()=>utNext(0)),'pri']]);
   if(d>1&&pl<=2)return modal(html+`<p><b>Direkter Aufstieg</b> in Division ${DN(d)-1}!</p>`,[['Feiern',()=>utTrophy(pl===1?'dm':'auf',d,()=>utNext(-1)),'pri']]);
-  if(d>1&&pl===3){dv.rel={up:true,leg:1,agg:[0,0],opp:utGhost(DGO(d,-1),new Set([u.name]),-1)};save();return modal(html+`<p><b>Relegation!</b> Zwei Spiele gegen den 16. aus Division ${DN(d)-1}: ${esc(dv.rel.opp.n)} (Wertung ${dv.rel.opp.r}).</p>`,[['Zur Relegation',()=>{tab='utdiv';render()},'pri']])}
-  if(d<30&&pl===16){dv.rel={up:false,leg:1,agg:[0,0],opp:utGhost(DGO(d,1),new Set([u.name]),1)};save();return modal(html+`<p><b>Relegation!</b> Du musst gegen den 3. aus Division ${DN(d)+1} um den Klassenerhalt spielen: ${esc(dv.rel.opp.n)} (Wertung ${dv.rel.opp.r}).</p>`,[['Zur Relegation',()=>{tab='utdiv';render()},'pri']])}
+  if(d>1&&pl===3){dv.rel={up:true,leg:1,agg:[0,0],opp:dvGhost(DGO(d,-1),new Set([u.name]),-1)};save();return modal(html+`<p><b>Relegation!</b> Zwei Spiele gegen den 16. aus Division ${DN(d)-1}: ${esc(dv.rel.opp.n)} (Wertung ${dv.rel.opp.r}).</p>`,[['Zur Relegation',()=>{tab='utdiv';render()},'pri']])}
+  if(d<30&&pl===16){dv.rel={up:false,leg:1,agg:[0,0],opp:dvGhost(DGO(d,1),new Set([u.name]),1)};save();return modal(html+`<p><b>Relegation!</b> Du musst gegen den 3. aus Division ${DN(d)+1} um den Klassenerhalt spielen: ${esc(dv.rel.opp.n)} (Wertung ${dv.rel.opp.r}).</p>`,[['Zur Relegation',()=>{tab='utdiv';render()},'pri']])}
   if(d<30&&pl>=17)return modal(html+`<p><b>Abstieg</b> in Division ${DN(d)+1}. Kopf hoch – nächste Saison geht's wieder hoch.</p>`,[['Weiter',()=>utNext(1),'pri']]);
   modal(html+`<p>Du bleibst in Division ${DN(d)}.${pl<=5&&d>1?' Knapp dran – nächste Saison klappt der Aufstieg!':''}</p>`,[['Neue Saison',()=>utNext(0),'pri']])}
 function utRelAfter(my,op,cw){const u=S.ut,dv=u.dv,r=dv.rel;r.agg[0]+=my;r.agg[1]+=op;
@@ -11889,12 +11891,12 @@ utPlay=(f=>function(){let h=0;try{h=localStorage.getItem('km-abb')}catch(e){}if(
   modal('<h2>Neu: Abbrechen zählt</h2><p>Schließt du das Spiel, während du hinten liegst, zählt es als Niederlage. Steht es unentschieden, gibt es in der Liga einen Punkt. Führst du, kannst du die Partie einfach noch einmal spielen.</p>',[['Anpfiff',()=>{UTXM=x;f(...a)},'pri']])})(utPlay);
 /* ===== v236: Spielbalance ===== */
 var TKU=1.55,TKO=.55,PWU=3.6,PWO=2;
-/* Liga: Gegner auf Augenhöhe wehren sich. Unten in den Divisionen sanft, ab Division 16 voll; Außenseiter werden nicht zusätzlich gebremst */
-var LGO=1.6,LGU=.4;const lgW=d=>cl((30-d)/14,0,1);
-utPlay=(f=>function(){const my=S&&S.mode==='ut'&&S.ut?utMyR():0,r=f.apply(this,arguments);if(M&&M.rn&&M.rn.liga&&S.mode==='utm'&&UTS){const df=my-S.teams[1].r;M.lgf=lgW(UTS.ut.dv.d)*(df<0?Math.max(0,1+df/5):cl(1-(df-1)/16,.35,1))};return r})(utPlay);
+/* Liga: Gegner auf Augenhöhe wehren sich. Nur in Division 10 und 9 sanft, ab Division 7 voll, auch für Außenseiter */
+var LGO=1.6,LGU=.4,LGV=1,LGT=9;const lgW=d=>cl((30-d)/LGT,0,1);
+utPlay=(f=>function(){const my=S&&S.mode==='ut'&&S.ut?utMyR():0,r=f.apply(this,arguments);if(M&&M.rn&&M.rn.liga&&S.mode==='utm'&&UTS){const df=my-S.teams[1].r;M.lgf=lgW(UTS.ut.dv.d)*(df<0?LGV:cl(1-(df-1)/16,.35,1))};return r})(utPlay);
 mf=(f=>function(side){const v=f(side);return M&&M.lgf?v*(side===M.u?1-LGU*M.lgf:1+LGO*M.lgf):v})(mf);
 /* Division 1: vier Spitzenteams pro Saison */
-utNewSeason=(f=>function(){const r=f.apply(this,arguments),dv=S.ut.dv;if(dv.d===1){const used=new Set([S.ut.name,...dv.T.slice(1).map(t=>t.n)]);shuffle(Array.from({length:17},(_,i)=>i+1)).slice(0,4).forEach((i,k)=>{const t=dv.T[i]=utGhost(1,used,4),a=Math.max(0,[94,93,92,91][k]-t.r);t.r+=a;t.att+=a;t.def+=a})}return r})(utNewSeason);
+utNewSeason=(f=>function(){const r=f.apply(this,arguments),dv=S.ut.dv;if(dv.d===1){const used=new Set([S.ut.name,...dv.T.slice(1).map(t=>t.n)]);shuffle(Array.from({length:17},(_,i)=>i+1)).slice(0,4).forEach((i,k)=>{const t=dv.T[i]=utGhost(1,used,4),a=Math.max(0,[99,98,97,96][k]-t.r);t.r+=a;t.att+=a;t.def+=a})}return r})(utNewSeason);
 /* ===== v237 ===== */
 /* Pokal und Pack gibt es je Saison nur einmal, auch wenn die App zwischen Siegerehrung und neuer Saison geschlossen wird */
 utTrophy=(f=>function(k,d,cb){const dv=S.ut.dv;if(dv.tgs===dv.s)return cb&&cb();dv.tgs=dv.s;return f.apply(this,arguments)})(utTrophy);
