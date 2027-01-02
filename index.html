@@ -1046,6 +1046,7 @@ nav.tabs.n7{grid-template-columns:repeat(7,1fr)}nav.tabs.n7 button{font-size:8.6
 @media(prefers-reduced-motion:reduce){.pa-p,.pa-g i,.pas.fl::after,.kst{animation:none!important}}
 .pa-g i{font-weight:800;font-size:17px}.sheet.dzk:has(.ksb) .utc-l{zoom:.74}.sheet.dzk:has(.ksb) .kv{font-size:14px}
 .snr{margin:12px 0 0}.snr b{display:block;margin-bottom:5px;font-size:15px}.snr .seg button{padding-left:2px;padding-right:2px;font-size:14px}.sno{margin-top:10px}.hm-snd{top:146px}
+.cr>.chip{flex:none;min-width:max-content}.cr>span{min-width:0}
 </style>
 </head>
 <body>
@@ -1915,7 +1916,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 234</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 235</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3873,7 +3874,7 @@ const utTC=i=>i===0?utCrest(S.ut,22):utCrest({name:S.ut.dv.T[i].n,...S.ut.dv.T[i
 function utAddRes(h,a,gh,ga){const tb=S.ut.dv.tb,H=tb[h],A=tb[a];H.sp++;A.sp++;H.gf+=gh;H.ga+=ga;A.gf+=ga;A.ga+=gh;if(gh>ga){H.w++;A.l++;H.p+=3;H.f.push('S');A.f.push('N')}else if(gh<ga){A.w++;H.l++;A.p+=3;H.f.push('N');A.f.push('S')}else{H.d++;A.d++;H.p++;A.p++;H.f.push('U');A.f.push('U')}H.f=H.f.slice(-5);A.f=A.f.slice(-5)}
 function utSimG(ra,rb,home){const l=cl(1.35*Math.pow(ra/Math.max(rb,1),2.3)*(home?1.08:.95),.15,4.5);let g=0,L=Math.exp(-l),p=1,k=0;do{k++;p*=Math.random()}while(p>L);return k-1}
 const utMyR=()=>{const u=S.ut;return Math.round(utRating(u.xi)*(1+(utChem(u.f,u.xi).tot-20)/200))};
-const utCoinW=d=>({S:400+(30-d)*35,U:150+(30-d)*12,N:60+(30-d)*4});
+let utCoinW=d=>({S:400+(30-d)*35,U:150+(30-d)*12,N:60+(30-d)*4});
 /* --- Spiel starten (Sandbox im Manager-Format) --- */
 let UTS=null;
 function utFullXI(){return S.ut.xi.filter(x=>x!=null).length===11}
@@ -4171,7 +4172,7 @@ const utDupIds=()=>Object.entries(S.ut.dup).filter(([,n])=>n>0).map(([id])=>+id)
 function utSbLocked(s){const u=S.ut;return s.dv&&((u.dv&&u.dv.best)||30)>s.dv}
 function utSbView(){const u=S.ut,L=utSbList(),G=[...new Set(L.map(s=>s.g))],dn=utDupIds().length,rw=r=>`${r.leg?`🌟 Legende ${esc(utP(r.leg).n)} · ${utP(r.leg).r}`:''}${r.pk?esc(UTPK.find(p=>p.id===r.pk).n):''}${r.pk2?' + '+esc(UTPK.find(p=>p.id===r.pk2).n):''}${r.c?` · +${r.c.toLocaleString('de-DE')} 🪙`:''} · ${r.x} EP`;
   return `<button class="quick" data-a="tab" data-v="uthome">← Zurück</button><div class="card"><h2>Kader-Aufgaben</h2><p class="lbl" style="margin:0">Gib doppelte Spieler ab und hol dir Packs. Verfügbare Doppelte: <b style="color:var(--ink)">${dn}</b> verschiedene Karten.</p></div>
-  ${G.map(g=>`<div class="card"><h2>${g}</h2>${L.filter(s=>s.g===g).map(s=>{if(s.lgid)return utLegSbRow(s);const lk=utSbLocked(s);return `<div class="cr ${lk?'utmiss':''}"><span><b>${esc(s.n)}</b>${s.rep?' <small class="badge">wiederholbar</small>':''}<small class="lbl"><br>${s.c} Spieler · ${esc(utSbCheck(s,[]).slice(1).map(x=>x[0]).join(' · '))}<br>🎁 ${rw(s.rw)}</small></span>${lk?`<small class="lbl">ab Div ${s.dv}</small>`:`<button class="chip on" data-a="utsbo" data-v="${s.id}">Starten</button>`}</div>`}).join('')}</div>`).join('')}`}
+  ${G.map(g=>`<div class="card"><h2>${g}</h2>${L.filter(s=>s.g===g).map(s=>{if(s.lgid)return utLegSbRow(s);const lk=utSbLocked(s);return `<div class="cr ${lk?'utmiss':''}"><span><b>${esc(s.n)}</b>${s.rep?` <small class="badge">heute ${SBMAX-sbN(s)} übrig</small>`:''}<small class="lbl"><br>${s.c} Spieler · ${esc(utSbCheck(s,[]).slice(1).map(x=>x[0]).join(' · '))}<br>🎁 ${rw(s.rw)}</small></span>${lk?`<small class="lbl">ab Div ${s.dv}</small>`:sbFull(s)?'<small class="lbl">ab morgen</small>':`<button class="chip on" data-a="utsbo" data-v="${s.id}">Starten</button>`}</div>`}).join('')}</div>`).join('')}`}
 let UTSBS=null;
 function utSbBuild(){const u=S.ut,s=utSbList().find(x=>x.id===UTSBS.id);if(!s){UTSBS=null;tab='utsbc';return utSbView()}const ids=UTSBS.ids,chk=utSbCheck(s,ids),ok=chk.every(x=>x[1]);
   let pool=utDupIds().filter(id=>!ids.includes(id)).map(utP);const q=s.rq;if(q.t)pool=pool.filter(p=>utTier(p)===q.t);if(q.rare&&q.t)pool=pool.filter(p=>p.rare||!q.rare);pool.sort((a,b)=>(q.lg!=null?(b.lg===q.lg)-(a.lg===q.lg):0)||(q.nt!=null?(b.nat===q.nt)-(a.nat===q.nt):0)||b.r-a.r);
@@ -4187,13 +4188,13 @@ function utSbFill(){const s=utSbList().find(x=>x.id===UTSBS.id),q=s.rq,D=utDB();
   for(let it=0;it<40&&!utSbOk(s,ids);it++){const lo=ids.slice().sort((a,b)=>utP(a).r-utP(b).r).find(id=>!(q.lg!=null&&utP(id).lg===q.lg)&&!(q.nt!=null&&utP(id).nat===q.nt)&&!(q.rare&&utP(id).rare)&&!(q.sp&&utP(id).sp));const hi=pool.filter(p=>!ids.includes(p.id)&&lo!=null&&p.r>utP(lo).r).sort((a,b)=>a.r-b.r)[0];if(lo==null||!hi)break;ids[ids.indexOf(lo)]=hi.id}
   UTSBS.ids=ids;render();if(!utSbOk(s,ids))toast('Mit deinen Doppelten klappt es noch nicht ganz')}
 function utSbGo(){const u=S.ut,s=utSbList().find(x=>x.id===UTSBS.id);if(!s||!utSbOk(s,UTSBS.ids))return;UTSBS.ids.forEach(id=>{u.dup[id]--;if(u.dup[id]<=0)delete u.dup[id]});
-  const r=s.rw;if(r.pk)utInvAdd(r.pk);if(r.pk2)utInvAdd(r.pk2);if(r.c)u.coins+=r.c;u.st.sbc=(u.st.sbc||0)+1;if(!s.rep&&(s.dv||s.lgid)){u.sbd=u.sbd||{};u.sbd[s.id]=1}if(r.leg){u.own[r.leg]=1;utPullRec([r.leg],'sbc');try{utAutoUp()}catch(e){}}if(u.sbr)u.sbr=u.sbr.filter(x=>x.id!==s.id);
+  const r=s.rw,add=sbKey(s)?utInvRaw:utInvAdd;sbCount(s);if(r.pk)add(r.pk);if(r.pk2)add(r.pk2);if(r.c)u.coins+=r.c;u.st.sbc=(u.st.sbc||0)+1;if(!s.rep&&(s.dv||s.lgid)){u.sbd=u.sbd||{};u.sbd[s.id]=1}if(r.leg){u.own[r.leg]=1;utPullRec([r.leg],'sbc');try{utAutoUp()}catch(e){}}if(u.sbr)u.sbr=u.sbr.filter(x=>x.id!==s.id);
   UTSBS=null;tab='utsbc';utXP(r.x,'sbc');utIcoEv('sbc');utZEv('sbc',{leg:!!r.leg});save();render();if(r.leg)return utLegShow(r.leg);celebrate({kick:'KADER-AUFGABE',t:s.n,s:`Belohnung: ${r.pk?UTPK.find(p=>p.id===r.pk).n:''}${r.pk2?' + '+UTPK.find(p=>p.id===r.pk2).n:''}${r.c?` · +${r.c.toLocaleString('de-DE')} Münzen`:''} – Packs liegen unter „Packs“`})}
 function utSbCard(){const u=S.ut,L=utSbList().filter(s=>!utSbLocked(s)),dn=utDupIds().length;return `<div class="card"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">Kader-Aufgaben</h2><small class="lbl">${L.length} verfügbar · ${dn} Doppelte zum Abgeben</small></div><button class="chip on" data-a="tab" data-v="utsbc">Öffnen</button></div></div>`}
 
 /* ===== Ultimate Team: Echtzeit – Tägliches Gratis-Pack & Team der Woche ===== */
 const UTSPB=10000000;
-const utDayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const utDayKey=d=>{if(!d){const t=utDayKey(new Date()),u=S&&S.ut||UTS&&UTS.ut,x=u&&typeof u==='object'&&u.dmx||'';return x>t?x:t}return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function utWeek(d=new Date()){const t=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),b=Date.UTC(2024,0,1);return Math.floor((t-b)/864e5/7)}
 function utWeekLeft(){const d=new Date(),wd=(d.getDay()+6)%7;return 7-wd}
 const UTSPC={};
@@ -4211,7 +4212,7 @@ function utTotwView(){const T=utTotw(utWeek()),u=S.ut,L=T.ids.map(utP);return `<
   <div class="card"><h2>Bank</h2><div class="utgrid3">${L.slice(11).map(p=>`<div class="utpk-w ${u.own[p.id]?'':'utmiss'}">${utCard(p,'s',{a:'utdet'})}<span class="utcnt">+${p.dl}</span></div>`).join('')}</div><p class="lbl" style="margin:8px 0 0">Ausgegraut = noch nicht in deinem Club. Zu bekommen über das Team-der-Woche-Pack, mit etwas Glück auch in Seltene-Spieler- und Mega-Packs.</p></div>`}
 function utTotwCard(){const T=utTotw(utWeek()),best=T.ids.map(utP).sort((a,b)=>b.r-a.r).slice(0,3);return `<div class="card uttw"><div class="row2" style="justify-content:space-between;align-items:center"><div><span class="badge" style="background:#111;color:#e8c766;border:1px solid #e8c766">TEAM DER WOCHE</span><p class="lbl" style="margin:6px 0 0">Neu jeden Montag · noch ${utWeekLeft()} Tag${utWeekLeft()>1?'e':''}</p></div><button class="chip on" data-a="tab" data-v="uttotw">Ansehen</button></div><div class="utgrid3" style="margin-top:10px">${best.map(p=>utCard(p,'s',{a:'utdet'})).join('')}</div></div>`}
 /* Tägliches Gratis-Pack mit 7-Tage-Serie */
-function utDailyState(){const u=S.ut,d=u.daily||{last:'',streak:0},today=utDayKey(),y=new Date();y.setDate(y.getDate()-1);const can=d.last!==today,next=can?(d.last===utDayKey(y)?d.streak%7+1:1):d.streak;return{can,next,d}}
+function utDailyState(){const u=S.ut,d=u.daily||{last:'',streak:0},today=utDayKey(),y=new Date();y.setDate(y.getDate()-1);const can=today>d.last,next=can?(d.last===utDayKey(y)?d.streak%7+1:1):d.streak;return{can,next,d}}
 let utDailyPk=(day)=>day===7?'pg':((S.ut.lv||{l:1}).l>=20?'gd':'sv');
 function utDailyCard(){const s=utDailyState();return `<div class="card utdaily ${s.can?'on':''}"><div class="row2" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">🎁 Tägliches Gratis-Pack</h2><small class="lbl">${s.can?`Tag ${s.next} von 7 · heute: ${esc(UTPK.find(p=>p.id===utDailyPk(s.next)).n)}`:`Abgeholt · Serie ${s.d.streak}/7 · morgen wieder`}</small></div>${s.can?'<button class="chip on" data-a="utdaily">Abholen</button>':''}</div><div class="utstreak">${[1,2,3,4,5,6,7].map(i=>`<i class="${(s.can?i<s.next:i<=s.d.streak)?'on':''} ${i===7?'u7':''}">${i===7?'★':i}</i>`).join('')}</div></div>`}
 function utDailyClaim(){const u=S.ut,s=utDailyState();if(!s.can)return;u.daily={last:utDayKey(),streak:s.next};const pk=utDailyPk(s.next);utInvAdd(pk);utXP(40,'daily');save();render();celebrate({kick:'GRATIS-PACK',t:UTPK.find(p=>p.id===pk).n,s:s.next===7?'7-Tage-Serie geschafft!':`Tag ${s.next} von 7 – komm morgen wieder`})}
@@ -7167,7 +7168,7 @@ const utColDailyExtra=(rr)=>{const r=rr??utColR(),x=[],n=(k,c)=>{for(let i=0;i<c
 const utColDailyCoins=(rr)=>{const r=rr??utColR();return r>=19?150000:r>=17?50000:0};
 const utColWeekExtra=(rr)=>{const r=rr??utColR(),x=[];if(r>=11)x.push('p80');if(r>=14)x.push('rp');if(r>=18)x.push('84');return x};
 function utColWeekKey(){const d=new Date();const j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-W'+Math.ceil(((d-j)/864e5+j.getDay()+1)/7)}
-utDailyClaim=(f=>function(){const u=S.ut,s=utDailyState();if(!s.can)return f();f();const ex=utColDailyExtra(),c=utCol();let wk=false;if(utColR()>=11&&c.wk!==utColWeekKey()){c.wk=utColWeekKey();ex.push(...utColWeekExtra());wk=true}const dc=utColDailyCoins();if(dc)u.coins+=dc;
+utDailyClaim=(f=>function(){const u=S.ut,s=utDailyState();if(!s.can)return f();f();const ex=utColDailyExtra(),c=utCol();let wk=false;if(utColR()>=11&&wkOk(c.wk)){c.wk=utColWeekKey();ex.push(...utColWeekExtra());wk=true}const dc=utColDailyCoins();if(dc)u.coins+=dc;
   if(ex.length){utInvAdd(...ex);save();setTimeout(()=>toast(`${utColBadge().ic} Sammler-Bonus: ${ex.length} Packs${dc?' + '+dc.toLocaleString('de-DE')+' 🪙':''} – unter „Packs“`),1800)}utColCheck()})(utDailyClaim);
 utDailyCard=(f=>function(){let h=f();const ex=utColDailyExtra(),c=utCol(),b=utColBadge(),nm=id=>(UTPK.find(p=>p.id===id)||{n:'Seltene 80+ Wahl'}).n;
   const grp=a=>{const m={};a.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).map(([k,n])=>(n>1?n+'× ':'')+nm(k)).join(' + ')},dc=utColDailyCoins(),wx=utColWeekExtra();const extra=ex.length?`<div class="utcr-dx">${b.ic} Sammler-Bonus täglich: <b>+ ${grp(ex)}${dc?' + '+dc.toLocaleString('de-DE')+' 🪙':''}</b>${wx.length?` · wöchentlich: <b>${grp(wx)}</b>${c.wk===utColWeekKey()?' ✓':''}`:''}</div>`:'';
@@ -10417,7 +10418,7 @@ function kdPick(v){const K=KD;if(!K||K.ph!=='pick')return;K.sq[K.i+1]=v;kdStep(K
 function kdFlash(g){const d=document.createElement('div');d.className='kdfl '+(g>0?'g':'r');d.innerHTML=`<b>${g>0?'TOR!':'GEGENTOR'}</b>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
 function kdGive(id){const u=S.ut;if(u.own[id])u.dup[id]=(u.dup[id]||0)+1;else u.own[id]=1;try{utPullRec([id],'kd')}catch(e){}try{utAutoUp()}catch(e){}}
 function kdFin(){const K=KD,E=kdEnd(K),O=kdOpp(K.n),s=kdS(),u=S.ut,first=E.w&&K.n===s.n,sc=`${K.g[0]}:${K.g[1]}`;KD=null;if(E.w)s.w++;else s.l++;
-  if(!E.w){const c=3000;utMgReward(c,20);render();kdTop();return modal(`<span class="badge" style="background:#ff5a5a;color:#fff">VERLOREN</span><h2 style="margin-top:8px">${sc} gegen ${esc(O.name)}</h2>${E.how?`<p class="lbl">${E.how}</p>`:''}<p>Kein Problem, du kannst sofort nochmal ran.</p><div class="kv"><span>Münzen</span><span>+3.000 🪙</span></div>`,[['Revanche',()=>kdStart(K.n),'pri'],['Zurück']])}
+  if(!E.w){const c=500;utMgReward(c,20);render();kdTop();return modal(`<span class="badge" style="background:#ff5a5a;color:#fff">VERLOREN</span><h2 style="margin-top:8px">${sc} gegen ${esc(O.name)}</h2>${E.how?`<p class="lbl">${E.how}</p>`:''}<p>Kein Problem, du kannst sofort nochmal ran.</p><div class="kv"><span>Münzen</span><span>+500 🪙</span></div>`,[['Revanche',()=>kdStart(K.n),'pri'],['Zurück']])}
   let rw={c:5000},h='';if(first){s.n++;rw=kdRw(K.n);if(rw.id)kdGive(rw.id)}(rw.pk||[]).forEach(k=>utInvRaw(k));utMgReward(rw.c,first?150:40);const last=first&&s.n>=KDN,bo=first&&O.j===7;save();
   KDVW={v:'map',k:Math.min(KDK.length-1,Math.floor(Math.min(s.n,KDN-1)/8))};render();kdTop();
   const pn=k=>{const p=UTPK.find(x=>x.id===k);return p?esc(p.n):k};
@@ -10526,7 +10527,7 @@ const kwRw=(li,t)=>({c:[8,15,40][t]*1000+li*[200,400,1500][t]}),KWM=[[9,'el85',1
 /* Beute: drei Karten aus seinem Blatt, am liebsten solche, die noch fehlen */
 function kwLoot(O){const o=S.ut.own,L=[O.tw,...O.dk].sort((a,b)=>b.r-a.r),a=L.filter(p=>!o[p.id]);return[...a,...L.filter(p=>o[p.id])].slice(0,3)}
 kdFin=(f=>function(){const K=KD;if(!K||K.n<100)return f.apply(this,arguments);const E=kdEnd(K),O=kwOpp(K.n),s=kdS(),w=kwS(),L=O.L,first=E.w&&(w[L.c]||0)===O.t,sc=`${K.g[0]}:${K.g[1]}`;KD=null;if(E.w)s.w++;else s.l++;KDVW={v:'land',li:O.li};
-  if(!E.w){utMgReward(3000,20);render();kdTop();return modal(`<span class="badge" style="background:#ff5a5a;color:#fff">VERLOREN</span><h2 style="margin-top:8px">${sc} in ${esc(L.n)}</h2>${E.how?`<p class="lbl">${E.how}</p>`:''}<p>Kein Problem, du kannst sofort nochmal ran.</p><div class="kv"><span>Münzen</span><span>+3.000 🪙</span></div>`,[['Revanche',()=>kdStart(K.n),'pri'],['Zurück']])}
+  if(!E.w){utMgReward(500,20);render();kdTop();return modal(`<span class="badge" style="background:#ff5a5a;color:#fff">VERLOREN</span><h2 style="margin-top:8px">${sc} in ${esc(L.n)}</h2>${E.how?`<p class="lbl">${E.how}</p>`:''}<p>Kein Problem, du kannst sofort nochmal ran.</p><div class="kv"><span>Münzen</span><span>+500 🪙</span></div>`,[['Revanche',()=>kdStart(K.n),'pri'],['Zurück']])}
   if(!first){utMgReward(5000,40);render();kdTop();return modal(`<span class="badge">GEWONNEN</span><h2 style="margin-top:8px">${sc} gegen ${esc(O.name)}</h2><div class="kv"><span>Münzen</span><span class="up">+5.000 🪙</span></div>`,[['Weiter',()=>0,'pri']])}
   w[L.c]=O.t+1;const rw=kwRw(O.li,O.t),n=kwLd(),ms=O.t===2?KWM.find(x=>x[0]===n):null;if(ms){utInvRaw(ms[1]);S.ut.coins+=ms[2]}utMgReward(rw.c,O.t===2?200:100);const P=kwLoot(O);s.wl=P.map(p=>p.id);save();render();kdTop();
   const go=()=>kwPick(`<span class="badge">${O.t===2?'LAND EROBERT':'GEWONNEN'}</span><h2 style="margin-top:8px">${sc} gegen ${esc(O.name)}</h2>${E.how?`<p class="lbl">${E.how}</p>`:''}<p class="kdq">„${O.a}“</p><div class="kv"><span>Münzen</span><span class="up">+${rw.c.toLocaleString('de-DE')} 🪙</span>${ms?`<span>${n} Länder erobert</span><span class="up">+${ms[2].toLocaleString('de-DE')} 🪙 + ${esc((UTPK.find(x=>x.id===ms[1])||{}).n||'Pack')}</span>`:''}</div>`);
@@ -11619,7 +11620,7 @@ utDailyPk=day=>DLT[dlTi()][1][day-1];
 dlCard=(f=>function(){const h=f.apply(this,arguments);if(!/class="card dln/.test(h))return h;const i=dlTi(),n=DLT[i+1];return h.replace('<div class="dlw">',`<div class="dlv"><span>Tag 7: <b>${esc(dlN(DLT[i][1][6]))}</b></span><span>${n?`Ab Level ${n[0].toLocaleString('de-DE')}: <b>${esc(dlN(n[1][6]))}</b>`:'<b>Höchste Stufe</b>'}</span></div><div class="dlw">`)})(dlCard);
 /* ===== v231: Siegesserie, Tresor und Feuerprobe ===== */
 /* ---------- Gemeinsames: Packs und Münzen wachsen mit dem Club-Level (gleiche Stufen wie der tägliche Login) ---------- */
-const SRPK=['sv','gd','pg','rp','mg','el83','85p','el85','87p','wk','90p','jp'],SRU=[1500,4000,8000,15000,30000,60000,120000,250000],srPk=x=>SRPK[Math.max(0,Math.min(SRPK.length-1,x))],srF=n=>Math.round(n).toLocaleString('de-DE');
+const SRPK=['sv','gd','pg','rp','mg','el83','85p','el85','87p','wk','90p','jp'],SRU=[1500,3500,6000,9000,16000,30000,60000,125000],srPk=x=>SRPK[Math.max(0,Math.min(SRPK.length-1,x))],srF=n=>Math.round(n).toLocaleString('de-DE');
 function srGive(id,q){const u=S.ut;if(u.own[id])u.dup[id]=(u.dup[id]||0)+1;else u.own[id]=1;try{utPullRec([id],q)}catch(e){}try{utAutoUp()}catch(e){}}
 function srMini(k){const c=UTPKC[(UTPK.find(p=>p.id===k)||UTPK[0]).k]||UTPKC.g;return `<i class="srmp" style="--p0:${c[0]};--p1:${c[1]};--p2:${c[2]}">UT</i>`}
 function srPks(L){const m={};L.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).map(([k,n])=>(n>1?n+'× ':'')+esc(dlN(k))).join(', ')}
@@ -11854,6 +11855,37 @@ utXP=(f=>function(n,why){if(why==='pack'){const k=Math.max(0,(n-20)*2);n=Math.ma
 const BGMAX=3,bgFull=()=>{const b=S.ut.bgt;return!!b&&b.d===utDayKey()&&b.n>=BGMAX};
 utBgFeed=(f=>function(ids){if(bgFull())return;const u=S.ut,a=u.bg,r=f.apply(this,arguments);if(a&&u.bg!==a){const d=utDayKey();if(!u.bgt||u.bgt.d!==d)u.bgt={d,n:0};u.bgt.n++}return r})(utBgFeed);
 utBg=(f=>function(){const h=f.apply(this,arguments);return bgFull()?h.replace(/(<h2>Sammel-Bingo[^<]*<\/h2>)/,`$1<p style="margin:0 0 8px"><b>Für heute fertig.</b> Du hast ${BGMAX} Felder voll, dieses Feld zählt ab morgen weiter.</p>`):h})(utBg);
+/* ===== v235: Lücken geschlossen ===== */
+/* Tagesboni: Wer das Datum zurückstellt, bekommt nichts doppelt */
+utDailyClaim=(f=>function(){const a=utDayKey(),r=f.apply(this,arguments);S.ut.dmx=a;save();return r})(utDailyClaim);
+function wkOk(w){const k=utColWeekKey(),n=x=>{const m=/^(\d+)-W(\d+)$/.exec(x||'');return m?m[1]*100+ +m[2]:0};return n(k)>n(w)}
+/* Kader-Aufgaben: wiederholbare je dreimal, wechselnde Liga- und Nationen-Aufgaben zusammen fünfmal am Tag */
+const SBMAX=3,SBROT=5;
+function sbKey(s){return s.rep?s.id:/^r\d/.test(s.id)?'r':''}
+function sbN(s){const k=sbKey(s),b=S.ut.sbt;return k&&b&&b.d===utDayKey()?b.n[k]||0:0}
+function sbFull(s){const k=sbKey(s);return!!k&&sbN(s)>=(k==='r'?SBROT:SBMAX)}
+function sbCount(s){const k=sbKey(s),u=S.ut,d=utDayKey();if(!k)return;if(!u.sbt||u.sbt.d!==d)u.sbt={d,n:{}};u.sbt.n[k]=(u.sbt.n[k]||0)+1;u.dmx=d}
+utSbGo=(f=>function(){const s=UTSBS&&utSbList().find(x=>x.id===UTSBS.id);if(s&&sbFull(s)){UTSBS=null;tab='utsbc';render();return toast('Diese Aufgabe geht morgen wieder')}return f.apply(this,arguments)})(utSbGo);
+/* Ligaspiele: Punkte zahlen mit dem Club-Level bis zum Fünffachen */
+utCoinW=(f=>function(d){const w=f(d),k=1+4*Math.min(1,Math.max(0,utClL()-20)/380);return{S:Math.round(w.S*k/5)*5,U:Math.round(w.U*k/5)*5,N:w.N}})(utCoinW);
+/* Abgebrochene Spiele: Der Spielstand läuft nebenher mit. Wer hinten liegt und schließt, hat verloren */
+const RNK='km-ut-run',rnKey=()=>SL.ut+'|'+((UTS&&UTS.ut||S&&S.ut||{}).name||'');let RNL='';
+const rnGet=()=>{try{return JSON.parse(localStorage.getItem(RNK)||'null')}catch(e){return null}},rnDel=()=>{RNL='';try{localStorage.removeItem(RNK)}catch(e){}};
+function rnPut(){if(!M||!S||S.mode!=='utm'||!UTS||!M.rn)return;const v=JSON.stringify({...M.rn,u:M.u,g:M.g,min:M.min,sc:M.sc,as:M.as,done:M.done?1:0});if(v!==RNL){RNL=v;try{localStorage.setItem(RNK,v)}catch(e){}}}
+utPlay=(f=>function(){const x=UTXM,r=f.apply(this,arguments);try{if(M&&S.mode==='utm'&&UTS){const u=UTS.ut;M.rn={k:rnKey(),xm:x||null,c:u.cupm||0,z:u.szm||0,t:u.dtm||0,tm:S.teams.map(t=>({n:t.n,k:t.k,c:t.c,r:t.r,def:t.def,att:t.att})),liga:!x&&!u.cupm&&!u.szm&&!u.dtm&&!(UTS.ut.dv.rel&&!UTS.ut.dv.rel.done)?1:0,md:u.dv.md,dv:u.dv.d+'/'+u.dv.s};rnPut()}}catch(e){console.warn('Lauf',e)}return r})(utPlay);
+setInterval(rnPut,400);document.addEventListener('visibilitychange',rnPut);window.addEventListener('pagehide',rnPut);
+utFinish=(f=>function(){rnDel();return f.apply(this,arguments)})(utFinish);
+function rnSettle(){if(M||!S||S.mode!=='ut'||!S.ut||!S.ut.dv)return;const q=rnGet();if(!q||q.k!==rnKey())return;const u=S.ut,my=q.g[q.u],op=q.g[1-q.u],win=my>op,eq=my===op;
+  rnDel();if(q.md!==u.dv.md||q.dv!==u.dv.d+'/'+u.dv.s)return;
+  /* Führung oder Gleichstand im K.-o.-Spiel: einfach nochmal spielen. Gleichstand in der Liga zählt als Unentschieden */
+  if(!q.done&&(win||eq&&!q.liga||q.min<1))return q.min<1?0:toast('Dein Spiel wurde unterbrochen. Du kannst es noch einmal spielen.');
+  if(q.c&&!u.cup||q.t&&!u.dt)return;u.cupm=q.c;u.szm=q.z;u.dtm=q.t;UTXM=q.xm;UTS=S;S={mode:'utm',v:4,view:'match',teams:q.tm,ci:0,squad:[],xi:[...u.xi],news:[],comps:[]};
+  M={u:q.u,h:q.u===0?0:1,a:q.u===0?1:0,oi:1,g:q.g,min:90,sc:q.sc||[],as:q.as||[],og:[],ue:{},done:true,quick:true,um:[]};utFinish();
+  if(!q.done)setTimeout(()=>toast(`Abgebrochen in der ${q.min}. Minute: ${my}:${op} gewertet`),500)}
+utRender=(f=>function(){const r=f.apply(this,arguments);if(!M&&S&&S.mode==='ut'&&!rnSettle.t){rnSettle.t=setTimeout(()=>{rnSettle.t=0;try{rnSettle()}catch(e){console.warn('Abbruch',e)}},60)}return r})(utRender);
+/* Einmaliger Hinweis vor dem ersten Spiel */
+utPlay=(f=>function(){let h=0;try{h=localStorage.getItem('km-abb')}catch(e){}if(h||!S||S.mode!=='ut'||!utFullXI())return f.apply(this,arguments);const a=[...arguments],x=UTXM;try{localStorage.setItem('km-abb','1')}catch(e){}
+  modal('<h2>Neu: Abbrechen zählt</h2><p>Schließt du das Spiel, während du hinten liegst, zählt es als Niederlage. Steht es unentschieden, gibt es in der Liga einen Punkt. Führst du, kannst du die Partie einfach noch einmal spielen.</p>',[['Anpfiff',()=>{UTXM=x;f(...a)},'pri']])})(utPlay);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
