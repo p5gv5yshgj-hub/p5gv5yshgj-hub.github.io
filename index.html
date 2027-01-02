@@ -1916,7 +1916,7 @@ function homeView2(){const sv=load('ut',1),u=sv&&sv.ut&&sv.ut.pv===2?sv.ut:null,
   return `<main class="home"><div class="hm-bg"></div><div class="hm-hero"><div class="hm-glow"></div><div class="hm-crest">${crestH}</div><h1 class="hm-title"><span>ULTIMATE</span><span>TEAM</span></h1>${u?`<div class="hm-club">${esc(u.name)}</div>`:''}${st}</div>
   <button class="hm-play" data-a="hplay">${u?'SPIELEN':'LOSLEGEN'}</button>
   <div class="hm-mods"><div class="hm-lbl">Weitere Modi</div><div class="hm-grid">${HMODES.map(([m,ic,n])=>{const x=(()=>{try{return slotInfo(m,SL[m])}catch(e){return null}})();return `<button class="hm-mode" data-a="hmode" data-v="${m}"><span class="hm-ic">${ic}</span><b>${n}</b><small>${x?esc(x.t):'Neu starten'}</small></button>`}).join('')}</div></div>
-  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 235</div></main>`}
+  <button class="hm-hof" data-a="hof" aria-label="Ruhmeshalle">🏆<small>Ruhmeshalle</small></button><div data-offline style="margin-top:14px;flex-shrink:0;text-align:center"></div><div class="hm-ver">Version 236</div></main>`}
 function renderCore(){const a=$('#app');if(HOF){a.innerHTML=hofView();return}if(HOME){a.innerHTML=homeView();return}
   if(!S||S.view==='pick'||S.view==='cnew'){a.innerHTML=MODE==='car'?cNewView():MODE==='ref'?rNewView():MODE==='agt'?aNewView():MODE==='yth'?yNewView():MODE==='pre'?preNewView():MODE==='ut'?utNewView():pickView();return}
   if(S.mode==='ut')return utRender();
@@ -3860,7 +3860,7 @@ const UTGW=['Nordstern','Galaxy','Titans','Kickers','Rheinland','Ruhrpott','Elbe
 const UTGM='kevin max tobi lukas jonas leon finn ben marco dennis chris dome flo nico timo mats sven jan erik sami emre deniz yusuf luca niklas felix'.split(' ');
 function utGhost(d,used,boost=0){const D=utDB(),tr=UTDR(d)+boost+R(-3,3),f=R(0,UTF.length-1),F=UTF[f][1],xi=[];let n='';
   for(let g=0;g<50;g++){n=Math.random()<.5?pick(UTGP)+' '+pick(UTGW):pick(UTGW)+' '+pick(['United','City','09','04','1899','Club','Athletic','FC']);if(!used.has(n))break}used.add(n);
-  F.forEach(([ps])=>{const ids=D.BY[ps],c=ids.filter(id=>Math.abs(D.P[id].r-tr)<=3&&!xi.includes(id));xi.push(c.length?pick(c):ids[Math.min(ids.length-1,Math.max(0,ids.findIndex(id=>D.P[id].r>=tr)))])});
+  F.forEach(([ps])=>{const ids=D.BY[ps],c=ids.filter(id=>Math.abs(D.P[id].r-tr)<=3&&!xi.includes(id));xi.push(c.length?pick(c):(z=>{const i=z.findIndex(id=>D.P[id].r>=tr);return z[i<0?z.length-1:i]})(ids.filter(id=>!xi.includes(id))))});
   const cat=ps=>POS.indexOf(UTPG[ps]),w1=[0,.5,2,3],w2=[3,2.5,1.5,.3];let a=0,aw=0,de=0,dw=0;xi.forEach((id,i)=>{const k=cat(F[i][0]),r=D.P[id].r;a+=w1[k]*r;aw+=w1[k];de+=w2[k]*r;dw+=w2[k]});
   const ch=Math.round(cl(14+(30-d)*.55+R(-5,6),6,33)),cm=1+(ch-20)/200,c=pick(UTCOLS2);
   return{n,man:pick(UTGM)+pick(['_','',''])+R(1,99),k:mkCode(n,new Set()),c,c2:pick(UTCOLS2.filter(x=>x!==c)),sh:R(0,3),pt:R(0,4),f,xi,ch,r:utRating(xi),att:Math.round(a/aw*cm),def:Math.round(de/dw*cm)}}
@@ -7300,11 +7300,11 @@ let R3NZ=null;function r3NumFit(c){if(R3NZ==null&&R3GLB&&R3GLB.tpl){const v=new 
 UTPK.push(
  {id:'el83',hid:1,n:'Elite-Pack',p:120000,k:'el',c:8,f:{t:'g',min:83},rare:0,hi:1.3,g85:2,d:'8 Gold-Spieler mit 83+, davon 2× 85+ garantiert'},
  {id:'85p',hid:1,n:'85+ Spielerwahl',p:250000,k:'x',c:1,f:{t:'g',min:85},rare:0,hi:1.2,d:'1 Spieler mit Wertung 85 oder höher'},
- {id:'el85',hid:1,n:'Champions-Pack',p:400000,k:'ch',c:6,f:{t:'g',min:85},rare:0,hi:1.3,g87:1,d:'6 Spieler mit 85+, davon 1× 87+ garantiert'},
+ {id:'el85',hid:1,n:'Champions-Pack',p:400000,k:'ch',c:6,f:{t:'g',min:85},rare:0,hi:1.3,gT:90,gN:1,d:'6 Spieler mit 85+, davon 1× 90+ garantiert'},
  {id:'87p',hid:1,n:'87+ Spielerwahl',p:600000,k:'x87',c:1,f:{t:'g',min:87},rare:0,hi:1.3,d:'1 Spieler mit Wertung 87 oder höher'});
-UTPK.push({id:'wk',hid:1,n:'Weltklasse-Pack',p:900000,k:'wk',c:6,f:{t:'g',min:87},rare:0,hi:1.4,gT:89,gN:1,d:'6 Spieler mit 87+, davon 1× 89+ garantiert'},
+UTPK.push({id:'wk',hid:1,n:'Weltklasse-Pack',p:900000,k:'wk',c:6,f:{t:'g',min:87},rare:0,hi:1.4,gT:90,gN:2,d:'6 Spieler mit 87+, davon 2× 90+ garantiert'},
  {id:'90p',hid:1,n:'90+ Spielerwahl',p:1500000,k:'g90',c:1,f:{t:'g',min:90},rare:0,hi:1.4,d:'1 Spieler mit Wertung 90 oder höher'},
- {id:'jp',hid:1,n:'Bingo-Jackpot',p:2500000,k:'jp',c:12,f:{t:'g',min:85},rare:0,hi:1.4,gT:87,gN:5,d:'12 Spieler mit 85+, davon 5× 87+ garantiert'});
+ {id:'jp',hid:1,n:'Bingo-Jackpot',p:2500000,k:'jp',c:12,f:{t:'g',min:85},rare:0,hi:1.4,gT:90,gN:4,d:'12 Spieler mit 85+, davon 4× 90+ garantiert'});
 UTPKC.wk=['#0d0d0d','#8a6d1a','#fff2b0'];UTPKC.g90=['#001a10','#00a86b','#b6ffe0'];UTPKC.jp=['#2a0000','#e01e37','#ffe14d'];
 UTPKC.el=['#1a0f00','#b8741a','#ffd88a'];UTPKC.ch=['#00101f','#0a5bd6','#9fe0ff'];UTPKC.x87=['#1f0010','#c2185b','#ffb3e0'];
 utOpenPack=(f=>function(pk){if(pk&&(pk.g85||pk.g87||pk.gT)){const top=pk.gT||(pk.g87?87:85),n=pk.gN||pk.g87||pk.g85,hi=utPoolF({t:'g',min:top}),lo=utPoolF(pk.f).filter(p=>p.r<top),
@@ -7470,7 +7470,7 @@ function utProf(t){if(!t||!t.n)return 'aus';if(t.k==='WEL'||/ aller Zeiten$/.tes
 const utProfAdd=(L,k)=>{const d=UTPF[k].d;return{d:L.d+d.d,m:L.m+d.m,a:L.a+d.a}};
 const utOppLines=t=>utProfAdd(utLines(t.xi,null,true),utProf(t));
 /* Live-Faktor je nach Taktik und Minute */
-function utPfLive(k,tac,min){let u=1,o=1;if(k==='bet'&&tac===2)u=1.15;if(k==='kon')o=tac===2?1.2:tac===0?.85:1;if(k==='bal'&&tac===2)u=1.12;if(k==='stu'&&tac===0)o=.88;if(k==='pre'){if(min<=60)o=1.12;else if(min>70){u=1.2;o=.85}}return{u,o}}
+function utPfLive(k,tac,min){let u=1,o=1;if(k==='bet'&&tac===2)u=TKU;if(k==='kon')o=tac===2?1.25:tac===0?TKO:1;if(k==='bal'&&tac===2)u=TKU;if(k==='stu'&&tac===0)o=TKO;if(k==='pre'){if(min<=60)o=tac===1?.95:1.15;else if(min>70){u=1.2;o=.85}}return{u,o}}
 const UTTCN=['Defensiv','Normal','Offensiv'];
 function utPfBox(t){try{const u=S.ut,k=utProf(t),F=UTPF[k],op=utOppLines(t),my=utLines(u.xi,u.f),tac=u.tac??1,row=(ic,n,a,b)=>`<div class="gpfr"><b class="${a>=b?'up':''}">${a}</b><span>${ic} ${n}</span><b class="${b>a?'dn':''}">${b}</b></div>`;
   return `<div class="gpf"><div class="gpfh"><span class="gpfi">${F.ic}</span><div><small class="lbl">GEGNER-PROFIL</small><b>${F.n}</b></div></div><p class="lbl" style="margin:6px 0 8px">${F.tx}</p>${row('⚡','Dein Angriff – ihre Abwehr',my.a,op.d)}${row('⚙','Mittelfeld',my.m,op.m)}${row('🛡','Deine Abwehr – ihr Angriff',my.d,op.a)}
@@ -8554,11 +8554,11 @@ const UTPXS={};function utPxSet(k){if(UTPXS[k])return UTPXS[k];const X=UTPX.find
 const utPxAll=()=>UTPX.flatMap(X=>utPxSet(X.k).ids);
 utSpecial=(f=>function(id){if(UTSPC[id])return UTSPC[id];const k=Math.floor((id-UTSPB)/100000),X=UTPX.find(x=>x.id===k);if(!X)return f(id);const bid=(id-UTSPB)%100000,b=utDB().P[bid];if(!b)return null;const r=utPxSet(X.k).T[id]||96,dl=r-b.r,rng=utRng(id),o=UTW[b.ps].map((v,i)=>[v,i]).sort((a,c)=>c[0]-a[0]).map(x=>x[1]);
   const at=b.at.map((v,i)=>{const n=o.indexOf(i);if(n<3)return X.k==='rd'&&n<2?99:Math.min(99,r+(rng()<.5?1:0)-(X.k==='rd'?1:0));return Math.max(X.k==='rd'?48:58,Math.min(X.k==='jk'?94:X.k==='lt'?92:88,v+Math.round(dl*(X.k==='jk'?.8:X.k==='lt'?.7:.55))))});return UTSPC[id]={...b,id,r,at,sp:X.k,bid,rare:1,dl,ser:k,px:X.k}})(utSpecial);
-const UTPXC={bz:.0004,sv:.0004,gd:.001,pg:.002,rp:.005,mg:.01,tw:.005,el83:.0125,el85:.025,wk:.04,jp:.06},UTPXW={96:1,97:.6,98:.3,99:.1};
+const UTPXC={bz:.0004,sv:.0004,gd:.001,pg:.002,rp:.005,mg:.01,tw:.005,el83:.0125,el85:.06,wk:.15,jp:.5},UTPXW={96:1,97:.6,98:.3,99:.1};
 function utWDraw(P,w){let t=0;const W=P.map(p=>{const x=w(p);t+=x;return x});let r=Math.random()*t;for(let i=0;i<P.length;i++){r-=W[i];if(r<=0)return P[i].id}return P.length?P[0].id:null}
 const utPxDraw=()=>utWDraw(utPxAll().map(utP),p=>UTPXW[p.r]*(S.ut.own[p.id]?.12:1));
 /* ---------- 2. Pack-Chancen: dauerhafte Serien aufholen, volle Events treten zurück ---------- */
-const UTPMC={bz:.006,sv:.008,gd:.015,pg:.025,rp:.05,mg:.08,tw:.05,el83:.08,el85:.1,wk:.11,jp:.16};
+const UTPMC={bz:.006,sv:.008,gd:.015,pg:.025,rp:.05,mg:.08,tw:.05,el83:.08,el85:.2,wk:.35,jp:.8};
 function utPmDraw(){const u=S.ut,G=[];const add=(ids,w)=>{const m=ids.filter(id=>!u.own[id]);if(m.length)G.push([m,w])};utSerUnlocked().forEach(k=>add(utSerIds(k),k==='hd'?4:k==='fs'?2:1));try{add(utMsIds(),3)}catch(e){}if(!G.length)return null;let r=Math.random()*G.reduce((a,g)=>a+g[1],0);for(const [m,w] of G){r-=w;if(r<=0)return pick(m)}return pick(G[0][0])}
 /* Eventkarten: je mehr du schon hast, desto seltener; komplett = gar nicht mehr */
 function utEvC(id,ids){const b=UTXCH[id]!=null?UTXCH[id]:.05,m=ids.filter(x=>!S.ut.own[x]).length/Math.max(1,ids.length);return m?b*.6*(.35+.65*m):0}
@@ -10500,7 +10500,7 @@ const RDH={
  t:[[['Er legt sich den Ball weit vor.','Der Ball ist ihm etwas zu lang geraten.'],['Er hat den Ball eng am Fuß und will vorbeiziehen.','Er wartet nur darauf, dass jemand rauskommt.']],[['Er schaut auf die Ecke und holt voll aus.','Er setzt zum flachen Schuss an.'],['Er bremst ab und macht noch einen Haken.','Er hat gar nicht vor, flach zu schießen.']],[['Er schaut kurz hoch und nimmt Tempo raus.','Er schiebt den Fuß unter den Ball.'],['Er schaut nur nach unten.','Er läuft mit vollem Tempo, für Feines ist keine Zeit.']]],
  c:[[['Am kurzen Pfosten steht keiner.','Ihr vorderer Mann passt nicht auf.'],['Den kurzen Pfosten haben sie doppelt besetzt.','Zwei Große stehen am kurzen Pfosten.']],[['Hinten am langen Pfosten fehlt ein Mann.','Alle drängen sich vorn, hinten ist Platz.'],['Ihr Größter steht am langen Pfosten.','Der lange Pfosten ist gut bewacht.']],[['Alle elf stehen im Fünfer, davor ist frei.','Den Rückraum hat keiner auf dem Zettel.'],['Zwei Mann warten vor dem Strafraum.','Der Rückraum ist besetzt.']],[['An der Eckfahne kommt keiner raus.','Niemand rechnet mit der kurzen Ecke.'],['Ein Gegner steht schon neben der Eckfahne.','Für die kurze Ecke steht einer bereit.']]]};
 /* genau eine Lösung ist offen, eine ist zu; der höhere Wert gewinnt. Rückgabe 1/0 je Option */
-function rdO(k,V,add){const de=k==='d'||k==='t',T=S.teams[0].r,E=(feX()?[58,74,90,100][feX().d]:UTXM&&UTXM.k==='rv'?[58,74,90,100][feRd()]:cl(de?S.teams[M.oi].att:utOppR(),T-4,T+14))+(add||0),n=V.length,op=R(0,n-1);let zu=R(0,n-2);if(zu>=op)zu++;const need=V.map((_,i)=>Math.round(E+(i===op?-9:i===zu?18:7))),v=V.map(x=>Math.round(x[0])),H=RDH[k],hs=[pick(H[op][0])];if(n>2)hs.push(pick(H[zu][1]));
+function rdO(k,V,add){const de=k==='d'||k==='t',T=S.teams[0].r,E=(feX()?[58,74,90,100][feX().d]:UTXM&&UTXM.k==='rv'?[58,74,90,100][feRd()]:cl(de?S.teams[M.oi].att:utOppR(),T-4,T+14))+(add||0),n=V.length,op=R(0,n-1);let zu=R(0,n-2);if(zu>=op)zu++;const need=V.map((_,i)=>Math.round(E+(i===op?-9:i===zu?18:R(-7,9)))),v=V.map(x=>Math.round(x[0])),H=RDH[k],hs=[pick(H[op][0])];if(n>2)hs.push(pick(H[zu][1]));
   M.rd={k,op,zu,need,v,l:V.map(x=>x[1]),h:shuffle(hs).join(' '),de};M.rdl=null;return v.map((x,i)=>x>=need[i]?1:0)}
 const rdFar=()=>!!(M&&M.rdl&&M.rdl.i===M.rdl.zu),rdNear=()=>!!(M&&M.rdl&&M.rdl.i!==M.rdl.zu&&M.rdl.v[M.rdl.i]<M.rdl.need[M.rdl.i]);
 function rdPick(r,i,t){M.rdl={...r,i};const m=M;if(r.v[i]==null)return;const ok=r.v[i]>=r.need[i],w=`${r.l[i]} ${r.v[i]} gegen ${r.need[i]}`,x=i===r.op?(ok?`Richtig gelesen! ${w}.`:`Richtig gelesen, aber zu schwach: ${w}.`):ok?`Nicht die beste Wahl, aber stark genug: ${w}.`:`Falsch gelesen: ${w}. Offen war „${t[r.op]}“.`;const u=UTS&&UTS.ut;if(u){const q=u.rdz=u.rdz||[0,0];q[1]++;if(i===r.op)q[0]++}setTimeout(()=>{if(M===m)log(x,ok?'g':'')},2800)}
@@ -11252,7 +11252,7 @@ trnList=(f=>function(){f();const s=trnS();if(!s)return;const d=Object.entries(s.
 utAct=(f=>function(a,v){if(a==='uttrs'){const s=trnS(),d=Object.entries(s.d||{}),c=d.reduce((q,[id,n])=>q+trnV(trnDB()[+id])*n,0);s.d={};S.ut.coins+=c;save();render();trnList();return toast(`+${c.toLocaleString('de-DE')} 🪙`)}return f.apply(this,arguments)})(utAct);
 /* ===== v210: Text-Ansicht – „Powerplay“ statt „Ergebnis“ ===== */
 const PWMIN=15,pwM=()=>!!M&&!M.quick&&(txM()||S.mode==='utm'),pwOn=()=>pwM()&&M.pw!=null&&!M.done&&M.min-M.pw<PWMIN;
-mf=(f=>function(side){return f(side)*(pwOn()?side===M.u?3.4:2.4:1)})(mf);
+mf=(f=>function(side){return f(side)*(pwOn()?side===M.u?PWU:PWO:1)})(mf);
 function pwUpd(){const b=document.querySelector('[data-a="txpow"],[data-a="utpow"]');if(!b||!M)return;const on=pwOn(),used=M.pw!=null;b.disabled=used||!!M.done;b.classList.toggle('pwon',on);const t=on?`🔥 noch ${PWMIN-(M.min-M.pw)} Min.`:used?'Powerplay ✓':'🔥 Powerplay';if(b.textContent!==t)b.textContent=t}
 function pwGo(){if(!pwM()||M.pw!=null||M.done)return;M.pw=M.min;const t=`🔥 Powerplay! ${PWMIN} Minuten lang geht alles nach vorne, hinten wird es offen.`;if(txM())txAdd({k:'info',side:M.u,t});else log(t,'g');pwUpd()}
 updMatch=(f=>function(){const r=f.apply(this,arguments);if(pwM())pwUpd();return r})(updMatch);
@@ -11886,6 +11886,14 @@ utRender=(f=>function(){const r=f.apply(this,arguments);if(!M&&S&&S.mode==='ut'&
 /* Einmaliger Hinweis vor dem ersten Spiel */
 utPlay=(f=>function(){let h=0;try{h=localStorage.getItem('km-abb')}catch(e){}if(h||!S||S.mode!=='ut'||!utFullXI())return f.apply(this,arguments);const a=[...arguments],x=UTXM;try{localStorage.setItem('km-abb','1')}catch(e){}
   modal('<h2>Neu: Abbrechen zählt</h2><p>Schließt du das Spiel, während du hinten liegst, zählt es als Niederlage. Steht es unentschieden, gibt es in der Liga einen Punkt. Führst du, kannst du die Partie einfach noch einmal spielen.</p>',[['Anpfiff',()=>{UTXM=x;f(...a)},'pri']])})(utPlay);
+/* ===== v236: Spielbalance ===== */
+var TKU=1.55,TKO=.55,PWU=3.6,PWO=2;
+/* Liga: Gegner auf Augenhöhe wehren sich. Unten in den Divisionen sanft, ab Division 16 voll; Außenseiter werden nicht zusätzlich gebremst */
+var LGO=1.6,LGU=.4;const lgW=d=>cl((30-d)/14,0,1);
+utPlay=(f=>function(){const my=S&&S.mode==='ut'&&S.ut?utMyR():0,r=f.apply(this,arguments);if(M&&M.rn&&M.rn.liga&&S.mode==='utm'&&UTS){const df=my-S.teams[1].r;M.lgf=lgW(UTS.ut.dv.d)*(df<0?Math.max(0,1+df/5):cl(1-(df-1)/16,.35,1))};return r})(utPlay);
+mf=(f=>function(side){const v=f(side);return M&&M.lgf?v*(side===M.u?1-LGU*M.lgf:1+LGO*M.lgf):v})(mf);
+/* Division 1: vier Spitzenteams pro Saison */
+utNewSeason=(f=>function(){const r=f.apply(this,arguments),dv=S.ut.dv;if(dv.d===1){const used=new Set([S.ut.name,...dv.T.slice(1).map(t=>t.n)]);shuffle(Array.from({length:17},(_,i)=>i+1)).slice(0,4).forEach((i,k)=>{const t=dv.T[i]=utGhost(1,used,4),a=Math.max(0,[94,93,92,91][k]-t.r);t.r+=a;t.att+=a;t.def+=a})}return r})(utNewSeason);
 utKeyFix();SL.ut=1;
 render();cloudInit();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
