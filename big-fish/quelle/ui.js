@@ -1,6 +1,6 @@
 // Big Fish – Oberfläche
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '5.5.3', KEY = 'bigfish';
+const VERSION = '5.5.4', KEY = 'bigfish';
 const zahl = n => Math.round(n).toLocaleString('de-DE'), komma = (n, k = 1) => n.toFixed(k).replace('.', ',');
 const euro = n => { const a = Math.abs(n); return (a >= 1e7 ? komma(n / 1e6, 1) + ' Mio.' : a >= 1e6 ? komma(n / 1e6, 2) + ' Mio.' : zahl(n)) + ' €'; };
 let V = neuesErbe(), G = null, tab = 'woche', unter = { shop: 'ausr', tour: 'tab', koennen: 's' }, mal = 1, EIN = { schnell: false, pfeil: false, jubel: true, ruf: true, musik: true, wach: true, rueck: true, leben: true }, meldung = '';
@@ -412,8 +412,8 @@ function zug() {
     }
     VL[v].push(z.bust ? '0' : z.punkte); const S = stand(); if (z.leg) { S.r = M.aus ? (v ? [alt[0], 0] : [0, alt[1]]) : v ? [alt[0], 0] : [0, alt[1]]; } tafel(S);
     wurfZeile(z.darts, null, z.bust || z.start0 ? 0 : z.punkte, z.bust ? 'mies' : z.punkte >= 100 ? 'gut' : '');
-    const perfekt = neun && z.leg; $('#spiel').classList.remove('still'); if (perfekt) { halleTobt(1); setTimeout(() => M && halleTobt(1), 1500); } else if (z.ende) halleTobt(v ? .55 : 1); else if (z.punkte === 180) { if (EIN.ruf) { halleStill(false); rampe(HK.lauf, HK.grund * .5, .2); setTimeout(() => M && halleTobt(v ? .75 : 1), 1350); } else halleTobt(v ? .75 : 1); } else if (z.leg) halleTobt(v ? .4 : z.start >= 100 ? .95 : .65); else if (z.punkte >= 140) halleTobt(.45); else { if (z.punkte >= 100 && voll) klatschen(v ? .5 : .8); if (ruhig) halleStill(false); }
-    if (z.leg) caller(z.ende ? 'match' : z.set ? 'satz' : 'leg', .25); else if (!z.bust && z.punkte >= 100 && voll) caller(z.punkte);
+    const perfekt = neun && z.leg; $('#spiel').classList.remove('still'); if (perfekt) { halleTobt(1); setTimeout(() => M && halleTobt(1), 1500); } else if (z.ende) tobtNach(v ? .55 : 1); else if (z.punkte === 180) { if (EIN.ruf) { halleStill(false); rampe(HK.lauf, HK.grund * .5, .2); setTimeout(() => M && halleTobt(v ? .75 : 1), 1350); } else halleTobt(v ? .75 : 1); } else if (z.leg) tobtNach(v ? .4 : z.start >= 100 ? .95 : .65); else if (z.punkte >= 140) halleTobt(.45); else { if (z.punkte >= 100 && voll) klatschen(v ? .5 : .8); if (ruhig) halleStill(false); }
+    if (z.leg) caller(z.ende ? 'match' : z.set ? 'satz' : 'leg'); else if (!z.bust && z.punkte >= 100 && voll) caller(z.punkte);
     if (perfekt) ruf('Neundarter!', `${wer} spielt das perfekte Leg`, 'max'); else if (z.leg) ruf(z.ende ? 'Spiel, Satz und Sieg!'.replace(', Satz', M.o.sets ? ', Satz' : '') : z.set ? `Satz für ${wer}` : `Leg für ${wer}`, `Checkout ${z.start} mit ${z.darts[z.darts.length - 1].t}`, v ? 'geg' : 'ich'); else if (z.bust) ruf('Überworfen', `${wer} bleibt bei ${z.start}`, 'aus'); else if (z.punkte >= 140 || WORT[z.punkte]) ruf(WORT[z.punkte] || z.punkte, z.punkte === 26 ? '' : wer, z.punkte === 180 ? 'max' : '');
     info(z.start0 ? 'Noch kein Doppel' : z.leg ? `Leg für ${wer}` : `${wer}, Rest ${M.rest[v]}`);
     kommentar(z); if (!z.leg && M.ld[v] === 3 && M.rest[v] === 321 && !v) $('#komm').innerHTML = '<b>Drei perfekte Darts.</b>'; if (perfekt) $('#komm').innerHTML = ''; if (perfekt && !v) { const W = NM[0]; uhr = setTimeout(() => neunFeier(W, () => M && (M.aus ? spielEnde() : zug())), 2600); return; } if (M.aus) uhr = setTimeout(spielEnde, 1900); else uhr = setTimeout(zug, !voll ? 720 : z.leg ? ms * 2.4 + 300 : z.punkte === 180 ? ms * 2 + 400 : z.punkte >= 140 || z.bust ? ms * 1.9 : ms * 1.3);

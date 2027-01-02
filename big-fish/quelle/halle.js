@@ -26,6 +26,7 @@ function halleTobt(w) { // w von 0 bis 1
   ton(['jubelk', 'jubels', 'jubela', 'jubela'][HK.art], Math.min(1, [.55, .65, .8, .95][HK.art] * w)); rampe(HK.lauf, HK.grund * (1 + w), .2); setTimeout(() => M && rampe(HK.lauf, HK.grund, 3), 1800);
 }
 const raunen = (v = 1) => { if (!EIN.jubel || Date.now() - HK.rt < 1300) return; HK.rt = Date.now(); ton(HK.art > 1 ? 'oha' : 'ohk', .45 * v); };
+const tobtNach = w => { if (EIN.ruf && HK.art) setTimeout(() => M && halleTobt(w), 650); else halleTobt(w); }; // erst der Caller, dann der Jubel
 const klatschen = v => { if (EIN.jubel) ton(HK.art ? 'applaus' : 'jubelk', .5 * v); };
 const caller = (k, w = 0) => { if (EIN.ruf && (HK.art || k === 180)) ton('c' + (k === 180 && !HK.art ? '180k' : k), !HK.art ? .6 : k === 180 ? 1 : .85, { warte: w }); };
 // ---- Einlauf ----
