@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Amtszeit</title>
-<meta name="description" content="Amtszeit ist ein Städtebauspiel fürs Handy: Straßen ziehen, Gebiete ausweisen, Schulen und Kraftwerke bauen und als Bürgermeister Entscheidungen treffen, die Folgen haben.">
+<meta name="description" content="Amtszeit ist ein Städtebauspiel fürs Handy: Häuser bauen, Viertel dazunehmen, Wünsche erfüllen, Stufen aufsteigen und als Bürgermeister entscheiden.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Amtszeit">
@@ -19,23 +19,32 @@
 </head><body>
 <div id="app">
   <canvas id="c" aria-label="Stadtkarte"></canvas>
+  <div id="blasen"></div>
   <header id="kopf">
-    <button id="schild" aria-label="Menü öffnen"><b id="ort">Lindenfurt</b><span id="art">Dorf</span></button>
-    <button id="werte" aria-label="Haushalt öffnen"><span class="w"><b id="geld">0</b><i id="saldo"></i></span><span class="w"><b id="einw">0</b><i>Einwohner</i></span><span class="w"><b id="zust">0 %</b><i>Zustimmung</i></span></button>
+    <button id="schild" aria-label="Stadt und Einstellungen"><span id="stern"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23"/><circle id="ring" cx="27" cy="27" r="23" pathLength="100"/></svg><b id="stufe">1</b></span><span id="tafel"><b id="ort">Lindenfurt</b><i id="einw">0 Einwohner</i></span></button>
+    <div id="kasse"><svg class="mz" viewBox="0 0 24 24"><use href="#muenze"/></svg><span><b id="geld">0 €</b><i id="saldo"></i></span></div>
+    <button id="laune" aria-label="Zufriedenheit"><span id="gesicht"></span><b id="zust">0 %</b></button>
   </header>
-  <div id="oben"><button id="rat" hidden></button><div id="meldung" role="status" hidden></div></div>
-  <div id="unten">
-    <div id="reihe">
-      <div id="tempo" role="group" aria-label="Tempo"><button data-t="0" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button><button data-t="1" aria-label="Normal"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button><button data-t="3" aria-label="Schnell"><svg viewBox="0 0 24 24"><path d="M4 5l8.5 7L4 19zM12.5 5L21 12l-8.5 7z"/></svg></button></div>
-      <button id="datum" aria-label="Zeitung öffnen"></button>
-      <button id="ansicht" class="rund" aria-label="Kartenansicht wählen"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 5L12 13 2.5 8zM4.7 11.6L12 15.4l7.3-3.8 2.2 1.2L12 17.8l-9.5-5zM4.7 16L12 19.8l7.3-3.8 2.2 1.2L12 22.2l-9.5-5z"/></svg></button>
-      <button id="amt" class="rund gross" aria-label="Rathaus öffnen"><svg viewBox="0 0 24 24"><path d="M12 2l9 5.5V9H3V7.5zM5 10.5h2.4V17H5zm5.8 0h2.4V17h-2.4zm5.8 0H19V17h-2.4zM3 18.5h18V21H3z"/></svg><em id="marke" hidden></em></button>
-    </div>
-    <div id="fach" hidden></div>
-    <nav id="dock"></nav>
-  </div>
+  <div id="meldung" role="status" hidden></div>
+  <div id="wahlkn" hidden><button id="nein" aria-label="Abbrechen"><svg viewBox="0 0 24 24"><path d="M6.4 4.5L12 10.1l5.6-5.6 1.9 1.9L13.9 12l5.6 5.6-1.9 1.9L12 13.9l-5.6 5.6-1.9-1.9L10.1 12 4.5 6.4z"/></svg></button><button id="ja" aria-label="Hier bauen"><svg viewBox="0 0 24 24"><path d="M9.5 19.5L2.5 12.5l2.5-2.5 4.5 4.5L19 5l2.5 2.5z"/></svg></button></div>
+  <div id="unten"></div>
   <div id="blatt" hidden><div class="hinten"></div><section role="dialog" aria-modal="true"></section></div>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="muenze" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d98e04"/><circle cx="12" cy="11.2" r="10.2" fill="#ffc928"/><circle cx="12" cy="11.2" r="7.6" fill="#ffdb5c"/><path d="M15.6 8.2a4.4 4.4 0 1 0 0 6M7 10.3h6.4M7 12.4h5.6" fill="none" stroke="#a86a00" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="froh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#3dbb58"/><circle cx="8.3" cy="9.6" r="1.6" fill="#12321a"/><circle cx="15.7" cy="9.6" r="1.6" fill="#12321a"/><path d="M6.6 13.6c1 3 3 4.3 5.4 4.3s4.4-1.3 5.4-4.3z" fill="#12321a"/></symbol>
+  <symbol id="okay" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffc928"/><circle cx="8.3" cy="9.6" r="1.6" fill="#3d2c00"/><circle cx="15.7" cy="9.6" r="1.6" fill="#3d2c00"/><path d="M7.5 15.6h9" stroke="#3d2c00" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="sauer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ec5a43"/><circle cx="8.3" cy="10.2" r="1.6" fill="#3d0c05"/><circle cx="15.7" cy="10.2" r="1.6" fill="#3d0c05"/><path d="M7.3 17.2c1.2-2 2.8-2.8 4.7-2.8s3.5.8 4.7 2.8M6 6.7l4 1.5M18 6.7l-4 1.5" fill="none" stroke="#3d0c05" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="hammer" viewBox="0 0 24 24"><path d="M14.2 2.5l7 7-3.1 3.1-1.9-1.9L6.9 20a2.3 2.3 0 0 1-3.2-3.2l9.3-9.3-1.9-1.9z" fill="currentColor"/></symbol>
+  <symbol id="liste" viewBox="0 0 24 24"><path d="M8.5 2h7v2H19a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 19 22H5a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 5 4h3.5zM7 9v2h2V9zm3.5 0v2H17V9zM7 14v2h2v-2zm3.5 0v2H17v-2z" fill="currentColor" fill-rule="evenodd"/></symbol>
+  <symbol id="haus" viewBox="0 0 24 24"><path d="M12 2l9 5.5V9H3V7.5zM5 10.5h2.4V17H5zm5.8 0h2.4V17h-2.4zm5.8 0H19V17h-2.4zM3 18.5h18V21H3z" fill="currentColor"/></symbol>
+  <symbol id="hoch" viewBox="0 0 24 24"><path d="M12 3l9 9.5h-5.5V21h-7v-8.5H3z" fill="currentColor"/></symbol>
+  <symbol id="flamme" viewBox="0 0 24 24"><path d="M12.5 1.5c.6 4 5.7 6.2 5.7 12a6.3 6.3 0 0 1-12.5.3c0-2.8 1.4-4.4 2.6-6.3.5 1.7 1.2 2.4 2.2 3-.2-3.5.4-6.5 2-9z" fill="#f4511e"/><path d="M12 11.5c.4 2 2.6 2.9 2.6 5.3a2.7 2.7 0 0 1-5.3 0c0-2 1.8-2.9 2.7-5.3z" fill="#ffd54a"/></symbol>
+  <symbol id="autos" viewBox="0 0 24 24"><path d="M5.5 5.5h13l2 6V19h-3v-2h-11v2h-3v-7.5zM7 7.5l-1.2 3.5h12.4L17 7.5zM6.8 12.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10.4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill="#c0392b" fill-rule="evenodd"/></symbol>
+  <symbol id="viertelbild" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="3" fill="#6d7378"/><rect x="5" y="5" width="14" height="14" rx="1" fill="#8ec063"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="sternchen" viewBox="0 0 24 24"><path d="M12 1.5l3.2 6.8 7.3.9-5.4 5.1 1.4 7.4L12 18.1l-6.5 3.6 1.4-7.4L1.5 9.2l7.3-.9z" fill="#ffc928" stroke="#d98e04" stroke-width="1.2"/></symbol>
+  <symbol id="herz" viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.2C22 12 19 15.5 12 21z" fill="#ef476f"/></symbol>
+</defs></svg>
 <script src="/offline.js" data-app="amtszeit"></script>
 <script type="module" src="spiel.js"></script>
 </body></html>

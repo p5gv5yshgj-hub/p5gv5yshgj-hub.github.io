@@ -1,12 +1,12 @@
 # Amtszeit
 
-Städtebau fürs Handy mit Bürgermeister-Ebene. Prototyp 0.3.
+Städtebau als Handyspiel mit Bürgermeister-Ebene. Version 1.0.
 
-Bedienung: Ein Finger bewegt immer nur die Karte. Antippen setzt Start und Ziel, nochmal aufs Ziel tippen oder der Knopf baut. Fällt dabei ein Haus weg, geht es nur über den Knopf.
+Ablauf: Viertel dazunehmen (Straßen kommen von allein), Häuser auf helle Felder tippen, Wunschblasen erfüllen, Aufträge abholen, Stufen aufsteigen, im Rathaus entscheiden. Alle 5 Stufen ist Wahl.
 
-- `sim.js` Simulation (Karte, Gebiete, Verkehr, Haushalt, Wahl), läuft ohne Grafik auch in Node
-- `faelle.js` Akten mit Entscheidungen und Folgen
-- `modelle.js` alle Gebäude, `welt.js` 3D-Darstellung, `spiel.js` Bedienung und Speichern
-- `werkzeug/stadt.mjs` baut eine Großstadt zum Prüfen, `werkzeug/probe.mjs` spielt automatisch von null
+- `sim.js` Spielregeln (Viertel, Stufen, Wünsche, Aufträge, Geld, Verkehr), läuft ohne Grafik auch in Node
+- `faelle.js` Akten, im Spiel werden je zwei Möglichkeiten gezeigt
+- `modelle.js` Gebäude, `welt.js` 3D-Darstellung, `spiel.js` Bedienung, Ton und Speichern
+- `werkzeug/probe.mjs` spielt automatisch und zeigt den Verlauf
 
-Der Spielstand liegt im Browser unter `amtszeit-stand` und muss bei Updates lesbar bleiben.
+Spielstand im Browser unter `amtszeit-stand`. Städte aus 0.x werden übernommen (`uebernehmen` in `sim.js`), die alte Fassung bleibt unter `amtszeit-stand-v1` liegen.
